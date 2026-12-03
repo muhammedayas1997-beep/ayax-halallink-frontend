@@ -9,16 +9,86 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        .avatar-upload-controls {
+        .pro-profile-shell {
+            max-width: 1240px;
+            margin: 22px auto 48px;
+            padding: 0 16px;
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .pro-left-col {
+            position: sticky;
+            top: 84px;
+        }
+
+        .pro-right-col {
             display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        .pro-card {
+            background: #111827;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+        }
+
+        .pro-card.gold-border {
+            border-color: rgba(212, 175, 55, 0.55);
+        }
+
+        .pro-card.danger-border {
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+
+        .pro-cover-banner {
+            height: 78px;
+            margin: -20px -20px 0;
+            border-radius: 18px 18px 0 0;
+            background: linear-gradient(135deg, #073D2D 0%, #0E6B50 55%, #15805f 100%);
+        }
+
+        .pro-avatar-center {
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
+            margin-top: -42px;
+            text-align: center;
+        }
+
+        .pro-avatar-ring {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #D4AF37;
+            background: #0b1219;
+            cursor: pointer;
+        }
+
+        .pro-avatar-ring img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .pro-avatar-btns {
+            display: flex;
             gap: 8px;
             margin-top: 10px;
             flex-wrap: wrap;
+            justify-content: center;
         }
 
-        .avatar-change-btn {
+        .pro-btn-gold {
             background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
             color: #073D2D;
             border: none;
@@ -27,48 +97,48 @@
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
         }
 
-        .avatar-reset-btn {
+        .pro-btn-ghost {
             background: rgba(255, 255, 255, 0.08);
-            color: #e2e8f0;
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f1f5f9;
+            border: 1px solid rgba(255, 255, 255, 0.18);
             border-radius: 999px;
             padding: 7px 12px;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
         }
 
-        .avatar-clickable-frame {
-            position: relative;
-            display: inline-block;
-            cursor: pointer;
+        .pro-name {
+            margin-top: 10px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
         }
 
-        .avatar-clickable-frame img {
-            transition: transform 0.2s ease, border-color 0.2s ease;
+        .pro-handle {
+            font-size: 12px;
+            color: #fde68a;
+            margin-top: 2px;
         }
 
-        .avatar-clickable-frame:hover img {
-            transform: scale(1.03);
-            border-color: #D4AF37;
+        .pro-location {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-top: 4px;
         }
 
-        .pro-badge-row {
+        .pro-badges {
             display: flex;
-            align-items: center;
-            justify-content: center;
             gap: 6px;
-            margin-top: 6px;
+            justify-content: center;
             flex-wrap: wrap;
+            margin-top: 10px;
         }
 
-        .pro-status-pill {
-            background: rgba(14, 107, 80, 0.3);
+        .pro-pill-emerald {
+            background: rgba(14, 107, 80, 0.35);
             color: #6ee7b7;
             border: 1px solid rgba(110, 231, 183, 0.35);
             border-radius: 999px;
@@ -77,7 +147,7 @@
             font-weight: 700;
         }
 
-        .gold-status-pill {
+        .pro-pill-gold {
             background: rgba(212, 175, 55, 0.16);
             color: #fde68a;
             border: 1px solid rgba(212, 175, 55, 0.45);
@@ -87,97 +157,184 @@
             font-weight: 700;
         }
 
-        .profile-completeness-box {
-            margin-top: 12px;
-            padding: 10px 12px;
+        .pro-strength-box {
+            margin-top: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            text-align: left;
+            padding: 10px 12px;
         }
 
-        .completeness-head {
+        .pro-strength-top {
             display: flex;
             justify-content: space-between;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
             color: #fde68a;
             margin-bottom: 6px;
         }
 
-        .completeness-track {
-            width: 100%;
-            height: 6px;
+        .pro-strength-track {
+            height: 7px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.12);
             overflow: hidden;
         }
 
-        .completeness-fill {
+        .pro-strength-fill {
             height: 100%;
             width: 0%;
             background: linear-gradient(90deg, #0E6B50, #D4AF37);
             transition: width 0.25s ease;
         }
 
-        /* Photo Gallery Section */
-        .gallery-toolbar {
+        .pro-stats-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .pro-stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 6px;
+            text-align: center;
+        }
+
+        .pro-stat-box strong {
+            display: block;
+            font-size: 15px;
+            color: #fde68a;
+        }
+
+        .pro-stat-box span {
+            display: block;
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .pro-spouse-summary {
+            margin-top: 14px;
+            background: rgba(14, 107, 80, 0.18);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .pro-spouse-summary h4 {
+            font-size: 13px;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
+
+        .pro-spouse-summary p {
+            font-size: 12px;
+            color: #e2e8f0;
+            line-height: 1.45;
+        }
+
+        .pro-section-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-top: 6px;
+        }
+
+        .pro-section-sub {
+            font-size: 13px;
+            color: #94a3b8;
+            margin: 4px 0 16px;
+            line-height: 1.45;
+        }
+
+        .pro-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .pro-field {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+            width: 100%;
+        }
+
+        .pro-field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .pro-input,
+        .pro-select,
+        .pro-textarea {
+            width: 100%;
+            max-width: 100%;
+            background: #0b1219;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 11px 13px;
+            font-size: 13px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .pro-textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .pro-input:focus,
+        .pro-select:focus,
+        .pro-textarea:focus {
+            outline: none;
+            border-color: #D4AF37;
+        }
+
+        /* Photo Gallery */
+        .pro-gallery-bar {
+            display: flex;
             gap: 10px;
+            align-items: center;
             flex-wrap: wrap;
             margin-bottom: 14px;
         }
 
-        .gallery-caption-input {
+        .pro-gallery-bar input {
             flex: 1;
-            min-width: 200px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 12px;
-            padding: 9px 12px;
-            color: #ffffff;
-            font-size: 12px;
+            min-width: 220px;
         }
 
-        .gallery-add-btn {
-            background: #0E6B50;
-            color: #ffffff;
-            border: 1px solid rgba(212, 175, 55, 0.55);
-            border-radius: 12px;
-            padding: 9px 15px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .gallery-grid {
+        .pro-gallery-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             gap: 12px;
         }
 
-        .gallery-photo-card {
+        .pro-gallery-card {
             position: relative;
             border-radius: 14px;
             overflow: hidden;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #0b1219;
+            border: 1px solid rgba(255, 255, 255, 0.14);
         }
 
-        .gallery-photo-card img {
+        .pro-gallery-card img {
             width: 100%;
-            height: 140px;
+            height: 145px;
             object-fit: cover;
             display: block;
             cursor: pointer;
         }
 
-        .gallery-photo-caption {
+        .pro-gallery-caption {
             padding: 7px 9px;
             font-size: 11px;
             color: #e2e8f0;
@@ -186,7 +343,7 @@
             text-overflow: ellipsis;
         }
 
-        .gallery-delete-btn {
+        .pro-gallery-del {
             position: absolute;
             top: 6px;
             right: 6px;
@@ -194,24 +351,52 @@
             height: 24px;
             border-radius: 50%;
             border: none;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.88);
             color: #ffffff;
-            font-size: 12px;
             font-weight: 800;
             cursor: pointer;
         }
 
-        .gallery-empty-state {
+        .pro-gallery-empty {
+            grid-column: 1 / -1;
             text-align: center;
-            padding: 22px 14px;
-            border: 1px dashed rgba(212, 175, 55, 0.4);
-            border-radius: 14px;
+            padding: 20px 14px;
+            border: 1px dashed rgba(212, 175, 55, 0.45);
+            border-radius: 12px;
             color: #94a3b8;
             font-size: 13px;
         }
 
-        /* Lightbox Modal */
-        .gallery-lightbox-backdrop {
+        .pro-save-btn {
+            width: 100%;
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 18px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .pro-save-btn:hover {
+            background: #128262;
+        }
+
+        .pro-danger-btn {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Lightbox */
+        .pro-lightbox {
             display: none;
             position: fixed;
             inset: 0;
@@ -222,32 +407,43 @@
             padding: 16px;
         }
 
-        .gallery-lightbox-backdrop.open {
+        .pro-lightbox.open {
             display: flex;
         }
 
-        .gallery-lightbox-box {
+        .pro-lightbox-inner {
             max-width: 680px;
             width: 100%;
             background: #111827;
             border: 1.5px solid #D4AF37;
             border-radius: 18px;
-            padding: 14px;
+            padding: 16px;
             text-align: center;
         }
 
-        .gallery-lightbox-box img {
+        .pro-lightbox-inner img {
             width: 100%;
             max-height: 70vh;
             object-fit: contain;
             border-radius: 12px;
             margin-bottom: 10px;
         }
+
+        @media (max-width: 920px) {
+            .pro-profile-shell {
+                grid-template-columns: 1fr;
+            }
+            .pro-left-col {
+                position: static;
+            }
+            .pro-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body class="halallink-app-body">
 
-    <!-- TOP NAVIGATION HEADER -->
     <header class="halallink-topbar">
         <div class="topbar-left">
             <a href="feed.html" class="brand-logo-link">
@@ -268,222 +464,210 @@
         </div>
     </header>
 
-    <div class="profile-page-shell">
-        <!-- LEFT PROFILE SUMMARY CARD -->
-        <aside class="profile-summary-col">
-            <div class="sidebar-profile-card">
-                <div class="sidebar-cover"></div>
-                <div class="sidebar-avatar-wrap">
+    <div class="pro-profile-shell">
+        <!-- LEFT SIDEBAR -->
+        <aside class="pro-left-col">
+            <div class="pro-card">
+                <div class="pro-cover-banner"></div>
+                <div class="pro-avatar-center">
                     <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;" onchange="handleProfilePhotoChange(event)">
-                    <div class="avatar-clickable-frame" onclick="triggerProfilePhotoPick()" title="Click to change your profile photo">
+                    <div class="pro-avatar-ring" onclick="triggerProfilePhotoPick()" title="Click to change photo">
                         <img id="profilePreviewAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80" alt="Profile Avatar">
                     </div>
-                    <div class="avatar-upload-controls">
-                        <button type="button" class="avatar-change-btn" onclick="triggerProfilePhotoPick()">
-                            📷 Change Photo
-                        </button>
-                        <button type="button" class="avatar-reset-btn" onclick="resetProfilePhoto()">
-                            Reset
-                        </button>
+
+                    <div class="pro-avatar-btns">
+                        <button type="button" class="pro-btn-gold" onclick="triggerProfilePhotoPick()">📷 Change Photo</button>
+                        <button type="button" class="pro-btn-ghost" onclick="resetProfilePhoto()">Reset</button>
+                    </div>
+
+                    <div class="pro-name" id="profileDisplayName">Ayax Member</div>
+                    <div class="pro-handle" id="profileDisplayHandle">@member</div>
+                    <div class="pro-location" id="profileDisplayMeta">🌍 Nigeria</div>
+
+                    <div class="pro-badges">
+                        <span class="pro-pill-emerald">✓ Halal Verified</span>
+                        <span class="pro-pill-gold" id="profileProfessionBadge">Member</span>
                     </div>
                 </div>
-                <div class="sidebar-profile-body">
-                    <h2 id="profileDisplayName">Ayax Member</h2>
-                    <p class="sidebar-handle" id="profileDisplayHandle">@member</p>
-                    <p class="sidebar-sub" id="profileDisplayMeta">🌍 Nigeria • Halal Match Seeker</p>
 
-                    <div class="pro-badge-row">
-                        <span class="pro-status-pill">✓ Halal Verified</span>
-                        <span class="gold-status-pill" id="profileProfessionBadge">Member</span>
+                <div class="pro-strength-box">
+                    <div class="pro-strength-top">
+                        <span>Profile Strength</span>
+                        <span id="profileStrengthText">0%</span>
                     </div>
+                    <div class="pro-strength-track">
+                        <div class="pro-strength-fill" id="profileStrengthBar"></div>
+                    </div>
+                </div>
 
-                    <div class="profile-completeness-box">
-                        <div class="completeness-head">
-                            <span>Profile Strength</span>
-                            <span id="profileStrengthText">0%</span>
-                        </div>
-                        <div class="completeness-track">
-                            <div class="completeness-fill" id="profileStrengthBar"></div>
-                        </div>
+                <div class="pro-stats-3">
+                    <div class="pro-stat-box">
+                        <strong id="profileFollowersCount">128</strong>
+                        <span>Followers</span>
                     </div>
+                    <div class="pro-stat-box">
+                        <strong id="profileFollowingCount">42</strong>
+                        <span>Following</span>
+                    </div>
+                    <div class="pro-stat-box">
+                        <strong id="profilePointsCount">150,000</strong>
+                        <span>Points</span>
+                    </div>
+                </div>
 
-                    <div class="profile-stats-grid three-cols">
-                        <div class="stat-box">
-                            <strong id="profileFollowersCount">128</strong>
-                            <span>Followers</span>
-                        </div>
-                        <div class="stat-box">
-                            <strong id="profileFollowingCount">42</strong>
-                            <span>Following</span>
-                        </div>
-                        <div class="stat-box">
-                            <strong id="profilePointsCount">100</strong>
-                            <span>Points</span>
-                        </div>
-                    </div>
-
-                    <div class="profile-preview-box">
-                        <h4>Ideal Partner Summary</h4>
-                        <p id="previewSpouseSummary">Write the qualities and background of the spouse you are looking for in the form on the right.</p>
-                    </div>
+                <div class="pro-spouse-summary">
+                    <h4>Ideal Partner Summary</h4>
+                    <p id="previewSpouseSummary">Write the qualities and background of the spouse you are looking for on the right.</p>
                 </div>
             </div>
         </aside>
 
-        <!-- RIGHT FULL PROFILE, GALLERY & IDEAL SPOUSE FORM -->
-        <main class="profile-forms-col">
+        <!-- RIGHT MAIN COLUMN -->
+        <main class="pro-right-col">
             <div id="profileAlert" class="alert" role="alert"></div>
 
-            <!-- PHOTO GALLERY SECTION (SAVE MULTIPLE PHOTOS) -->
-            <section class="profile-section-card" id="photoGallerySection">
-                <div class="card-section-head">
-                    <span class="eyebrow-badge">🖼️ Personal Photo Album</span>
-                    <h2>My Photo Gallery (<span id="galleryCountBadge">0</span>)</h2>
-                    <p>Select and save multiple photos from your device to showcase your moments, travels, or halal profile album.</p>
-                </div>
+            <!-- GALLERY CARD -->
+            <section class="pro-card" id="photoGallerySection">
+                <span class="pro-pill-emerald">🖼️ Personal Photo Album</span>
+                <div class="pro-section-title">My Photo Gallery (<span id="galleryCountBadge">0</span>)</div>
+                <p class="pro-section-sub">Select and save multiple photos from your device to build your personal album.</p>
 
                 <input type="file" id="galleryMultiInput" accept="image/*" multiple style="display:none;" onchange="handleGalleryPhotosSelected(event)">
-                <div class="gallery-toolbar">
-                    <input type="text" id="galleryCaptionInput" class="gallery-caption-input" placeholder="Optional caption for selected photos (e.g., Kano trip, Seminar)...">
-                    <button type="button" class="gallery-add-btn" onclick="document.getElementById('galleryMultiInput').click()">
+                <div class="pro-gallery-bar">
+                    <input type="text" id="galleryCaptionInput" class="pro-input" placeholder="Optional caption for selected photos (e.g., Kano trip, Seminar)...">
+                    <button type="button" class="pro-btn-gold" style="padding:11px 16px;" onclick="document.getElementById('galleryMultiInput').click()">
                         + Add Photos
                     </button>
                 </div>
 
-                <div id="galleryGridContainer" class="gallery-grid"></div>
+                <div id="galleryGridContainer" class="pro-gallery-grid"></div>
             </section>
 
             <form id="fullProfileForm" onsubmit="saveCompleteProfile(event)" oninput="updateLiveStrengthAndPreview()">
-                <!-- SECTION 1: COMPLETE PERSONAL DETAILS -->
-                <div class="profile-section-card">
-                    <div class="card-section-head">
-                        <span class="eyebrow-badge">👤 Personal Identity &amp; Background</span>
-                        <h2>Your Complete Profile Details</h2>
-                        <p>Fill in your full details so members and matches know who you are clearly and honorably.</p>
-                    </div>
+                <!-- PERSONAL DETAILS -->
+                <div class="pro-card" style="margin-bottom:18px;">
+                    <span class="pro-pill-emerald">👤 Personal Identity &amp; Background</span>
+                    <div class="pro-section-title">Your Complete Profile Details</div>
+                    <p class="pro-section-sub">Fill in your full details so members and matches know who you are clearly and honorably.</p>
 
-                    <div class="form-grid-2">
-                        <div class="field-group">
+                    <div class="pro-grid-2">
+                        <div class="pro-field">
                             <label for="profFullName">Full Name</label>
-                            <input type="text" id="profFullName" class="text-input-field" placeholder="e.g., Abdulrahman Ayas" required>
+                            <input type="text" id="profFullName" class="pro-input" placeholder="e.g., Abdulrahman Ayas" required>
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="profUsername">Username (@handle)</label>
-                            <input type="text" id="profUsername" class="text-input-field" placeholder="@abdul_ayas" required>
+                            <input type="text" id="profUsername" class="pro-input" placeholder="@abdul_ayas" required>
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="profGender">Your Gender</label>
-                            <select id="profGender" class="text-input-field" required>
+                            <select id="profGender" class="pro-select" required>
                                 <option value="">Select gender...</option>
                                 <option value="male">Brother (Male)</option>
                                 <option value="female">Sister (Female)</option>
                             </select>
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="profAge">Your Age</label>
-                            <input type="number" id="profAge" class="text-input-field" min="18" max="85" placeholder="e.g., 27">
+                            <input type="number" id="profAge" class="pro-input" min="18" max="85" placeholder="e.g., 27">
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="profCountry">Your Country</label>
-                            <select id="profCountry" class="text-input-field"></select>
+                            <select id="profCountry" class="pro-select"></select>
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="profCity">City / State</label>
-                            <input type="text" id="profCity" class="text-input-field" placeholder="e.g., Kano / Abuja">
+                            <input type="text" id="profCity" class="pro-input" placeholder="e.g., Kano / Abuja">
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="profProfession">Profession / Occupation</label>
-                            <input type="text" id="profProfession" class="text-input-field" placeholder="e.g., Software Engineer, Doctor, Entrepreneur">
+                            <input type="text" id="profProfession" class="pro-input" placeholder="e.g., Software Engineer, Doctor, Entrepreneur">
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="profMaritalStatus">Marital Status</label>
-                            <select id="profMaritalStatus" class="text-input-field">
+                            <select id="profMaritalStatus" class="pro-select">
                                 <option value="Single (Never Married)">Single (Never Married)</option>
                                 <option value="Divorced">Divorced</option>
                                 <option value="Widowed">Widowed</option>
                             </select>
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="profDeedFocus">Religious / Character Focus</label>
-                            <input type="text" id="profDeedFocus" class="text-input-field" placeholder="e.g., Five daily prayers, Qur'an study, Taqwa & Haya">
+                            <input type="text" id="profDeedFocus" class="pro-input" placeholder="e.g., Five daily prayers, Qur'an study, Taqwa & Haya">
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="profWaliContact">Wali / Guardian Status or Contact</label>
-                            <input type="text" id="profWaliContact" class="text-input-field" placeholder="e.g., Father available as Wali / Family involved">
+                            <input type="text" id="profWaliContact" class="pro-input" placeholder="e.g., Father available as Wali / Family involved">
                         </div>
                     </div>
 
-                    <div class="field-group">
+                    <div class="pro-field">
                         <label for="profBio">About You (Personal Bio)</label>
-                        <textarea id="profBio" class="textarea-field" rows="4" placeholder="Write clearly about your personality, values, lifestyle, work, and goals for a halal marriage..."></textarea>
+                        <textarea id="profBio" class="pro-textarea" rows="4" placeholder="Write clearly about your personality, values, lifestyle, work, and goals for a halal marriage..."></textarea>
                     </div>
                 </div>
 
-                <!-- SECTION 2: IDEAL SPOUSE / PARTNER REQUIREMENTS -->
-                <div class="profile-section-card gold-accent-card">
-                    <div class="card-section-head">
-                        <span class="eyebrow-badge gold-badge">💍 Ideal Partner / Spouse Requirements</span>
-                        <h2>Describe The Spouse You Are Looking For</h2>
-                        <p>Write in your own words the exact qualities, character, faith level, and background you desire in your life partner (for example, the kind of wife/sister or husband/brother you want).</p>
+                <!-- IDEAL SPOUSE -->
+                <div class="pro-card gold-border">
+                    <span class="pro-pill-gold">💍 Ideal Partner / Spouse Requirements</span>
+                    <div class="pro-section-title">Describe The Spouse You Are Looking For</div>
+                    <p class="pro-section-sub">Write in your own words the exact qualities, character, faith level, and background you desire in your life partner.</p>
+
+                    <div class="pro-field">
+                        <label for="partnerDescription">Detailed Description of Ideal Spouse</label>
+                        <textarea id="partnerDescription" class="pro-textarea" rows="5" placeholder="Example: I am looking for a pious, kind, respectful, and family-oriented partner who values Islamic modesty, honesty, good communication, and building a peaceful home together..." required></textarea>
                     </div>
 
-                    <div class="field-group">
-                        <label for="partnerDescription">Detailed Description of Ideal Spouse (e.g., Type of Wife/Husband You Want)</label>
-                        <textarea id="partnerDescription" class="textarea-field" rows="5" placeholder="Example: I am looking for a pious, kind, respectful, and family-oriented partner who values Islamic modesty, honesty, good communication, and building a peaceful home together..." required></textarea>
-                    </div>
-
-                    <div class="form-grid-2">
-                        <div class="field-group">
+                    <div class="pro-grid-2">
+                        <div class="pro-field">
                             <label for="partnerAgeMin">Preferred Partner Age (From)</label>
-                            <input type="number" id="partnerAgeMin" class="text-input-field" min="18" max="80" placeholder="e.g., 21">
+                            <input type="number" id="partnerAgeMin" class="pro-input" min="18" max="80" placeholder="e.g., 21">
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="partnerAgeMax">Preferred Partner Age (To)</label>
-                            <input type="number" id="partnerAgeMax" class="text-input-field" min="18" max="85" placeholder="e.g., 30">
+                            <input type="number" id="partnerAgeMax" class="pro-input" min="18" max="85" placeholder="e.g., 30">
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="partnerCountry">Preferred Partner Country</label>
-                            <select id="partnerCountry" class="text-input-field"></select>
+                            <select id="partnerCountry" class="pro-select"></select>
                         </div>
 
-                        <div class="field-group">
+                        <div class="pro-field">
                             <label for="partnerKeyTraits">Key Must-Have Qualities</label>
-                            <input type="text" id="partnerKeyTraits" class="text-input-field" placeholder="e.g., Practicing, Kind, Honest, Family-Oriented">
+                            <input type="text" id="partnerKeyTraits" class="pro-input" placeholder="e.g., Practicing, Kind, Honest, Family-Oriented">
                         </div>
                     </div>
 
-                    <div class="profile-save-bar">
-                        <button type="submit" class="submit-btn" id="saveProfileBtn">💾 Save Profile &amp; Partner Preferences</button>
-                    </div>
+                    <button type="submit" class="pro-save-btn" id="saveProfileBtn">💾 Save Profile &amp; Partner Preferences</button>
                 </div>
             </form>
 
             <!-- DANGER ZONE -->
-            <div class="profile-section-card danger-zone-card">
-                <h3>Danger Zone</h3>
-                <p>Permanently remove your local session and account data from this device.</p>
-                <button type="button" class="btn-outline-danger" onclick="deleteAccountAction()">Delete Account Permanently</button>
+            <div class="pro-card danger-border">
+                <h3 style="font-size:16px; color:#f87171;">Danger Zone</h3>
+                <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">Permanently remove your local session and account data from this device.</p>
+                <button type="button" class="pro-danger-btn" onclick="deleteAccountAction()">Delete Account Permanently</button>
             </div>
         </main>
     </div>
 
-    <!-- GALLERY PHOTO LIGHTBOX MODAL -->
-    <div class="gallery-lightbox-backdrop" id="galleryLightbox" onclick="if(event.target.id==='galleryLightbox') closeGalleryLightbox()">
-        <div class="gallery-lightbox-box">
+    <!-- GALLERY LIGHTBOX -->
+    <div class="pro-lightbox" id="galleryLightbox" onclick="if(event.target.id==='galleryLightbox') closeGalleryLightbox()">
+        <div class="pro-lightbox-inner">
             <img id="lightboxImage" src="" alt="Gallery preview">
             <p id="lightboxCaption" style="font-size:13px; color:#fde68a; margin-bottom:10px;"></p>
-            <button type="button" class="btn-emerald-sm" onclick="closeGalleryLightbox()">Close</button>
+            <button type="button" class="pro-btn-gold" onclick="closeGalleryLightbox()">Close</button>
         </div>
     </div>
 
@@ -498,27 +682,11 @@
             "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80";
 
         const COUNTRIES_LIST = [
-            "Any Country",
-            "Nigeria",
-            "Egypt",
-            "Türkiye",
-            "Saudi Arabia",
-            "United Arab Emirates",
-            "Qatar",
-            "United Kingdom",
-            "United States",
-            "Canada",
-            "Malaysia",
-            "Indonesia",
-            "Morocco",
-            "Jordan",
-            "Kuwait",
-            "South Africa",
-            "Ghana",
-            "Kenya",
-            "Senegal",
-            "Germany",
-            "France"
+            "Any Country", "Nigeria", "Egypt", "Türkiye", "Saudi Arabia",
+            "United Arab Emirates", "Qatar", "United Kingdom", "United States",
+            "Canada", "Malaysia", "Indonesia", "Morocco", "Jordan",
+            "Kuwait", "South Africa", "Ghana", "Kenya", "Senegal",
+            "Germany", "France"
         ];
 
         let currentAvatarUrl = DEFAULT_AVATAR;
@@ -551,7 +719,7 @@
 
             if (!galleryPhotos.length) {
                 container.innerHTML = `
-                    <div class="gallery-empty-state" style="grid-column: 1 / -1;">
+                    <div class="pro-gallery-empty">
                         No photos in your gallery yet. Click <strong>+ Add Photos</strong> to save multiple photos.
                     </div>
                 `;
@@ -562,10 +730,10 @@
                 .map((item) => {
                     const safeCaption = escapeHtml(item.caption || "Saved Photo");
                     return `
-                        <div class="gallery-photo-card" data-photo-id="${escapeHtml(item.id)}">
-                            <button type="button" class="gallery-delete-btn" onclick="deleteGalleryPhoto('${escapeHtml(item.id)}')" title="Delete photo">&times;</button>
+                        <div class="pro-gallery-card">
+                            <button type="button" class="pro-gallery-del" onclick="deleteGalleryPhoto('${escapeHtml(item.id)}')" title="Delete photo">&times;</button>
                             <img src="${item.url}" alt="${safeCaption}" onclick="openGalleryLightbox('${escapeHtml(item.id)}')">
-                            <div class="gallery-photo-caption">${safeCaption}</div>
+                            <div class="pro-gallery-caption">${safeCaption}</div>
                         </div>
                     `;
                 })
@@ -675,8 +843,7 @@
         }
 
         function triggerProfilePhotoPick() {
-            const input = document.getElementById("profileAvatarInput");
-            if (input) input.click();
+            document.getElementById("profileAvatarInput")?.click();
         }
 
         function handleProfilePhotoChange(event) {
@@ -688,14 +855,10 @@
                 const dataUrl = String(reader.result || "").trim();
                 if (!dataUrl) return;
                 currentAvatarUrl = dataUrl;
-                const previewImg = document.getElementById("profilePreviewAvatar");
-                if (previewImg) previewImg.src = currentAvatarUrl;
+                document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
 
                 const existingUser = getUserData();
-                localStorage.setItem(
-                    "ayax_user",
-                    JSON.stringify({ ...existingUser, avatar: currentAvatarUrl })
-                );
+                localStorage.setItem("ayax_user", JSON.stringify({ ...existingUser, avatar: currentAvatarUrl }));
                 updateLiveStrengthAndPreview();
                 showProfileAlert("success", "Profile photo updated! Click Save Profile to sync.");
             };
@@ -706,14 +869,10 @@
             currentAvatarUrl = DEFAULT_AVATAR;
             const input = document.getElementById("profileAvatarInput");
             if (input) input.value = "";
-            const previewImg = document.getElementById("profilePreviewAvatar");
-            if (previewImg) previewImg.src = currentAvatarUrl;
+            document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
 
             const existingUser = getUserData();
-            localStorage.setItem(
-                "ayax_user",
-                JSON.stringify({ ...existingUser, avatar: currentAvatarUrl })
-            );
+            localStorage.setItem("ayax_user", JSON.stringify({ ...existingUser, avatar: currentAvatarUrl }));
             updateLiveStrengthAndPreview();
         }
 
@@ -731,8 +890,7 @@
                 Boolean(user.avatar && user.avatar !== DEFAULT_AVATAR),
                 Boolean(galleryPhotos.length > 0)
             ];
-            const completed = checks.filter(Boolean).length;
-            return Math.round((completed / checks.length) * 100);
+            return Math.round((checks.filter(Boolean).length / checks.length) * 100);
         }
 
         function updateLiveStrengthAndPreview() {
@@ -756,20 +914,10 @@
                 keyTraits: (document.getElementById("partnerKeyTraits")?.value || "").trim()
             };
 
-            const draftUser = {
-                ...existingUser,
-                name,
-                username: rawHandle,
-                country,
-                city,
-                profession,
-                gender,
-                age,
-                bio,
-                avatar: currentAvatarUrl
-            };
-
-            updatePreviewCard(draftUser, criteria);
+            updatePreviewCard(
+                { ...existingUser, name, username: rawHandle, country, city, profession, gender, age, bio, avatar: currentAvatarUrl },
+                criteria
+            );
         }
 
         function loadFormValues() {
@@ -782,18 +930,16 @@
                 "@" + name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
                 "@member";
             const country = user.country || "Nigeria";
-            const city = user.city || "";
-            const gender = (user.gender || "").toLowerCase();
 
             currentAvatarUrl = user.avatar || DEFAULT_AVATAR;
             document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
 
             document.getElementById("profFullName").value = name;
             document.getElementById("profUsername").value = handle.startsWith("@") ? handle : "@" + handle;
-            document.getElementById("profGender").value = gender;
+            document.getElementById("profGender").value = (user.gender || "").toLowerCase();
             document.getElementById("profAge").value = user.age || "";
             document.getElementById("profCountry").value = COUNTRIES_LIST.includes(country) ? country : "Nigeria";
-            document.getElementById("profCity").value = city;
+            document.getElementById("profCity").value = user.city || "";
             document.getElementById("profProfession").value = user.profession || "";
             document.getElementById("profMaritalStatus").value = user.maritalStatus || "Single (Never Married)";
             document.getElementById("profDeedFocus").value = user.deedFocus || "";
@@ -819,7 +965,7 @@
 
             const followingSaved = JSON.parse(localStorage.getItem("ayax_following_ids") || '["u-1"]');
             const extraFollowers = Number(localStorage.getItem("ayax_extra_followers") || "0");
-            const livePts = Number(localStorage.getItem("ayax_live_points") || user.points || 100);
+            const livePts = Number(localStorage.getItem("ayax_live_points") || user.points || 150000);
 
             document.getElementById("profilePreviewAvatar").src = user.avatar || DEFAULT_AVATAR;
             document.getElementById("profileDisplayName").textContent = name;
@@ -833,10 +979,8 @@
             document.getElementById("profilePointsCount").textContent = livePts.toLocaleString();
 
             const pct = calculateProfileStrength(user, criteria);
-            const strengthText = document.getElementById("profileStrengthText");
-            const strengthBar = document.getElementById("profileStrengthBar");
-            if (strengthText) strengthText.textContent = `${pct}%`;
-            if (strengthBar) strengthBar.style.width = `${pct}%`;
+            document.getElementById("profileStrengthText").textContent = `${pct}%`;
+            document.getElementById("profileStrengthBar").style.width = `${pct}%`;
 
             const summaryEl = document.getElementById("previewSpouseSummary");
             if (summaryEl) {
@@ -908,9 +1052,7 @@
                         gallery: galleryPhotos,
                     }),
                 });
-            } catch (_) {
-                // Local persistence already succeeded
-            }
+            } catch (_) {}
 
             showProfileAlert(
                 "success",

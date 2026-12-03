@@ -129,6 +129,60 @@
             border: 1.5px solid #ffffff;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
         }
+
+        .lang-pill-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 999px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .lang-option-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+            margin: 10px 0 12px;
+        }
+
+        .lang-choice-btn {
+            text-align: left;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.05);
+            color: #f8fafc;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .lang-choice-btn.selected {
+            border-color: #D4AF37;
+            background: rgba(14, 107, 80, 0.55);
+            color: #fde68a;
+            font-weight: 700;
+        }
+
+        .lang-confirm-banner {
+            background: rgba(212, 175, 55, 0.14);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #fde68a;
+            display: none;
+        }
+
+        .lang-confirm-banner.active {
+            display: block;
+        }
     </style>
 </head>
 <body class="halallink-app-body">
@@ -163,6 +217,9 @@
         </nav>
 
         <div class="topbar-right">
+            <button type="button" class="lang-pill-btn" id="headerLangBtn" onclick="openLanguageModal()">
+                🌐 <span id="headerLangLabel">Hausa</span>
+            </button>
             <a href="live.html?mode=host" class="btn-live-sm">🔴 Live</a>
             <button type="button" class="btn-gold-sm" onclick="openPostModal()">+ Post</button>
 
@@ -181,6 +238,7 @@
                     <small id="dropdownUserHandle">@member • member@ayaxhalallink.com</small>
                 </div>
                 <a href="profile.html" class="dropdown-item">👤 My Profile</a>
+                <button type="button" class="dropdown-item" onclick="openLanguageModal(); toggleProfileDropdown();">🌐 Language (<span id="dropdownLangLabel">Hausa</span>)</button>
                 <button type="button" class="dropdown-item" onclick="switchMainSection('people'); toggleProfileDropdown();">👥 Followers &amp; Following</button>
                 <a href="live.html?mode=host" class="dropdown-item">🔴 Live Studio &amp; Gifts</a>
                 <a href="chat.html" class="dropdown-item">💬 Messages</a>
@@ -214,6 +272,7 @@
             <li><button type="button" class="drawer-link active" id="drawerFeedLink" onclick="switchMainSection('feed'); closeSideMenu();">📰 Global HalalFeed</button></li>
             <li><button type="button" class="drawer-link" id="drawerPeopleLink" onclick="switchMainSection('people'); closeSideMenu();">🌍 Browse Users &amp; Countries</button></li>
             <li><button type="button" class="drawer-link" id="drawerMatchLink" onclick="switchMainSection('matching'); closeSideMenu();">💍 Smart Matching</button></li>
+            <li><button type="button" class="drawer-link" onclick="closeSideMenu(); openLanguageModal();">🌐 Change Language (<span id="drawerLangLabel">Hausa</span>)</button></li>
             <li><a href="live.html?mode=host" class="drawer-link live-drawer-link">🔴 Start / Join Live Room</a></li>
             <li><a href="chat.html" class="drawer-link">💬 Direct Messages</a></li>
             <li><a href="profile.html" class="drawer-link">👤 My Profile</a></li>
@@ -240,6 +299,7 @@
                     <h2 id="sidebarUserName">Ayax Member</h2>
                     <p class="sidebar-handle" id="sidebarUserHandle">@member</p>
                     <p class="sidebar-sub" id="sidebarUserLocation">🌍 Nigeria • Halal Member</p>
+                    <p class="sidebar-sub" id="sidebarUserLangBadge">🌐 Language: Hausa</p>
 
                     <div class="profile-stats-grid three-cols">
                         <div class="stat-box">
@@ -269,6 +329,7 @@
                 <button type="button" class="quick-menu-btn active" id="quickFeedBtn" onclick="switchMainSection('feed')">📰 HalalFeed</button>
                 <button type="button" class="quick-menu-btn" id="quickPeopleBtn" onclick="switchMainSection('people')">🌍 Users by Country</button>
                 <button type="button" class="quick-menu-btn" id="quickMatchBtn" onclick="switchMainSection('matching')">💍 Matching</button>
+                <button type="button" class="quick-menu-btn" onclick="openLanguageModal()">🌐 Language</button>
                 <a href="live.html?mode=host" class="quick-menu-link live-quick-btn">🔴 Live Broadcast</a>
                 <a href="profile.html" class="quick-menu-link">👤 Profile</a>
                 <a href="chat.html" class="quick-menu-link">💬 Chat</a>
@@ -358,6 +419,58 @@
         </main>
     </div>
 
+    <!-- LANGUAGE SELECTOR WITH CUSTOM LANGUAGE & DOUBLE-CONFIRM / RE-CHANGE RULE -->
+    <div class="modal-backdrop" id="languageModal" onclick="closeBackdrop(event, 'languageModal')">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <h3>🌐 Set Your Language</h3>
+                <button type="button" class="modal-x-btn" onclick="closeModal('languageModal')">&times;</button>
+            </div>
+            <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">
+                Active language: <strong id="currentSavedLangDisplay">Hausa</strong>. Choose from world languages or enter your own language. After selecting once, re-confirm or change again before applying.
+            </p>
+
+            <input
+                type="text"
+                id="langFilterInput"
+                placeholder="Search or type your own language (e.g. Hausa, Fulfulde, Arabic, French)..."
+                oninput="handleLangSearchOrCustom(this.value)"
+                style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); color:#fff; font-size:13px;"
+            >
+
+            <div class="form-group" style="margin-top:10px;">
+                <label for="customLanguageInput">Or Enter Your Own Custom Language</label>
+                <input
+                    type="text"
+                    id="customLanguageInput"
+                    placeholder="e.g., Kanuri, Nupe, Tiv, Berber, or your preferred dialect..."
+                    oninput="handleCustomLanguageTyped(this.value)"
+                    style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(212,175,55,0.45); background:rgba(255,255,255,0.06); color:#fde68a; font-size:13px;"
+                >
+            </div>
+
+            <div class="lang-option-grid" id="langOptionGrid"></div>
+
+            <div class="lang-confirm-banner" id="langConfirmBanner">
+                <div>
+                    <strong>Step 2 Check:</strong> You selected <strong id="pendingLangName">-</strong>.
+                    Change it again if needed, or click <strong>Confirm &amp; Apply</strong> to switch your language now.
+                </div>
+                <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-ghost" onclick="reselectLanguageStep()">↺ Change Again</button>
+                    <button type="button" class="btn-emerald-sm" onclick="confirmAndApplyLanguage()">✓ Confirm &amp; Apply</button>
+                </div>
+            </div>
+
+            <div class="modal-box-footer" id="langInitialFooter">
+                <button type="button" class="btn-ghost" onclick="closeModal('languageModal')">Cancel</button>
+                <button type="button" class="btn-emerald-sm" id="langNextBtn" onclick="stageLanguageForConfirmation()">
+                    Select &amp; Re-Confirm →
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- FACEBOOK-STYLE CREATE POST MODAL (NO COUNTRY PICKER, WITH PHOTO UPLOAD) -->
     <div class="modal-backdrop" id="postModal" onclick="closeBackdrop(event, 'postModal')">
         <div class="modal-box">
@@ -424,6 +537,37 @@
 
         const DEFAULT_MEMBER_AVATAR =
             "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
+
+        const WORLD_LANGUAGES = [
+            { code: "ha", name: "Hausa", rtl: false },
+            { code: "en", name: "English", rtl: false },
+            { code: "ar", name: "العربية (Arabic)", rtl: true },
+            { code: "fr", name: "Français (French)", rtl: false },
+            { code: "ur", name: "اردو (Urdu)", rtl: true },
+            { code: "tr", name: "Türkçe (Turkish)", rtl: false },
+            { code: "es", name: "Español (Spanish)", rtl: false },
+            { code: "pt", name: "Português (Portuguese)", rtl: false },
+            { code: "sw", name: "Kiswahili (Swahili)", rtl: false },
+            { code: "yo", name: "Yorùbá", rtl: false },
+            { code: "ig", name: "Ìgbò", rtl: false },
+            { code: "ff", name: "Fulfulde", rtl: false },
+            { code: "id", name: "Bahasa Indonesia", rtl: false },
+            { code: "ms", name: "Bahasa Melayu", rtl: false },
+            { code: "bn", name: "বাংলা (Bengali)", rtl: false },
+            { code: "fa", name: "فارسی (Persian)", rtl: true },
+            { code: "ru", name: "Русский (Russian)", rtl: false },
+            { code: "de", name: "Deutsch (German)", rtl: false },
+            { code: "it", name: "Italiano (Italian)", rtl: false },
+            { code: "zh", name: "中文 (Chinese)", rtl: false },
+            { code: "ja", name: "日本語 (Japanese)", rtl: false },
+            { code: "ko", name: "한국어 (Korean)", rtl: false },
+            { code: "hi", name: "हिन्दी (Hindi)", rtl: false },
+            { code: "ta", name: "தமிழ் (Tamil)", rtl: false },
+            { code: "ps", name: "پښتو (Pashto)", rtl: true },
+            { code: "am", name: "አማርኛ (Amharic)", rtl: false },
+            { code: "so", name: "Soomaali (Somali)", rtl: false },
+            { code: "tl", name: "Tagalog / Filipino", rtl: false }
+        ];
 
         const ALL_COUNTRIES = [
             "All Countries",
@@ -657,6 +801,168 @@
         let extraFollowersCount = Number(localStorage.getItem("ayax_extra_followers") || "0");
         let selectedPostPhotoDataUrl = null;
 
+        let activeLanguageName =
+            localStorage.getItem("ayax_language") ||
+            (() => {
+                try {
+                    const u = JSON.parse(localStorage.getItem("ayax_user") || "{}");
+                    return u && u.language ? String(u.language) : "Hausa";
+                } catch (_) {
+                    return "Hausa";
+                }
+            })();
+
+        let draftLanguageName = activeLanguageName;
+        let pendingConfirmLanguageName = null;
+
+        function isRtlLanguage(langLabel) {
+            const lower = String(langLabel || "").toLowerCase();
+            return (
+                lower.includes("arabic") ||
+                lower.includes("عرب") ||
+                lower.includes("urdu") ||
+                lower.includes("اردو") ||
+                lower.includes("persian") ||
+                lower.includes("فارسی") ||
+                lower.includes("pashto") ||
+                lower.includes("پښتو")
+            );
+        }
+
+        function applyLanguageToPage(langLabel) {
+            const clean = String(langLabel || "Hausa").trim() || "Hausa";
+            document.documentElement.dir = isRtlLanguage(clean) ? "rtl" : "ltr";
+
+            ["headerLangLabel", "dropdownLangLabel", "drawerLangLabel", "currentSavedLangDisplay"].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = clean;
+            });
+
+            const badge = document.getElementById("sidebarUserLangBadge");
+            if (badge) {
+                badge.textContent =
+                    clean.toLowerCase() === "hausa"
+                        ? "🌐 Harshe: Hausa"
+                        : `🌐 Language: ${clean}`;
+            }
+        }
+
+        function renderLanguageChoices(filterText = "") {
+            const grid = document.getElementById("langOptionGrid");
+            if (!grid) return;
+            const q = String(filterText || "").trim().toLowerCase();
+
+            const list = WORLD_LANGUAGES.filter(
+                (item) => !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q)
+            );
+
+            grid.innerHTML = list
+                .map((item) => {
+                    const isSel = draftLanguageName.toLowerCase() === item.name.toLowerCase();
+                    return `
+                        <button type="button" class="lang-choice-btn ${isSel ? "selected" : ""}" onclick="pickPresetLanguage('${escapeHtml(item.name)}')">
+                            ${escapeHtml(item.name)}
+                        </button>
+                    `;
+                })
+                .join("");
+        }
+
+        function openLanguageModal() {
+            draftLanguageName = activeLanguageName;
+            pendingConfirmLanguageName = null;
+            const customInput = document.getElementById("customLanguageInput");
+            if (customInput) customInput.value = "";
+            const searchInput = document.getElementById("langFilterInput");
+            if (searchInput) searchInput.value = "";
+            document.getElementById("langConfirmBanner")?.classList.remove("active");
+            const footer = document.getElementById("langInitialFooter");
+            if (footer) footer.style.display = "flex";
+            applyLanguageToPage(activeLanguageName);
+            renderLanguageChoices("");
+            document.getElementById("languageModal")?.classList.add("open");
+        }
+
+        function pickPresetLanguage(langName) {
+            draftLanguageName = langName;
+            const customInput = document.getElementById("customLanguageInput");
+            if (customInput) customInput.value = "";
+            if (pendingConfirmLanguageName !== null) {
+                pendingConfirmLanguageName = draftLanguageName;
+                const pendingEl = document.getElementById("pendingLangName");
+                if (pendingEl) pendingEl.textContent = draftLanguageName;
+            }
+            renderLanguageChoices(document.getElementById("langFilterInput")?.value || "");
+        }
+
+        function handleLangSearchOrCustom(val) {
+            renderLanguageChoices(val);
+        }
+
+        function handleCustomLanguageTyped(val) {
+            const trimmed = String(val || "").trim();
+            if (trimmed) {
+                draftLanguageName = trimmed;
+                if (pendingConfirmLanguageName !== null) {
+                    pendingConfirmLanguageName = draftLanguageName;
+                    const pendingEl = document.getElementById("pendingLangName");
+                    if (pendingEl) pendingEl.textContent = draftLanguageName;
+                }
+                renderLanguageChoices(document.getElementById("langFilterInput")?.value || "");
+            }
+        }
+
+        function stageLanguageForConfirmation() {
+            const customVal = (document.getElementById("customLanguageInput")?.value || "").trim();
+            const chosen = customVal || draftLanguageName || activeLanguageName;
+            draftLanguageName = chosen;
+            pendingConfirmLanguageName = chosen;
+
+            const pendingEl = document.getElementById("pendingLangName");
+            if (pendingEl) pendingEl.textContent = chosen;
+
+            document.getElementById("langConfirmBanner")?.classList.add("active");
+            const footer = document.getElementById("langInitialFooter");
+            if (footer) footer.style.display = "none";
+        }
+
+        function reselectLanguageStep() {
+            pendingConfirmLanguageName = null;
+            document.getElementById("langConfirmBanner")?.classList.remove("active");
+            const footer = document.getElementById("langInitialFooter");
+            if (footer) footer.style.display = "flex";
+        }
+
+        async function confirmAndApplyLanguage() {
+            const finalLang = (pendingConfirmLanguageName || draftLanguageName || activeLanguageName).trim();
+            if (!finalLang) return;
+
+            activeLanguageName = finalLang;
+            pendingConfirmLanguageName = null;
+            localStorage.setItem("ayax_language", finalLang);
+
+            try {
+                const rawUser = localStorage.getItem("ayax_user");
+                const u = rawUser ? JSON.parse(rawUser) : {};
+                localStorage.setItem("ayax_user", JSON.stringify({ ...u, language: finalLang }));
+            } catch (_) {}
+
+            applyLanguageToPage(finalLang);
+            closeModal("languageModal");
+
+            const token = localStorage.getItem("ayax_token") || "";
+            try {
+                await fetch(`${API_BASE}/api/profile/update`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    },
+                    body: JSON.stringify({ language: finalLang })
+                });
+            } catch (_) {}
+        }
+
         function goToLiveStudio(mode = "host", room = null) {
             const currentUser = getCurrentUser();
             const params = new URLSearchParams({
@@ -690,6 +996,7 @@
                         name: cleanName,
                         username: cleanHandle.startsWith("@") ? cleanHandle : "@" + cleanHandle,
                         country: parsed.country || "Nigeria",
+                        language: parsed.language || activeLanguageName,
                         avatar: cleanAvatar,
                         points: livePts,
                         baseFollowers: parsed.followers ?? 128,
@@ -704,6 +1011,7 @@
                 email: "",
                 gender: "",
                 country: "Nigeria",
+                language: activeLanguageName,
                 avatar: DEFAULT_MEMBER_AVATAR,
                 points: fallbackPts,
                 baseFollowers: 128,
@@ -781,6 +1089,9 @@
 
         function hydrateUserUI() {
             const user = getCurrentUser();
+            activeLanguageName = user.language || activeLanguageName;
+            applyLanguageToPage(activeLanguageName);
+
             const followersTotal = getTotalFollowersCount();
             const followingTotal = getTotalFollowingCount();
 
@@ -1339,7 +1650,15 @@
         }
 
         window.addEventListener("storage", (e) => {
-            if (e.key === "ayax_user" || e.key === "ayax_live_points" || e.key === "ayax_following_ids") {
+            if (
+                e.key === "ayax_user" ||
+                e.key === "ayax_live_points" ||
+                e.key === "ayax_following_ids" ||
+                e.key === "ayax_language"
+            ) {
+                if (e.key === "ayax_language" && e.newValue) {
+                    activeLanguageName = e.newValue;
+                }
                 hydrateUserUI();
                 renderFeed();
                 renderUsersDirectory();

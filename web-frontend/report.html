@@ -10,7 +10,7 @@
 <body style="background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; height: 100vh; font-family: 'Plus Jakarta Sans', sans-serif;">
 
     <div style="background: white; width: 100%; max-width: 400px; padding: 24px; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.2);">
-        <h3 style="color: #0E6B50; font-size: 18px; margin-bottom: 8px;">Report User</h3>
+        <h3 style="color: #0E6B50; font-size: 18px; margin-bottom: 8px;" id="reportHeading">Report User</h3>
         <p style="font-size: 13px; color: #64748B; margin-bottom: 16px;">Select a reason for reporting this user:</p>
 
         <div class="field-group" style="margin-bottom: 16px;">
@@ -24,18 +24,79 @@
         </div>
 
         <div class="field-group" style="margin-bottom: 20px;">
-            <textarea rows="3" placeholder="Additional Details (Optional)" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;"></textarea>
+            <textarea id="reportDetails" rows="3" placeholder="Additional Details (Optional)" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;"></textarea>
         </div>
 
         <div style="display: flex; gap: 10px;">
-            <button onclick="window.history.back()" style="flex: 1; padding: 12px; background: #e2e8f0; color: #334155; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">Cancel</button>
-            <button onclick="submitReport()" style="flex: 1; padding: 12px; background: #ef4444; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">Submit Report</button>
+            <button type="button" onclick="window.history.back()" style="flex: 1; padding: 12px; background: #e2e8f0; color: #334155; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">Cancel</button>
+            <button type="button" onclick="submitReport()" style="flex: 1; padding: 12px; background: #ef4444; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">Submit Report</button>
         </div>
     </div>
 
     <script>
-        function submitReport() {
-            alert('Report submitted. Thank you for keeping Ayax HalalLink safe.');
+        const API_BASE =
+            window.AYAX_API_URL ||
+            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                ? "http://localhost:5000"
+                : "https://ayax-halallink-backend.onrender.com");
+
+        const params = new URLSearchParams(window.location.search);
+        const reportedTarget = params.get("user") || params.get("name") || "Community Member";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const heading = document.getElementById("reportHeading");
+            if (heading && reportedTarget !== "Community Member") {
+                heading.textContent = `Report ${reportedTarget}`;
+            }
+        });
+
+        async function submitReport() {
+            const reason = document.getElementById("reportReason")?.value || "Inappropriate Behavior";
+            const details = (document.getElementById("reportDetails")?.value || "").trim();
+
+            let reporterName = "Ayax Member";
+            try {
+                const u = JSON.parse(localStorage.getItem("ayax_user") || "{}");
+                if (u && u.name) reporterName = u.name;
+            } catch (_) {}
+
+            const newReport = {
+                id: "report-" + Date.now(),
+                reportedUser: reportedTarget,
+                reason,
+                badgeClass: reason.includes("Fake") ? "warning" : "danger",
+                reporter: reporterName,
+                date: new Date().toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric"
+                }),
+                details: details || "Submitted via safety report form.",
+                suspended: false
+            };
+
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem("ayax_reports") || "[]") || [];
+            } catch (_) {
+                list = [];
+            }
+            list.unshift(newReport);
+            localStorage.setItem("ayax_reports", JSON.stringify(list));
+
+            const token = localStorage.getItem("ayax_token") || "";
+            try {
+                await fetch(`${API_BASE}/api/reports`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    },
+                    body: JSON.stringify(newReport)
+                });
+            } catch (_) {}
+
+            alert("Report submitted. Thank you for keeping Ayax HalalLink safe.");
             window.history.back();
         }
     </script>

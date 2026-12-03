@@ -10,9 +10,12 @@
 <body class="dashboard-body" style="display: block; padding: 40px;">
 
     <div style="max-width: 800px; margin: 0 auto;">
-        <header style="margin-bottom: 24px;">
-            <h1 style="color: #0E6B50; font-size: 24px;">Ayax HalalLink • Admin Moderation</h1>
-            <p style="color: #64748B; font-size: 14px;">Review and manage community safety reports.</p>
+        <header style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <h1 style="color: #0E6B50; font-size: 24px;">Ayax HalalLink • Admin Moderation</h1>
+                <p style="color: #64748B; font-size: 14px;">Review and manage community safety reports.</p>
+            </div>
+            <a href="feed_3.html" style="text-decoration: none; background: #0E6B50; color: white; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13px;">← Back to Feed</a>
         </header>
 
         <!-- Moderation Banner Alert -->
@@ -20,72 +23,122 @@
             <div style="font-size: 32px;">🛡️</div>
             <div>
                 <strong style="color: #B91C1C; display: block; font-size: 16px;">Moderation Control Center</strong>
-                <span style="color: #334155; font-size: 14px;">Pending Reports requiring review: <strong id="reportCount">2</strong></span>
+                <span style="color: #334155; font-size: 14px;">Pending Reports requiring review: <strong id="reportCount">0</strong></span>
             </div>
         </div>
 
         <h2 style="font-size: 18px; color: #0E6B50; margin-bottom: 16px;">Community Reports Queue</h2>
 
         <!-- Reports List -->
-        <div id="reportsContainer" style="display: flex; flex-direction: column; gap: 16px;">
-            <div class="profile-card" style="padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);" id="report-101">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <h3 style="color: #B91C1C; font-size: 17px;">Reported: Tariq Mansoor</h3>
-                    <span class="badge danger">Inappropriate Behavior</span>
-                </div>
-                <p style="color: #64748B; font-size: 13px; margin-bottom: 8px;">Reported by: Amina Bello on Nov 13, 2026</p>
-                <hr style="border: 0; border-top: 1px solid #E2E8F0; margin: 10px 0;">
-                <p style="font-style: italic; color: #334155; font-size: 14px; margin-bottom: 16px;">"Sent disrespectful messages ignoring Halal boundaries."</p>
-                <div style="display: flex; justify-content: flex-end; gap: 12px;">
-                    <button class="btn-sm" onclick="dismissReport('report-101')">Dismiss</button>
-                    <button class="btn-sm danger" onclick="toggleSuspendReport(this, 'report-101')">Suspend User</button>
-                </div>
-            </div>
-
-            <div class="profile-card" style="padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);" id="report-102">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <h3 style="color: #B91C1C; font-size: 17px;">Reported: Fake Profile Example</h3>
-                    <span class="badge warning">Fake Profile / Catfishing</span>
-                </div>
-                <p style="color: #64748B; font-size: 13px; margin-bottom: 8px;">Reported by: Fatima Al-Mansoor on Nov 12, 2026</p>
-                <hr style="border: 0; border-top: 1px solid #E2E8F0; margin: 10px 0;">
-                <p style="font-style: italic; color: #334155; font-size: 14px; margin-bottom: 16px;">"Using stolen celebrity photos."</p>
-                <div style="display: flex; justify-content: flex-end; gap: 12px;">
-                    <button class="btn-sm" onclick="dismissReport('report-102')">Dismiss</button>
-                    <button class="btn-sm danger" onclick="toggleSuspendReport(this, 'report-102')">Suspend User</button>
-                </div>
-            </div>
-        </div>
+        <div id="reportsContainer" style="display: flex; flex-direction: column; gap: 16px;"></div>
     </div>
 
     <script>
+        const DEFAULT_REPORTS = [
+            {
+                id: "report-101",
+                reportedUser: "Tariq Mansoor (@tariq_mansoor)",
+                reason: "Inappropriate Behavior",
+                badgeClass: "danger",
+                reporter: "Amina Bello",
+                date: "Nov 13, 2026",
+                details: "Sent disrespectful messages ignoring Halal boundaries.",
+                suspended: false
+            },
+            {
+                id: "report-102",
+                reportedUser: "Fake Profile Example",
+                reason: "Fake Profile / Catfishing",
+                badgeClass: "warning",
+                reporter: "Fatima Al-Mansoor",
+                date: "Nov 12, 2026",
+                details: "Using stolen celebrity photos.",
+                suspended: false
+            }
+        ];
+
+        function loadReports() {
+            let saved = [];
+            try {
+                const raw = localStorage.getItem("ayax_reports");
+                saved = raw ? JSON.parse(raw) : [];
+            } catch (_) {
+                saved = [];
+            }
+
+            if (!Array.isArray(saved) || saved.length === 0) {
+                const initialized = localStorage.getItem("ayax_reports_initialized");
+                if (!initialized) {
+                    saved = [...DEFAULT_REPORTS];
+                    localStorage.setItem("ayax_reports", JSON.stringify(saved));
+                    localStorage.setItem("ayax_reports_initialized", "true");
+                }
+            }
+            return Array.isArray(saved) ? saved : [];
+        }
+
+        function saveReports(list) {
+            localStorage.setItem("ayax_reports", JSON.stringify(list));
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = String(text || "");
+            return div.innerHTML;
+        }
+
+        function renderReports() {
+            const reports = loadReports();
+            const container = document.getElementById("reportsContainer");
+            const countEl = document.getElementById("reportCount");
+
+            if (countEl) countEl.textContent = String(reports.length);
+            if (!container) return;
+
+            if (reports.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #64748B; padding: 40px; background: white; border-radius: 16px;">No pending reports. All clear, Alhamdulillah!</div>';
+                return;
+            }
+
+            container.innerHTML = reports
+                .map((r) => `
+                    <div class="profile-card" style="padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);" id="${escapeHtml(r.id)}">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
+                            <h3 style="color: #B91C1C; font-size: 17px;">Reported: ${escapeHtml(r.reportedUser)}</h3>
+                            <span class="badge ${escapeHtml(r.badgeClass || "danger")}">${escapeHtml(r.reason)}</span>
+                        </div>
+                        <p style="color: #64748B; font-size: 13px; margin-bottom: 8px;">Reported by: ${escapeHtml(r.reporter)} on ${escapeHtml(r.date)}</p>
+                        <hr style="border: 0; border-top: 1px solid #E2E8F0; margin: 10px 0;">
+                        <p style="font-style: italic; color: #334155; font-size: 14px; margin-bottom: 16px;">"${escapeHtml(r.details || "No extra details provided.")}"</p>
+                        <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                            <button type="button" class="btn-sm" onclick="dismissReport('${escapeHtml(r.id)}')">Dismiss</button>
+                            <button type="button" class="btn-sm ${r.suspended ? "success" : "danger"}" onclick="toggleSuspendReport('${escapeHtml(r.id)}')">
+                                ${r.suspended ? "Lift Suspension" : "Suspend User"}
+                            </button>
+                        </div>
+                    </div>
+                `)
+                .join("");
+        }
+
         function dismissReport(id) {
-            document.getElementById(id).remove();
-            updateCount();
-            alert('Report dismissed and archived.');
+            const updated = loadReports().filter((r) => r.id !== id);
+            saveReports(updated);
+            renderReports();
+            alert("Report dismissed and archived.");
         }
 
-        function toggleSuspendReport(btn, id) {
-            const isSuspended = btn.textContent.includes('Lift');
-            if(isSuspended) {
-                btn.textContent = 'Suspend User';
-                btn.className = 'btn-sm danger';
-                alert('User suspension lifted.');
-            } else {
-                btn.textContent = 'Lift Suspension';
-                btn.className = 'btn-sm success';
-                alert('User has been suspended.');
-            }
+        function toggleSuspendReport(id) {
+            const list = loadReports();
+            const target = list.find((r) => r.id === id);
+            if (!target) return;
+            target.suspended = !target.suspended;
+            saveReports(list);
+            renderReports();
+            alert(target.suspended ? "User has been suspended." : "User suspension lifted.");
         }
 
-        function updateCount() {
-            const container = document.getElementById('reportsContainer');
-            const count = container.children.length;
-            document.getElementById('reportCount').textContent = count;
-            if(count === 0) {
-                container.innerHTML = '<div style="text-align: center; color: #64748B; padding: 40px;">No pending reports. All clear, Alhamdulillah!</div>';
-            }
-        }
+        document.addEventListener("DOMContentLoaded", renderReports);
     </script>
 </body>
 </html>

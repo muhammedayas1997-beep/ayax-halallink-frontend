@@ -8,6 +8,44 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .auth-lang-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        .auth-lang-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .auth-lang-row select,
+        .auth-lang-row input {
+            flex: 1;
+            min-width: 140px;
+            padding: 9px 11px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13px;
+            background: #ffffff;
+        }
+        .auth-lang-confirm {
+            margin-top: 8px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            font-size: 12px;
+            color: #78350f;
+            display: none;
+        }
+        .auth-lang-confirm.active {
+            display: block;
+        }
+    </style>
 </head>
 <body class="auth-body">
 
@@ -30,6 +68,36 @@
         </div>
         <h1 class="brand-title">Ayax <span>HalalLink</span></h1>
         <p class="brand-tagline">Shariah-Compliant Marriage &amp; Meaningful Connections</p>
+    </div>
+
+    <!-- Language Selector With Custom Language & Re-Confirm Rule -->
+    <div class="auth-lang-box">
+        <div style="font-size:12px; font-weight:700; color:#0E6B50; margin-bottom:6px;">
+            🌐 Language: <span id="authActiveLangText">Hausa</span>
+        </div>
+        <div class="auth-lang-row">
+            <select id="authLangSelect" onchange="stageAuthLanguage()">
+                <option value="Hausa" selected>Hausa</option>
+                <option value="English">English</option>
+                <option value="العربية (Arabic)">العربية (Arabic)</option>
+                <option value="Français (French)">Français (French)</option>
+                <option value="اردو (Urdu)">اردو (Urdu)</option>
+                <option value="Türkçe (Turkish)">Türkçe (Turkish)</option>
+                <option value="Kiswahili (Swahili)">Kiswahili (Swahili)</option>
+                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                <option value="Custom">Set Your Own Language...</option>
+            </select>
+            <input type="text" id="authCustomLangInput" placeholder="Enter your language..." oninput="stageAuthLanguage()">
+        </div>
+        <div class="auth-lang-confirm" id="authLangConfirmBox">
+            <div>
+                Selected: <strong id="authPendingLangLabel">-</strong>. Re-select or click <strong>Confirm Language</strong> to apply.
+            </div>
+            <div style="margin-top:6px; display:flex; gap:8px;">
+                <button type="button" onclick="resetAuthLangStage()" style="padding:5px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-size:11px; font-weight:700;">Change Again</button>
+                <button type="button" onclick="confirmAuthLanguage()" style="padding:5px 10px; border-radius:8px; border:none; background:#0E6B50; color:#fff; cursor:pointer; font-size:11px; font-weight:700;">Confirm Language</button>
+            </div>
+        </div>
     </div>
 
     <div id="alertBox" class="alert" role="alert" aria-live="polite"></div>
@@ -189,5 +257,44 @@
 <!-- Socket.io Client for Real-Time Live Connection -->
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
 <script src="script.js"></script>
+<script>
+    let authStagedLang = null;
+
+    function stageAuthLanguage() {
+        const selVal = document.getElementById("authLangSelect")?.value || "Hausa";
+        const customVal = (document.getElementById("authCustomLangInput")?.value || "").trim();
+        const chosen = customVal || (selVal === "Custom" ? "" : selVal);
+        if (!chosen) return;
+        authStagedLang = chosen;
+        const label = document.getElementById("authPendingLangLabel");
+        if (label) label.textContent = chosen;
+        document.getElementById("authLangConfirmBox")?.classList.add("active");
+    }
+
+    function resetAuthLangStage() {
+        authStagedLang = null;
+        document.getElementById("authLangConfirmBox")?.classList.remove("active");
+    }
+
+    function confirmAuthLanguage() {
+        const finalLang = (authStagedLang || document.getElementById("authCustomLangInput")?.value || document.getElementById("authLangSelect")?.value || "Hausa").trim();
+        if (!finalLang || finalLang === "Custom") return;
+        localStorage.setItem("ayax_language", finalLang);
+        try {
+            const u = JSON.parse(localStorage.getItem("ayax_user") || "{}");
+            localStorage.setItem("ayax_user", JSON.stringify({ ...u, language: finalLang }));
+        } catch (_) {}
+        const textEl = document.getElementById("authActiveLangText");
+        if (textEl) textEl.textContent = finalLang;
+        document.getElementById("authLangConfirmBox")?.classList.remove("active");
+        authStagedLang = null;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const saved = localStorage.getItem("ayax_language") || "Hausa";
+        const textEl = document.getElementById("authActiveLangText");
+        if (textEl) textEl.textContent = saved;
+    });
+</script>
 </body>
 </html>

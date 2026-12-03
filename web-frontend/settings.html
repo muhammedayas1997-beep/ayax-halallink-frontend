@@ -6,12 +6,44 @@
     <title>Ayax HalalLink • Edit Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .settings-avatar-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+            padding: 12px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+        .settings-avatar-box img {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2.5px solid #0E6B50;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body class="settings-body" style="padding: 40px;">
 
     <div class="settings-card" style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
-        <h2 style="color: #0E6B50; font-size: 22px; margin-bottom: 20px;">Edit Profile & Settings</h2>
-        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; flex-wrap: wrap;">
+            <h2 style="color: #0E6B50; font-size: 22px; margin: 0;">Edit Profile &amp; Settings</h2>
+            <a href="feed_3.html" style="text-decoration: none; color: #0E6B50; font-weight: 700; font-size: 13px;">← Back to Feed</a>
+        </div>
+
+        <div class="settings-avatar-box">
+            <img id="settingsAvatarPreview" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" alt="Profile Photo" onclick="document.getElementById('settingsAvatarInput').click()">
+            <div>
+                <input type="file" id="settingsAvatarInput" accept="image/*" style="display:none;" onchange="handleSettingsAvatar(event)">
+                <button type="button" onclick="document.getElementById('settingsAvatarInput').click()" style="background:#0E6B50; color:white; border:none; border-radius:10px; padding:8px 14px; font-size:12px; font-weight:700; cursor:pointer;">📷 Change Profile Photo</button>
+                <div style="font-size:11px; color:#64748B; margin-top:4px;">Syncs across your profile and feed</div>
+            </div>
+        </div>
+
         <div class="field-group" style="margin-bottom: 16px;">
             <label style="display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px;">Bio</label>
             <textarea id="bioInput" rows="3" style="width: 100%; padding: 12px; border: 1.5px solid #CBD5E1; border-radius: 12px; outline: none; font-size: 14px;">Seeking a righteous spouse for a blessed Halal marriage.</textarea>
@@ -32,25 +64,97 @@
             <input type="text" id="hobbiesInput" value="Reading, Quran, Traveling" style="width: 100%; padding: 12px; border: 1.5px solid #CBD5E1; border-radius: 12px; outline: none; font-size: 14px;">
         </div>
 
-        <button class="submit-btn" onclick="saveProfile()" style="width: 100%; padding: 14px; background: #0E6B50; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">Save Changes</button>
+        <button type="button" class="submit-btn" onclick="saveProfile()" style="width: 100%; padding: 14px; background: #0E6B50; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">Save Changes</button>
 
         <hr style="margin: 30px 0; border: 0; border-top: 1px solid #E2E8F0;">
 
         <h3 style="color: #EF4444; font-size: 18px; margin-bottom: 12px;">Danger Zone</h3>
-        <button onclick="deleteAccount()" style="width: 100%; padding: 14px; background: white; color: #EF4444; border: 1.5px solid #EF4444; border-radius: 12px; font-weight: 700; cursor: pointer;">Delete Account Permanently</button>
+        <button type="button" onclick="deleteAccount()" style="width: 100%; padding: 14px; background: white; color: #EF4444; border: 1.5px solid #EF4444; border-radius: 12px; font-weight: 700; cursor: pointer;">Delete Account Permanently</button>
     </div>
 
     <script>
-        function saveProfile() {
-            alert('Profile updated successfully!');
+        const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
+        const API_BASE =
+            window.AYAX_API_URL ||
+            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                ? "http://localhost:5000"
+                : "https://ayax-halallink-backend.onrender.com");
+
+        let currentAvatar = DEFAULT_AVATAR;
+
+        function hydrateSettingsFromStorage() {
+            try {
+                const raw = localStorage.getItem("ayax_user");
+                const u = raw ? JSON.parse(raw) : null;
+                if (u && typeof u === "object") {
+                    if (u.bio) document.getElementById("bioInput").value = u.bio;
+                    if (u.city) document.getElementById("cityInput").value = u.city;
+                    if (u.country) document.getElementById("countryInput").value = u.country;
+                    if (u.hobbies) document.getElementById("hobbiesInput").value = u.hobbies;
+                    if (u.avatar && String(u.avatar).trim()) {
+                        currentAvatar = String(u.avatar).trim();
+                    }
+                }
+            } catch (_) {}
+
+            const img = document.getElementById("settingsAvatarPreview");
+            if (img) img.src = currentAvatar;
+        }
+
+        function handleSettingsAvatar(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                currentAvatar = String(reader.result || DEFAULT_AVATAR);
+                const img = document.getElementById("settingsAvatarPreview");
+                if (img) img.src = currentAvatar;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveProfile() {
+            let existing = {};
+            try {
+                existing = JSON.parse(localStorage.getItem("ayax_user") || "{}") || {};
+            } catch (_) {
+                existing = {};
+            }
+
+            const updatedUser = {
+                ...existing,
+                bio: (document.getElementById("bioInput")?.value || "").trim(),
+                city: (document.getElementById("cityInput")?.value || "").trim(),
+                country: (document.getElementById("countryInput")?.value || "Nigeria").trim(),
+                hobbies: (document.getElementById("hobbiesInput")?.value || "").trim(),
+                avatar: currentAvatar
+            };
+
+            localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
+
+            const token = localStorage.getItem("ayax_token") || "";
+            try {
+                await fetch(`${API_BASE}/api/profile/update`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    },
+                    body: JSON.stringify(updatedUser)
+                });
+            } catch (_) {}
+
+            alert("Profile updated successfully!");
         }
 
         function deleteAccount() {
-            if(confirm('This will erase all your profile data, points, and chat history. This action cannot be undone. Proceed?')) {
+            if (confirm("This will erase all your profile data, points, and chat history. This action cannot be undone. Proceed?")) {
                 localStorage.clear();
-                window.location.href = 'index.html';
+                window.location.href = "index.html";
             }
         }
+
+        document.addEventListener("DOMContentLoaded", hydrateSettingsFromStorage);
     </script>
 </body>
 </html>

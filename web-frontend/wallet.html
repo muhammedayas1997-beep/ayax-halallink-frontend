@@ -3,76 +3,397 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink • Wallet & Cash Out</title>
+    <title>Ayax HalalLink • Wallet &amp; Cash Out</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .wallet-shell {
+            max-width: 520px;
+            margin: 24px auto;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        .wallet-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .wallet-top-bar h2 {
+            color: #0E6B50;
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .wallet-back-link {
+            text-decoration: none;
+            color: #0E6B50;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .wallet-balance-card {
+            background: linear-gradient(135deg, #0E6B50, #138564);
+            color: #ffffff;
+            padding: 22px;
+            border-radius: 20px;
+            margin-bottom: 22px;
+        }
+
+        .wallet-balance-label {
+            font-size: 13px;
+            opacity: 0.88;
+        }
+
+        .wallet-balance-value {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 6px 0;
+        }
+
+        .wallet-rate-badge {
+            background: #D4AF37;
+            color: #000000;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .wallet-field {
+            margin-bottom: 14px;
+        }
+
+        .wallet-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #1e293b;
+        }
+
+        .wallet-input,
+        .wallet-select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+            background: #ffffff;
+            font-size: 14px;
+        }
+
+        .wallet-input:focus,
+        .wallet-select:focus {
+            border-color: #0E6B50;
+        }
+
+        .wallet-estimate-box {
+            background: #f1f5f9;
+            padding: 14px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 8px;
+        }
+
+        .wallet-estimate-box span:first-child {
+            font-weight: 700;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .wallet-estimate-box span:last-child {
+            font-weight: 800;
+            color: #0E6B50;
+            font-size: 16px;
+        }
+
+        .wallet-submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .wallet-submit-btn:hover {
+            background: #09523d;
+        }
+
+        .wallet-history {
+            margin-top: 24px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 16px;
+        }
+
+        .wallet-history h3 {
+            font-size: 15px;
+            color: #0E6B50;
+            margin-bottom: 10px;
+        }
+
+        .payout-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
 </head>
 <body style="background: #f8fafc; padding: 20px; font-family: 'Plus Jakarta Sans', sans-serif;">
 
-    <div style="max-width: 500px; margin: 0 auto; background: white; padding: 24px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
-        <h2 style="color: #0E6B50; margin-bottom: 20px;">Wallet & Cash Out</h2>
+    <div class="wallet-shell">
+        <div class="wallet-top-bar">
+            <h2>Wallet &amp; Cash Out</h2>
+            <a href="feed_3.html" class="wallet-back-link">← Back to Feed</a>
+        </div>
 
         <!-- Balance Card -->
-        <div style="background: linear-gradient(135deg, #0E6B50, #138564); color: white; padding: 24px; border-radius: 20px; margin-bottom: 24px;">
-            <div style="font-size: 14px; opacity: 0.8;">Available Points Balance</div>
-            <div style="font-size: 32px; font-weight: 800; margin: 6px 0;" id="balanceDisplay">1,250 Pts</div>
-            <div style="background: #D4AF37; color: black; display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;">100 Pts = $1 / ₦1,000</div>
+        <div class="wallet-balance-card">
+            <div class="wallet-balance-label">Available Points Balance</div>
+            <div class="wallet-balance-value" id="balanceDisplay">150,000 Pts</div>
+            <div class="wallet-rate-badge">100 Pts = $1 / ₦1,000</div>
         </div>
 
-        <h3 style="font-size: 16px; color: #0E6B50; margin-bottom: 12px;">Request Global Payout (60% You / 40% Platform)</h3>
+        <h3 style="font-size: 16px; color: #0E6B50; margin-bottom: 12px;">
+            Request Global Payout (60% You / 40% Platform)
+        </h3>
 
-        <div class="field-group" style="margin-bottom: 14px;">
-            <label style="font-size: 12px; font-weight: 700;">Points to Redeem (Min. 1,000)</label>
-            <input type="number" id="redeemPoints" placeholder="1000" oninput="calculatePayout()" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;">
+        <div class="wallet-field">
+            <label for="redeemPoints">Points to Redeem (Min. 1,000)</label>
+            <input
+                type="number"
+                id="redeemPoints"
+                class="wallet-input"
+                placeholder="1000"
+                min="1000"
+                step="100"
+                oninput="calculatePayout()"
+            >
         </div>
 
-        <div class="field-group" style="margin-bottom: 14px;">
-            <label style="font-size: 12px; font-weight: 700;">Payout Currency</label>
-            <select id="currencySelect" onchange="calculatePayout()" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none; background:white;">
-                <option value="NGN">NGN</option>
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-                <option value="GBP">GBP</option>
-                <option value="KES">KES</option>
-                <option value="GHS">GHS</option>
+        <div class="wallet-field">
+            <label for="currencySelect">Payout Currency</label>
+            <select id="currencySelect" class="wallet-select" onchange="calculatePayout()">
+                <option value="NGN">NGN (₦1,000 per 100 Pts)</option>
+                <option value="USD">USD ($1 per 100 Pts)</option>
+                <option value="EUR">EUR (€0.92 per 100 Pts)</option>
+                <option value="GBP">GBP (£0.79 per 100 Pts)</option>
+                <option value="KES">KES (KSh 129 per 100 Pts)</option>
+                <option value="GHS">GHS (₵15.5 per 100 Pts)</option>
             </select>
         </div>
 
         <!-- Estimated Payout Box -->
-        <div style="background: #f1f5f9; padding: 14px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <span style="font-weight: 700; font-size: 13px;">Estimated Net Payout (60%):</span>
-            <span style="font-weight: 800; color: #0E6B50; font-size: 16px;" id="netPayout">0.00 NGN</span>
+        <div class="wallet-estimate-box">
+            <span>Estimated Net Payout (60%):</span>
+            <span id="netPayout">0.00 NGN</span>
         </div>
 
-        <div class="field-group" style="margin-bottom: 14px;">
-            <input type="text" placeholder="Bank Name" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;">
-        </div>
-        <div class="field-group" style="margin-bottom: 14px;">
-            <input type="text" placeholder="Account Number / IBAN" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;">
-        </div>
-        <div class="field-group" style="margin-bottom: 20px;">
-            <input type="text" placeholder="Account Holder Full Name" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;">
+        <div class="wallet-field">
+            <label for="bankNameInput">Bank Name</label>
+            <input type="text" id="bankNameInput" class="wallet-input" placeholder="Bank Name">
         </div>
 
-        <button onclick="requestWithdrawal()" style="width:100%; padding:14px; background:#0E6B50; color:white; border:none; border-radius:12px; font-weight:700; cursor:pointer;">Request Cash-Out</button>
+        <div class="wallet-field">
+            <label for="accountNumberInput">Account Number / IBAN</label>
+            <input type="text" id="accountNumberInput" class="wallet-input" placeholder="Account Number / IBAN">
+        </div>
+
+        <div class="wallet-field">
+            <label for="accountHolderInput">Account Holder Full Name</label>
+            <input type="text" id="accountHolderInput" class="wallet-input" placeholder="Account Holder Full Name">
+        </div>
+
+        <button type="button" class="wallet-submit-btn" onclick="requestWithdrawal()">
+            Request Cash-Out
+        </button>
+
+        <div class="wallet-history" id="payoutHistorySection">
+            <h3>Recent Payout Requests</h3>
+            <div id="payoutHistoryList"></div>
+        </div>
     </div>
 
     <script>
-        function calculatePayout() {
-            const pts = parseInt(document.getElementById('redeemPoints').value) || 0;
-            const curr = document.getElementById('currencySelect').value;
-            const gross = pts * 10; // 1 point = 10 units
-            const net = gross * 0.60;
-            document.getElementById('netPayout').textContent = `${net.toFixed(2)} ${curr}`;
+        const CURRENCY_RATE_PER_100_PTS = {
+            NGN: 1000,
+            USD: 1,
+            EUR: 0.92,
+            GBP: 0.79,
+            KES: 129,
+            GHS: 15.5
+        };
+
+        function getAvailablePoints() {
+            let userPts = null;
+            try {
+                const rawUser = localStorage.getItem("ayax_user");
+                const u = rawUser ? JSON.parse(rawUser) : null;
+                if (u && typeof u.points !== "undefined") {
+                    userPts = Number(u.points);
+                }
+            } catch (_) {}
+
+            const liveRaw = localStorage.getItem("ayax_live_points");
+            if (liveRaw !== null && liveRaw !== "") {
+                const parsedLive = Number(liveRaw);
+                if (!Number.isNaN(parsedLive) && parsedLive >= 0) return parsedLive;
+            }
+            if (userPts !== null && !Number.isNaN(userPts) && userPts >= 0) {
+                return userPts;
+            }
+            return 150000;
         }
-        function requestWithdrawal() {
-            const pts = parseInt(document.getElementById('redeemPoints').value) || 0;
-            if (pts < 1000) {
-                alert('Minimum points for cash out is 1,000 points.');
+
+        function saveAvailablePoints(newPts) {
+            const safePts = Math.max(0, Math.floor(Number(newPts) || 0));
+            localStorage.setItem("ayax_live_points", String(safePts));
+            try {
+                const rawUser = localStorage.getItem("ayax_user");
+                const u = rawUser ? JSON.parse(rawUser) : {};
+                localStorage.setItem("ayax_user", JSON.stringify({ ...u, points: safePts }));
+            } catch (_) {}
+        }
+
+        function renderBalance() {
+            const pts = getAvailablePoints();
+            const display = document.getElementById("balanceDisplay");
+            if (display) display.textContent = `${pts.toLocaleString()} Pts`;
+        }
+
+        function computeNetPayoutValue(pts, curr) {
+            const ratePer100 = CURRENCY_RATE_PER_100_PTS[curr] ?? 1;
+            const gross = (pts / 100) * ratePer100;
+            return gross * 0.60;
+        }
+
+        function calculatePayout() {
+            const pts = Math.max(0, parseInt(document.getElementById("redeemPoints")?.value || "0", 10) || 0);
+            const curr = document.getElementById("currencySelect")?.value || "NGN";
+            const net = computeNetPayoutValue(pts, curr);
+            const el = document.getElementById("netPayout");
+            if (el) {
+                el.textContent = `${net.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${curr}`;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = String(text || "");
+            return div.innerHTML;
+        }
+
+        function loadPayoutHistory() {
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem("ayax_payouts") || "[]") || [];
+            } catch (_) {
+                list = [];
+            }
+
+            const container = document.getElementById("payoutHistoryList");
+            if (!container) return;
+
+            if (!Array.isArray(list) || list.length === 0) {
+                container.innerHTML = `<div style="color:#64748B; font-size:12px;">No payout requests yet.</div>`;
                 return;
             }
-            alert('Your payout request has been successfully submitted.');
+
+            container.innerHTML = list
+                .slice(0, 6)
+                .map((item) => `
+                    <div class="payout-item">
+                        <div>
+                            <strong>${Number(item.points || 0).toLocaleString()} Pts</strong>
+                            <div style="color:#64748B; font-size:11px;">${escapeHtml(item.bankName)} • ${escapeHtml(item.date)}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <strong style="color:#0E6B50;">${escapeHtml(item.netFormatted)}</strong>
+                            <div style="color:#b45309; font-size:11px; font-weight:700;">${escapeHtml(item.status || "Pending")}</div>
+                        </div>
+                    </div>
+                `)
+                .join("");
         }
+
+        function requestWithdrawal() {
+            const available = getAvailablePoints();
+            const pts = parseInt(document.getElementById("redeemPoints")?.value || "0", 10) || 0;
+            const curr = document.getElementById("currencySelect")?.value || "NGN";
+            const bankName = (document.getElementById("bankNameInput")?.value || "").trim();
+            const accountNumber = (document.getElementById("accountNumberInput")?.value || "").trim();
+            const accountHolder = (document.getElementById("accountHolderInput")?.value || "").trim();
+
+            if (pts < 1000) {
+                alert("Minimum points for cash out is 1,000 points.");
+                return;
+            }
+            if (pts > available) {
+                alert(`Insufficient points balance. You only have ${available.toLocaleString()} Pts available.`);
+                return;
+            }
+            if (!bankName || !accountNumber || !accountHolder) {
+                alert("Please fill in Bank Name, Account Number / IBAN, and Account Holder Full Name.");
+                return;
+            }
+
+            const net = computeNetPayoutValue(pts, curr);
+            const netFormatted = `${net.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${curr}`;
+
+            saveAvailablePoints(available - pts);
+            renderBalance();
+
+            let payouts = [];
+            try {
+                payouts = JSON.parse(localStorage.getItem("ayax_payouts") || "[]") || [];
+            } catch (_) {
+                payouts = [];
+            }
+            payouts.unshift({
+                id: "pay-" + Date.now(),
+                points: pts,
+                currency: curr,
+                netFormatted,
+                bankName,
+                accountHolder,
+                status: "Pending",
+                date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+            });
+            localStorage.setItem("ayax_payouts", JSON.stringify(payouts));
+
+            document.getElementById("redeemPoints").value = "";
+            calculatePayout();
+            loadPayoutHistory();
+            alert(`Your payout request for ${netFormatted} has been successfully submitted.`);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderBalance();
+            calculatePayout();
+            loadPayoutHistory();
+        });
     </script>
 </body>
 </html>

@@ -8,6 +8,99 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .fb-composer-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .fb-composer-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .fb-composer-top img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .fb-composer-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+
+        .fb-photo-btn {
+            background: rgba(14, 107, 80, 0.25);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .post-photo-preview-box {
+            display: none;
+            position: relative;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+        }
+
+        .post-photo-preview-box.active {
+            display: block;
+        }
+
+        .post-photo-preview-box img {
+            width: 100%;
+            max-height: 230px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .remove-post-photo-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .feed-post-image {
+            width: 100%;
+            max-height: 420px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin: 10px 0 6px;
+            display: block;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+    </style>
 </head>
 <body class="halallink-app-body">
 
@@ -181,12 +274,19 @@
 
             <!-- SECTION 1: FEED -->
             <section id="feedSection" class="workspace-section active">
-                <div class="composer-strip">
-                    <img id="composerAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="Avatar">
-                    <button type="button" class="composer-trigger" onclick="openPostModal()">
-                        Share a post with <strong id="composerCountryLabel">All Countries</strong>...
-                    </button>
-                    <button type="button" class="btn-emerald-sm" onclick="openPostModal()">Post</button>
+                <div class="fb-composer-card">
+                    <div class="fb-composer-top">
+                        <img id="composerAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="Avatar">
+                        <button type="button" class="composer-trigger" onclick="openPostModal()">
+                            What's on your mind? Share a post or photo...
+                        </button>
+                    </div>
+                    <div class="fb-composer-actions">
+                        <button type="button" class="fb-photo-btn" onclick="openPostModal(true)">
+                            🖼️ Photo / Video
+                        </button>
+                        <button type="button" class="btn-emerald-sm" onclick="openPostModal(false)">Create Post</button>
+                    </div>
                 </div>
 
                 <div id="feedContainer" class="feed-list"></div>
@@ -227,18 +327,14 @@
         </main>
     </div>
 
-    <!-- CREATE POST MODAL -->
+    <!-- FACEBOOK-STYLE CREATE POST MODAL (NO COUNTRY PICKER, WITH PHOTO UPLOAD) -->
     <div class="modal-backdrop" id="postModal" onclick="closeBackdrop(event, 'postModal')">
         <div class="modal-box">
             <div class="modal-box-header">
-                <h3>Create New Post</h3>
+                <h3>Create Post</h3>
                 <button type="button" class="modal-x-btn" onclick="closeModal('postModal')">&times;</button>
             </div>
             <form id="createPostForm" onsubmit="submitNewPost(event)">
-                <div class="form-group">
-                    <label for="postCountry">Country Tag</label>
-                    <select id="postCountry"></select>
-                </div>
                 <div class="form-group">
                     <label for="postCategory">Topic</label>
                     <select id="postCategory">
@@ -249,12 +345,25 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="postContentInput">Message</label>
-                    <textarea id="postContentInput" rows="4" placeholder="Write something helpful and respectful..." required></textarea>
+                    <label for="postContentInput">What's on your mind?</label>
+                    <textarea id="postContentInput" rows="4" placeholder="Write something helpful and respectful..."></textarea>
                 </div>
+
+                <input type="file" id="postPhotoFileInput" accept="image/*" style="display:none;" onchange="handlePostPhotoChange(event)">
+                <div class="post-photo-preview-box" id="postPhotoPreviewBox">
+                    <img id="postPhotoPreviewImg" src="" alt="Selected post photo">
+                    <button type="button" class="remove-post-photo-btn" onclick="clearPostPhoto()">✕ Remove Photo</button>
+                </div>
+
+                <div style="margin-bottom: 12px;">
+                    <button type="button" class="fb-photo-btn" onclick="document.getElementById('postPhotoFileInput').click()">
+                        🖼️ Add Photo from Device
+                    </button>
+                </div>
+
                 <div class="modal-box-footer">
                     <button type="button" class="btn-ghost" onclick="closeModal('postModal')">Cancel</button>
-                    <button type="submit" class="btn-emerald-sm">Publish Post</button>
+                    <button type="submit" class="btn-emerald-sm">Post</button>
                 </div>
             </form>
         </div>
@@ -449,6 +558,7 @@
                 category: "Marriage & Family",
                 time: "2 hours ago",
                 text: "Alhamdulillah, attended the weekend seminar on marriage and family ethics. Mutual respect, Taqwa, and clear communication build lasting homes.",
+                imageUrl: null,
                 likes: 24,
                 comments: 5
             },
@@ -459,6 +569,7 @@
                 category: "Halal Business & Career",
                 time: "4 hours ago",
                 text: "Honesty in contracts and craftsmanship brings barakah to every business partnership. Greetings from Cairo to all Ayax HalalLink members!",
+                imageUrl: null,
                 likes: 41,
                 comments: 8
             },
@@ -469,6 +580,7 @@
                 category: "Islamic Reminder",
                 time: "6 hours ago",
                 text: "Kindness in everyday speech is an act of charity. May Allah bless our families and grant sincere, righteous companionships.",
+                imageUrl: null,
                 likes: 63,
                 comments: 12
             },
@@ -479,6 +591,7 @@
                 category: "Community & Adab",
                 time: "9 hours ago",
                 text: "Clarity of intention from day one saves time and honors everyone involved in halal matchmaking.",
+                imageUrl: null,
                 likes: 52,
                 comments: 7
             }
@@ -508,6 +621,7 @@
         let selectedCountry = "All Countries";
         let followingIds = new Set(JSON.parse(localStorage.getItem("ayax_following_ids") || '["u-1"]'));
         let extraFollowersCount = Number(localStorage.getItem("ayax_extra_followers") || "0");
+        let selectedPostPhotoDataUrl = null;
 
         function goToLiveStudio(mode = "host", room = null) {
             const currentUser = getCurrentUser();
@@ -606,7 +720,6 @@
 
         function initCountryControls() {
             const select = document.getElementById("countrySelect");
-            const postCountry = document.getElementById("postCountry");
             const chipsWrap = document.getElementById("countryQuickChips");
 
             if (select) {
@@ -614,17 +727,6 @@
                     (c) => `<option value="${escapeHtml(c)}">${c === "All Countries" ? "🌍 All Countries (Global)" : "🌍 " + escapeHtml(c)}</option>`
                 ).join("");
                 select.value = selectedCountry;
-            }
-
-            if (postCountry) {
-                const selectable = ALL_COUNTRIES.filter((c) => c !== "All Countries");
-                postCountry.innerHTML = selectable
-                    .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
-                    .join("");
-                const userCountry = getCurrentUser().country;
-                if (selectable.includes(userCountry)) {
-                    postCountry.value = userCountry;
-                }
             }
 
             if (chipsWrap) {
@@ -636,9 +738,6 @@
                     `
                 ).join("");
             }
-
-            const composerLabel = document.getElementById("composerCountryLabel");
-            if (composerLabel) composerLabel.textContent = selectedCountry;
         }
 
         function normalizeCountryFilter(country) {
@@ -728,7 +827,7 @@
                 container.innerHTML = `
                     <div class="empty-state-card">
                         <h3>No posts yet in ${escapeHtml(selectedCountry)}</h3>
-                        <p>Be the first to share a post in ${escapeHtml(selectedCountry)} or switch back to All Countries.</p>
+                        <p>Be the first to share a post or switch back to All Countries.</p>
                         <button type="button" class="btn-emerald-sm" onclick="handleCountryChange('All Countries')">Show All Countries</button>
                     </div>
                 `;
@@ -739,6 +838,13 @@
                 .map((post) => {
                     const author = COMMUNITY_USERS.find((u) => u.id === post.authorId) || COMMUNITY_USERS[0];
                     const isFollowed = followingIds.has(author.id);
+                    const photoHtml = post.imageUrl
+                        ? `<img src="${post.imageUrl}" alt="Post photo" class="feed-post-image">`
+                        : "";
+                    const textHtml = post.text
+                        ? `<p class="post-text">${escapeHtml(post.text)}</p>`
+                        : "";
+
                     return `
                         <article class="post-card" data-post-id="${post.id}">
                             <div class="post-header">
@@ -748,7 +854,6 @@
                                         <div class="author-name-line">
                                             <strong>${escapeHtml(author.name)}</strong>
                                             <span class="handle-text">${escapeHtml(author.username)}</span>
-                                            <span class="country-mini-pill">🌍 ${escapeHtml(post.country)}</span>
                                         </div>
                                         <small>${escapeHtml(author.roleTitle)} • ${author.followers.toLocaleString()} followers • ${escapeHtml(post.time)}</small>
                                     </div>
@@ -760,7 +865,8 @@
                                     <span class="tag-pill">${escapeHtml(post.category)}</span>
                                 </div>
                             </div>
-                            <p class="post-text">${escapeHtml(post.text)}</p>
+                            ${textHtml}
+                            ${photoHtml}
                             <div class="post-footer">
                                 <button type="button" class="action-btn" onclick="likePost(this)">❤️ <span>${post.likes}</span> Likes</button>
                                 <button type="button" class="action-btn" onclick="toggleCommentBox(this)">💬 <span>${post.comments}</span> Comments</button>
@@ -975,9 +1081,34 @@
             }
         });
 
-        function openPostModal() {
+        function openPostModal(triggerPhotoPicker = false) {
             document.getElementById("postModal")?.classList.add("open");
-            document.getElementById("postContentInput")?.focus();
+            if (triggerPhotoPicker) {
+                document.getElementById("postPhotoFileInput")?.click();
+            } else {
+                document.getElementById("postContentInput")?.focus();
+            }
+        }
+
+        function handlePostPhotoChange(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                selectedPostPhotoDataUrl = String(reader.result || "");
+                const previewBox = document.getElementById("postPhotoPreviewBox");
+                const previewImg = document.getElementById("postPhotoPreviewImg");
+                if (previewImg) previewImg.src = selectedPostPhotoDataUrl;
+                if (previewBox) previewBox.classList.add("active");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearPostPhoto() {
+            selectedPostPhotoDataUrl = null;
+            const fileInput = document.getElementById("postPhotoFileInput");
+            if (fileInput) fileInput.value = "";
+            document.getElementById("postPhotoPreviewBox")?.classList.remove("active");
         }
 
         function closeModal(id) {
@@ -998,9 +1129,9 @@
             e.preventDefault();
             const input = document.getElementById("postContentInput");
             const category = document.getElementById("postCategory")?.value || "Community & Adab";
-            const country = document.getElementById("postCountry")?.value || getCurrentUser().country || "Nigeria";
             const content = (input?.value || "").trim();
-            if (!content) return;
+
+            if (!content && !selectedPostPhotoDataUrl) return;
 
             const user = getCurrentUser();
             const token = localStorage.getItem("ayax_token") || "";
@@ -1012,38 +1143,46 @@
                         "Content-Type": "application/json",
                         ...(token ? { Authorization: `Bearer ${token}` } : {})
                     },
-                    body: JSON.stringify({ content, category, country })
+                    body: JSON.stringify({
+                        content,
+                        category,
+                        imageUrl: selectedPostPhotoDataUrl
+                    })
                 });
             } catch (_) {}
 
             FEED_POSTS.unshift({
                 id: "p-" + Date.now(),
                 authorId: "self",
-                country,
+                country: user.country || "Nigeria",
                 category,
                 time: "Just now",
                 text: content,
+                imageUrl: selectedPostPhotoDataUrl,
                 likes: 0,
                 comments: 0
             });
 
-            COMMUNITY_USERS.push({
-                id: "self",
-                name: user.name,
-                username: user.username,
-                gender: user.gender || "male",
-                age: 26,
-                country,
-                city: country,
-                roleTitle: "Ayax Member",
-                followers: getTotalFollowersCount(),
-                following: getTotalFollowingCount(),
-                avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80",
-                bio: "Member of Ayax HalalLink.",
-                tags: ["Member"]
-            });
+            if (!COMMUNITY_USERS.some((u) => u.id === "self")) {
+                COMMUNITY_USERS.push({
+                    id: "self",
+                    name: user.name,
+                    username: user.username,
+                    gender: user.gender || "male",
+                    age: 26,
+                    country: user.country || "Nigeria",
+                    city: user.country || "Nigeria",
+                    roleTitle: "Ayax Member",
+                    followers: getTotalFollowersCount(),
+                    following: getTotalFollowingCount(),
+                    avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80",
+                    bio: "Member of Ayax HalalLink.",
+                    tags: ["Member"]
+                });
+            }
 
             input.value = "";
+            clearPostPhoto();
             closeModal("postModal");
             switchMainSection("feed");
             renderFeed();

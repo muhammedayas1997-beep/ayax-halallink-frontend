@@ -3,97 +3,972 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink • Live Stream</title>
+    <title>Ayax HalalLink • Live Studio, Gifts &amp; PK Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        .live-body { background: #000; color: #fff; height: 100vh; overflow: hidden; position: relative; font-family: 'Plus Jakarta Sans', sans-serif; }
-        .video-container { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.8) 100%); display: flex; align-items: center; justify-content: center; }
-        .pk-header { position: absolute; top: 40px; left: 20px; right: 20px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); border: 1.5px solid #D4AF37; border-radius: 20px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
-        .gift-btn { position: absolute; bottom: 30px; right: 20px; background: #0E6B50; color: white; border: none; padding: 12px 24px; border-radius: 30px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 10px 25px rgba(14,107,80,0.5); z-index: 10; }
-        .gift-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: flex-end; z-index: 100; }
-        .gift-content { background: #111; width: 100%; max-height: 400px; border-radius: 24px 24px 0 0; padding: 24px; border-top: 2px solid #D4AF37; }
-        .gift-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; overflow-y: auto; max-height: 240px; }
-        .gift-item { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 12px; text-align: center; cursor: pointer; transition: 0.2s; }
-        .gift-item:hover { border-color: #D4AF37; background: rgba(212,175,55,0.1); }
-        .floating-gift-anim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 120px; pointer-events: none; animation: popUp 1.2s ease-out forwards; z-index: 50; }
-        @keyframes popUp { 0% { transform: scale(0); opacity: 0; } 50% { transform: scale(1.4); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body.live-stage-body {
+            background: #05070a;
+            color: #ffffff;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .live-bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(circle at top, #0E6B50 0%, #071310 45%, #030507 100%);
+        }
+
+        .live-bg-layer img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.34;
+        }
+
+        .live-bg-scrim {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.85) 100%);
+        }
+
+        .live-wrapper {
+            position: relative;
+            z-index: 5;
+            max-width: 1120px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 16px 20px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        /* Top Bar */
+        .live-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .live-top-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-feed-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .live-pill-badge {
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+        }
+
+        .live-top-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .wallet-chip {
+            background: rgba(17, 24, 39, 0.85);
+            border: 1.5px solid #D4AF37;
+            color: #fde68a;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .buy-pts-top-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
+            color: #073D2D;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* TikTok-Style PK / Game Arena */
+        .pk-game-card {
+            background: rgba(10, 15, 20, 0.82);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(212, 175, 55, 0.65);
+            border-radius: 20px;
+            padding: 14px 18px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        .pk-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pk-game-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #D4AF37;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .pk-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pk-timer-pill {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .pk-start-btn {
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .pk-scores-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .pk-side.left {
+            text-align: left;
+        }
+
+        .pk-side.right {
+            text-align: right;
+        }
+
+        .pk-side small {
+            display: block;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .pk-side strong {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .host-pts-text {
+            color: #34d399;
+        }
+
+        .challenger-pts-text {
+            color: #f87171;
+        }
+
+        .pk-vs-badge {
+            background: #D4AF37;
+            color: #073D2D;
+            font-size: 13px;
+            font-weight: 900;
+            padding: 5px 12px;
+            border-radius: 10px;
+        }
+
+        .pk-bar-track {
+            width: 100%;
+            height: 10px;
+            background: #ef4444;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .pk-bar-fill {
+            height: 100%;
+            width: 52%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            transition: width 0.35s ease;
+        }
+
+        /* Bottom Live Chat + Action Buttons */
+        .live-bottom-area {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        .live-feed-box {
+            max-width: 440px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 12px;
+        }
+
+        .live-feed-log {
+            max-height: 150px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .live-log-item {
+            background: rgba(255, 255, 255, 0.07);
+            padding: 6px 10px;
+            border-radius: 10px;
+        }
+
+        .live-log-item strong {
+            color: #fde68a;
+        }
+
+        .live-msg-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .live-msg-form input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            padding: 8px 14px;
+            color: #ffffff;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .live-msg-form button {
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .live-action-dock {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .dock-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 12px 20px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+            transition: transform 0.15s ease;
+        }
+
+        .dock-btn:hover {
+            transform: scale(1.03);
+        }
+
+        .like-live-btn {
+            background: rgba(239, 68, 68, 0.92);
+            color: #ffffff;
+        }
+
+        .cash-gift-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
+            color: #073D2D;
+        }
+
+        .open-gifts-btn {
+            background: #0E6B50;
+            color: #ffffff;
+            padding: 13px 24px;
+            font-size: 14px;
+        }
+
+        /* Floating Gift & Like Animations */
+        #animationLayer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            overflow: hidden;
+        }
+
+        .floating-gift-pop {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            animation: giftBurst 1.4s ease-out forwards;
+        }
+
+        .floating-gift-emoji {
+            font-size: 92px;
+            display: block;
+            filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5));
+        }
+
+        .floating-gift-label {
+            margin-top: 6px;
+            display: inline-block;
+            background: rgba(14, 107, 80, 0.95);
+            border: 1.5px solid #D4AF37;
+            color: #ffffff;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        @keyframes giftBurst {
+            0% { transform: translate(-50%, -20%) scale(0.4); opacity: 0; }
+            35% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+            100% { transform: translate(-50%, -85%) scale(1); opacity: 0; }
+        }
+
+        /* Gift & Cash & Buy Points Modals */
+        .sheet-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            z-index: 120;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .sheet-modal.open {
+            display: flex;
+        }
+
+        .sheet-card {
+            width: 100%;
+            max-width: 780px;
+            background: #111827;
+            border-top: 2px solid #D4AF37;
+            border-radius: 24px 24px 0 0;
+            padding: 20px 22px 26px;
+            max-height: 86vh;
+            overflow-y: auto;
+        }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .sheet-header h3 {
+            font-size: 17px;
+            color: #ffffff;
+        }
+
+        .sheet-close-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .qty-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 12px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+        }
+
+        .qty-bar span {
+            font-size: 12px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .qty-preset-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .qty-preset-btn.active {
+            background: #0E6B50;
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        .custom-qty-input {
+            width: 84px;
+            background: #0f172a;
+            border: 1.5px solid #D4AF37;
+            color: #fde68a;
+            border-radius: 8px;
+            padding: 5px 8px;
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .gifts-catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .catalog-gift-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .catalog-gift-card:hover {
+            border-color: #D4AF37;
+            background: rgba(212, 175, 55, 0.14);
+            transform: translateY(-2px);
+        }
+
+        .catalog-gift-emoji {
+            font-size: 34px;
+            margin-bottom: 6px;
+        }
+
+        .catalog-gift-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .catalog-gift-price {
+            font-size: 12px;
+            font-weight: 800;
+            color: #D4AF37;
+            margin-top: 3px;
+        }
+
+        .catalog-gift-total {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 3px;
+        }
+
+        .cash-modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .cash-modal-form label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .cash-modal-form input {
+            width: 100%;
+            background: #0f172a;
+            border: 1.5px solid #334155;
+            border-radius: 12px;
+            padding: 11px 14px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .packs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .pack-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid #D4AF37;
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .pack-card strong {
+            display: block;
+            font-size: 16px;
+            color: #fde68a;
+            margin-bottom: 4px;
+        }
+
+        .pack-card span {
+            display: block;
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 760px) {
+            .live-bottom-area {
+                grid-template-columns: 1fr;
+            }
+            .live-action-dock {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+            .dock-btn {
+                padding: 10px 14px;
+                font-size: 12px;
+            }
+        }
     </style>
 </head>
-<body class="live-body">
+<body class="live-stage-body">
 
-    <!-- Simulated Video Background -->
-    <div class="video-container">
-        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&q=80" style="width:100%; height:100%; object-fit:cover; opacity: 0.6;" alt="Live Stream">
+    <div class="live-bg-layer">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1400&q=80" alt="Ayax Live Stage">
     </div>
+    <div class="live-bg-scrim"></div>
 
-    <!-- PK Battle Leaderboard Header -->
-    <div class="pk-header">
-        <div style="text-align: center;">
-            <div style="font-size: 12px; color: #aaa;">Host 1</div>
-            <div style="color: #10b981; font-weight: bold;" id="hostScore">8,450 Pts</div>
-        </div>
-        <div style="color: #D4AF37; font-size: 20px; font-weight: 800;">VS</div>
-        <div style="text-align: center;">
-            <div style="font-size: 12px; color: #aaa;">Challenger</div>
-            <div style="color: #ef4444; font-weight: bold;">7,920 Pts</div>
-        </div>
-    </div>
-
-    <!-- Floating Animation Layer -->
     <div id="animationLayer"></div>
 
-    <!-- Send Gift Floating Button -->
-    <button class="gift-btn" onclick="openGiftShop()">🎁 Send Gift</button>
-
-    <!-- Gift Shop Bottom Sheet Modal -->
-    <div class="gift-modal" id="giftModal" onclick="closeOnBackdrop(event)">
-        <div class="gift-content">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <h3 style="color: white; font-size: 18px;">Send Halal Live Gift</h3>
-                <span style="color: #D4AF37; font-weight: bold;">Balance: <span id="userBalance">1250</span> Pts</span>
+    <div class="live-wrapper">
+        <!-- TOP HEADER -->
+        <div class="live-top-bar">
+            <div class="live-top-left">
+                <a href="feed.html" class="back-feed-btn">&larr; Back to Feed</a>
+                <span class="live-pill-badge">● LIVE ON AYAX</span>
             </div>
-            <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1);">
-            <div class="gift-grid">
-                <div class="gift-item" onclick="sendGift('Rose', 100, '🌹')"><div style="font-size: 28px;">🌹</div><div style="font-size: 12px; color: #fff;">Rose</div><div style="font-size: 10px; color: #D4AF37;">100 Pts</div></div>
-                <div class="gift-item" onclick="sendGift('Coffee', 500, '☕')"><div style="font-size: 28px;">☕</div><div style="font-size: 12px; color: #fff;">Coffee</div><div style="font-size: 10px; color: #D4AF37;">500 Pts</div></div>
-                <div class="gift-item" onclick="sendGift('Ring', 1000, '💍')"><div style="font-size: 28px;">💍</div><div style="font-size: 12px; color: #fff;">Ring</div><div style="font-size: 10px; color: #D4AF37;">1,000 Pts</div></div>
-                <div class="gift-item" onclick="sendGift('Perfume', 2000, '🌸')"><div style="font-size: 28px;">🌸</div><div style="font-size: 12px; color: #fff;">Perfume</div><div style="font-size: 10px; color: #D4AF37;">2,000 Pts</div></div>
-                <div class="gift-item" onclick="sendGift('Car', 10000, '🚗')"><div style="font-size: 28px;">🚗</div><div style="font-size: 12px; color: #fff;">Car</div><div style="font-size: 10px; color: #D4AF37;">10k Pts</div></div>
-                <div class="gift-item" onclick="sendGift('House', 50000, '🏠')"><div style="font-size: 28px;">🏠</div><div style="font-size: 12px; color: #fff;">House</div><div style="font-size: 10px; color: #D4AF37;">50k Pts</div></div>
-                <div class="gift-item" onclick="sendGift('Ayax Crown', 100000, '👑')"><div style="font-size: 28px;">👑</div><div style="font-size: 12px; color: #fff;">Crown</div><div style="font-size: 10px; color: #D4AF37;">100k Pts</div></div>
+
+            <div class="live-top-right">
+                <button type="button" class="wallet-chip" onclick="openBuyPointsModal()">
+                    💎 Balance: <span id="userPointsDisplay">150,000</span> Pts
+                </button>
+                <button type="button" class="buy-pts-top-btn" onclick="openBuyPointsModal()">
+                    + Buy Points
+                </button>
+            </div>
+        </div>
+
+        <!-- TIKTOK-STYLE LIVE PK / GAME ARENA -->
+        <div class="pk-game-card">
+            <div class="pk-top-row">
+                <span class="pk-game-title">⚔️ TikTok-Style Live PK Game Arena</span>
+                <div class="pk-controls">
+                    <span class="pk-timer-pill" id="pkTimerDisplay">03:00</span>
+                    <button type="button" class="pk-start-btn" id="pkGameBtn" onclick="togglePkGame()">▶ Start Game</button>
+                </div>
+            </div>
+
+            <div class="pk-scores-row">
+                <div class="pk-side left">
+                    <small>Host Team (HalalLink)</small>
+                    <strong class="host-pts-text" id="hostPointsDisplay">125,000 Pts</strong>
+                </div>
+                <div class="pk-vs-badge">VS</div>
+                <div class="pk-side right">
+                    <small>Challenger Team</small>
+                    <strong class="challenger-pts-text" id="challengerPointsDisplay">118,500 Pts</strong>
+                </div>
+            </div>
+
+            <div class="pk-bar-track">
+                <div class="pk-bar-fill" id="pkProgressBar"></div>
+            </div>
+        </div>
+
+        <!-- BOTTOM LIVE COMMENTS & ACTION BUTTONS -->
+        <div class="live-bottom-area">
+            <div class="live-feed-box">
+                <div class="live-feed-log" id="liveFeedLog">
+                    <div class="live-log-item"><strong>System:</strong> Welcome to Ayax Live! Send Likes, Cash/Point Gifts, Ayaba, Dabino, Zamzam, Charbi, Gold, or Rakumi (100,000 Pts).</div>
+                </div>
+                <form class="live-msg-form" onsubmit="sendLiveComment(event)">
+                    <input type="text" id="liveCommentInput" placeholder="Say something in live..." required>
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+
+            <div class="live-action-dock">
+                <button type="button" class="dock-btn like-live-btn" onclick="sendLiveLike()">
+                    ❤️ Like (<span id="liveLikesCount">1,240</span>)
+                </button>
+                <button type="button" class="dock-btn cash-gift-btn" onclick="openCashGiftModal()">
+                    💵 Send Cash / Points
+                </button>
+                <button type="button" class="dock-btn open-gifts-btn" onclick="openGiftModal()">
+                    🎁 Gifts &amp; Rakumi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GIFT SHOP MODAL (AYABA, DABINO, ZAMZAM, CHARBI, GOLD, RAKUMI 100,000 + CUSTOM QUANTITY) -->
+    <div class="sheet-modal" id="giftModal" onclick="closeSheetBackdrop(event, 'giftModal')">
+        <div class="sheet-card">
+            <div class="sheet-header">
+                <h3>🎁 Send Live Gifts (Choose Quantity)</h3>
+                <button type="button" class="sheet-close-btn" onclick="closeSheet('giftModal')">&times;</button>
+            </div>
+
+            <div class="qty-bar">
+                <span>Quantity (Guda):</span>
+                <button type="button" class="qty-preset-btn active" onclick="setGiftQuantity(1, this)">1x</button>
+                <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(2, this)">2x</button>
+                <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(5, this)">5x</button>
+                <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(10, this)">10x</button>
+                <input type="number" id="customQtyInput" class="custom-qty-input" min="1" max="999" value="1" oninput="handleCustomQtyInput(this.value)" title="Enter custom quantity">
+                <span style="margin-left:auto; color:#fde68a;">Your Balance: <strong id="modalBalancePts">150,000</strong> Pts</span>
+            </div>
+
+            <div class="gifts-catalog-grid" id="giftsCatalogGrid"></div>
+        </div>
+    </div>
+
+    <!-- SEND CASH / CUSTOM POINT GIFT MODAL -->
+    <div class="sheet-modal" id="cashGiftModal" onclick="closeSheetBackdrop(event, 'cashGiftModal')">
+        <div class="sheet-card" style="max-width:480px;">
+            <div class="sheet-header">
+                <h3>💵 Send Cash / Point Gift to Host</h3>
+                <button type="button" class="sheet-close-btn" onclick="closeSheet('cashGiftModal')">&times;</button>
+            </div>
+            <form class="cash-modal-form" onsubmit="submitCashGift(event)">
+                <label for="cashGiftPointsInput">Amount in Points (1 Pt = ₦1 / Unit)</label>
+                <input type="number" id="cashGiftPointsInput" min="500" step="100" value="10000" required>
+
+                <label for="cashGiftNoteInput">Optional Note / Du'a</label>
+                <input type="text" id="cashGiftNoteInput" placeholder="e.g., Barakah in your live session!">
+
+                <button type="submit" class="dock-btn cash-gift-btn" style="justify-content:center; width:100%;">
+                    Send Cash / Point Gift Now
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- BUY POINTS MODAL (WHEN BALANCE RUNS OUT OR TOP-UP) -->
+    <div class="sheet-modal" id="buyPointsModal" onclick="closeSheetBackdrop(event, 'buyPointsModal')">
+        <div class="sheet-card" style="max-width:600px;">
+            <div class="sheet-header">
+                <h3>💎 Top Up / Buy Halal Points</h3>
+                <button type="button" class="sheet-close-btn" onclick="closeSheet('buyPointsModal')">&times;</button>
+            </div>
+            <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">
+                Your points balance is low or finished. Select a point bundle below to add points immediately:
+            </p>
+            <div class="packs-grid">
+                <div class="pack-card">
+                    <strong>+25,000 Pts</strong>
+                    <span>Starter Pack</span>
+                    <button type="button" class="dock-btn open-gifts-btn" style="width:100%; justify-content:center;" onclick="buyPointsPack(25000)">Buy 25k Pts</button>
+                </div>
+                <div class="pack-card">
+                    <strong>+100,000 Pts</strong>
+                    <span>Rakumi Ready Pack</span>
+                    <button type="button" class="dock-btn open-gifts-btn" style="width:100%; justify-content:center;" onclick="buyPointsPack(100000)">Buy 100k Pts</button>
+                </div>
+                <div class="pack-card">
+                    <strong>+250,000 Pts</strong>
+                    <span>Royal Patron Pack</span>
+                    <button type="button" class="dock-btn open-gifts-btn" style="width:100%; justify-content:center;" onclick="buyPointsPack(250000)">Buy 250k Pts</button>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        let balance = 1250;
-        let hostScore = 8450;
+        const GIFTS_CATALOG = [
+            { id: "ayaba", name: "Ayaba", icon: "🍌", unitPoints: 2500 },
+            { id: "dabino", name: "Dabino", icon: "🌴", unitPoints: 5000 },
+            { id: "zamzam", name: "Zamzam", icon: "💧", unitPoints: 12000 },
+            { id: "charbi", name: "Charbi", icon: "🥩", unitPoints: 25000 },
+            { id: "gold", name: "Gold", icon: "🥇", unitPoints: 50000 },
+            { id: "rakumi", name: "Rakumi", icon: "🐪", unitPoints: 100000 }
+        ];
 
-        function openGiftShop() { document.getElementById('giftModal').style.display = 'flex'; }
-        function closeOnBackdrop(e) { if(e.target.id === 'giftModal') document.getElementById('giftModal').style.display = 'none'; }
+        let userPoints = Number(localStorage.getItem("ayax_live_points") || "150000");
+        let hostPoints = 125000;
+        let challengerPoints = 118500;
+        let liveLikes = 1240;
+        let selectedQty = 1;
+        let pkSecondsLeft = 180;
+        let pkIntervalId = null;
 
-        function sendGift(name, cost, icon) {
-            if (balance < cost) {
-                alert('Insufficient points! Please recharge your wallet.');
+        function syncWalletAndPkUI() {
+            localStorage.setItem("ayax_live_points", String(userPoints));
+            const formattedBalance = userPoints.toLocaleString();
+            document.getElementById("userPointsDisplay").textContent = formattedBalance;
+            document.getElementById("modalBalancePts").textContent = formattedBalance;
+
+            document.getElementById("hostPointsDisplay").textContent = `${hostPoints.toLocaleString()} Pts`;
+            document.getElementById("challengerPointsDisplay").textContent = `${challengerPoints.toLocaleString()} Pts`;
+
+            const total = Math.max(1, hostPoints + challengerPoints);
+            const hostPct = Math.min(90, Math.max(10, Math.round((hostPoints / total) * 100)));
+            document.getElementById("pkProgressBar").style.width = `${hostPct}%`;
+        }
+
+        function appendLiveLog(sender, message) {
+            const log = document.getElementById("liveFeedLog");
+            if (!log) return;
+            const item = document.createElement("div");
+            item.className = "live-log-item";
+            item.innerHTML = `<strong>${escapeText(sender)}:</strong> ${escapeText(message)}`;
+            log.appendChild(item);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function escapeText(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function triggerGiftAnimation(icon, label) {
+            const layer = document.getElementById("animationLayer");
+            if (!layer) return;
+            const pop = document.createElement("div");
+            pop.className = "floating-gift-pop";
+            pop.innerHTML = `
+                <span class="floating-gift-emoji">${icon}</span>
+                <span class="floating-gift-label">${escapeText(label)}</span>
+            `;
+            layer.appendChild(pop);
+            setTimeout(() => pop.remove(), 1400);
+        }
+
+        function setGiftQuantity(qty, btnEl) {
+            selectedQty = Math.max(1, parseInt(qty, 10) || 1);
+            document.getElementById("customQtyInput").value = selectedQty;
+            document.querySelectorAll(".qty-preset-btn").forEach((b) => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+            renderGiftsCatalog();
+        }
+
+        function handleCustomQtyInput(val) {
+            selectedQty = Math.max(1, parseInt(val, 10) || 1);
+            document.querySelectorAll(".qty-preset-btn").forEach((b) => b.classList.remove("active"));
+            renderGiftsCatalog();
+        }
+
+        function renderGiftsCatalog() {
+            const grid = document.getElementById("giftsCatalogGrid");
+            if (!grid) return;
+            grid.innerHTML = GIFTS_CATALOG.map((g) => {
+                const totalCost = g.unitPoints * selectedQty;
+                return `
+                    <div class="catalog-gift-card" onclick="sendCatalogGift('${g.id}')">
+                        <div class="catalog-gift-emoji">${g.icon}</div>
+                        <div class="catalog-gift-name">${g.name}</div>
+                        <div class="catalog-gift-price">${g.unitPoints.toLocaleString()} Pts each</div>
+                        <div class="catalog-gift-total">Send ${selectedQty}x = <strong>${totalCost.toLocaleString()} Pts</strong></div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function deductPointsOrPromptBuy(amountNeeded) {
+            if (userPoints < amountNeeded) {
+                closeSheet("giftModal");
+                closeSheet("cashGiftModal");
+                appendLiveLog(
+                    "Wallet Alert",
+                    `Insufficient points! You need ${amountNeeded.toLocaleString()} Pts, but you have ${userPoints.toLocaleString()} Pts. Please buy points.`
+                );
+                openBuyPointsModal();
+                return false;
+            }
+            userPoints -= amountNeeded;
+            hostPoints += amountNeeded;
+            syncWalletAndPkUI();
+            return true;
+        }
+
+        function sendCatalogGift(giftId) {
+            const gift = GIFTS_CATALOG.find((g) => g.id === giftId);
+            if (!gift) return;
+
+            const qty = Math.max(1, parseInt(document.getElementById("customQtyInput").value, 10) || selectedQty);
+            const totalCost = gift.unitPoints * qty;
+
+            if (!deductPointsOrPromptBuy(totalCost)) return;
+
+            closeSheet("giftModal");
+            triggerGiftAnimation(gift.icon, `${qty}x ${gift.name} (-${totalCost.toLocaleString()} Pts)`);
+            appendLiveLog("Gift Sent", `Sent ${qty}x ${gift.name} ${gift.icon} (${totalCost.toLocaleString()} Pts) to Host!`);
+        }
+
+        function submitCashGift(e) {
+            e.preventDefault();
+            const amount = Math.max(1, parseInt(document.getElementById("cashGiftPointsInput").value, 10) || 0);
+            const note = (document.getElementById("cashGiftNoteInput").value || "").trim();
+
+            if (!deductPointsOrPromptBuy(amount)) return;
+
+            closeSheet("cashGiftModal");
+            triggerGiftAnimation("💵", `Cash/Point Gift: ${amount.toLocaleString()} Pts`);
+            appendLiveLog(
+                "Cash Gift",
+                `Sent ${amount.toLocaleString()} Pts cash gift${note ? ` — "${note}"` : "!"}`
+            );
+        }
+
+        function buyPointsPack(ptsToAdd) {
+            userPoints += ptsToAdd;
+            syncWalletAndPkUI();
+            closeSheet("buyPointsModal");
+            triggerGiftAnimation("💎", `+${ptsToAdd.toLocaleString()} Points Added!`);
+            appendLiveLog("Wallet", `Purchased +${ptsToAdd.toLocaleString()} Pts. New balance: ${userPoints.toLocaleString()} Pts.`);
+        }
+
+        function sendLiveLike() {
+            liveLikes += 1;
+            hostPoints += 25;
+            document.getElementById("liveLikesCount").textContent = liveLikes.toLocaleString();
+            syncWalletAndPkUI();
+            triggerGiftAnimation("❤️", "+1 Live Like (+25 Game Pts)");
+        }
+
+        function sendLiveComment(e) {
+            e.preventDefault();
+            const input = document.getElementById("liveCommentInput");
+            const val = (input.value || "").trim();
+            if (!val) return;
+            appendLiveLog("You", val);
+            input.value = "";
+        }
+
+        function togglePkGame() {
+            const btn = document.getElementById("pkGameBtn");
+            if (pkIntervalId) {
+                clearInterval(pkIntervalId);
+                pkIntervalId = null;
+                btn.textContent = "▶ Resume Game";
                 return;
             }
-            balance -= cost;
-            hostScore += cost;
-            document.getElementById('userBalance').textContent = balance;
-            document.getElementById('hostScore').textContent = hostScore.toLocaleString() + ' Pts';
-            document.getElementById('giftModal').style.display = 'none';
 
-            // Trigger floating animation
-            const layer = document.getElementById('animationLayer');
-            const anim = document.createElement('div');
-            anim.className = 'floating-gift-anim';
-            anim.textContent = icon;
-            layer.appendChild(anim);
-            setTimeout(() => anim.remove(), 1200);
+            btn.textContent = "⏸ Pause Game";
+            appendLiveLog("PK Game", "TikTok-style PK Game started! Send gifts to boost Host Team.");
 
-            alert(`Successfully sent ${name} (${cost} Pts)!`);
+            pkIntervalId = setInterval(() => {
+                if (pkSecondsLeft <= 0) {
+                    clearInterval(pkIntervalId);
+                    pkIntervalId = null;
+                    btn.textContent = "🔄 Restart Game";
+                    pkSecondsLeft = 180;
+                    const winner = hostPoints >= challengerPoints ? "Host Team" : "Challenger Team";
+                    appendLiveLog("PK Result", `Round finished! ${winner} leads with ${Math.max(hostPoints, challengerPoints).toLocaleString()} Pts.`);
+                    return;
+                }
+                pkSecondsLeft -= 1;
+                const mins = String(Math.floor(pkSecondsLeft / 60)).padStart(2, "0");
+                const secs = String(pkSecondsLeft % 60).padStart(2, "0");
+                document.getElementById("pkTimerDisplay").textContent = `${mins}:${secs}`;
+
+                if (pkSecondsLeft % 5 === 0) {
+                    challengerPoints += 750;
+                    syncWalletAndPkUI();
+                }
+            }, 1000);
         }
+
+        function openGiftModal() {
+            renderGiftsCatalog();
+            document.getElementById("giftModal").classList.add("open");
+        }
+
+        function openCashGiftModal() {
+            document.getElementById("cashGiftModal").classList.add("open");
+        }
+
+        function openBuyPointsModal() {
+            document.getElementById("buyPointsModal").classList.add("open");
+        }
+
+        function closeSheet(id) {
+            document.getElementById(id)?.classList.remove("open");
+        }
+
+        function closeSheetBackdrop(e, id) {
+            if (e.target && e.target.id === id) closeSheet(id);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            syncWalletAndPkUI();
+            renderGiftsCatalog();
+        });
     </script>
 </body>
 </html>

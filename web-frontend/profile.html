@@ -8,6 +8,242 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .avatar-upload-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .avatar-change-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
+            color: #073D2D;
+            border: none;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar-reset-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .avatar-clickable-frame {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .avatar-clickable-frame img {
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .avatar-clickable-frame:hover img {
+            transform: scale(1.03);
+            border-color: #D4AF37;
+        }
+
+        .pro-badge-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pro-status-pill {
+            background: rgba(14, 107, 80, 0.3);
+            color: #6ee7b7;
+            border: 1px solid rgba(110, 231, 183, 0.35);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .gold-status-pill {
+            background: rgba(212, 175, 55, 0.16);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .profile-completeness-box {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            text-align: left;
+        }
+
+        .completeness-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
+
+        .completeness-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+
+        .completeness-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0E6B50, #D4AF37);
+            transition: width 0.25s ease;
+        }
+
+        /* Photo Gallery Section */
+        .gallery-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .gallery-caption-input {
+            flex: 1;
+            min-width: 200px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 9px 12px;
+            color: #ffffff;
+            font-size: 12px;
+        }
+
+        .gallery-add-btn {
+            background: #0E6B50;
+            color: #ffffff;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            border-radius: 12px;
+            padding: 9px 15px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 12px;
+        }
+
+        .gallery-photo-card {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .gallery-photo-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+        }
+
+        .gallery-photo-caption {
+            padding: 7px 9px;
+            font-size: 11px;
+            color: #e2e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .gallery-delete-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .gallery-empty-state {
+            text-align: center;
+            padding: 22px 14px;
+            border: 1px dashed rgba(212, 175, 55, 0.4);
+            border-radius: 14px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* Lightbox Modal */
+        .gallery-lightbox-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(0, 0, 0, 0.88);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .gallery-lightbox-backdrop.open {
+            display: flex;
+        }
+
+        .gallery-lightbox-box {
+            max-width: 680px;
+            width: 100%;
+            background: #111827;
+            border: 1.5px solid #D4AF37;
+            border-radius: 18px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .gallery-lightbox-box img {
+            width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+    </style>
 </head>
 <body class="halallink-app-body">
 
@@ -38,12 +274,38 @@
             <div class="sidebar-profile-card">
                 <div class="sidebar-cover"></div>
                 <div class="sidebar-avatar-wrap">
-                    <img id="profilePreviewAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80" alt="Profile Avatar">
+                    <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;" onchange="handleProfilePhotoChange(event)">
+                    <div class="avatar-clickable-frame" onclick="triggerProfilePhotoPick()" title="Click to change your profile photo">
+                        <img id="profilePreviewAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80" alt="Profile Avatar">
+                    </div>
+                    <div class="avatar-upload-controls">
+                        <button type="button" class="avatar-change-btn" onclick="triggerProfilePhotoPick()">
+                            📷 Change Photo
+                        </button>
+                        <button type="button" class="avatar-reset-btn" onclick="resetProfilePhoto()">
+                            Reset
+                        </button>
+                    </div>
                 </div>
                 <div class="sidebar-profile-body">
                     <h2 id="profileDisplayName">Ayax Member</h2>
                     <p class="sidebar-handle" id="profileDisplayHandle">@member</p>
                     <p class="sidebar-sub" id="profileDisplayMeta">🌍 Nigeria • Halal Match Seeker</p>
+
+                    <div class="pro-badge-row">
+                        <span class="pro-status-pill">✓ Halal Verified</span>
+                        <span class="gold-status-pill" id="profileProfessionBadge">Member</span>
+                    </div>
+
+                    <div class="profile-completeness-box">
+                        <div class="completeness-head">
+                            <span>Profile Strength</span>
+                            <span id="profileStrengthText">0%</span>
+                        </div>
+                        <div class="completeness-track">
+                            <div class="completeness-fill" id="profileStrengthBar"></div>
+                        </div>
+                    </div>
 
                     <div class="profile-stats-grid three-cols">
                         <div class="stat-box">
@@ -68,11 +330,30 @@
             </div>
         </aside>
 
-        <!-- RIGHT FULL PROFILE & IDEAL SPOUSE FORM -->
+        <!-- RIGHT FULL PROFILE, GALLERY & IDEAL SPOUSE FORM -->
         <main class="profile-forms-col">
             <div id="profileAlert" class="alert" role="alert"></div>
 
-            <form id="fullProfileForm" onsubmit="saveCompleteProfile(event)">
+            <!-- PHOTO GALLERY SECTION (SAVE MULTIPLE PHOTOS) -->
+            <section class="profile-section-card" id="photoGallerySection">
+                <div class="card-section-head">
+                    <span class="eyebrow-badge">🖼️ Personal Photo Album</span>
+                    <h2>My Photo Gallery (<span id="galleryCountBadge">0</span>)</h2>
+                    <p>Select and save multiple photos from your device to showcase your moments, travels, or halal profile album.</p>
+                </div>
+
+                <input type="file" id="galleryMultiInput" accept="image/*" multiple style="display:none;" onchange="handleGalleryPhotosSelected(event)">
+                <div class="gallery-toolbar">
+                    <input type="text" id="galleryCaptionInput" class="gallery-caption-input" placeholder="Optional caption for selected photos (e.g., Kano trip, Seminar)...">
+                    <button type="button" class="gallery-add-btn" onclick="document.getElementById('galleryMultiInput').click()">
+                        + Add Photos
+                    </button>
+                </div>
+
+                <div id="galleryGridContainer" class="gallery-grid"></div>
+            </section>
+
+            <form id="fullProfileForm" onsubmit="saveCompleteProfile(event)" oninput="updateLiveStrengthAndPreview()">
                 <!-- SECTION 1: COMPLETE PERSONAL DETAILS -->
                 <div class="profile-section-card">
                     <div class="card-section-head">
@@ -147,7 +428,7 @@
                     </div>
                 </div>
 
-                <!-- SECTION 2: IDEAL SPOUSE / PARTNER REQUIREMENTS (ESPECIALLY WHO YOU ARE LOOKING FOR) -->
+                <!-- SECTION 2: IDEAL SPOUSE / PARTNER REQUIREMENTS -->
                 <div class="profile-section-card gold-accent-card">
                     <div class="card-section-head">
                         <span class="eyebrow-badge gold-badge">💍 Ideal Partner / Spouse Requirements</span>
@@ -197,12 +478,24 @@
         </main>
     </div>
 
+    <!-- GALLERY PHOTO LIGHTBOX MODAL -->
+    <div class="gallery-lightbox-backdrop" id="galleryLightbox" onclick="if(event.target.id==='galleryLightbox') closeGalleryLightbox()">
+        <div class="gallery-lightbox-box">
+            <img id="lightboxImage" src="" alt="Gallery preview">
+            <p id="lightboxCaption" style="font-size:13px; color:#fde68a; margin-bottom:10px;"></p>
+            <button type="button" class="btn-emerald-sm" onclick="closeGalleryLightbox()">Close</button>
+        </div>
+    </div>
+
     <script>
         const API_BASE =
             window.AYAX_API_URL ||
             (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
                 ? "http://localhost:5000"
                 : "https://ayax-halallink-backend.onrender.com");
+
+        const DEFAULT_AVATAR =
+            "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80";
 
         const COUNTRIES_LIST = [
             "Any Country",
@@ -227,6 +520,115 @@
             "Germany",
             "France"
         ];
+
+        let currentAvatarUrl = DEFAULT_AVATAR;
+        let galleryPhotos = [];
+
+        function loadGalleryPhotos() {
+            try {
+                const raw = localStorage.getItem("ayax_profile_gallery");
+                const parsed = raw ? JSON.parse(raw) : [];
+                galleryPhotos = Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                galleryPhotos = [];
+            }
+            renderGalleryGrid();
+        }
+
+        function persistGalleryPhotos() {
+            try {
+                localStorage.setItem("ayax_profile_gallery", JSON.stringify(galleryPhotos));
+            } catch (_) {
+                showProfileAlert("error", "Storage limit reached for large photos. Try smaller or fewer images.");
+            }
+        }
+
+        function renderGalleryGrid() {
+            const container = document.getElementById("galleryGridContainer");
+            const badge = document.getElementById("galleryCountBadge");
+            if (badge) badge.textContent = String(galleryPhotos.length);
+            if (!container) return;
+
+            if (!galleryPhotos.length) {
+                container.innerHTML = `
+                    <div class="gallery-empty-state" style="grid-column: 1 / -1;">
+                        No photos in your gallery yet. Click <strong>+ Add Photos</strong> to save multiple photos.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = galleryPhotos
+                .map((item) => {
+                    const safeCaption = escapeHtml(item.caption || "Saved Photo");
+                    return `
+                        <div class="gallery-photo-card" data-photo-id="${escapeHtml(item.id)}">
+                            <button type="button" class="gallery-delete-btn" onclick="deleteGalleryPhoto('${escapeHtml(item.id)}')" title="Delete photo">&times;</button>
+                            <img src="${item.url}" alt="${safeCaption}" onclick="openGalleryLightbox('${escapeHtml(item.id)}')">
+                            <div class="gallery-photo-caption">${safeCaption}</div>
+                        </div>
+                    `;
+                })
+                .join("");
+        }
+
+        function handleGalleryPhotosSelected(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            const captionInput = document.getElementById("galleryCaptionInput");
+            const baseCaption = (captionInput?.value || "").trim();
+
+            files.forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const dataUrl = String(reader.result || "").trim();
+                    if (!dataUrl) return;
+                    const label = baseCaption
+                        ? (files.length > 1 ? `${baseCaption} (${idx + 1})` : baseCaption)
+                        : file.name;
+
+                    galleryPhotos.unshift({
+                        id: `gal-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                        url: dataUrl,
+                        caption: label
+                    });
+                    persistGalleryPhotos();
+                    renderGalleryGrid();
+                    updateLiveStrengthAndPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+
+            if (captionInput) captionInput.value = "";
+            event.target.value = "";
+            showProfileAlert("success", `${files.length} photo(s) added to your gallery!`);
+        }
+
+        function deleteGalleryPhoto(photoId) {
+            galleryPhotos = galleryPhotos.filter((p) => p.id !== photoId);
+            persistGalleryPhotos();
+            renderGalleryGrid();
+            updateLiveStrengthAndPreview();
+        }
+
+        function openGalleryLightbox(photoId) {
+            const item = galleryPhotos.find((p) => p.id === photoId);
+            if (!item) return;
+            document.getElementById("lightboxImage").src = item.url;
+            document.getElementById("lightboxCaption").textContent = item.caption || "Gallery Photo";
+            document.getElementById("galleryLightbox")?.classList.add("open");
+        }
+
+        function closeGalleryLightbox() {
+            document.getElementById("galleryLightbox")?.classList.remove("open");
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
 
         function populateCountrySelects() {
             const profCountry = document.getElementById("profCountry");
@@ -272,6 +674,104 @@
             box.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
 
+        function triggerProfilePhotoPick() {
+            const input = document.getElementById("profileAvatarInput");
+            if (input) input.click();
+        }
+
+        function handleProfilePhotoChange(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || "").trim();
+                if (!dataUrl) return;
+                currentAvatarUrl = dataUrl;
+                const previewImg = document.getElementById("profilePreviewAvatar");
+                if (previewImg) previewImg.src = currentAvatarUrl;
+
+                const existingUser = getUserData();
+                localStorage.setItem(
+                    "ayax_user",
+                    JSON.stringify({ ...existingUser, avatar: currentAvatarUrl })
+                );
+                updateLiveStrengthAndPreview();
+                showProfileAlert("success", "Profile photo updated! Click Save Profile to sync.");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetProfilePhoto() {
+            currentAvatarUrl = DEFAULT_AVATAR;
+            const input = document.getElementById("profileAvatarInput");
+            if (input) input.value = "";
+            const previewImg = document.getElementById("profilePreviewAvatar");
+            if (previewImg) previewImg.src = currentAvatarUrl;
+
+            const existingUser = getUserData();
+            localStorage.setItem(
+                "ayax_user",
+                JSON.stringify({ ...existingUser, avatar: currentAvatarUrl })
+            );
+            updateLiveStrengthAndPreview();
+        }
+
+        function calculateProfileStrength(user, criteria) {
+            const checks = [
+                Boolean((user.name || "").trim()),
+                Boolean((user.username || "").trim()),
+                Boolean((user.gender || "").trim()),
+                Boolean((user.age || "").toString().trim()),
+                Boolean((user.country || "").trim()),
+                Boolean((user.city || "").trim()),
+                Boolean((user.profession || "").trim()),
+                Boolean((user.bio || "").trim()),
+                Boolean((criteria.description || "").trim()),
+                Boolean(user.avatar && user.avatar !== DEFAULT_AVATAR),
+                Boolean(galleryPhotos.length > 0)
+            ];
+            const completed = checks.filter(Boolean).length;
+            return Math.round((completed / checks.length) * 100);
+        }
+
+        function updateLiveStrengthAndPreview() {
+            const existingUser = getUserData();
+            const name = (document.getElementById("profFullName")?.value || "Ayax Member").trim();
+            let rawHandle = (document.getElementById("profUsername")?.value || "@member").trim();
+            if (!rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
+
+            const country = document.getElementById("profCountry")?.value || "Nigeria";
+            const city = (document.getElementById("profCity")?.value || "").trim();
+            const profession = (document.getElementById("profProfession")?.value || "").trim();
+            const gender = document.getElementById("profGender")?.value || "";
+            const age = document.getElementById("profAge")?.value || "";
+            const bio = (document.getElementById("profBio")?.value || "").trim();
+
+            const criteria = {
+                description: (document.getElementById("partnerDescription")?.value || "").trim(),
+                ageMin: document.getElementById("partnerAgeMin")?.value || "",
+                ageMax: document.getElementById("partnerAgeMax")?.value || "",
+                country: document.getElementById("partnerCountry")?.value || "Any Country",
+                keyTraits: (document.getElementById("partnerKeyTraits")?.value || "").trim()
+            };
+
+            const draftUser = {
+                ...existingUser,
+                name,
+                username: rawHandle,
+                country,
+                city,
+                profession,
+                gender,
+                age,
+                bio,
+                avatar: currentAvatarUrl
+            };
+
+            updatePreviewCard(draftUser, criteria);
+        }
+
         function loadFormValues() {
             const user = getUserData();
             const criteria = getPartnerCriteria();
@@ -284,6 +784,9 @@
             const country = user.country || "Nigeria";
             const city = user.city || "";
             const gender = (user.gender || "").toLowerCase();
+
+            currentAvatarUrl = user.avatar || DEFAULT_AVATAR;
+            document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
 
             document.getElementById("profFullName").value = name;
             document.getElementById("profUsername").value = handle.startsWith("@") ? handle : "@" + handle;
@@ -304,7 +807,7 @@
             document.getElementById("partnerCountry").value = criteria.country || "Any Country";
             document.getElementById("partnerKeyTraits").value = criteria.keyTraits || "";
 
-            updatePreviewCard(user, criteria);
+            updatePreviewCard({ ...user, name, username: handle, avatar: currentAvatarUrl }, criteria);
         }
 
         function updatePreviewCard(user, criteria) {
@@ -316,13 +819,24 @@
 
             const followingSaved = JSON.parse(localStorage.getItem("ayax_following_ids") || '["u-1"]');
             const extraFollowers = Number(localStorage.getItem("ayax_extra_followers") || "0");
+            const livePts = Number(localStorage.getItem("ayax_live_points") || user.points || 100);
 
+            document.getElementById("profilePreviewAvatar").src = user.avatar || DEFAULT_AVATAR;
             document.getElementById("profileDisplayName").textContent = name;
             document.getElementById("profileDisplayHandle").textContent = handle;
             document.getElementById("profileDisplayMeta").textContent = `🌍 ${country}${city}`;
+            document.getElementById("profileProfessionBadge").textContent =
+                (user.profession || "").trim() || "Halal Member";
+
             document.getElementById("profileFollowersCount").textContent = String((user.followers ?? 128) + extraFollowers);
             document.getElementById("profileFollowingCount").textContent = String((user.following ?? 42) + followingSaved.length);
-            document.getElementById("profilePointsCount").textContent = String(user.points ?? 100);
+            document.getElementById("profilePointsCount").textContent = livePts.toLocaleString();
+
+            const pct = calculateProfileStrength(user, criteria);
+            const strengthText = document.getElementById("profileStrengthText");
+            const strengthBar = document.getElementById("profileStrengthBar");
+            if (strengthText) strengthText.textContent = `${pct}%`;
+            if (strengthBar) strengthBar.style.width = `${pct}%`;
 
             const summaryEl = document.getElementById("previewSpouseSummary");
             if (summaryEl) {
@@ -354,6 +868,7 @@
                 name: fullName,
                 fullName,
                 username,
+                avatar: currentAvatarUrl || existingUser.avatar || DEFAULT_AVATAR,
                 gender: document.getElementById("profGender").value,
                 age: document.getElementById("profAge").value,
                 country: document.getElementById("profCountry").value,
@@ -376,6 +891,7 @@
 
             localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
             localStorage.setItem("ayax_spouse_criteria", JSON.stringify(spouseCriteria));
+            persistGalleryPhotos();
             updatePreviewCard(updatedUser, spouseCriteria);
 
             const token = localStorage.getItem("ayax_token") || "";
@@ -389,6 +905,7 @@
                     body: JSON.stringify({
                         profile: updatedUser,
                         idealPartner: spouseCriteria,
+                        gallery: galleryPhotos,
                     }),
                 });
             } catch (_) {
@@ -397,7 +914,7 @@
 
             showProfileAlert(
                 "success",
-                "Your complete profile and ideal spouse requirements have been saved!"
+                "Your complete profile, photo, gallery, and ideal spouse requirements have been saved!"
             );
         }
 
@@ -409,11 +926,13 @@
             localStorage.removeItem("ayax_user");
             localStorage.removeItem("ayax_spouse_criteria");
             localStorage.removeItem("ayax_following_ids");
+            localStorage.removeItem("ayax_profile_gallery");
             window.location.href = "index.html";
         }
 
         document.addEventListener("DOMContentLoaded", () => {
             populateCountrySelects();
+            loadGalleryPhotos();
             loadFormValues();
         });
     </script>

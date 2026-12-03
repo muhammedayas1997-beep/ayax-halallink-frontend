@@ -152,24 +152,42 @@ async function postToFirstAvailableEndpoint(paths, payload) {
   };
 }
 
+function getRedirectTarget(userObj = {}) {
+  const role = String(userObj.role || userObj.userRole || "").toLowerCase();
+  const isAdmin = role === "admin" || userObj.isAdmin === true;
+
+  if (isAdmin) {
+    return "dashboard.html";
+  }
+
+  return "feed.html";
+}
+
 function saveSessionAndRedirect(authData, fallbackUser = {}) {
   const token = authData.token || authData.accessToken || authData.jwt || "";
-  const userObj = authData.user || authData.data?.user || authData.data || {
-    name: fallbackUser.name || "",
-    email: fallbackUser.email || "",
-    gender: fallbackUser.gender || "",
-    points: authData.points ?? 100,
+  const rawUser = authData.user || authData.data?.user || authData.data || {};
+
+  const userObj = {
+    id: rawUser.id || rawUser._id || fallbackUser.id || "",
+    name: rawUser.name || rawUser.fullName || fallbackUser.name || "",
+    email: rawUser.email || fallbackUser.email || "",
+    gender: rawUser.gender || fallbackUser.gender || "",
+    role: rawUser.role || authData.role || "user",
+    isAdmin: Boolean(rawUser.isAdmin || authData.isAdmin || false),
+    points: rawUser.points ?? authData.points ?? 100,
   };
 
   if (token) localStorage.setItem("ayax_token", token);
   localStorage.setItem("ayax_user", JSON.stringify(userObj));
 
-  if (ayaxSocket && authData.user?.id) {
-    ayaxSocket.emit("user_online", { userId: authData.user.id, email: userObj.email });
+  if (ayaxSocket && userObj.id) {
+    ayaxSocket.emit("user_online", { userId: userObj.id, email: userObj.email });
   }
 
+  const targetPage = getRedirectTarget(userObj);
+
   setTimeout(() => {
-    window.location.href = "dashboard.html";
+    window.location.href = targetPage;
   }, 900);
 }
 
@@ -220,6 +238,7 @@ async function handleRegisterSubmit(event) {
     email,
     gender,
     password,
+    role: "user",
     acceptedTerms: true,
   };
 
@@ -237,9 +256,9 @@ async function handleRegisterSubmit(event) {
 
   showAlert(
     "success",
-    "Account created successfully! +100 Bonus Points added. Redirecting to your dashboard..."
+    "Account created successfully! +100 Bonus Points added. Redirecting to your feed..."
   );
-  saveSessionAndRedirect(result.data, { name, email, gender });
+  saveSessionAndRedirect(result.data, { name, email, gender, role: "user" });
 }
 
 async function handleLoginSubmit(event) {

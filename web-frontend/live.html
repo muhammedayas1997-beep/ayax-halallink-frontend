@@ -181,6 +181,55 @@
             cursor: pointer;
         }
 
+        /* Standalone Top Game Bar (Sits cleanly on its own at top) */
+        .standalone-game-bar {
+            align-self: center;
+            background: rgba(10, 15, 20, 0.86);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(212, 175, 55, 0.7);
+            border-radius: 999px;
+            padding: 7px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .standalone-game-tag {
+            font-size: 11px;
+            font-weight: 800;
+            color: #fde68a;
+            letter-spacing: 0.03em;
+        }
+
+        .game-timer-badge {
+            background: rgba(239, 68, 68, 0.22);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .game-action-pill-btn {
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .game-action-pill-btn:hover {
+            transform: scale(1.03);
+            background: #138766;
+        }
+
         /* Collapsible Live HUD (Hidden during active live until toggled on) */
         .live-hud-collapsible {
             display: flex;
@@ -297,27 +346,6 @@
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
-        }
-
-        .battle-timer-pill {
-            background: rgba(239, 68, 68, 0.2);
-            border: 1px solid #ef4444;
-            color: #fca5a5;
-            font-size: 12px;
-            font-weight: 800;
-            padding: 4px 10px;
-            border-radius: 999px;
-        }
-
-        .battle-start-btn {
-            background: #0E6B50;
-            color: #ffffff;
-            border: none;
-            padding: 5px 11px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
         }
 
         .cohost-manage-btn {
@@ -732,7 +760,7 @@
         <div class="camera-placeholder-fallback" id="cameraFallbackBox">
             <h2>Ayax HalalLink Live Studio</h2>
             <p style="max-width:480px; font-size:13px; color:#cbd5e1;">
-                Tap <strong>Open Camera</strong> to turn on your camera, pick a filter, and tap <strong>Start Live</strong>. Once live starts, controls hide cleanly until you tap <strong>Controls</strong>.
+                Tap <strong>Open Camera</strong> to turn on your camera, pick a filter, and tap <strong>Start Live</strong>.
             </p>
         </div>
     </div>
@@ -778,7 +806,14 @@
             </div>
         </div>
 
-        <!-- COLLAPSIBLE SETUP, FILTERS & GAME PANEL (HIDDEN WHEN LIVE STARTS UNLESS CONTROLS OPENED) -->
+        <!-- STANDALONE GAME BAR AT TOP (ON ITS OWN) -->
+        <div class="standalone-game-bar" id="standaloneGameBar">
+            <span class="standalone-game-tag">⚔️ LIVE GAME</span>
+            <span class="game-timer-badge" id="battleTimerDisplay">03:00</span>
+            <button type="button" class="game-action-pill-btn" id="battleGameBtn" onclick="toggleBattleGame()">▶ Start Game</button>
+        </div>
+
+        <!-- COLLAPSIBLE SETUP, FILTERS & BATTLE PANEL -->
         <div class="live-hud-collapsible" id="liveHudCollapsible">
             <div class="camera-control-strip">
                 <div class="camera-setup-group">
@@ -806,10 +841,8 @@
 
             <div class="battle-card">
                 <div class="battle-top-row">
-                    <span class="battle-title">⚔️ Live Battle &amp; Co-Host (100 Pts = <span id="rateLabelText">₦1,000</span>)</span>
+                    <span class="battle-title">⚔️ Live Scoreboard &amp; Co-Host (100 Pts = <span id="rateLabelText">₦1,000</span>)</span>
                     <div class="battle-controls">
-                        <span class="battle-timer-pill" id="battleTimerDisplay">03:00</span>
-                        <button type="button" class="battle-start-btn" id="battleGameBtn" onclick="toggleBattleGame()">▶ Start Game</button>
                         <button type="button" class="cohost-manage-btn" onclick="openCoHostModal()">
                             🎙️ Join / Invite (<span id="pendingRequestsCount">2</span>)
                         </button>
@@ -851,7 +884,7 @@
         <div class="live-bottom-area">
             <div class="live-feed-box">
                 <div class="live-feed-log" id="liveFeedLog">
-                    <div class="live-log-item"><strong>System:</strong> Live ready. Host receives points only when gifts or cash are sent.</div>
+                    <div class="live-log-item"><strong>System:</strong> Real Live ready. Host receives points only when gifts or cash are sent.</div>
                 </div>
                 <form class="live-msg-form" onsubmit="sendLiveComment(event)">
                     <input type="text" id="liveCommentInput" placeholder="Write a message in live..." required>
@@ -976,8 +1009,6 @@
     </div>
 
     <script>
-        /* Base rate: 100 Pts = ₦1,000 NGN. Minimum withdrawal base = ₦50,000 NGN (= 5,000 Pts).
-           per100Pts = local currency equivalent of ₦1,000; minLocalWithdraw = local currency equivalent of ₦50,000. */
         const CURRENCIES = {
             NGN: { symbol: "₦", code: "NGN", per100Pts: 1000, minLocalWithdraw: 50000 },
             USD: { symbol: "$", code: "USD", per100Pts: 0.7, minLocalWithdraw: 35 },
@@ -1012,6 +1043,7 @@
         let battleSecondsLeft = 180;
         let battleIntervalId = null;
         let isGameRunning = false;
+        let hasGameStartedOnce = false;
         let activeStageGuest = null;
         let mediaStream = null;
         let isLiveBroadcastActive = false;
@@ -1075,6 +1107,18 @@
             btn.textContent = isHudHiddenDuringLive ? "🎛️ Show Controls" : "🎛️ Hide Controls";
         }
 
+        function syncGameButtonLabel() {
+            const btn = document.getElementById("battleGameBtn");
+            if (!btn) return;
+            if (isGameRunning) {
+                btn.textContent = "⏸ Pause Game";
+            } else if (hasGameStartedOnce) {
+                btn.textContent = "▶ Resume Game";
+            } else {
+                btn.textContent = "▶ Start Game";
+            }
+        }
+
         function syncAllUI() {
             localStorage.setItem("ayax_live_points", String(userPoints));
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
@@ -1119,6 +1163,7 @@
                 ? `${activeStageGuest.name} (${activeStageGuest.handle}) • 🌍 ${activeStageGuest.country} is live on stage!`
                 : "None on stage yet — tap Join Live to request or open Join / Invite.";
 
+            syncGameButtonLabel();
             updateCashPreview();
             updateWithdrawPointsPreview();
             renderGiftsCatalog();
@@ -1184,7 +1229,6 @@
             document.getElementById("startLiveBtn").style.display = "none";
             document.getElementById("endLiveBtn").style.display = "inline-block";
 
-            /* Hide setup & battle HUD automatically when live starts so screen stays clean */
             isHudHiddenDuringLive = true;
             applyHudVisibility();
         }
@@ -1401,29 +1445,30 @@
 
         /* GAME TIMER — RESULT ONLY APPEARS WHEN GAME ENDS */
         function toggleBattleGame() {
-            const btn = document.getElementById("battleGameBtn");
             hideGameResultBanner();
 
             if (isGameRunning) {
                 clearInterval(battleIntervalId);
                 battleIntervalId = null;
                 isGameRunning = false;
-                btn.textContent = "▶ Resume Game";
+                syncGameButtonLabel();
                 return;
             }
 
             isGameRunning = true;
-            btn.textContent = "⏸ Pause Game";
-            appendLiveLog("Game", "Game started.");
+            hasGameStartedOnce = true;
+            syncGameButtonLabel();
+            appendLiveLog("Game", "Live game active.");
 
             battleIntervalId = setInterval(() => {
                 if (battleSecondsLeft <= 0) {
                     clearInterval(battleIntervalId);
                     battleIntervalId = null;
                     isGameRunning = false;
-                    btn.textContent = "▶ Start New Game";
+                    hasGameStartedOnce = false;
                     battleSecondsLeft = 180;
                     document.getElementById("battleTimerDisplay").textContent = "03:00";
+                    syncGameButtonLabel();
                     showGameResultBanner();
                     return;
                 }

@@ -3,13 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink | Islamic Matchmaking & Connections</title>
+    <title>Ayax HalalLink | Islamic Matchmaking &amp; Connections</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="auth-body">
 
 <div class="auth-card">
+    <!-- Top Live Status Bar -->
+    <div class="live-status-bar" id="liveStatusBar">
+        <span class="status-dot connecting" id="statusDot"></span>
+        <span id="statusText">Connecting to Ayax Live Server...</span>
+    </div>
+
     <!-- Logo Container -->
     <div class="brand-header">
         <div class="logo-frame">
@@ -21,19 +29,19 @@
             </svg>
         </div>
         <h1 class="brand-title">Ayax <span>HalalLink</span></h1>
-        <p class="brand-tagline">Shariah-Compliant Marriage & Meaningful Connections</p>
+        <p class="brand-tagline">Shariah-Compliant Marriage &amp; Meaningful Connections</p>
     </div>
 
-    <div id="alertBox" class="alert"></div>
+    <div id="alertBox" class="alert" role="alert" aria-live="polite"></div>
 
     <!-- Navigation Tabs -->
-    <div class="tabs">
-        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
-        <button type="button" class="tab-btn" id="tabRegister" onclick="switchTab('register')">Create Account</button>
+    <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tabLogin" role="tab" aria-selected="true" onclick="switchTab('login')">Sign In</button>
+        <button type="button" class="tab-btn" id="tabRegister" role="tab" aria-selected="false" onclick="switchTab('register')">Create Account</button>
     </div>
 
     <!-- LOGIN FORM -->
-    <form id="loginForm" class="form-panel active" autocomplete="on">
+    <form id="loginForm" class="form-panel active" autocomplete="on" novalidate>
         <div class="field-group">
             <label for="loginEmail">Email Address</label>
             <div class="input-box">
@@ -47,6 +55,7 @@
             <div class="input-box">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 <input type="password" id="loginPassword" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                <button type="button" class="eye-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Toggle password visibility">Show</button>
             </div>
         </div>
 
@@ -54,7 +63,7 @@
     </form>
 
     <!-- REGISTER FORM -->
-    <form id="registerForm" class="form-panel" autocomplete="on">
+    <form id="registerForm" class="form-panel" autocomplete="on" novalidate>
         <div class="field-group">
             <label for="regName">Full Name</label>
             <div class="input-box">
@@ -73,7 +82,7 @@
 
         <div class="field-group">
             <label for="regGender">Gender</label>
-            <select id="regGender" required>
+            <select id="regGender" name="gender" required>
                 <option value="" disabled selected>Select your gender...</option>
                 <option value="male">Brother (Male)</option>
                 <option value="female">Sister (Female)</option>
@@ -85,20 +94,21 @@
             <div class="input-box">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 <input type="password" id="regPassword" name="new-password" placeholder="Minimum 6 characters" minlength="6" autocomplete="new-password" required>
+                <button type="button" class="eye-toggle-btn" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Toggle password visibility">Show</button>
             </div>
         </div>
 
         <!-- Terms & Conditions Scrollable Box -->
         <div class="terms-box-container">
             <div class="terms-box-header">
-                <span>Terms & Conditions & Privacy Policy</span>
+                <span>Terms &amp; Conditions &amp; Privacy Policy</span>
                 <button type="button" class="expand-terms-btn" onclick="openTermsModal()">Full Screen</button>
             </div>
             <div class="terms-scroll-area">
-                <h4>1. Purpose & Shariah Compliance</h4>
+                <h4>1. Purpose &amp; Shariah Compliance</h4>
                 <p>Ayax HalalLink is strictly dedicated to facilitating lawful (Halal) marriage and honorable matrimonial introductions in accordance with Islamic principles.</p>
 
-                <h4>2. Eligibility & Account Integrity</h4>
+                <h4>2. Eligibility &amp; Account Integrity</h4>
                 <ul>
                     <li>You must be at least 18 years of age and legally eligible for marriage.</li>
                     <li>All profile information must be truthful and accurate.</li>
@@ -116,8 +126,8 @@
         <div class="terms-check-group">
             <input type="checkbox" id="agreeTerms" required>
             <label for="agreeTerms">
-                I have read, understood, and agree to the 
-                <span class="terms-link" onclick="openTermsModal()">Terms & Conditions</span>.
+                I have read, understood, and agree to the
+                <span class="terms-link" onclick="openTermsModal()">Terms &amp; Conditions</span>.
             </label>
         </div>
 
@@ -143,7 +153,7 @@
     </button>
 
     <div class="footer-legal">
-        By continuing, you accept our <span class="terms-link" onclick="openTermsModal()">Terms & Conditions</span>.
+        By continuing, you accept our <span class="terms-link" onclick="openTermsModal()">Terms &amp; Conditions</span>.
     </div>
 
     <div class="footer-security">
@@ -157,25 +167,27 @@
     <div class="modal-card">
         <div class="modal-header">
             <div>
-                <h2>Terms & Conditions & Privacy Policy</h2>
+                <h2>Terms &amp; Conditions &amp; Privacy Policy</h2>
                 <small>Ayax HalalLink Global • Effective Date: 2026</small>
             </div>
             <button type="button" class="modal-close" onclick="closeTermsModal()">&times;</button>
         </div>
         <div class="modal-body">
-            <h3>1. Purpose & Shariah Compliance</h3>
+            <h3>1. Purpose &amp; Shariah Compliance</h3>
             <p>Ayax HalalLink is strictly dedicated to facilitating lawful (Halal) marriage and honorable matrimonial introductions in accordance with Islamic principles.</p>
             <h3>2. Eligibility</h3>
             <p>You must be at least 18 years of age and legally eligible for marriage.</p>
-            <h3>3. Privacy & Security</h3>
+            <h3>3. Privacy &amp; Security</h3>
             <p>Your personal records and private messages are encrypted and strictly protected.</p>
         </div>
         <div class="modal-footer">
-            <button type="button" class="modal-accept-btn" onclick="acceptTermsAndClose()">I Understand & Accept</button>
+            <button type="button" class="modal-accept-btn" onclick="acceptTermsAndClose()">I Understand &amp; Accept</button>
         </div>
     </div>
 </div>
 
+<!-- Socket.io Client for Real-Time Live Connection -->
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
 <script src="script.js"></script>
 </body>
 </html>

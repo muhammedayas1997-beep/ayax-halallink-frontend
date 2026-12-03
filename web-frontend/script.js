@@ -1,48 +1,346 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const submitBtn = document.getElementById('submitBtn');
-    const nameInput = document.getElementById('nameInput');
-    const responseMessage = document.getElementById('responseMessage');
+const API_BASE_URL =
+  window.AYAX_API_URL ||
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:5000"
+    : "https://ayax-halallink-backend.onrender.com");
 
-    // Sauya wannan link din ya zama ainihin URL din backend dinka a Render idan ya tashi
-    const API_URL = 'https://ayax-halallink-backend.onrender.com/api'; 
+let ayaxSocket = null;
 
-    if (submitBtn) {
-        submitBtn.addEventListener('click', async () => {
-            const userName = nameInput.value.trim();
+function setLiveStatus(state, message) {
+  const dot = document.getElementById("statusDot");
+  const text = document.getElementById("statusText");
+  if (!dot || !text) return;
+  dot.className = `status-dot ${state}`;
+  text.textContent = message;
+}
 
-            if (!userName) {
-                responseMessage.textContent = 'Dan Allah ka rubuta sunanka kafin ka cigaba.';
-                responseMessage.style.color = 'red';
-                return;
-            }
+function showAlert(type, message) {
+  const box = document.getElementById("alertBox");
+  if (!box) return;
+  box.className = `alert show alert-${type}`;
+  box.textContent = message;
+}
 
-            responseMessage.textContent = 'Ana tura bayanai...';
-            responseMessage.style.color = '#0d9488';
+function clearAlert() {
+  const box = document.getElementById("alertBox");
+  if (!box) return;
+  box.className = "alert";
+  box.textContent = "";
+}
 
-            try {
-                // Misalin yadda zaka yi Fetch API call zuwa backend dinka
-                const response = await fetch(`${API_URL}/test`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ name: userName })
-                });
+function switchTab(tabName) {
+  clearAlert();
+  const isLogin = tabName === "login";
 
-                const data = await response.json();
+  const tabLogin = document.getElementById("tabLogin");
+  const tabRegister = document.getElementById("tabRegister");
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
 
-                if (response.ok) {
-                    responseMessage.textContent = `Nasara! ${data.message || 'An karbi bayananka da kyau.'}`;
-                    responseMessage.style.color = 'green';
-                } else {
-                    responseMessage.textContent = `Kuskure: ${data.error || 'An samu matsala wajen haɗawa da backend.'}`;
-                    responseMessage.style.color = 'red';
-                }
-            } catch (error) {
-                console.error('Network Error:', error);
-                responseMessage.textContent = 'An samu matsala ta network. Tabbatar backend dinka yana aiki a Render.';
-                responseMessage.style.color = 'red';
-            }
-        });
+  if (tabLogin && tabRegister) {
+    tabLogin.classList.toggle("active", isLogin);
+    tabLogin.setAttribute("aria-selected", String(isLogin));
+    tabRegister.classList.toggle("active", !isLogin);
+    tabRegister.setAttribute("aria-selected", String(!isLogin));
+  }
+
+  if (loginForm && registerForm) {
+    loginForm.classList.toggle("active", isLogin);
+    registerForm.classList.toggle("active", !isLogin);
+  }
+}
+
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isHidden = input.type === "password";
+  input.type = isHidden ? "text" : "password";
+  if (btn) btn.textContent = isHidden ? "Hide" : "Show";
+}
+
+function openTermsModal() {
+  const modal = document.getElementById("termsModal");
+  if (modal) modal.classList.add("open");
+}
+
+function closeTermsModal() {
+  const modal = document.getElementById("termsModal");
+  if (modal) modal.classList.remove("open");
+}
+
+function closeModalOnBackdrop(event) {
+  if (event.target && event.target.id === "termsModal") {
+    closeTermsModal();
+  }
+}
+
+function acceptTermsAndClose() {
+  const checkbox = document.getElementById("agreeTerms");
+  if (checkbox) checkbox.checked = true;
+  closeTermsModal();
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+    });
+    return response;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function postToFirstAvailableEndpoint(paths, payload) {
+  let lastErrorText = "";
+
+  for (const path of paths) {
+    try {
+      const res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
+      const contentType = res.headers.get("content-type") || "";
+      const data = contentType.includes("application/json")
+        ? await res.json().catch(() => ({}))
+        : { message: await res.text().catch(() => "") };
+
+      if (res.status === 404 && paths.length > 1) {
+        lastErrorText = data.message || `Route ${path} not found`;
+        continue;
+      }
+
+      if (!res.ok) {
+        const errMsg =
+          data.message ||
+          data.error ||
+          `Request failed (${res.status}). Please check your details and try again.`;
+        return { ok: false, status: res.status, message: errMsg, data };
+      }
+
+      return { ok: true, status: res.status, data };
+    } catch (err) {
+      if (err.name === "AbortError") {
+        return {
+          ok: false,
+          status: 408,
+          message:
+            "Server is waking up on Render (cold start). Please wait 15–20 seconds and tap Create Account again.",
+        };
+      }
+      return {
+        ok: false,
+        status: 0,
+        message:
+          "Cannot reach live server right now. Check your internet connection or Render backend status.",
+      };
     }
+  }
+
+  return {
+    ok: false,
+    status: 404,
+    message: lastErrorText || "Authentication endpoint not found on backend.",
+  };
+}
+
+function saveSessionAndRedirect(authData, fallbackUser = {}) {
+  const token = authData.token || authData.accessToken || authData.jwt || "";
+  const userObj = authData.user || authData.data?.user || authData.data || {
+    name: fallbackUser.name || "",
+    email: fallbackUser.email || "",
+    gender: fallbackUser.gender || "",
+    points: authData.points ?? 100,
+  };
+
+  if (token) localStorage.setItem("ayax_token", token);
+  localStorage.setItem("ayax_user", JSON.stringify(userObj));
+
+  if (ayaxSocket && authData.user?.id) {
+    ayaxSocket.emit("user_online", { userId: authData.user.id, email: userObj.email });
+  }
+
+  setTimeout(() => {
+    window.location.href = "dashboard.html";
+  }, 900);
+}
+
+function setButtonLoading(btn, isLoading, loadingText, defaultText) {
+  if (!btn) return;
+  btn.disabled = isLoading;
+  btn.textContent = isLoading ? loadingText : defaultText;
+}
+
+async function handleRegisterSubmit(event) {
+  event.preventDefault();
+  clearAlert();
+
+  const name = (document.getElementById("regName")?.value || "").trim();
+  const email = (document.getElementById("regEmail")?.value || "").trim().toLowerCase();
+  const gender = (document.getElementById("regGender")?.value || "").trim();
+  const password = document.getElementById("regPassword")?.value || "";
+  const agreed = Boolean(document.getElementById("agreeTerms")?.checked);
+
+  if (!name) {
+    showAlert("error", "Please enter your full name.");
+    return;
+  }
+  if (!email || !email.includes("@")) {
+    showAlert("error", "Please enter a valid email address.");
+    return;
+  }
+  if (!gender) {
+    showAlert("error", "Please select your gender (Brother or Sister).");
+    return;
+  }
+  if (password.length < 6) {
+    showAlert("error", "Password must be at least 6 characters long.");
+    return;
+  }
+  if (!agreed) {
+    showAlert("error", "Please accept the Terms & Conditions before creating an account.");
+    return;
+  }
+
+  const btn = document.getElementById("registerBtn");
+  const defaultBtnText = "Create Account (+100 Bonus Points)";
+  setButtonLoading(btn, true, "Creating Live Account...", defaultBtnText);
+
+  const payload = {
+    name,
+    fullName: name,
+    email,
+    gender,
+    password,
+    acceptedTerms: true,
+  };
+
+  const result = await postToFirstAvailableEndpoint(
+    ["/api/auth/register", "/api/register", "/api/users/register"],
+    payload
+  );
+
+  setButtonLoading(btn, false, "Creating Live Account...", defaultBtnText);
+
+  if (!result.ok) {
+    showAlert("error", result.message);
+    return;
+  }
+
+  showAlert(
+    "success",
+    "Account created successfully! +100 Bonus Points added. Redirecting to your dashboard..."
+  );
+  saveSessionAndRedirect(result.data, { name, email, gender });
+}
+
+async function handleLoginSubmit(event) {
+  event.preventDefault();
+  clearAlert();
+
+  const email = (document.getElementById("loginEmail")?.value || "").trim().toLowerCase();
+  const password = document.getElementById("loginPassword")?.value || "";
+
+  if (!email || !password) {
+    showAlert("error", "Please enter both email address and password.");
+    return;
+  }
+
+  const btn = document.getElementById("loginBtn");
+  const defaultBtnText = "Sign In";
+  setButtonLoading(btn, true, "Signing In...", defaultBtnText);
+
+  const result = await postToFirstAvailableEndpoint(
+    ["/api/auth/login", "/api/login"],
+    { email, password }
+  );
+
+  setButtonLoading(btn, false, "Signing In...", defaultBtnText);
+
+  if (!result.ok) {
+    showAlert("error", result.message);
+    return;
+  }
+
+  showAlert("success", "Signed in successfully! Entering Ayax HalalLink...");
+  saveSessionAndRedirect(result.data, { email });
+}
+
+function triggerDeviceEmailLogin() {
+  clearAlert();
+  const savedUser = JSON.parse(localStorage.getItem("ayax_user") || "null");
+  const loginEmailInput = document.getElementById("loginEmail");
+
+  if (savedUser?.email) {
+    switchTab("login");
+    if (loginEmailInput) {
+      loginEmailInput.value = savedUser.email;
+      loginEmailInput.focus();
+    }
+    const sub = document.getElementById("detectedEmailSub");
+    if (sub) sub.textContent = `Detected: ${savedUser.email} — Enter password to continue`;
+    showAlert("info", `Found saved email (${savedUser.email}). Enter your password to sign in.`);
+    return;
+  }
+
+  switchTab("register");
+  const regEmailInput = document.getElementById("regEmail");
+  if (regEmailInput) regEmailInput.focus();
+  showAlert("info", "Enter your email in Create Account or Sign In to continue.");
+}
+
+async function checkBackendHealthAndConnectSocket() {
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/`, { method: "GET" }, 12000);
+    if (res.ok) {
+      setLiveStatus("online", "Live • Connected to Ayax HalalLink Server");
+    } else {
+      setLiveStatus("waking", "Server Responding • Ready for Requests");
+    }
+  } catch (err) {
+    setLiveStatus("waking", "Waking Render Server • First request may take a moment");
+  }
+
+  if (typeof window.io === "function") {
+    try {
+      ayaxSocket = window.io(API_BASE_URL, {
+        transports: ["websocket", "polling"],
+        reconnection: true,
+      });
+
+      ayaxSocket.on("connect", () => {
+        setLiveStatus("online", "Real-Time Live • Socket & API Connected");
+      });
+
+      ayaxSocket.on("disconnect", () => {
+        setLiveStatus("waking", "Reconnecting Live Socket...");
+      });
+    } catch (e) {
+      // Ignore socket init errors if endpoint uses HTTP only
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+
+  if (loginForm) loginForm.addEventListener("submit", handleLoginSubmit);
+  if (registerForm) registerForm.addEventListener("submit", handleRegisterSubmit);
+
+  const savedUser = JSON.parse(localStorage.getItem("ayax_user") || "null");
+  if (savedUser?.email) {
+    const sub = document.getElementById("detectedEmailSub");
+    if (sub) sub.textContent = `Saved on device: ${savedUser.email}`;
+  }
+
+  checkBackendHealthAndConnectSocket();
 });

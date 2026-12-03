@@ -153,11 +153,22 @@
             border-color: #D4AF37;
         }
 
-        .contact-tile img {
-            width: 40px;
-            height: 40px;
+        .clickable-avatar {
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             object-fit: cover;
+            cursor: pointer;
+            border: 1.5px solid rgba(212, 175, 55, 0.75);
+            transition: transform 0.15s ease;
+        }
+
+        .clickable-avatar:hover {
+            transform: scale(1.06);
+        }
+
+        .contact-meta {
+            flex: 1;
         }
 
         .contact-meta strong {
@@ -196,20 +207,25 @@
             gap: 10px;
         }
 
-        .chat-peer-info img {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1.5px solid #D4AF37;
+        .peer-trigger-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            text-align: left;
+            cursor: pointer;
         }
 
-        .chat-peer-info h2 {
+        .peer-trigger-btn h2 {
             font-size: 15px;
             font-weight: 800;
         }
 
-        .chat-peer-info small {
+        .peer-trigger-btn h2:hover {
+            text-decoration: underline;
+            color: #fde68a;
+        }
+
+        .peer-trigger-btn small {
             font-size: 11px;
             color: #6ee7b7;
         }
@@ -265,8 +281,9 @@
 
         .bubble-row {
             display: flex;
-            flex-direction: column;
-            max-width: 76%;
+            align-items: flex-end;
+            gap: 8px;
+            max-width: 78%;
         }
 
         .bubble-row.incoming {
@@ -275,6 +292,22 @@
 
         .bubble-row.outgoing {
             align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .bubble-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            flex-shrink: 0;
+        }
+
+        .bubble-content-col {
+            display: flex;
+            flex-direction: column;
         }
 
         .msg-bubble {
@@ -395,12 +428,101 @@
             cursor: pointer;
         }
 
+        /* User Profile Modal when clicking a photo */
+        .profile-sheet-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 210;
+            background: rgba(0, 0, 0, 0.84);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .profile-sheet-modal.open {
+            display: flex;
+        }
+
+        .profile-sheet-card {
+            background: #111827;
+            border: 1.5px solid #D4AF37;
+            border-radius: 22px;
+            padding: 20px;
+            max-width: 440px;
+            width: 100%;
+        }
+
+        .profile-sheet-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .profile-sheet-top img {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #D4AF37;
+        }
+
+        .profile-sheet-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .stat-pill-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        .stat-pill-box strong {
+            display: block;
+            font-size: 14px;
+            color: #fde68a;
+        }
+
+        .stat-pill-box small {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .profile-sheet-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .follow-action-btn {
+            background: #D4AF37;
+            color: #073D2D;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .follow-action-btn.following {
+            background: #0E6B50;
+            color: #ffffff;
+        }
+
         /* Live Voice / Video Call Modal */
         .call-overlay-modal {
             display: none;
             position: fixed;
             inset: 0;
-            z-index: 200;
+            z-index: 220;
             background: rgba(4, 8, 12, 0.95);
             flex-direction: column;
             justify-content: space-between;
@@ -496,7 +618,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            z-index: 220;
+            z-index: 230;
             background: rgba(0, 0, 0, 0.82);
             align-items: center;
             justify-content: center;
@@ -602,11 +724,11 @@
             <header class="chat-top-header">
                 <div class="chat-peer-info">
                     <button type="button" class="mobile-switch-contacts-btn" onclick="toggleMobileContacts(true)">👥 Chats</button>
-                    <img id="activePeerAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80" alt="Peer">
-                    <div>
+                    <img id="activePeerAvatar" class="clickable-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80" alt="Peer" onclick="openUserProfileModal(activeContactId)" title="Tap photo to view profile">
+                    <button type="button" class="peer-trigger-btn" onclick="openUserProfileModal(activeContactId)">
                         <h2 id="activePeerName">Fatima Al-Mansoor</h2>
                         <small id="activePeerStatus">● Online • Auto-Translated • 🌍 Saudi Arabia</small>
-                    </div>
+                    </button>
                 </div>
 
                 <div class="call-action-pills">
@@ -638,6 +760,44 @@
                 <button type="submit" class="send-msg-btn">Send</button>
             </form>
         </section>
+    </div>
+
+    <!-- USER PROFILE MODAL (SHOWN WHEN CLICKING ANY USER PHOTO) -->
+    <div class="profile-sheet-modal" id="userProfileModal" onclick="if(event.target.id==='userProfileModal') closeUserProfileModal()">
+        <div class="profile-sheet-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong style="font-size:15px; color:#fde68a;">Member Profile</strong>
+                <button type="button" onclick="closeUserProfileModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
+            </div>
+
+            <div class="profile-sheet-top">
+                <img id="profileModalAvatar" src="" alt="User Avatar">
+                <div>
+                    <h3 id="profileModalName" style="font-size:17px;"></h3>
+                    <small id="profileModalHandle" style="color:#6ee7b7; display:block;"></small>
+                    <small id="profileModalLocation" style="color:#cbd5e1; display:block;"></small>
+                </div>
+            </div>
+
+            <p id="profileModalBio" style="font-size:13px; color:#e2e8f0; line-height:1.45;"></p>
+
+            <div class="profile-sheet-stats">
+                <div class="stat-pill-box">
+                    <strong id="profileModalFollowers">0</strong>
+                    <small>Followers</small>
+                </div>
+                <div class="stat-pill-box">
+                    <strong id="profileModalFollowing">0</strong>
+                    <small>Following</small>
+                </div>
+            </div>
+
+            <div class="profile-sheet-actions">
+                <button type="button" class="follow-action-btn" id="profileModalFollowBtn" onclick="toggleFollowFromModal()">+ Follow</button>
+                <button type="button" class="call-pill-btn voice-call-btn" onclick="closeUserProfileModal(); startCallSession('audio');">📞 Voice Call</button>
+                <button type="button" class="call-pill-btn video-call-btn" onclick="closeUserProfileModal(); startCallSession('video');">📹 Video Call</button>
+            </div>
+        </div>
     </div>
 
     <!-- REAL VOICE / VIDEO CALL MODAL WITH LIVE POINTS METERING -->
@@ -702,13 +862,27 @@
         const VOICE_PTS_PER_MIN = 200;
         const VIDEO_PTS_PER_MIN = 400;
 
+        const SELF_PROFILE = {
+            id: "self",
+            name: "You (Ayax Member)",
+            handle: "@member",
+            country: "Nigeria",
+            bio: "HalalLink community member connecting respectfully across countries.",
+            followers: 128,
+            following: 42,
+            avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80"
+        };
+
         const CONTACTS = [
             {
                 id: "c-1",
                 name: "Fatima Al-Mansoor",
                 handle: "@fatima_mansoor",
                 country: "Saudi Arabia",
-                avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80",
+                bio: "Sharing reminders on gratitude, family values, and sincere Halal connections.",
+                followers: 1840,
+                following: 210,
+                avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
                 messages: [
                     {
                         dir: "incoming",
@@ -728,7 +902,10 @@
                 name: "Ibrahim Al-Amin",
                 handle: "@ibrahim_amin",
                 country: "Nigeria",
-                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80",
+                bio: "Mentor & software builder supporting youth learning and ethical enterprise.",
+                followers: 1420,
+                following: 195,
+                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
                 messages: [
                     {
                         dir: "incoming",
@@ -743,7 +920,10 @@
                 name: "Zeynep Kaya",
                 handle: "@zeynep_kaya",
                 country: "Türkiye",
-                avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=160&q=80",
+                bio: "Architect in Istanbul interested in modest design and community dialogue.",
+                followers: 1750,
+                following: 240,
+                avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80",
                 messages: [
                     {
                         dir: "incoming",
@@ -755,11 +935,16 @@
             }
         ];
 
+        const liveChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("ayax_halallink_chat_live") : null;
+
         let selectedCurrency = localStorage.getItem("ayax_currency") || "NGN";
         if (!CURRENCIES[selectedCurrency]) selectedCurrency = "NGN";
 
         let userPoints = Number(localStorage.getItem("ayax_live_points") || "250000");
         let activeContactId = CONTACTS[0].id;
+        let inspectedProfileId = CONTACTS[0].id;
+        let followedIds = new Set(JSON.parse(localStorage.getItem("ayax_followed_chat_ids") || "[]"));
+
         let pendingPhotoDataUrl = null;
         let pendingPhotoName = "";
 
@@ -787,6 +972,11 @@
 
         function getActiveContact() {
             return CONTACTS.find((c) => c.id === activeContactId) || CONTACTS[0];
+        }
+
+        function findPersonById(id) {
+            if (id === "self") return SELF_PROFILE;
+            return CONTACTS.find((c) => c.id === id) || CONTACTS[0];
         }
 
         function changeCurrency(code) {
@@ -829,13 +1019,13 @@
             box.innerHTML = CONTACTS.map((c) => {
                 const isActive = c.id === activeContactId;
                 return `
-                    <button type="button" class="contact-tile ${isActive ? "active" : ""}" onclick="selectContact('${c.id}')">
-                        <img src="${c.avatar}" alt="${escapeText(c.name)}">
-                        <div class="contact-meta">
+                    <div class="contact-tile ${isActive ? "active" : ""}">
+                        <img class="clickable-avatar" src="${c.avatar}" alt="${escapeText(c.name)}" onclick="event.stopPropagation(); openUserProfileModal('${c.id}')" title="View ${escapeText(c.name)}'s profile">
+                        <div class="contact-meta" onclick="selectContact('${c.id}')">
                             <strong>${escapeText(c.name)}</strong>
                             <small>${escapeText(c.handle)} • 🌍 ${escapeText(c.country)}</small>
                         </div>
-                    </button>
+                    </div>
                 `;
             }).join("");
         }
@@ -852,12 +1042,53 @@
             sidebar.classList.toggle("mobile-open", Boolean(open));
         }
 
+        function openUserProfileModal(personId) {
+            inspectedProfileId = personId;
+            const person = findPersonById(personId);
+            const isFollowed = followedIds.has(person.id);
+
+            document.getElementById("profileModalAvatar").src = person.avatar;
+            document.getElementById("profileModalName").textContent = person.name;
+            document.getElementById("profileModalHandle").textContent = person.handle;
+            document.getElementById("profileModalLocation").textContent = `🌍 ${person.country} • ● Online`;
+            document.getElementById("profileModalBio").textContent = person.bio;
+            document.getElementById("profileModalFollowers").textContent = Number(person.followers || 0).toLocaleString();
+            document.getElementById("profileModalFollowing").textContent = Number(person.following || 0).toLocaleString();
+
+            const followBtn = document.getElementById("profileModalFollowBtn");
+            followBtn.textContent = isFollowed ? "✓ Following" : "+ Follow";
+            followBtn.classList.toggle("following", isFollowed);
+
+            document.getElementById("userProfileModal").classList.add("open");
+        }
+
+        function closeUserProfileModal() {
+            document.getElementById("userProfileModal").classList.remove("open");
+        }
+
+        function toggleFollowFromModal() {
+            const person = findPersonById(inspectedProfileId);
+            if (!person || person.id === "self") return;
+
+            if (followedIds.has(person.id)) {
+                followedIds.delete(person.id);
+                person.followers = Math.max(0, Number(person.followers || 0) - 1);
+            } else {
+                followedIds.add(person.id);
+                person.followers = Number(person.followers || 0) + 1;
+            }
+            localStorage.setItem("ayax_followed_chat_ids", JSON.stringify([...followedIds]));
+            openUserProfileModal(person.id);
+        }
+
         function renderMessages() {
             const peer = getActiveContact();
             const container = document.getElementById("chatMessages");
             if (!container) return;
 
             container.innerHTML = peer.messages.map((m) => {
+                const avatarUrl = m.dir === "incoming" ? peer.avatar : SELF_PROFILE.avatar;
+                const avatarOwnerId = m.dir === "incoming" ? peer.id : "self";
                 const photoHtml = m.photoUrl
                     ? `<img src="${m.photoUrl}" alt="Shared photo" class="msg-photo-img">`
                     : "";
@@ -867,12 +1098,15 @@
                 const textHtml = m.text ? `<p>${escapeText(m.text)}</p>` : "";
                 return `
                     <div class="bubble-row ${m.dir}">
-                        <div class="msg-bubble">
-                            ${textHtml}
-                            ${photoHtml}
-                            ${transHtml}
+                        <img src="${avatarUrl}" alt="Avatar" class="bubble-avatar" onclick="openUserProfileModal('${avatarOwnerId}')" title="View profile">
+                        <div class="bubble-content-col">
+                            <div class="msg-bubble">
+                                ${textHtml}
+                                ${photoHtml}
+                                ${transHtml}
+                            </div>
+                            <span class="msg-time">${escapeText(m.time || "")}</span>
                         </div>
-                        <span class="msg-time">${escapeText(m.time || "")}</span>
                     </div>
                 `;
             }).join("");
@@ -910,17 +1144,42 @@
 
             const peer = getActiveContact();
             const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-            peer.messages.push({
+            const msgItem = {
                 dir: "outgoing",
                 text: txt,
                 photoUrl: pendingPhotoDataUrl,
                 time: nowStr
-            });
+            };
+
+            peer.messages.push(msgItem);
+
+            if (liveChannel) {
+                liveChannel.postMessage({
+                    type: "chat_msg",
+                    contactId: peer.id,
+                    message: msgItem
+                });
+            }
 
             input.value = "";
             clearSelectedPhoto();
             renderMessages();
+        }
+
+        if (liveChannel) {
+            liveChannel.onmessage = (event) => {
+                const data = event.data;
+                if (data && data.type === "chat_msg" && data.message) {
+                    const target = CONTACTS.find((c) => c.id === data.contactId);
+                    if (target) {
+                        target.messages.push({
+                            ...data.message,
+                            dir: "incoming"
+                        });
+                        renderMessages();
+                    }
+                }
+            };
         }
 
         async function startCallSession(mode) {

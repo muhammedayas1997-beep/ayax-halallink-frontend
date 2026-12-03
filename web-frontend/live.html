@@ -40,6 +40,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: center 20%;
             display: none;
         }
 
@@ -60,7 +61,7 @@
             position: fixed;
             inset: 0;
             z-index: 1;
-            background: linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.78) 100%);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0.05) 50%, rgba(0, 0, 0, 0.72) 100%);
             pointer-events: none;
         }
 
@@ -74,10 +75,10 @@
         .live-wrapper {
             position: relative;
             z-index: 5;
-            max-width: 1160px;
+            max-width: 1180px;
             margin: 0 auto;
             min-height: 100vh;
-            padding: 12px 18px 24px;
+            padding: 12px 16px 22px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -88,32 +89,31 @@
         .standalone-game-bar {
             order: -1;
             align-self: center;
-            background: rgba(10, 15, 20, 0.9);
-            backdrop-filter: blur(12px);
+            background: rgba(10, 15, 20, 0.88);
+            backdrop-filter: blur(10px);
             border: 1.5px solid rgba(212, 175, 55, 0.75);
             border-radius: 999px;
-            padding: 7px 16px;
+            padding: 6px 14px;
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
         }
 
         .standalone-game-tag {
             font-size: 11px;
             font-weight: 800;
             color: #fde68a;
-            letter-spacing: 0.03em;
         }
 
         .game-timer-badge {
-            background: rgba(239, 68, 68, 0.22);
+            background: rgba(239, 68, 68, 0.24);
             border: 1px solid #ef4444;
             color: #fca5a5;
             font-size: 12px;
             font-weight: 800;
-            padding: 4px 10px;
+            padding: 3px 10px;
             border-radius: 999px;
         }
 
@@ -121,17 +121,11 @@
             background: #0E6B50;
             color: #ffffff;
             border: none;
-            padding: 6px 14px;
+            padding: 5px 13px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
-            transition: transform 0.15s ease, background 0.15s ease;
-        }
-
-        .game-action-pill-btn:hover:not(:disabled) {
-            transform: scale(1.03);
-            background: #138766;
         }
 
         .game-action-pill-btn:disabled {
@@ -140,7 +134,7 @@
             cursor: not-allowed;
         }
 
-        /* Top Header Bar */
+        /* Top Header Bar (Separate Standalone Pills) */
         .live-top-bar {
             display: flex;
             justify-content: space-between;
@@ -158,7 +152,7 @@
         }
 
         .back-feed-btn {
-            background: rgba(15, 23, 42, 0.78);
+            background: rgba(15, 23, 42, 0.82);
             color: #ffffff;
             border: 1px solid rgba(255, 255, 255, 0.22);
             padding: 7px 13px;
@@ -174,7 +168,7 @@
             color: #ffffff;
             font-size: 11px;
             font-weight: 800;
-            padding: 5px 12px;
+            padding: 6px 12px;
             border-radius: 999px;
         }
 
@@ -185,7 +179,7 @@
         .currency-picker-select {
             background: rgba(15, 23, 42, 0.88);
             color: #fde68a;
-            border: 1px solid rgba(212, 175, 55, 0.6);
+            border: 1px solid rgba(212, 175, 55, 0.65);
             border-radius: 999px;
             padding: 7px 11px;
             font-size: 12px;
@@ -227,7 +221,7 @@
         }
 
         .toggle-hud-btn {
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.86);
             color: #ffffff;
             border: 1px solid rgba(255, 255, 255, 0.28);
             padding: 7px 13px;
@@ -237,81 +231,71 @@
             cursor: pointer;
         }
 
-        /* Collapsible Live HUD (Hidden during active live until toggled on) */
+        /* Collapsible Live HUD: Each control stands on its own without a heavy dark bar */
         .live-hud-collapsible {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
         .live-hud-collapsible.hidden-during-live {
             display: none;
         }
 
-        /* Camera Setup & Live Filter Bar */
-        .camera-control-strip {
-            background: rgba(10, 15, 20, 0.84);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 16px;
-            padding: 10px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .camera-setup-group {
+        .standalone-pills-row {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
         }
 
-        .live-title-input {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.22);
+        .live-title-pill-input {
+            background: rgba(15, 23, 42, 0.84);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             color: #ffffff;
-            border-radius: 10px;
-            padding: 6px 11px;
+            border-radius: 999px;
+            padding: 7px 14px;
             font-size: 12px;
-            min-width: 190px;
+            font-weight: 600;
+            min-width: 210px;
+            outline: none;
         }
 
-        .cam-btn {
+        .standalone-pill-btn {
             border: none;
-            border-radius: 10px;
-            padding: 7px 12px;
+            border-radius: 999px;
+            padding: 7px 14px;
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
         }
 
-        .cam-open-btn { background: #2563eb; color: #ffffff; }
-        .cam-start-live-btn { background: #dc2626; color: #ffffff; }
-        .cam-end-live-btn { background: #334155; color: #ffffff; }
-
-        .filter-pills-row {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 6px;
+        .pill-cam-btn { background: #2563eb; color: #ffffff; }
+        .pill-start-btn { background: #dc2626; color: #ffffff; }
+        .pill-end-btn { background: #475569; color: #ffffff; }
+        .pill-cohost-btn {
+            background: rgba(15, 23, 42, 0.88);
+            color: #fde68a;
+            border: 1px solid #D4AF37;
         }
 
-        .filter-label {
+        .filter-pill-tag {
+            background: rgba(15, 23, 42, 0.8);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 999px;
+            padding: 5px 10px;
             font-size: 11px;
             font-weight: 800;
-            color: #fde68a;
-            margin-right: 2px;
         }
 
         .filter-chip-btn {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.82);
             color: #e2e8f0;
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 999px;
-            padding: 4px 10px;
+            padding: 5px 11px;
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
@@ -323,13 +307,14 @@
             color: #ffffff;
         }
 
-        /* Battle & Multi-Participant Earnings Board */
+        /* Compact Live Earnings & Stage Board */
         .battle-card {
-            background: rgba(10, 15, 20, 0.86);
-            backdrop-filter: blur(12px);
-            border: 1.5px solid rgba(212, 175, 55, 0.65);
-            border-radius: 18px;
-            padding: 12px 16px;
+            background: rgba(10, 15, 20, 0.78);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            border-radius: 16px;
+            padding: 10px 14px;
+            max-width: 760px;
         }
 
         .battle-top-row {
@@ -342,33 +327,15 @@
         }
 
         .battle-title {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
             color: #D4AF37;
             text-transform: uppercase;
         }
 
-        .battle-controls {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .cohost-manage-btn {
-            background: rgba(212, 175, 55, 0.18);
-            color: #fde68a;
-            border: 1px solid #D4AF37;
-            padding: 5px 11px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
         .participants-earnings-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
             gap: 8px;
             margin-bottom: 8px;
         }
@@ -377,7 +344,7 @@
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 12px;
-            padding: 8px 10px;
+            padding: 7px 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -387,7 +354,7 @@
 
         .participant-score-box.selected-recipient {
             border-color: #34d399;
-            background: rgba(14, 107, 80, 0.24);
+            background: rgba(14, 107, 80, 0.26);
         }
 
         .participant-score-box small {
@@ -412,7 +379,7 @@
 
         .battle-bar-track {
             width: 100%;
-            height: 9px;
+            height: 7px;
             background: #334155;
             border-radius: 999px;
             overflow: hidden;
@@ -427,11 +394,11 @@
 
         .game-result-banner {
             display: none;
-            margin-top: 10px;
+            margin-top: 8px;
             background: rgba(212, 175, 55, 0.16);
             border: 1.5px solid #D4AF37;
             border-radius: 12px;
-            padding: 10px 14px;
+            padding: 8px 12px;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
@@ -440,18 +407,15 @@
 
         .game-result-banner.visible { display: flex; }
 
-        .cohost-stage-banner {
+        .cohost-stage-line {
             margin-top: 8px;
-            background: rgba(14, 107, 80, 0.24);
-            border: 1px solid rgba(52, 211, 153, 0.5);
-            border-radius: 12px;
-            padding: 8px 12px;
+            font-size: 11px;
+            color: #e2e8f0;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
-            font-size: 12px;
         }
 
         /* Bottom Live Chat + Actions */
@@ -463,8 +427,8 @@
         }
 
         .live-feed-box {
-            max-width: 440px;
-            background: rgba(0, 0, 0, 0.58);
+            max-width: 430px;
+            background: rgba(0, 0, 0, 0.56);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 16px;
@@ -472,7 +436,7 @@
         }
 
         .live-feed-log {
-            max-height: 130px;
+            max-height: 125px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -784,7 +748,7 @@
         <div class="camera-placeholder-fallback" id="cameraFallbackBox">
             <h2>Ayax HalalLink Live Studio</h2>
             <p style="max-width:480px; font-size:13px; color:#cbd5e1;">
-                Tap <strong>Open Camera</strong> to turn on your camera, pick a filter, and tap <strong>Start Live</strong>. Bring 2 or more people onto the stage to start a Live Game.
+                Tap <strong>Open Camera</strong> to turn on your camera, pick a filter, and tap <strong>Start Live</strong>.
             </p>
         </div>
     </div>
@@ -800,7 +764,7 @@
             <button type="button" class="game-action-pill-btn" id="battleGameBtn" onclick="toggleBattleGame()" disabled>▶ Start Game</button>
         </div>
 
-        <!-- TOP HEADER -->
+        <!-- TOP HEADER (STANDALONE PILLS) -->
         <div class="live-top-bar">
             <div class="live-top-left">
                 <a href="feed.html" class="back-feed-btn">&larr; Back to Feed</a>
@@ -837,43 +801,38 @@
             </div>
         </div>
 
-        <!-- COLLAPSIBLE SETUP, FILTERS & LIVE EARNINGS SCOREBOARD -->
+        <!-- COLLAPSIBLE TOP CONTROLS: EACH BUTTON/INPUT STANDS ON ITS OWN -->
         <div class="live-hud-collapsible" id="liveHudCollapsible">
-            <div class="camera-control-strip">
-                <div class="camera-setup-group">
-                    <input type="text" id="liveStreamTitleInput" class="live-title-input" placeholder="Enter your live stream title...">
-                    <button type="button" class="cam-btn cam-open-btn" id="toggleCameraBtn" onclick="toggleDeviceCamera()">
-                        📷 Open Camera
-                    </button>
-                    <button type="button" class="cam-btn cam-start-live-btn" id="startLiveBtn" onclick="startRealLiveSession()">
-                        🔴 Start Live
-                    </button>
-                    <button type="button" class="cam-btn cam-end-live-btn" id="endLiveBtn" onclick="endRealLiveSession()" style="display:none;">
-                        ⏹ End Live
-                    </button>
-                </div>
+            <div class="standalone-pills-row">
+                <input type="text" id="liveStreamTitleInput" class="live-title-pill-input" placeholder="Enter your live stream title...">
+                <button type="button" class="standalone-pill-btn pill-cam-btn" id="toggleCameraBtn" onclick="toggleDeviceCamera()">
+                    📷 Open Camera
+                </button>
+                <button type="button" class="standalone-pill-btn pill-start-btn" id="startLiveBtn" onclick="startRealLiveSession()">
+                    🔴 Start Live
+                </button>
+                <button type="button" class="standalone-pill-btn pill-end-btn" id="endLiveBtn" onclick="endRealLiveSession()" style="display:none;">
+                    ⏹ End Live
+                </button>
+                <button type="button" class="standalone-pill-btn pill-cohost-btn" onclick="openCoHostModal()">
+                    🎙️ Join / Invite (<span id="pendingRequestsCount">2</span>)
+                </button>
+            </div>
 
-                <div class="filter-pills-row">
-                    <span class="filter-label">🎨 Camera Filter:</span>
-                    <button type="button" class="filter-chip-btn active" onclick="applyCameraFilter('normal', this)">Normal</button>
-                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('bright', this)">Bright Noor</button>
-                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('warm', this)">Warm Gold</button>
-                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('crisp', this)">Crisp</button>
-                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('soft', this)">Soft Glow</button>
-                </div>
+            <div class="standalone-pills-row">
+                <span class="filter-pill-tag">🎨 Filter:</span>
+                <button type="button" class="filter-chip-btn active" onclick="applyCameraFilter('normal', this)">Normal</button>
+                <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('bright', this)">Bright Noor</button>
+                <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('warm', this)">Warm Gold</button>
+                <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('crisp', this)">Crisp</button>
+                <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('soft', this)">Soft Glow</button>
             </div>
 
             <div class="battle-card">
                 <div class="battle-top-row">
                     <span class="battle-title">🏆 Live Earnings &amp; Multi-Stage (100 Pts = <span id="rateLabelText">₦1,000</span>)</span>
-                    <div class="battle-controls">
-                        <button type="button" class="cohost-manage-btn" onclick="openCoHostModal()">
-                            🎙️ Join / Invite (<span id="pendingRequestsCount">2</span>)
-                        </button>
-                    </div>
                 </div>
 
-                <!-- Everyone sees each stage participant's real earned points & local value; click to pick gift recipient -->
                 <div class="participants-earnings-grid" id="participantsEarningsGrid"></div>
 
                 <div class="battle-bar-track">
@@ -885,12 +844,11 @@
                     <button type="button" class="sm-pill-btn btn-invite" onclick="hideGameResultBanner()">Close Result</button>
                 </div>
 
-                <div class="cohost-stage-banner">
+                <div class="cohost-stage-line">
                     <div>
-                        <strong>🎙️ Stage Mode (<span id="stageModeLabel">1 on Stage — Add 1+ for 2-in-1 / Multi</span>):</strong>
-                        <span id="activeCohostText">Tap Join Live to request or open Join / Invite to bring 1, 2, or more guests onto stage.</span>
+                        <strong>🎙️ <span id="stageModeLabel">1 on Stage</span>:</strong>
+                        <span id="activeCohostText">Tap Join Live to request or open Join / Invite for 2-in-1 / multi-guest.</span>
                     </div>
-                    <button type="button" class="sm-pill-btn btn-invite" onclick="openCoHostModal()">Join / Invite</button>
                 </div>
             </div>
         </div>
@@ -1062,7 +1020,6 @@
         let isHudHiddenDuringLive = false;
         let pendingWithdrawals = JSON.parse(localStorage.getItem("ayax_24h_withdrawals") || "[]");
 
-        /* Stage participants: Host + any joined/invited guests (supports 2-in-1 and 3+ multi-guest) */
         let stageParticipants = [
             { id: "host", role: "Host", name: "Host Stage", handle: "@host", country: "Nigeria", earnedPoints: 0 }
         ];
@@ -1230,9 +1187,9 @@
 
             if (!guests.length) {
                 modeLabel.textContent = "1 on Stage (Need 2+ for Game)";
-                cohostEl.textContent = "No guest on stage yet — tap Join Live or open Join / Invite to start 2-in-1 or multi-guest.";
+                cohostEl.textContent = "Tap Join Live to request or open Join / Invite for 2-in-1 / multi-guest.";
             } else {
-                modeLabel.textContent = `${stageParticipants.length}-in-1 Live Stage`;
+                modeLabel.textContent = `${stageParticipants.length}-in-1 Stage`;
                 cohostEl.textContent = guests.map((g) => `${g.name} (${g.handle})`).join(" • ");
             }
 
@@ -1246,7 +1203,6 @@
             renderPendingWithdrawals();
         }
 
-        /* REAL CAMERA & LIVE CONTROLS */
         async function toggleDeviceCamera() {
             const videoEl = document.getElementById("liveCameraVideo");
             const fallbackEl = document.getElementById("cameraFallbackBox");
@@ -1318,7 +1274,6 @@
             applyHudVisibility();
         }
 
-        /* JOIN & MULTI-GUEST STAGE */
         function requestJoinLive() {
             let name = "Ayax Member";
             let handle = "@member";
@@ -1359,13 +1314,6 @@
             closeSheet("cohostModal");
             syncAllUI();
             appendLiveLog("Stage", `${person.name} (${person.handle}) joined Live (${stageParticipants.length} on stage).`);
-        }
-
-        function removeGuestFromStage(participantId) {
-            if (participantId === "host") return;
-            stageParticipants = stageParticipants.filter((p) => p.id !== participantId);
-            if (selectedGiftRecipientId === participantId) selectedGiftRecipientId = "host";
-            syncAllUI();
         }
 
         function renderCoHostLists() {
@@ -1424,7 +1372,6 @@
             addPersonToMultiStage(person);
         }
 
-        /* GIFTS, CASH GIFT & BUY POINTS */
         function setGiftQuantity(qty, btnEl) {
             selectedQty = Math.max(1, parseInt(qty, 10) || 1);
             document.getElementById("customQtyInput").value = selectedQty;
@@ -1547,7 +1494,6 @@
             input.value = "";
         }
 
-        /* GAME TIMER — REQUIRES 2+ ON STAGE; RESULT ONLY APPEARS WHEN GAME ENDS */
         function toggleBattleGame() {
             if (stageParticipants.length < 2) {
                 alert("At least 2 people must be on stage (2-in-1 or more) before starting a game.");
@@ -1600,7 +1546,6 @@
             document.getElementById("gameResultBanner")?.classList.remove("visible");
         }
 
-        /* WITHDRAWAL: LOCAL EQUIVALENT OF ₦50,000 MIN & CREDITED AFTER 24 HOURS */
         function updateWithdrawPointsPreview() {
             const localAmt = Number(document.getElementById("withdrawAmountInput")?.value || 0);
             const ptsNeeded = localAmountToPoints(localAmt);

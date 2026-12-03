@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink • Real Live Stage, Camera Filters, Gifts &amp; Withdrawal</title>
+    <title>Ayax HalalLink • Live Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -60,7 +60,7 @@
             position: fixed;
             inset: 0;
             z-index: 1;
-            background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.18) 50%, rgba(0, 0, 0, 0.85) 100%);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.78) 100%);
             pointer-events: none;
         }
 
@@ -170,6 +170,28 @@
             cursor: pointer;
         }
 
+        .toggle-hud-btn {
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* Collapsible Live HUD (Hidden during active live until toggled on) */
+        .live-hud-collapsible {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .live-hud-collapsible.hidden-during-live {
+            display: none;
+        }
+
         /* Camera Setup & Live Filter Bar */
         .camera-control-strip {
             background: rgba(10, 15, 20, 0.84);
@@ -210,20 +232,9 @@
             cursor: pointer;
         }
 
-        .cam-open-btn {
-            background: #2563eb;
-            color: #ffffff;
-        }
-
-        .cam-start-live-btn {
-            background: #dc2626;
-            color: #ffffff;
-        }
-
-        .cam-end-live-btn {
-            background: #334155;
-            color: #ffffff;
-        }
+        .cam-open-btn { background: #2563eb; color: #ffffff; }
+        .cam-start-live-btn { background: #dc2626; color: #ffffff; }
+        .cam-end-live-btn { background: #334155; color: #ffffff; }
 
         .filter-pills-row {
             display: flex;
@@ -400,21 +411,21 @@
         }
 
         .live-feed-box {
-            max-width: 450px;
-            background: rgba(0, 0, 0, 0.62);
+            max-width: 440px;
+            background: rgba(0, 0, 0, 0.58);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 16px;
-            padding: 12px;
+            padding: 11px;
         }
 
         .live-feed-log {
-            max-height: 145px;
+            max-height: 130px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             font-size: 12px;
         }
 
@@ -571,6 +582,8 @@
             margin-bottom: 14px;
         }
 
+        .qty-bar span { font-size: 12px; font-weight: 700; color: #cbd5e1; }
+
         .qty-preset-btn {
             background: rgba(255, 255, 255, 0.1);
             color: #ffffff;
@@ -680,7 +693,7 @@
             padding: 10px 12px;
             font-size: 12px;
             color: #fde68a;
-            line-height: 1.45;
+            line-height: 1.5;
         }
 
         .packs-grid {
@@ -719,7 +732,7 @@
         <div class="camera-placeholder-fallback" id="cameraFallbackBox">
             <h2>Ayax HalalLink Live Studio</h2>
             <p style="max-width:480px; font-size:13px; color:#cbd5e1;">
-                Tap <strong>Open Camera</strong> to turn on your device camera &amp; microphone, choose a camera filter, and tap <strong>Go Live</strong> when ready.
+                Tap <strong>Open Camera</strong> to turn on your camera, pick a filter, and tap <strong>Start Live</strong>. Once live starts, controls hide cleanly until you tap <strong>Controls</strong>.
             </p>
         </div>
     </div>
@@ -732,18 +745,21 @@
         <div class="live-top-bar">
             <div class="live-top-left">
                 <a href="feed.html" class="back-feed-btn">&larr; Back to Feed</a>
-                <span class="live-status-pill" id="liveRoomStatusBadge">● PREVIEW MODE</span>
+                <span class="live-status-pill" id="liveRoomStatusBadge">● READY</span>
+                <button type="button" class="toggle-hud-btn" id="toggleHudBtn" onclick="toggleLiveHud()">
+                    🎛️ Controls
+                </button>
             </div>
 
             <div class="live-top-right">
                 <select id="currencySelect" class="currency-picker-select" onchange="changeCurrency(this.value)">
                     <option value="NGN">🇳🇬 Nigeria (NGN ₦)</option>
-                    <option value="EGP">🇪🇬 Egypt (EGP E£)</option>
-                    <option value="TRY">🇹🇷 Türkiye (TRY ₺)</option>
+                    <option value="USD">🇺🇸 USA (USD $)</option>
+                    <option value="GBP">🇬🇧 UK (GBP £)</option>
                     <option value="SAR">🇸🇦 Saudi Arabia (SAR ﷼)</option>
                     <option value="AED">🇦🇪 UAE (AED د.إ)</option>
-                    <option value="GBP">🇬🇧 UK (GBP £)</option>
-                    <option value="USD">🇺🇸 USA (USD $)</option>
+                    <option value="EGP">🇪🇬 Egypt (EGP E£)</option>
+                    <option value="TRY">🇹🇷 Türkiye (TRY ₺)</option>
                     <option value="MYR">🇲🇾 Malaysia (MYR RM)</option>
                     <option value="CAD">🇨🇦 Canada (CAD C$)</option>
                 </select>
@@ -752,8 +768,8 @@
                     💎 <span id="userPointsDisplay">250,000</span> Pts (<span id="userFiatDisplay">₦2,500,000</span>)
                 </button>
 
-                <button type="button" class="action-gold-btn" onclick="openWithdrawModal()">
-                    💸 Withdraw (Min 50,000)
+                <button type="button" class="action-gold-btn" id="withdrawHeaderBtn" onclick="openWithdrawModal()">
+                    💸 Withdraw (Min <span id="minWithdrawLabelTop">₦50,000</span>)
                 </button>
 
                 <button type="button" class="action-emerald-pill" onclick="openBuyPointsModal()">
@@ -762,72 +778,72 @@
             </div>
         </div>
 
-        <!-- CAMERA OPEN, START/END LIVE & LIVE FILTERS BAR -->
-        <div class="camera-control-strip">
-            <div class="camera-setup-group">
-                <input type="text" id="liveStreamTitleInput" class="live-title-input" placeholder="Enter your live stream title...">
-                <button type="button" class="cam-btn cam-open-btn" id="toggleCameraBtn" onclick="toggleDeviceCamera()">
-                    📷 Open Camera
-                </button>
-                <button type="button" class="cam-btn cam-start-live-btn" id="startLiveBtn" onclick="startRealLiveSession()">
-                    🔴 Start Live
-                </button>
-                <button type="button" class="cam-btn cam-end-live-btn" id="endLiveBtn" onclick="endRealLiveSession()" style="display:none;">
-                    ⏹ End Live
-                </button>
-            </div>
-
-            <div class="filter-pills-row">
-                <span class="filter-label">🎨 Camera Filter:</span>
-                <button type="button" class="filter-chip-btn active" onclick="applyCameraFilter('normal', this)">Normal</button>
-                <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('bright', this)">Bright Noor</button>
-                <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('warm', this)">Warm Gold</button>
-                <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('crisp', this)">Crisp</button>
-                <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('soft', this)">Soft Glow</button>
-            </div>
-        </div>
-
-        <!-- BATTLE & CO-HOST ARENA (NO FAKE AUTO-POINTS; RESULT ONLY SHOWN WHEN GAME ENDS) -->
-        <div class="battle-card">
-            <div class="battle-top-row">
-                <span class="battle-title">⚔️ Live Battle &amp; Co-Host (100 Pts = <span id="rateLabelText">₦1,000</span>)</span>
-                <div class="battle-controls">
-                    <span class="battle-timer-pill" id="battleTimerDisplay">03:00</span>
-                    <button type="button" class="battle-start-btn" id="battleGameBtn" onclick="toggleBattleGame()">▶ Start Game</button>
-                    <button type="button" class="cohost-manage-btn" onclick="openCoHostModal()">
-                        🎙️ Join / Invite (<span id="pendingRequestsCount">2</span>)
+        <!-- COLLAPSIBLE SETUP, FILTERS & GAME PANEL (HIDDEN WHEN LIVE STARTS UNLESS CONTROLS OPENED) -->
+        <div class="live-hud-collapsible" id="liveHudCollapsible">
+            <div class="camera-control-strip">
+                <div class="camera-setup-group">
+                    <input type="text" id="liveStreamTitleInput" class="live-title-input" placeholder="Enter your live stream title...">
+                    <button type="button" class="cam-btn cam-open-btn" id="toggleCameraBtn" onclick="toggleDeviceCamera()">
+                        📷 Open Camera
+                    </button>
+                    <button type="button" class="cam-btn cam-start-live-btn" id="startLiveBtn" onclick="startRealLiveSession()">
+                        🔴 Start Live
+                    </button>
+                    <button type="button" class="cam-btn cam-end-live-btn" id="endLiveBtn" onclick="endRealLiveSession()" style="display:none;">
+                        ⏹ End Live
                     </button>
                 </div>
-            </div>
 
-            <div class="battle-scores-row">
-                <div class="battle-side left">
-                    <small id="hostNameLabel">Host Stage</small>
-                    <strong class="host-pts-text" id="hostPointsDisplay">0 Pts</strong>
-                </div>
-                <div class="battle-vs-badge">VS</div>
-                <div class="battle-side right">
-                    <small>Challenger Stage</small>
-                    <strong class="challenger-pts-text" id="challengerPointsDisplay">0 Pts</strong>
+                <div class="filter-pills-row">
+                    <span class="filter-label">🎨 Camera Filter:</span>
+                    <button type="button" class="filter-chip-btn active" onclick="applyCameraFilter('normal', this)">Normal</button>
+                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('bright', this)">Bright Noor</button>
+                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('warm', this)">Warm Gold</button>
+                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('crisp', this)">Crisp</button>
+                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('soft', this)">Soft Glow</button>
                 </div>
             </div>
 
-            <div class="battle-bar-track">
-                <div class="battle-bar-fill" id="battleProgressBar"></div>
-            </div>
-
-            <!-- Shown ONLY after game finishes -->
-            <div class="game-result-banner" id="gameResultBanner">
-                <span id="gameResultText">Game finished.</span>
-                <button type="button" class="sm-pill-btn btn-invite" onclick="hideGameResultBanner()">Close Result</button>
-            </div>
-
-            <div class="cohost-stage-banner">
-                <div>
-                    <strong>🎙️ Live Guest / Co-Host:</strong>
-                    <span id="activeCohostText">None on stage yet — tap Join Live to request or open Join / Invite.</span>
+            <div class="battle-card">
+                <div class="battle-top-row">
+                    <span class="battle-title">⚔️ Live Battle &amp; Co-Host (100 Pts = <span id="rateLabelText">₦1,000</span>)</span>
+                    <div class="battle-controls">
+                        <span class="battle-timer-pill" id="battleTimerDisplay">03:00</span>
+                        <button type="button" class="battle-start-btn" id="battleGameBtn" onclick="toggleBattleGame()">▶ Start Game</button>
+                        <button type="button" class="cohost-manage-btn" onclick="openCoHostModal()">
+                            🎙️ Join / Invite (<span id="pendingRequestsCount">2</span>)
+                        </button>
+                    </div>
                 </div>
-                <button type="button" class="sm-pill-btn btn-invite" onclick="openCoHostModal()">Join / Invite</button>
+
+                <div class="battle-scores-row">
+                    <div class="battle-side left">
+                        <small id="hostNameLabel">Host Stage</small>
+                        <strong class="host-pts-text" id="hostPointsDisplay">0 Pts</strong>
+                    </div>
+                    <div class="battle-vs-badge">VS</div>
+                    <div class="battle-side right">
+                        <small>Challenger Stage</small>
+                        <strong class="challenger-pts-text" id="challengerPointsDisplay">0 Pts</strong>
+                    </div>
+                </div>
+
+                <div class="battle-bar-track">
+                    <div class="battle-bar-fill" id="battleProgressBar"></div>
+                </div>
+
+                <div class="game-result-banner" id="gameResultBanner">
+                    <span id="gameResultText">Game finished.</span>
+                    <button type="button" class="sm-pill-btn btn-invite" onclick="hideGameResultBanner()">Close Result</button>
+                </div>
+
+                <div class="cohost-stage-banner">
+                    <div>
+                        <strong>🎙️ Live Guest / Co-Host:</strong>
+                        <span id="activeCohostText">None on stage yet — tap Join Live to request or open Join / Invite.</span>
+                    </div>
+                    <button type="button" class="sm-pill-btn btn-invite" onclick="openCoHostModal()">Join / Invite</button>
+                </div>
             </div>
         </div>
 
@@ -835,7 +851,7 @@
         <div class="live-bottom-area">
             <div class="live-feed-box">
                 <div class="live-feed-log" id="liveFeedLog">
-                    <div class="live-log-item"><strong>System:</strong> Real Live ready. Host only earns from gifts/cash sent — no gifts means 0 bonus. Rate: <strong>100 Pts = ₦1,000</strong>.</div>
+                    <div class="live-log-item"><strong>System:</strong> Live ready. Host receives points only when gifts or cash are sent.</div>
                 </div>
                 <form class="live-msg-form" onsubmit="sendLiveComment(event)">
                     <input type="text" id="liveCommentInput" placeholder="Write a message in live..." required>
@@ -854,7 +870,7 @@
                     💵 Send Cash / Points
                 </button>
                 <button type="button" class="dock-btn open-gifts-btn" onclick="openGiftModal()">
-                    🎁 Gifts &amp; Rakumi
+                    🎁 Gifts &amp; Dimon
                 </button>
             </div>
         </div>
@@ -874,7 +890,7 @@
         </div>
     </div>
 
-    <!-- GIFT SHOP MODAL -->
+    <!-- GIFT SHOP MODAL (AYABA, DABINO, ZAMZAM, CHARBI, GOLD, DIMON) -->
     <div class="sheet-modal" id="giftModal" onclick="closeSheetBackdrop(event, 'giftModal')">
         <div class="sheet-card">
             <div class="sheet-header">
@@ -918,7 +934,7 @@
         </div>
     </div>
 
-    <!-- WITHDRAW MODAL (MIN 50,000 & CREDITED AFTER 24 HOURS) -->
+    <!-- WITHDRAW MODAL (LOCAL COUNTRY EQUIVALENT OF ₦50,000 MIN & CREDITED AFTER 24 HOURS) -->
     <div class="sheet-modal" id="withdrawModal" onclick="closeSheetBackdrop(event, 'withdrawModal')">
         <div class="sheet-card" style="max-width:500px;">
             <div class="sheet-header">
@@ -926,12 +942,13 @@
                 <button type="button" class="sheet-close-btn" onclick="closeSheet('withdrawModal')">&times;</button>
             </div>
             <div class="withdraw-notice-box" style="margin-bottom:12px;">
-                • Minimum withdrawal: <strong>50,000</strong><br>
-                • Payout timing: Funds will arrive <strong>after 24 hours</strong> once submitted.
+                • Minimum withdrawal: <strong id="withdrawModalMinText">₦50,000 (5,000 Pts)</strong><br>
+                • Payout timing: Funds arrive <strong>after 24 hours</strong> once submitted.
             </div>
             <form class="modal-form-stack" onsubmit="submitWithdrawal(event)">
-                <label for="withdrawAmountInput">Amount to Withdraw (Minimum 50,000)</label>
-                <input type="number" id="withdrawAmountInput" min="1" step="100" value="50000" required>
+                <label for="withdrawAmountInput">Amount to Withdraw in <span id="withdrawCurrCodeLabel">NGN</span> (Minimum <span id="withdrawMinInputHint">₦50,000</span>)</label>
+                <input type="number" id="withdrawAmountInput" min="1" step="any" oninput="updateWithdrawPointsPreview()" required>
+                <small id="withdrawPointsEquivText" style="color:#6ee7b7; font-weight:700;"></small>
 
                 <label for="withdrawAccountInput">Bank / Account Details</label>
                 <input type="text" id="withdrawAccountInput" placeholder="Account number & bank / payment details" required>
@@ -959,17 +976,18 @@
     </div>
 
     <script>
-        /* Currency Config: 100 Points = ₦1,000 NGN (10 NGN per 1 Point) */
+        /* Base rate: 100 Pts = ₦1,000 NGN. Minimum withdrawal base = ₦50,000 NGN (= 5,000 Pts).
+           per100Pts = local currency equivalent of ₦1,000; minLocalWithdraw = local currency equivalent of ₦50,000. */
         const CURRENCIES = {
-            NGN: { symbol: "₦", code: "NGN", per100Pts: 1000 },
-            EGP: { symbol: "E£", code: "EGP", per100Pts: 350 },
-            TRY: { symbol: "₺", code: "TRY", per100Pts: 240 },
-            SAR: { symbol: "﷼", code: "SAR", per100Pts: 26 },
-            AED: { symbol: "د.إ", code: "AED", per100Pts: 25 },
-            GBP: { symbol: "£", code: "GBP", per100Pts: 5.5 },
-            USD: { symbol: "$", code: "USD", per100Pts: 7 },
-            MYR: { symbol: "RM", code: "MYR", per100Pts: 31 },
-            CAD: { symbol: "C$", code: "CAD", per100Pts: 9.5 }
+            NGN: { symbol: "₦", code: "NGN", per100Pts: 1000, minLocalWithdraw: 50000 },
+            USD: { symbol: "$", code: "USD", per100Pts: 0.7, minLocalWithdraw: 35 },
+            GBP: { symbol: "£", code: "GBP", per100Pts: 0.55, minLocalWithdraw: 27.5 },
+            SAR: { symbol: "﷼", code: "SAR", per100Pts: 2.6, minLocalWithdraw: 130 },
+            AED: { symbol: "د.إ", code: "AED", per100Pts: 2.5, minLocalWithdraw: 125 },
+            EGP: { symbol: "E£", code: "EGP", per100Pts: 35, minLocalWithdraw: 1750 },
+            TRY: { symbol: "₺", code: "TRY", per100Pts: 24, minLocalWithdraw: 1200 },
+            MYR: { symbol: "RM", code: "MYR", per100Pts: 3.1, minLocalWithdraw: 155 },
+            CAD: { symbol: "C$", code: "CAD", per100Pts: 0.95, minLocalWithdraw: 47.5 }
         };
 
         const GIFTS_CATALOG = [
@@ -978,7 +996,7 @@
             { id: "zamzam", name: "Zamzam", icon: "💧", unitPoints: 4000 },
             { id: "charbi", name: "Charbi", icon: "🥩", unitPoints: 10000 },
             { id: "gold", name: "Gold", icon: "🥇", unitPoints: 25000 },
-            { id: "rakumi", name: "Rakumi", icon: "🐪", unitPoints: 100000 }
+            { id: "dimon", name: "Dimon", icon: "💎", unitPoints: 100000 }
         ];
 
         const POINT_PACKS = [25000, 100000, 250000];
@@ -997,6 +1015,7 @@
         let activeStageGuest = null;
         let mediaStream = null;
         let isLiveBroadcastActive = false;
+        let isHudHiddenDuringLive = false;
         let pendingWithdrawals = JSON.parse(localStorage.getItem("ayax_24h_withdrawals") || "[]");
 
         let incomingJoinRequests = [
@@ -1010,31 +1029,72 @@
             { id: "inv-3", name: "Nurul Huda", handle: "@nurul_huda", country: "Malaysia" }
         ];
 
+        function formatLocalAmount(amount) {
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            const num = Number(amount || 0);
+            const formatted = Number.isInteger(num)
+                ? num.toLocaleString()
+                : num.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+            return `${curr.symbol}${formatted}`;
+        }
+
         function formatPointsInLocalCurrency(pts) {
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
             const value = (Number(pts || 0) / 100) * curr.per100Pts;
-            const formatted = Number.isInteger(value)
-                ? value.toLocaleString()
-                : value.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-            return `${curr.symbol}${formatted}`;
+            return formatLocalAmount(value);
+        }
+
+        function localAmountToPoints(localAmt) {
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            const perPointLocal = curr.per100Pts / 100;
+            return Math.round(Number(localAmt || 0) / perPointLocal);
         }
 
         function changeCurrency(code) {
             if (!CURRENCIES[code]) return;
             selectedCurrency = code;
             localStorage.setItem("ayax_currency", code);
+            const curr = CURRENCIES[selectedCurrency];
+            const wInput = document.getElementById("withdrawAmountInput");
+            if (wInput) {
+                wInput.value = String(curr.minLocalWithdraw);
+            }
             syncAllUI();
+        }
+
+        function toggleLiveHud() {
+            isHudHiddenDuringLive = !isHudHiddenDuringLive;
+            applyHudVisibility();
+        }
+
+        function applyHudVisibility() {
+            const hud = document.getElementById("liveHudCollapsible");
+            const btn = document.getElementById("toggleHudBtn");
+            if (!hud || !btn) return;
+            hud.classList.toggle("hidden-during-live", isHudHiddenDuringLive);
+            btn.textContent = isHudHiddenDuringLive ? "🎛️ Show Controls" : "🎛️ Hide Controls";
         }
 
         function syncAllUI() {
             localStorage.setItem("ayax_live_points", String(userPoints));
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
-            const rateStr = `${curr.symbol}${curr.per100Pts.toLocaleString()}`;
+            const rateStr = formatLocalAmount(curr.per100Pts);
+            const minWithdrawStr = formatLocalAmount(curr.minLocalWithdraw);
 
             document.getElementById("currencySelect").value = selectedCurrency;
             document.getElementById("rateLabelText").textContent = rateStr;
             document.getElementById("cashModalRateLabel").textContent = rateStr;
             document.getElementById("packRateText").textContent = rateStr;
+
+            document.getElementById("minWithdrawLabelTop").textContent = minWithdrawStr;
+            document.getElementById("withdrawModalMinText").textContent = `${minWithdrawStr} (5,000 Pts)`;
+            document.getElementById("withdrawCurrCodeLabel").textContent = curr.code;
+            document.getElementById("withdrawMinInputHint").textContent = minWithdrawStr;
+
+            const wInput = document.getElementById("withdrawAmountInput");
+            if (wInput && (!wInput.value || Number(wInput.value) <= 0)) {
+                wInput.value = String(curr.minLocalWithdraw);
+            }
 
             const ptsFormatted = userPoints.toLocaleString();
             const fiatFormatted = formatPointsInLocalCurrency(userPoints);
@@ -1060,6 +1120,7 @@
                 : "None on stage yet — tap Join Live to request or open Join / Invite.";
 
             updateCashPreview();
+            updateWithdrawPointsPreview();
             renderGiftsCatalog();
             renderPointPacks();
             renderCoHostLists();
@@ -1079,12 +1140,11 @@
                 videoEl.style.display = "none";
                 fallbackEl.style.display = "flex";
                 btnEl.textContent = "📷 Open Camera";
-                appendLiveLog("Camera", "Device camera closed.");
                 return;
             }
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                appendLiveLog("Camera", "Camera API is not supported on this browser.");
+                appendLiveLog("Camera", "Camera is not supported on this browser.");
                 return;
             }
 
@@ -1097,9 +1157,8 @@
                 videoEl.style.display = "block";
                 fallbackEl.style.display = "none";
                 btnEl.textContent = "📷 Close Camera";
-                appendLiveLog("Camera", "Camera opened. Choose a filter and tap Start Live when ready.");
             } catch (_) {
-                appendLiveLog("Camera", "Could not access camera — please check camera permission in browser settings.");
+                appendLiveLog("Camera", "Please allow camera permission in your browser.");
             }
         }
 
@@ -1110,7 +1169,6 @@
 
             document.querySelectorAll(".filter-chip-btn").forEach((b) => b.classList.remove("active"));
             if (btnEl) btnEl.classList.add("active");
-            appendLiveLog("Filter", `Camera filter set to ${filterKey}.`);
         }
 
         async function startRealLiveSession() {
@@ -1125,7 +1183,10 @@
 
             document.getElementById("startLiveBtn").style.display = "none";
             document.getElementById("endLiveBtn").style.display = "inline-block";
-            appendLiveLog("Live", "You are now LIVE. Host receives points only when viewers send gifts or cash.");
+
+            /* Hide setup & battle HUD automatically when live starts so screen stays clean */
+            isHudHiddenDuringLive = true;
+            applyHudVisibility();
         }
 
         function endRealLiveSession() {
@@ -1135,7 +1196,8 @@
             badge.classList.remove("is-live");
             document.getElementById("startLiveBtn").style.display = "inline-block";
             document.getElementById("endLiveBtn").style.display = "none";
-            appendLiveLog("Live", "Live session ended.");
+            isHudHiddenDuringLive = false;
+            applyHudVisibility();
         }
 
         /* JOIN & CO-HOST */
@@ -1259,7 +1321,7 @@
             const grid = document.getElementById("pointPacksGrid");
             if (!grid) return;
             grid.innerHTML = POINT_PACKS.map((pts, i) => {
-                const titles = ["Starter Bundle", "Rakumi Ready", "Royal Patron"];
+                const titles = ["Starter Bundle", "Gold Bundle", "Dimon Bundle"];
                 return `
                     <div class="pack-card">
                         <strong>+${pts.toLocaleString()} Pts</strong>
@@ -1389,26 +1451,38 @@
             document.getElementById("gameResultBanner")?.classList.remove("visible");
         }
 
-        /* WITHDRAWAL: MINIMUM 50,000 & PAYOUT AFTER 24 HOURS */
+        /* WITHDRAWAL: LOCAL EQUIVALENT OF ₦50,000 MIN & CREDITED AFTER 24 HOURS */
+        function updateWithdrawPointsPreview() {
+            const localAmt = Number(document.getElementById("withdrawAmountInput")?.value || 0);
+            const ptsNeeded = localAmountToPoints(localAmt);
+            const el = document.getElementById("withdrawPointsEquivText");
+            if (el) {
+                el.textContent = `Equivalent: ${ptsNeeded.toLocaleString()} Pts`;
+            }
+        }
+
         function submitWithdrawal(e) {
             e.preventDefault();
-            const amount = Number(document.getElementById("withdrawAmountInput").value || 0);
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            const localAmt = Number(document.getElementById("withdrawAmountInput").value || 0);
             const account = (document.getElementById("withdrawAccountInput").value || "").trim();
 
-            if (amount < 50000) {
-                alert("Minimum withdrawal is 50,000. You cannot withdraw amounts below 50,000.");
+            if (localAmt < curr.minLocalWithdraw) {
+                alert(`Minimum withdrawal is ${formatLocalAmount(curr.minLocalWithdraw)} (equivalent to ₦50,000).`);
                 return;
             }
 
-            if (userPoints < amount) {
-                alert("Insufficient points balance for this withdrawal amount.");
+            const ptsToDeduct = localAmountToPoints(localAmt);
+            if (userPoints < ptsToDeduct) {
+                alert(`Insufficient points balance. You need ${ptsToDeduct.toLocaleString()} Pts.`);
                 return;
             }
 
-            userPoints -= amount;
+            userPoints -= ptsToDeduct;
             const entry = {
                 id: "wd-" + Date.now(),
-                amount,
+                amountText: formatLocalAmount(localAmt),
+                pts: ptsToDeduct,
                 account,
                 status: "Pending — Arrives after 24 hours",
                 createdAt: new Date().toLocaleString()
@@ -1419,7 +1493,7 @@
             syncAllUI();
             appendLiveLog(
                 "Withdrawal",
-                `Withdrawal of ${amount.toLocaleString()} (${formatPointsInLocalCurrency(amount)}) submitted — will arrive after 24 hours.`
+                `Withdrawal of ${entry.amountText} (${ptsToDeduct.toLocaleString()} Pts) submitted — will arrive after 24 hours.`
             );
         }
 
@@ -1435,7 +1509,7 @@
                     (w) => `
                     <div class="cohost-list-row">
                         <div>
-                            <strong>${Number(w.amount).toLocaleString()}</strong> • <small style="color:#fde68a;">${escapeText(w.status)}</small><br>
+                            <strong>${escapeText(w.amountText || "")}</strong> (${Number(w.pts || 0).toLocaleString()} Pts) • <small style="color:#fde68a;">${escapeText(w.status)}</small><br>
                             <small style="color:#94a3b8;">${escapeText(w.account)}</small>
                         </div>
                     </div>
@@ -1465,6 +1539,9 @@
         }
 
         function openWithdrawModal() {
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            document.getElementById("withdrawAmountInput").value = String(curr.minLocalWithdraw);
+            updateWithdrawPointsPreview();
             renderPendingWithdrawals();
             document.getElementById("withdrawModal").classList.add("open");
         }
@@ -1505,12 +1582,12 @@
             if (country) {
                 const c = country.toLowerCase();
                 if (c.includes("nigeria")) changeCurrency("NGN");
-                else if (c.includes("egypt")) changeCurrency("EGP");
-                else if (c.includes("turkiye") || c.includes("türkiye")) changeCurrency("TRY");
+                else if (c.includes("states") || c.includes("usa")) changeCurrency("USD");
+                else if (c.includes("kingdom") || c.includes("uk")) changeCurrency("GBP");
                 else if (c.includes("saudi")) changeCurrency("SAR");
                 else if (c.includes("emirates") || c.includes("uae")) changeCurrency("AED");
-                else if (c.includes("kingdom") || c.includes("uk")) changeCurrency("GBP");
-                else if (c.includes("states") || c.includes("usa")) changeCurrency("USD");
+                else if (c.includes("egypt")) changeCurrency("EGP");
+                else if (c.includes("turkiye") || c.includes("türkiye")) changeCurrency("TRY");
                 else if (c.includes("malaysia")) changeCurrency("MYR");
                 else if (c.includes("canada")) changeCurrency("CAD");
             }

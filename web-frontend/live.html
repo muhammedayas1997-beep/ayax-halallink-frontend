@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink • Live Stream</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .live-body { background: #000; color: #fff; height: 100vh; overflow: hidden; position: relative; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .video-container { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.8) 100%); display: flex; align-items: center; justify-content: center; }
+        .pk-header { position: absolute; top: 40px; left: 20px; right: 20px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); border: 1.5px solid #D4AF37; border-radius: 20px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+        .gift-btn { position: absolute; bottom: 30px; right: 20px; background: #0E6B50; color: white; border: none; padding: 12px 24px; border-radius: 30px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 10px 25px rgba(14,107,80,0.5); z-index: 10; }
+        .gift-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: flex-end; z-index: 100; }
+        .gift-content { background: #111; width: 100%; max-height: 400px; border-radius: 24px 24px 0 0; padding: 24px; border-top: 2px solid #D4AF37; }
+        .gift-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; overflow-y: auto; max-height: 240px; }
+        .gift-item { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 12px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .gift-item:hover { border-color: #D4AF37; background: rgba(212,175,55,0.1); }
+        .floating-gift-anim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 120px; pointer-events: none; animation: popUp 1.2s ease-out forwards; z-index: 50; }
+        @keyframes popUp { 0% { transform: scale(0); opacity: 0; } 50% { transform: scale(1.4); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+    </style>
+</head>
+<body class="live-body">
+
+    <!-- Simulated Video Background -->
+    <div class="video-container">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&q=80" style="width:100%; height:100%; object-fit:cover; opacity: 0.6;" alt="Live Stream">
+    </div>
+
+    <!-- PK Battle Leaderboard Header -->
+    <div class="pk-header">
+        <div style="text-align: center;">
+            <div style="font-size: 12px; color: #aaa;">Host 1</div>
+            <div style="color: #10b981; font-weight: bold;" id="hostScore">8,450 Pts</div>
+        </div>
+        <div style="color: #D4AF37; font-size: 20px; font-weight: 800;">VS</div>
+        <div style="text-align: center;">
+            <div style="font-size: 12px; color: #aaa;">Challenger</div>
+            <div style="color: #ef4444; font-weight: bold;">7,920 Pts</div>
+        </div>
+    </div>
+
+    <!-- Floating Animation Layer -->
+    <div id="animationLayer"></div>
+
+    <!-- Send Gift Floating Button -->
+    <button class="gift-btn" onclick="openGiftShop()">🎁 Send Gift</button>
+
+    <!-- Gift Shop Bottom Sheet Modal -->
+    <div class="gift-modal" id="giftModal" onclick="closeOnBackdrop(event)">
+        <div class="gift-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="color: white; font-size: 18px;">Send Halal Live Gift</h3>
+                <span style="color: #D4AF37; font-weight: bold;">Balance: <span id="userBalance">1250</span> Pts</span>
+            </div>
+            <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1);">
+            <div class="gift-grid">
+                <div class="gift-item" onclick="sendGift('Rose', 100, '🌹')"><div style="font-size: 28px;">🌹</div><div style="font-size: 12px; color: #fff;">Rose</div><div style="font-size: 10px; color: #D4AF37;">100 Pts</div></div>
+                <div class="gift-item" onclick="sendGift('Coffee', 500, '☕')"><div style="font-size: 28px;">☕</div><div style="font-size: 12px; color: #fff;">Coffee</div><div style="font-size: 10px; color: #D4AF37;">500 Pts</div></div>
+                <div class="gift-item" onclick="sendGift('Ring', 1000, '💍')"><div style="font-size: 28px;">💍</div><div style="font-size: 12px; color: #fff;">Ring</div><div style="font-size: 10px; color: #D4AF37;">1,000 Pts</div></div>
+                <div class="gift-item" onclick="sendGift('Perfume', 2000, '🌸')"><div style="font-size: 28px;">🌸</div><div style="font-size: 12px; color: #fff;">Perfume</div><div style="font-size: 10px; color: #D4AF37;">2,000 Pts</div></div>
+                <div class="gift-item" onclick="sendGift('Car', 10000, '🚗')"><div style="font-size: 28px;">🚗</div><div style="font-size: 12px; color: #fff;">Car</div><div style="font-size: 10px; color: #D4AF37;">10k Pts</div></div>
+                <div class="gift-item" onclick="sendGift('House', 50000, '🏠')"><div style="font-size: 28px;">🏠</div><div style="font-size: 12px; color: #fff;">House</div><div style="font-size: 10px; color: #D4AF37;">50k Pts</div></div>
+                <div class="gift-item" onclick="sendGift('Ayax Crown', 100000, '👑')"><div style="font-size: 28px;">👑</div><div style="font-size: 12px; color: #fff;">Crown</div><div style="font-size: 10px; color: #D4AF37;">100k Pts</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let balance = 1250;
+        let hostScore = 8450;
+
+        function openGiftShop() { document.getElementById('giftModal').style.display = 'flex'; }
+        function closeOnBackdrop(e) { if(e.target.id === 'giftModal') document.getElementById('giftModal').style.display = 'none'; }
+
+        function sendGift(name, cost, icon) {
+            if (balance < cost) {
+                alert('Insufficient points! Please recharge your wallet.');
+                return;
+            }
+            balance -= cost;
+            hostScore += cost;
+            document.getElementById('userBalance').textContent = balance;
+            document.getElementById('hostScore').textContent = hostScore.toLocaleString() + ' Pts';
+            document.getElementById('giftModal').style.display = 'none';
+
+            // Trigger floating animation
+            const layer = document.getElementById('animationLayer');
+            const anim = document.createElement('div');
+            anim.className = 'floating-gift-anim';
+            anim.textContent = icon;
+            layer.appendChild(anim);
+            setTimeout(() => anim.remove(), 1200);
+
+            alert(`Successfully sent ${name} (${cost} Pts)!`);
+        }
+    </script>
+</body>
+</html>

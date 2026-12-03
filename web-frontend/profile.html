@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile & Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="settings-body">
+
+    <div class="settings-card">
+        <h2>Edit Profile & Settings</h2>
+        <div class="field-group">
+            <label>Bio</label>
+            <textarea rows="3">Seeking a righteous spouse for a blessed Halal marriage.</textarea>
+        </div>
+        <div class="field-group">
+            <label>City</label>
+            <input type="text" value="Abuja">
+        </div>
+        <div class="field-group">
+            <label>Country</label>
+            <input type="text" value="Nigeria">
+        </div>
+        <button class="submit-btn" onclick="alert('Profile updated successfully!')">Save Changes</button>
+        <hr style="margin: 24px 0; border: 0; border-top: 1px solid #e2e8f0;">
+        <h3 style="color: #ef4444; font-size: 16px; margin-bottom: 12px;">Danger Zone</h3>
+        <button class="submit-btn danger" onclick="if(confirm('Delete account permanently?')) window.location.href='index.html';">Delete Account Permanently</button>
+    </div>
+
+</body>
+</html>

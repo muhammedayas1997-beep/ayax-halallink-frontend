@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink • Edit Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="settings-body" style="padding: 40px;">
+
+    <div class="settings-card" style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+        <h2 style="color: #0E6B50; font-size: 22px; margin-bottom: 20px;">Edit Profile & Settings</h2>
+        
+        <div class="field-group" style="margin-bottom: 16px;">
+            <label style="display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px;">Bio</label>
+            <textarea id="bioInput" rows="3" style="width: 100%; padding: 12px; border: 1.5px solid #CBD5E1; border-radius: 12px; outline: none; font-size: 14px;">Seeking a righteous spouse for a blessed Halal marriage.</textarea>
+        </div>
+
+        <div class="field-group" style="margin-bottom: 16px;">
+            <label style="display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px;">City</label>
+            <input type="text" id="cityInput" value="Abuja" style="width: 100%; padding: 12px; border: 1.5px solid #CBD5E1; border-radius: 12px; outline: none; font-size: 14px;">
+        </div>
+
+        <div class="field-group" style="margin-bottom: 16px;">
+            <label style="display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px;">Country</label>
+            <input type="text" id="countryInput" value="Nigeria" style="width: 100%; padding: 12px; border: 1.5px solid #CBD5E1; border-radius: 12px; outline: none; font-size: 14px;">
+        </div>
+
+        <div class="field-group" style="margin-bottom: 24px;">
+            <label style="display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px;">Hobbies</label>
+            <input type="text" id="hobbiesInput" value="Reading, Quran, Traveling" style="width: 100%; padding: 12px; border: 1.5px solid #CBD5E1; border-radius: 12px; outline: none; font-size: 14px;">
+        </div>
+
+        <button class="submit-btn" onclick="saveProfile()" style="width: 100%; padding: 14px; background: #0E6B50; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">Save Changes</button>
+
+        <hr style="margin: 30px 0; border: 0; border-top: 1px solid #E2E8F0;">
+
+        <h3 style="color: #EF4444; font-size: 18px; margin-bottom: 12px;">Danger Zone</h3>
+        <button onclick="deleteAccount()" style="width: 100%; padding: 14px; background: white; color: #EF4444; border: 1.5px solid #EF4444; border-radius: 12px; font-weight: 700; cursor: pointer;">Delete Account Permanently</button>
+    </div>
+
+    <script>
+        function saveProfile() {
+            alert('Profile updated successfully!');
+        }
+
+        function deleteAccount() {
+            if(confirm('This will erase all your profile data, points, and chat history. This action cannot be undone. Proceed?')) {
+                localStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

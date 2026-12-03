@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink • Live Studio, Gifts &amp; PK Game</title>
+    <title>Ayax HalalLink • Live Stage, Co-Host, Gifts &amp; Battle</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -35,27 +35,27 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            opacity: 0.34;
+            opacity: 0.32;
         }
 
         .live-bg-scrim {
             position: fixed;
             inset: 0;
             z-index: 1;
-            background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.85) 100%);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.88) 100%);
         }
 
         .live-wrapper {
             position: relative;
             z-index: 5;
-            max-width: 1120px;
+            max-width: 1140px;
             margin: 0 auto;
             min-height: 100vh;
             padding: 16px 20px 28px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 16px;
+            gap: 14px;
         }
 
         /* Top Bar */
@@ -64,19 +64,21 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 10px;
         }
 
-        .live-top-left {
+        .live-top-left,
+        .live-top-right {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .back-feed-btn {
             background: rgba(255, 255, 255, 0.12);
             color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             padding: 8px 14px;
             border-radius: 999px;
             font-size: 12px;
@@ -92,18 +94,21 @@
             font-weight: 800;
             padding: 5px 12px;
             border-radius: 999px;
-            letter-spacing: 0.04em;
         }
 
-        .live-top-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+        .currency-picker-select {
+            background: rgba(15, 23, 42, 0.9);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
         .wallet-chip {
-            background: rgba(17, 24, 39, 0.85);
+            background: rgba(17, 24, 39, 0.88);
             border: 1.5px solid #D4AF37;
             color: #fde68a;
             padding: 8px 14px;
@@ -124,9 +129,9 @@
             cursor: pointer;
         }
 
-        /* TikTok-Style PK / Game Arena */
-        .pk-game-card {
-            background: rgba(10, 15, 20, 0.82);
+        /* Live Battle & Co-Host Stage */
+        .battle-card {
+            background: rgba(10, 15, 20, 0.84);
             backdrop-filter: blur(12px);
             border: 1.5px solid rgba(212, 175, 55, 0.65);
             border-radius: 20px;
@@ -134,7 +139,7 @@
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
         }
 
-        .pk-top-row {
+        .battle-top-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -143,7 +148,7 @@
             flex-wrap: wrap;
         }
 
-        .pk-game-title {
+        .battle-title {
             font-size: 12px;
             font-weight: 800;
             color: #D4AF37;
@@ -151,13 +156,14 @@
             letter-spacing: 0.05em;
         }
 
-        .pk-controls {
+        .battle-controls {
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
-        .pk-timer-pill {
+        .battle-timer-pill {
             background: rgba(239, 68, 68, 0.2);
             border: 1px solid #ef4444;
             color: #fca5a5;
@@ -167,18 +173,29 @@
             border-radius: 999px;
         }
 
-        .pk-start-btn {
+        .battle-start-btn {
             background: #0E6B50;
             color: #ffffff;
             border: none;
-            padding: 5px 12px;
+            padding: 6px 12px;
             border-radius: 999px;
             font-size: 11px;
             font-weight: 800;
             cursor: pointer;
         }
 
-        .pk-scores-row {
+        .cohost-manage-btn {
+            background: rgba(212, 175, 55, 0.18);
+            color: #fde68a;
+            border: 1px solid #D4AF37;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .battle-scores-row {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
@@ -186,21 +203,21 @@
             margin-bottom: 10px;
         }
 
-        .pk-side.left {
+        .battle-side.left {
             text-align: left;
         }
 
-        .pk-side.right {
+        .battle-side.right {
             text-align: right;
         }
 
-        .pk-side small {
+        .battle-side small {
             display: block;
             font-size: 11px;
             color: #94a3b8;
         }
 
-        .pk-side strong {
+        .battle-side strong {
             font-size: 16px;
             font-weight: 800;
         }
@@ -213,7 +230,7 @@
             color: #f87171;
         }
 
-        .pk-vs-badge {
+        .battle-vs-badge {
             background: #D4AF37;
             color: #073D2D;
             font-size: 13px;
@@ -222,7 +239,7 @@
             border-radius: 10px;
         }
 
-        .pk-bar-track {
+        .battle-bar-track {
             width: 100%;
             height: 10px;
             background: #ef4444;
@@ -230,11 +247,30 @@
             overflow: hidden;
         }
 
-        .pk-bar-fill {
+        .battle-bar-fill {
             height: 100%;
             width: 52%;
             background: linear-gradient(90deg, #10b981, #34d399);
             transition: width 0.35s ease;
+        }
+
+        /* Active Co-Host / Guest Banner on Live Stage */
+        .cohost-stage-banner {
+            margin-top: 10px;
+            background: rgba(14, 107, 80, 0.25);
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .cohost-stage-banner strong {
+            color: #6ee7b7;
         }
 
         /* Bottom Live Chat + Action Buttons */
@@ -246,16 +282,16 @@
         }
 
         .live-feed-box {
-            max-width: 440px;
-            background: rgba(0, 0, 0, 0.55);
+            max-width: 460px;
+            background: rgba(0, 0, 0, 0.6);
             backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 16px;
             padding: 12px;
         }
 
         .live-feed-log {
-            max-height: 150px;
+            max-height: 155px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -265,7 +301,7 @@
         }
 
         .live-log-item {
-            background: rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.08);
             padding: 6px 10px;
             border-radius: 10px;
         }
@@ -281,8 +317,8 @@
 
         .live-msg-form input {
             flex: 1;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             border-radius: 999px;
             padding: 8px 14px;
             color: #ffffff;
@@ -311,7 +347,7 @@
         .dock-btn {
             border: none;
             border-radius: 999px;
-            padding: 12px 20px;
+            padding: 11px 18px;
             font-size: 13px;
             font-weight: 800;
             cursor: pointer;
@@ -324,6 +360,11 @@
 
         .dock-btn:hover {
             transform: scale(1.03);
+        }
+
+        .join-live-btn {
+            background: #2563eb;
+            color: #ffffff;
         }
 
         .like-live-btn {
@@ -339,7 +380,7 @@
         .open-gifts-btn {
             background: #0E6B50;
             color: #ffffff;
-            padding: 13px 24px;
+            padding: 13px 22px;
             font-size: 14px;
         }
 
@@ -375,7 +416,7 @@
             color: #ffffff;
             padding: 6px 16px;
             border-radius: 999px;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 800;
         }
 
@@ -385,7 +426,7 @@
             100% { transform: translate(-50%, -85%) scale(1); opacity: 0; }
         }
 
-        /* Gift & Cash & Buy Points Modals */
+        /* Bottom Sheet Modals */
         .sheet-modal {
             display: none;
             position: fixed;
@@ -402,12 +443,12 @@
 
         .sheet-card {
             width: 100%;
-            max-width: 780px;
+            max-width: 820px;
             background: #111827;
             border-top: 2px solid #D4AF37;
             border-radius: 24px 24px 0 0;
             padding: 20px 22px 26px;
-            max-height: 86vh;
+            max-height: 88vh;
             overflow-y: auto;
         }
 
@@ -483,7 +524,7 @@
 
         .gifts-catalog-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
             gap: 12px;
         }
 
@@ -521,10 +562,58 @@
             margin-top: 3px;
         }
 
+        .catalog-gift-fiat {
+            font-size: 11px;
+            font-weight: 700;
+            color: #6ee7b7;
+            margin-top: 2px;
+        }
+
         .catalog-gift-total {
             font-size: 11px;
-            color: #94a3b8;
-            margin-top: 3px;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+
+        .cohost-list-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+
+        .cohost-action-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .sm-pill-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-accept {
+            background: #0E6B50;
+            color: #ffffff;
+        }
+
+        .btn-invite {
+            background: #D4AF37;
+            color: #073D2D;
+        }
+
+        .btn-decline {
+            background: #dc2626;
+            color: #ffffff;
         }
 
         .cash-modal-form {
@@ -552,7 +641,7 @@
 
         .packs-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
             gap: 12px;
         }
 
@@ -589,7 +678,7 @@
                 flex-wrap: wrap;
             }
             .dock-btn {
-                padding: 10px 14px;
+                padding: 10px 13px;
                 font-size: 12px;
             }
         }
@@ -605,63 +694,90 @@
     <div id="animationLayer"></div>
 
     <div class="live-wrapper">
-        <!-- TOP HEADER -->
+        <!-- TOP HEADER WITH COUNTRY CURRENCY & WALLET -->
         <div class="live-top-bar">
             <div class="live-top-left">
                 <a href="feed.html" class="back-feed-btn">&larr; Back to Feed</a>
-                <span class="live-pill-badge">● LIVE ON AYAX</span>
+                <span class="live-pill-badge" id="liveRoomHeaderBadge">● LIVE ON AYAX HALALLINK</span>
             </div>
 
             <div class="live-top-right">
+                <select id="currencySelect" class="currency-picker-select" onchange="changeCurrency(this.value)" title="Select Your Country Currency">
+                    <option value="NGN">🇳🇬 Nigeria (NGN ₦)</option>
+                    <option value="EGP">🇪🇬 Egypt (EGP E£)</option>
+                    <option value="TRY">🇹🇷 Türkiye (TRY ₺)</option>
+                    <option value="SAR">🇸🇦 Saudi Arabia (SAR ﷼)</option>
+                    <option value="AED">🇦🇪 UAE (AED د.إ)</option>
+                    <option value="GBP">🇬🇧 UK (GBP £)</option>
+                    <option value="USD">🇺🇸 USA (USD $)</option>
+                    <option value="MYR">🇲🇾 Malaysia (MYR RM)</option>
+                    <option value="CAD">🇨🇦 Canada (CAD C$)</option>
+                </select>
+
                 <button type="button" class="wallet-chip" onclick="openBuyPointsModal()">
-                    💎 Balance: <span id="userPointsDisplay">150,000</span> Pts
+                    💎 <span id="userPointsDisplay">150,000</span> Pts (<span id="userFiatDisplay">₦1,500,000</span>)
                 </button>
+
                 <button type="button" class="buy-pts-top-btn" onclick="openBuyPointsModal()">
                     + Buy Points
                 </button>
             </div>
         </div>
 
-        <!-- TIKTOK-STYLE LIVE PK / GAME ARENA -->
-        <div class="pk-game-card">
-            <div class="pk-top-row">
-                <span class="pk-game-title">⚔️ TikTok-Style Live PK Game Arena</span>
-                <div class="pk-controls">
-                    <span class="pk-timer-pill" id="pkTimerDisplay">03:00</span>
-                    <button type="button" class="pk-start-btn" id="pkGameBtn" onclick="togglePkGame()">▶ Start Game</button>
+        <!-- LIVE BATTLE & CO-HOST STAGE -->
+        <div class="battle-card">
+            <div class="battle-top-row">
+                <span class="battle-title">⚔️ Ayax Live Battle &amp; Co-Host Arena (100 Pts = <span id="rateLabelText">₦1,000</span>)</span>
+                <div class="battle-controls">
+                    <span class="battle-timer-pill" id="battleTimerDisplay">03:00</span>
+                    <button type="button" class="battle-start-btn" id="battleGameBtn" onclick="toggleBattleGame()">▶ Start Battle</button>
+                    <button type="button" class="cohost-manage-btn" onclick="openCoHostModal()">
+                        🎙️ Join / Invite (<span id="pendingRequestsCount">2</span>)
+                    </button>
                 </div>
             </div>
 
-            <div class="pk-scores-row">
-                <div class="pk-side left">
-                    <small>Host Team (HalalLink)</small>
+            <div class="battle-scores-row">
+                <div class="battle-side left">
+                    <small id="hostNameLabel">Host Live Stage</small>
                     <strong class="host-pts-text" id="hostPointsDisplay">125,000 Pts</strong>
                 </div>
-                <div class="pk-vs-badge">VS</div>
-                <div class="pk-side right">
-                    <small>Challenger Team</small>
+                <div class="battle-vs-badge">VS</div>
+                <div class="battle-side right">
+                    <small>Challenger Stage</small>
                     <strong class="challenger-pts-text" id="challengerPointsDisplay">118,500 Pts</strong>
                 </div>
             </div>
 
-            <div class="pk-bar-track">
-                <div class="pk-bar-fill" id="pkProgressBar"></div>
+            <div class="battle-bar-track">
+                <div class="battle-bar-fill" id="battleProgressBar"></div>
+            </div>
+
+            <div class="cohost-stage-banner" id="cohostStageBanner">
+                <div>
+                    <strong>🎙️ Stage Co-Host / Guest:</strong>
+                    <span id="activeCohostText">No guest on stage yet — tap Join to request or open Invite / Join to bring a guest up.</span>
+                </div>
+                <button type="button" class="sm-pill-btn btn-invite" onclick="openCoHostModal()">Manage Stage</button>
             </div>
         </div>
 
-        <!-- BOTTOM LIVE COMMENTS & ACTION BUTTONS -->
+        <!-- BOTTOM LIVE CHAT + ACTION BUTTONS (JOIN, LIKE, CASH GIFT, GIFTS) -->
         <div class="live-bottom-area">
             <div class="live-feed-box">
                 <div class="live-feed-log" id="liveFeedLog">
-                    <div class="live-log-item"><strong>System:</strong> Welcome to Ayax Live! Send Likes, Cash/Point Gifts, Ayaba, Dabino, Zamzam, Charbi, Gold, or Rakumi (100,000 Pts).</div>
+                    <div class="live-log-item"><strong>System:</strong> Welcome to Ayax HalalLink Live! Rate: <strong>100 Pts = ₦1,000</strong>. Tap <strong>Join Live</strong> to request joining the host, or send Ayaba, Dabino, Zamzam, Charbi, Gold, or Rakumi (100,000 Pts).</div>
                 </div>
                 <form class="live-msg-form" onsubmit="sendLiveComment(event)">
-                    <input type="text" id="liveCommentInput" placeholder="Say something in live..." required>
+                    <input type="text" id="liveCommentInput" placeholder="Write a message in live..." required>
                     <button type="submit">Send</button>
                 </form>
             </div>
 
             <div class="live-action-dock">
+                <button type="button" class="dock-btn join-live-btn" id="joinLiveActionBtn" onclick="requestJoinLive()">
+                    🤝 Join Live
+                </button>
                 <button type="button" class="dock-btn like-live-btn" onclick="sendLiveLike()">
                     ❤️ Like (<span id="liveLikesCount">1,240</span>)
                 </button>
@@ -672,6 +788,26 @@
                     🎁 Gifts &amp; Rakumi
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- CO-HOST / JOIN REQUESTS & INVITE MODAL -->
+    <div class="sheet-modal" id="cohostModal" onclick="closeSheetBackdrop(event, 'cohostModal')">
+        <div class="sheet-card" style="max-width:620px;">
+            <div class="sheet-header">
+                <h3>🎙️ Live Join Requests &amp; Invitations</h3>
+                <button type="button" class="sheet-close-btn" onclick="closeSheet('cohostModal')">&times;</button>
+            </div>
+
+            <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">
+                <strong>Incoming Join Requests (Host can bring into Live):</strong>
+            </p>
+            <div id="joinRequestsList"></div>
+
+            <p style="font-size:12px; color:#cbd5e1; margin:14px 0 8px;">
+                <strong>Invite Viewers to Join Live Stage:</strong>
+            </p>
+            <div id="inviteCandidatesList"></div>
         </div>
     </div>
 
@@ -690,7 +826,9 @@
                 <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(5, this)">5x</button>
                 <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(10, this)">10x</button>
                 <input type="number" id="customQtyInput" class="custom-qty-input" min="1" max="999" value="1" oninput="handleCustomQtyInput(this.value)" title="Enter custom quantity">
-                <span style="margin-left:auto; color:#fde68a;">Your Balance: <strong id="modalBalancePts">150,000</strong> Pts</span>
+                <span style="margin-left:auto; color:#fde68a;">
+                    Balance: <strong id="modalBalancePts">150,000</strong> Pts (<span id="modalBalanceFiat">₦1,500,000</span>)
+                </span>
             </div>
 
             <div class="gifts-catalog-grid" id="giftsCatalogGrid"></div>
@@ -705,8 +843,9 @@
                 <button type="button" class="sheet-close-btn" onclick="closeSheet('cashGiftModal')">&times;</button>
             </div>
             <form class="cash-modal-form" onsubmit="submitCashGift(event)">
-                <label for="cashGiftPointsInput">Amount in Points (1 Pt = ₦1 / Unit)</label>
-                <input type="number" id="cashGiftPointsInput" min="500" step="100" value="10000" required>
+                <label for="cashGiftPointsInput">Amount in Points (100 Pts = <span id="cashModalRateLabel">₦1,000</span>)</label>
+                <input type="number" id="cashGiftPointsInput" min="100" step="100" value="10000" oninput="updateCashPreview()" required>
+                <small id="cashConvertedPreview" style="color:#6ee7b7; font-weight:700;">Value: ₦100,000</small>
 
                 <label for="cashGiftNoteInput">Optional Note / Du'a</label>
                 <input type="text" id="cashGiftNoteInput" placeholder="e.g., Barakah in your live session!">
@@ -720,64 +859,128 @@
 
     <!-- BUY POINTS MODAL (WHEN BALANCE RUNS OUT OR TOP-UP) -->
     <div class="sheet-modal" id="buyPointsModal" onclick="closeSheetBackdrop(event, 'buyPointsModal')">
-        <div class="sheet-card" style="max-width:600px;">
+        <div class="sheet-card" style="max-width:640px;">
             <div class="sheet-header">
                 <h3>💎 Top Up / Buy Halal Points</h3>
                 <button type="button" class="sheet-close-btn" onclick="closeSheet('buyPointsModal')">&times;</button>
             </div>
             <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">
-                Your points balance is low or finished. Select a point bundle below to add points immediately:
+                100 Points = <strong id="packRateText">₦1,000</strong>. Your points balance is low or finished — buy a point pack below:
             </p>
-            <div class="packs-grid">
-                <div class="pack-card">
-                    <strong>+25,000 Pts</strong>
-                    <span>Starter Pack</span>
-                    <button type="button" class="dock-btn open-gifts-btn" style="width:100%; justify-content:center;" onclick="buyPointsPack(25000)">Buy 25k Pts</button>
-                </div>
-                <div class="pack-card">
-                    <strong>+100,000 Pts</strong>
-                    <span>Rakumi Ready Pack</span>
-                    <button type="button" class="dock-btn open-gifts-btn" style="width:100%; justify-content:center;" onclick="buyPointsPack(100000)">Buy 100k Pts</button>
-                </div>
-                <div class="pack-card">
-                    <strong>+250,000 Pts</strong>
-                    <span>Royal Patron Pack</span>
-                    <button type="button" class="dock-btn open-gifts-btn" style="width:100%; justify-content:center;" onclick="buyPointsPack(250000)">Buy 250k Pts</button>
-                </div>
-            </div>
+            <div class="packs-grid" id="pointPacksGrid"></div>
         </div>
     </div>
 
     <script>
+        /* Currency Config: Base is 100 Points = ₦1,000 NGN (10 NGN per 1 Point) */
+        const CURRENCIES = {
+            NGN: { symbol: "₦", code: "NGN", per100Pts: 1000, label: "Nigeria (NGN ₦)" },
+            EGP: { symbol: "E£", code: "EGP", per100Pts: 350, label: "Egypt (EGP E£)" },
+            TRY: { symbol: "₺", code: "TRY", per100Pts: 240, label: "Türkiye (TRY ₺)" },
+            SAR: { symbol: "﷼", code: "SAR", per100Pts: 26, label: "Saudi Arabia (SAR ﷼)" },
+            AED: { symbol: "د.إ", code: "AED", per100Pts: 25, label: "UAE (AED د.إ)" },
+            GBP: { symbol: "£", code: "GBP", per100Pts: 5.5, label: "UK (GBP £)" },
+            USD: { symbol: "$", code: "USD", per100Pts: 7, label: "USA (USD $)" },
+            MYR: { symbol: "RM", code: "MYR", per100Pts: 31, label: "Malaysia (MYR RM)" },
+            CAD: { symbol: "C$", code: "CAD", per100Pts: 9.5, label: "Canada (CAD C$)" }
+        };
+
         const GIFTS_CATALOG = [
-            { id: "ayaba", name: "Ayaba", icon: "🍌", unitPoints: 2500 },
-            { id: "dabino", name: "Dabino", icon: "🌴", unitPoints: 5000 },
-            { id: "zamzam", name: "Zamzam", icon: "💧", unitPoints: 12000 },
-            { id: "charbi", name: "Charbi", icon: "🥩", unitPoints: 25000 },
-            { id: "gold", name: "Gold", icon: "🥇", unitPoints: 50000 },
+            { id: "ayaba", name: "Ayaba", icon: "🍌", unitPoints: 500 },
+            { id: "dabino", name: "Dabino", icon: "🌴", unitPoints: 1500 },
+            { id: "zamzam", name: "Zamzam", icon: "💧", unitPoints: 4000 },
+            { id: "charbi", name: "Charbi", icon: "🥩", unitPoints: 10000 },
+            { id: "gold", name: "Gold", icon: "🥇", unitPoints: 25000 },
             { id: "rakumi", name: "Rakumi", icon: "🐪", unitPoints: 100000 }
         ];
 
-        let userPoints = Number(localStorage.getItem("ayax_live_points") || "150000");
+        const POINT_PACKS = [25000, 100000, 250000];
+
+        let selectedCurrency = localStorage.getItem("ayax_currency") || "NGN";
+        if (!CURRENCIES[selectedCurrency]) selectedCurrency = "NGN";
+
+        let userPoints = Number(localStorage.getItem("ayax_live_points") || "250000");
         let hostPoints = 125000;
         let challengerPoints = 118500;
         let liveLikes = 1240;
         let selectedQty = 1;
-        let pkSecondsLeft = 180;
-        let pkIntervalId = null;
+        let battleSecondsLeft = 180;
+        let battleIntervalId = null;
+        let activeStageGuest = null;
 
-        function syncWalletAndPkUI() {
+        let incomingJoinRequests = [
+            { id: "req-1", name: "Amina Yusuf", handle: "@amina_yusuf", country: "Nigeria" },
+            { id: "req-2", name: "Omar Al-Harbi", handle: "@omar_harbi", country: "Saudi Arabia" }
+        ];
+
+        let inviteCandidates = [
+            { id: "inv-1", name: "Zeynep Kaya", handle: "@zeynep_kaya", country: "Türkiye" },
+            { id: "inv-2", name: "Mohamed Marzouk", handle: "@m_marzouk", country: "Egypt" },
+            { id: "inv-3", name: "Nurul Huda", handle: "@nurul_huda", country: "Malaysia" }
+        ];
+
+        function formatPointsInLocalCurrency(pts) {
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            const value = (Number(pts || 0) / 100) * curr.per100Pts;
+            const formatted = Number.isInteger(value)
+                ? value.toLocaleString()
+                : value.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            return `${curr.symbol}${formatted}`;
+        }
+
+        function changeCurrency(code) {
+            if (!CURRENCIES[code]) return;
+            selectedCurrency = code;
+            localStorage.setItem("ayax_currency", code);
+            syncAllUI();
+        }
+
+        function syncAllUI() {
             localStorage.setItem("ayax_live_points", String(userPoints));
-            const formattedBalance = userPoints.toLocaleString();
-            document.getElementById("userPointsDisplay").textContent = formattedBalance;
-            document.getElementById("modalBalancePts").textContent = formattedBalance;
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            const rateStr = `${curr.symbol}${curr.per100Pts.toLocaleString()}`;
+
+            document.getElementById("currencySelect").value = selectedCurrency;
+            document.getElementById("rateLabelText").textContent = rateStr;
+            document.getElementById("cashModalRateLabel").textContent = rateStr;
+            document.getElementById("packRateText").textContent = rateStr;
+
+            const ptsFormatted = userPoints.toLocaleString();
+            const fiatFormatted = formatPointsInLocalCurrency(userPoints);
+
+            document.getElementById("userPointsDisplay").textContent = ptsFormatted;
+            document.getElementById("userFiatDisplay").textContent = fiatFormatted;
+            document.getElementById("modalBalancePts").textContent = ptsFormatted;
+            document.getElementById("modalBalanceFiat").textContent = fiatFormatted;
 
             document.getElementById("hostPointsDisplay").textContent = `${hostPoints.toLocaleString()} Pts`;
             document.getElementById("challengerPointsDisplay").textContent = `${challengerPoints.toLocaleString()} Pts`;
 
             const total = Math.max(1, hostPoints + challengerPoints);
             const hostPct = Math.min(90, Math.max(10, Math.round((hostPoints / total) * 100)));
-            document.getElementById("pkProgressBar").style.width = `${hostPct}%`;
+            document.getElementById("battleProgressBar").style.width = `${hostPct}%`;
+
+            document.getElementById("pendingRequestsCount").textContent = String(incomingJoinRequests.length);
+
+            const cohostText = document.getElementById("activeCohostText");
+            if (activeStageGuest) {
+                cohostText.textContent = `${activeStageGuest.name} (${activeStageGuest.handle}) • 🌍 ${activeStageGuest.country} is live on stage with Host!`;
+            } else {
+                cohostText.textContent = "No guest on stage yet — tap Join Live to request, or open Join / Invite to bring a guest up.";
+            }
+
+            updateCashPreview();
+            renderGiftsCatalog();
+            renderPointPacks();
+            renderCoHostLists();
+        }
+
+        function updateCashPreview() {
+            const ptsVal = Number(document.getElementById("cashGiftPointsInput")?.value || 0);
+            const previewEl = document.getElementById("cashConvertedPreview");
+            if (previewEl) {
+                previewEl.textContent = `Value: ${formatPointsInLocalCurrency(ptsVal)} (${ptsVal.toLocaleString()} Pts)`;
+            }
         }
 
         function appendLiveLog(sender, message) {
@@ -809,6 +1012,111 @@
             setTimeout(() => pop.remove(), 1400);
         }
 
+        /* JOIN & CO-HOST / INVITE WORKFLOW */
+        function requestJoinLive() {
+            let currentUserName = "Ayax Member";
+            let currentHandle = "@member";
+            let currentCountry = CURRENCIES[selectedCurrency]?.label.split(" ")[0] || "Nigeria";
+            try {
+                const raw = localStorage.getItem("ayax_user");
+                if (raw) {
+                    const u = JSON.parse(raw);
+                    if (u.name) currentUserName = u.name;
+                    if (u.username) currentHandle = u.username;
+                    if (u.country) currentCountry = u.country;
+                }
+            } catch (_) {}
+
+            const alreadyQueued = incomingJoinRequests.some((r) => r.handle === currentHandle);
+            if (!alreadyQueued) {
+                incomingJoinRequests.unshift({
+                    id: "req-" + Date.now(),
+                    name: currentUserName,
+                    handle: currentHandle,
+                    country: currentCountry
+                });
+            }
+
+            const btn = document.getElementById("joinLiveActionBtn");
+            btn.textContent = "⏳ Join Requested";
+            appendLiveLog("Join Request", `You (${currentHandle}) requested to join the Live stage. Host can accept or manage in Join / Invite.`);
+            syncAllUI();
+        }
+
+        function openCoHostModal() {
+            renderCoHostLists();
+            document.getElementById("cohostModal").classList.add("open");
+        }
+
+        function renderCoHostLists() {
+            const reqBox = document.getElementById("joinRequestsList");
+            const invBox = document.getElementById("inviteCandidatesList");
+            if (!reqBox || !invBox) return;
+
+            if (!incomingJoinRequests.length) {
+                reqBox.innerHTML = `<div class="cohost-list-row"><small style="color:#94a3b8;">No pending join requests right now.</small></div>`;
+            } else {
+                reqBox.innerHTML = incomingJoinRequests
+                    .map(
+                        (r) => `
+                        <div class="cohost-list-row">
+                            <div>
+                                <strong>${escapeText(r.name)}</strong> <small style="color:#6ee7b7;">${escapeText(r.handle)} • 🌍 ${escapeText(r.country)}</small>
+                            </div>
+                            <div class="cohost-action-group">
+                                <button type="button" class="sm-pill-btn btn-accept" onclick="bringPersonToStage('${r.id}', 'request')">✓ Bring In</button>
+                                <button type="button" class="sm-pill-btn btn-decline" onclick="declineJoinRequest('${r.id}')">✕</button>
+                            </div>
+                        </div>
+                    `
+                    )
+                    .join("");
+            }
+
+            invBox.innerHTML = inviteCandidates
+                .map(
+                    (c) => `
+                    <div class="cohost-list-row">
+                        <div>
+                            <strong>${escapeText(c.name)}</strong> <small style="color:#fde68a;">${escapeText(c.handle)} • 🌍 ${escapeText(c.country)}</small>
+                        </div>
+                        <div class="cohost-action-group">
+                            <button type="button" class="sm-pill-btn btn-invite" onclick="sendInviteAndBringIn('${c.id}')">+ Invite &amp; Bring In</button>
+                        </div>
+                    </div>
+                `
+                )
+                .join("");
+        }
+
+        function bringPersonToStage(id, sourceType) {
+            const person = incomingJoinRequests.find((r) => r.id === id);
+            if (!person) return;
+            activeStageGuest = person;
+            incomingJoinRequests = incomingJoinRequests.filter((r) => r.id !== id);
+            document.getElementById("joinLiveActionBtn").textContent = "🎙️ On Live Stage";
+            closeSheet("cohostModal");
+            syncAllUI();
+            triggerGiftAnimation("🎙️", `${person.name} Joined Live Stage!`);
+            appendLiveLog("Live Stage", `${person.name} (${person.handle}) has been brought onto the Live stage!`);
+        }
+
+        function declineJoinRequest(id) {
+            incomingJoinRequests = incomingJoinRequests.filter((r) => r.id !== id);
+            syncAllUI();
+        }
+
+        function sendInviteAndBringIn(id) {
+            const person = inviteCandidates.find((c) => c.id === id);
+            if (!person) return;
+            activeStageGuest = person;
+            closeSheet("cohostModal");
+            syncAllUI();
+            triggerGiftAnimation("🤝", `Invited & Joined: ${person.name}`);
+            appendLiveLog("Invitation", `Host invited ${person.name} (${person.handle}) — now live together on stage!`);
+        }
+
+        /* GIFTS, CASH GIFT & BUY POINTS */
         function setGiftQuantity(qty, btnEl) {
             selectedQty = Math.max(1, parseInt(qty, 10) || 1);
             document.getElementById("customQtyInput").value = selectedQty;
@@ -833,7 +1141,25 @@
                         <div class="catalog-gift-emoji">${g.icon}</div>
                         <div class="catalog-gift-name">${g.name}</div>
                         <div class="catalog-gift-price">${g.unitPoints.toLocaleString()} Pts each</div>
-                        <div class="catalog-gift-total">Send ${selectedQty}x = <strong>${totalCost.toLocaleString()} Pts</strong></div>
+                        <div class="catalog-gift-fiat">${formatPointsInLocalCurrency(g.unitPoints)} each</div>
+                        <div class="catalog-gift-total">${selectedQty}x = <strong>${totalCost.toLocaleString()} Pts</strong> (${formatPointsInLocalCurrency(totalCost)})</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderPointPacks() {
+            const grid = document.getElementById("pointPacksGrid");
+            if (!grid) return;
+            grid.innerHTML = POINT_PACKS.map((pts, i) => {
+                const titles = ["Starter Bundle", "Rakumi Ready", "Royal Patron"];
+                return `
+                    <div class="pack-card">
+                        <strong>+${pts.toLocaleString()} Pts</strong>
+                        <span>${titles[i] || "Point Bundle"} • ${formatPointsInLocalCurrency(pts)}</span>
+                        <button type="button" class="dock-btn open-gifts-btn" style="width:100%; justify-content:center;" onclick="buyPointsPack(${pts})">
+                            Buy ${pts.toLocaleString()} Pts
+                        </button>
                     </div>
                 `;
             }).join("");
@@ -844,15 +1170,15 @@
                 closeSheet("giftModal");
                 closeSheet("cashGiftModal");
                 appendLiveLog(
-                    "Wallet Alert",
-                    `Insufficient points! You need ${amountNeeded.toLocaleString()} Pts, but you have ${userPoints.toLocaleString()} Pts. Please buy points.`
+                    "Points Needed",
+                    `Your points finished or are not enough! Needed ${amountNeeded.toLocaleString()} Pts (${formatPointsInLocalCurrency(amountNeeded)}), available ${userPoints.toLocaleString()} Pts. Please buy points.`
                 );
                 openBuyPointsModal();
                 return false;
             }
             userPoints -= amountNeeded;
             hostPoints += amountNeeded;
-            syncWalletAndPkUI();
+            syncAllUI();
             return true;
         }
 
@@ -866,39 +1192,39 @@
             if (!deductPointsOrPromptBuy(totalCost)) return;
 
             closeSheet("giftModal");
-            triggerGiftAnimation(gift.icon, `${qty}x ${gift.name} (-${totalCost.toLocaleString()} Pts)`);
-            appendLiveLog("Gift Sent", `Sent ${qty}x ${gift.name} ${gift.icon} (${totalCost.toLocaleString()} Pts) to Host!`);
+            triggerGiftAnimation(gift.icon, `${qty}x ${gift.name} • ${formatPointsInLocalCurrency(totalCost)}`);
+            appendLiveLog("Gift Sent", `Sent ${qty}x ${gift.name} ${gift.icon} (${totalCost.toLocaleString()} Pts / ${formatPointsInLocalCurrency(totalCost)})!`);
         }
 
         function submitCashGift(e) {
             e.preventDefault();
-            const amount = Math.max(1, parseInt(document.getElementById("cashGiftPointsInput").value, 10) || 0);
+            const amount = Math.max(100, parseInt(document.getElementById("cashGiftPointsInput").value, 10) || 0);
             const note = (document.getElementById("cashGiftNoteInput").value || "").trim();
 
             if (!deductPointsOrPromptBuy(amount)) return;
 
             closeSheet("cashGiftModal");
-            triggerGiftAnimation("💵", `Cash/Point Gift: ${amount.toLocaleString()} Pts`);
+            triggerGiftAnimation("💵", `Cash Gift: ${formatPointsInLocalCurrency(amount)} (${amount.toLocaleString()} Pts)`);
             appendLiveLog(
                 "Cash Gift",
-                `Sent ${amount.toLocaleString()} Pts cash gift${note ? ` — "${note}"` : "!"}`
+                `Sent ${amount.toLocaleString()} Pts (${formatPointsInLocalCurrency(amount)})${note ? ` — "${note}"` : "!"}`
             );
         }
 
         function buyPointsPack(ptsToAdd) {
             userPoints += ptsToAdd;
-            syncWalletAndPkUI();
+            syncAllUI();
             closeSheet("buyPointsModal");
-            triggerGiftAnimation("💎", `+${ptsToAdd.toLocaleString()} Points Added!`);
-            appendLiveLog("Wallet", `Purchased +${ptsToAdd.toLocaleString()} Pts. New balance: ${userPoints.toLocaleString()} Pts.`);
+            triggerGiftAnimation("💎", `+${ptsToAdd.toLocaleString()} Pts (${formatPointsInLocalCurrency(ptsToAdd)})`);
+            appendLiveLog("Wallet", `Added +${ptsToAdd.toLocaleString()} Pts (${formatPointsInLocalCurrency(ptsToAdd)}).`);
         }
 
         function sendLiveLike() {
             liveLikes += 1;
-            hostPoints += 25;
+            hostPoints += 50;
             document.getElementById("liveLikesCount").textContent = liveLikes.toLocaleString();
-            syncWalletAndPkUI();
-            triggerGiftAnimation("❤️", "+1 Live Like (+25 Game Pts)");
+            syncAllUI();
+            triggerGiftAnimation("❤️", "+1 Live Like (+50 Battle Pts)");
         }
 
         function sendLiveComment(e) {
@@ -910,36 +1236,36 @@
             input.value = "";
         }
 
-        function togglePkGame() {
-            const btn = document.getElementById("pkGameBtn");
-            if (pkIntervalId) {
-                clearInterval(pkIntervalId);
-                pkIntervalId = null;
-                btn.textContent = "▶ Resume Game";
+        function toggleBattleGame() {
+            const btn = document.getElementById("battleGameBtn");
+            if (battleIntervalId) {
+                clearInterval(battleIntervalId);
+                battleIntervalId = null;
+                btn.textContent = "▶ Resume Battle";
                 return;
             }
 
-            btn.textContent = "⏸ Pause Game";
-            appendLiveLog("PK Game", "TikTok-style PK Game started! Send gifts to boost Host Team.");
+            btn.textContent = "⏸ Pause Battle";
+            appendLiveLog("Live Battle", "Live Battle started! Send gifts to boost the Host Stage score.");
 
-            pkIntervalId = setInterval(() => {
-                if (pkSecondsLeft <= 0) {
-                    clearInterval(pkIntervalId);
-                    pkIntervalId = null;
-                    btn.textContent = "🔄 Restart Game";
-                    pkSecondsLeft = 180;
-                    const winner = hostPoints >= challengerPoints ? "Host Team" : "Challenger Team";
-                    appendLiveLog("PK Result", `Round finished! ${winner} leads with ${Math.max(hostPoints, challengerPoints).toLocaleString()} Pts.`);
+            battleIntervalId = setInterval(() => {
+                if (battleSecondsLeft <= 0) {
+                    clearInterval(battleIntervalId);
+                    battleIntervalId = null;
+                    btn.textContent = "🔄 Restart Battle";
+                    battleSecondsLeft = 180;
+                    const winner = hostPoints >= challengerPoints ? "Host Stage" : "Challenger Stage";
+                    appendLiveLog("Battle Result", `Round finished! ${winner} leads with ${Math.max(hostPoints, challengerPoints).toLocaleString()} Pts.`);
                     return;
                 }
-                pkSecondsLeft -= 1;
-                const mins = String(Math.floor(pkSecondsLeft / 60)).padStart(2, "0");
-                const secs = String(pkSecondsLeft % 60).padStart(2, "0");
-                document.getElementById("pkTimerDisplay").textContent = `${mins}:${secs}`;
+                battleSecondsLeft -= 1;
+                const mins = String(Math.floor(battleSecondsLeft / 60)).padStart(2, "0");
+                const secs = String(battleSecondsLeft % 60).padStart(2, "0");
+                document.getElementById("battleTimerDisplay").textContent = `${mins}:${secs}`;
 
-                if (pkSecondsLeft % 5 === 0) {
-                    challengerPoints += 750;
-                    syncWalletAndPkUI();
+                if (battleSecondsLeft % 5 === 0) {
+                    challengerPoints += 1000;
+                    syncAllUI();
                 }
             }, 1000);
         }
@@ -950,10 +1276,12 @@
         }
 
         function openCashGiftModal() {
+            updateCashPreview();
             document.getElementById("cashGiftModal").classList.add("open");
         }
 
         function openBuyPointsModal() {
+            renderPointPacks();
             document.getElementById("buyPointsModal").classList.add("open");
         }
 
@@ -965,9 +1293,40 @@
             if (e.target && e.target.id === id) closeSheet(id);
         }
 
+        function applyQueryParamsFromFeed() {
+            const params = new URLSearchParams(window.location.search);
+            const host = params.get("host");
+            const handle = params.get("handle");
+            const country = params.get("country");
+            const title = params.get("title");
+            const mode = params.get("mode");
+
+            if (host) {
+                document.getElementById("hostNameLabel").textContent = `${host}${handle ? ` (${handle})` : ""}`;
+            }
+            if (title) {
+                document.getElementById("liveRoomHeaderBadge").textContent = `● ${title.toUpperCase()}`;
+            }
+            if (country) {
+                const cLower = country.toLowerCase();
+                if (cLower.includes("nigeria")) changeCurrency("NGN");
+                else if (cLower.includes("egypt")) changeCurrency("EGP");
+                else if (cLower.includes("turkiye") || cLower.includes("türkiye")) changeCurrency("TRY");
+                else if (cLower.includes("saudi")) changeCurrency("SAR");
+                else if (cLower.includes("emirates") || cLower.includes("uae")) changeCurrency("AED");
+                else if (cLower.includes("kingdom") || cLower.includes("uk")) changeCurrency("GBP");
+                else if (cLower.includes("states") || cLower.includes("usa")) changeCurrency("USD");
+                else if (cLower.includes("malaysia")) changeCurrency("MYR");
+                else if (cLower.includes("canada")) changeCurrency("CAD");
+            }
+            if (mode === "host") {
+                appendLiveLog("Host Studio", "You entered Host Live mode. Use Join / Invite to bring guests onto the stage.");
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
-            syncWalletAndPkUI();
-            renderGiftsCatalog();
+            applyQueryParamsFromFeed();
+            syncAllUI();
         });
     </script>
 </body>

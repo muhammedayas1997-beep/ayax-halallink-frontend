@@ -3,56 +3,646 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalFeed</title>
+    <title>Ayax HalalFeed • Feed, Matching &amp; Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="feed-body">
+<body class="halallink-app-body">
 
-    <header class="app-header">
-        <h1>Ayax <span>HalalFeed</span></h1>
-        <button class="submit-btn" onclick="openPostModal()">+ Create Post</button>
-    </header>
+    <!-- TOP HEADER WITH MENU & PROFILE -->
+    <header class="halallink-topbar">
+        <div class="topbar-left">
+            <button type="button" class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSideMenu()" aria-label="Open Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <a href="feed.html" class="brand-logo-link">
+                <img src="logo.png" alt="Ayax HalalLink" class="topbar-logo-img" onerror="this.style.display='none'">
+                <span class="topbar-brand-text">Ayax <span>HalalLink</span></span>
+            </a>
+        </div>
 
-    <main class="feed-container" id="feedContainer">
-        <div class="post-card">
-            <div class="post-author">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80" alt="Avatar">
-                <div>
-                    <strong>Ibrahim Al-Amin</strong>
-                    <small>Abuja, Nigeria • 2 hours ago</small>
+        <!-- Primary Navigation Links (Desktop) -->
+        <nav class="topbar-nav" aria-label="Main Navigation">
+            <button type="button" class="nav-pill active" id="navFeedTab" onclick="switchMainSection('feed')">
+                📰 HalalFeed
+            </button>
+            <button type="button" class="nav-pill" id="navMatchTab" onclick="switchMainSection('matching')">
+                💍 Matching <span class="nav-badge" id="matchCountBadge">4</span>
+            </button>
+            <a href="chat.html" class="nav-link-item">💬 Chat</a>
+        </nav>
+
+        <!-- Right Actions: Create Post + User Profile Pill -->
+        <div class="topbar-right">
+            <button type="button" class="btn-gold-sm" onclick="openPostModal()">+ Create Post</button>
+
+            <div class="profile-chip" onclick="toggleProfileDropdown()" title="View Profile &amp; Account">
+                <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&amp;fit=crop&amp;w=120&amp;q=80" alt="Profile">
+                <div class="profile-chip-meta">
+                    <strong id="headerUserName">Ayax Member</strong>
+                    <small id="headerUserPoints">⭐ 100 pts</small>
                 </div>
             </div>
-            <p class="post-text">Alhamdulillah, attended the weekend Islamic seminar on marriage and family ethics. Highly recommended!</p>
-            <div class="post-actions">
-                <button onclick="likePost(this)">❤️ 24 Likes</button>
-                <button>💬 5 Comments</button>
+
+            <!-- Profile Dropdown Menu -->
+            <div class="profile-dropdown" id="profileDropdown">
+                <div class="dropdown-header">
+                    <strong id="dropdownUserName">Ayax Member</strong>
+                    <small id="dropdownUserEmail">member@ayaxhalallink.com</small>
+                </div>
+                <a href="profile.html" class="dropdown-item">👤 My Profile</a>
+                <a href="settings.html" class="dropdown-item">⚙️ Settings &amp; Wali</a>
+                <button type="button" class="dropdown-item danger" onclick="logoutUser()">🚪 Sign Out</button>
             </div>
         </div>
-    </main>
+    </header>
+
+    <!-- SLIDE-OUT MENU DRAWER -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeSideMenu()"></div>
+    <aside class="side-menu-drawer" id="sideMenuDrawer" aria-label="App Menu">
+        <div class="drawer-top">
+            <div class="drawer-brand">
+                <strong>Ayax <span>HalalLink</span></strong>
+                <small>Shariah-Compliant Platform</small>
+            </div>
+            <button type="button" class="drawer-close-btn" onclick="closeSideMenu()">&times;</button>
+        </div>
+
+        <div class="drawer-user-card">
+            <img id="drawerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&amp;fit=crop&amp;w=120&amp;q=80" alt="User">
+            <div>
+                <strong id="drawerUserName">Ayax Member</strong>
+                <small id="drawerUserRole">Standard Member • <span id="drawerUserPoints">100 pts</span></small>
+            </div>
+        </div>
+
+        <ul class="drawer-menu-list">
+            <li><button type="button" class="drawer-link active" onclick="switchMainSection('feed'); closeSideMenu();">📰 HalalFeed (Posts)</button></li>
+            <li><button type="button" class="drawer-link" onclick="switchMainSection('matching'); closeSideMenu();">💍 Smart Matching</button></li>
+            <li><a href="discovery.html" class="drawer-link">🔍 Discovery Cards</a></li>
+            <li><a href="chat.html" class="drawer-link">💬 Messages &amp; Wali</a></li>
+            <li><a href="profile.html" class="drawer-link">👤 My Profile</a></li>
+            <li><a href="settings.html" class="drawer-link">⚙️ Account Settings</a></li>
+        </ul>
+
+        <div class="drawer-footer">
+            <button type="button" class="btn-outline-danger full-w" onclick="logoutUser()">Sign Out</button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="halallink-shell">
+        <!-- LEFT SIDEBAR PROFILE & QUICK MENU CARD -->
+        <aside class="left-profile-sidebar">
+            <div class="sidebar-profile-card">
+                <div class="sidebar-cover"></div>
+                <div class="sidebar-avatar-wrap">
+                    <img id="sidebarUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&amp;fit=crop&amp;w=200&amp;q=80" alt="Your Profile">
+                </div>
+                <div class="sidebar-profile-body">
+                    <h2 id="sidebarUserName">Ayax Member</h2>
+                    <p class="sidebar-sub" id="sidebarUserLocation">Nigeria • Halal Match Seeker</p>
+
+                    <div class="profile-stats-grid">
+                        <div class="stat-box">
+                            <strong id="sidebarUserPoints">100</strong>
+                            <span>Points</span>
+                        </div>
+                        <div class="stat-box">
+                            <strong id="sidebarMatchScore">94%</strong>
+                            <span>Match Fit</span>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-actions-stack">
+                        <a href="profile.html" class="btn-primary-soft">👤 Open Full Profile</a>
+                        <button type="button" class="btn-gold-outline" onclick="switchMainSection('matching')">💍 Find Compatible Match</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-menu-card">
+                <h3>Quick Menu</h3>
+                <button type="button" class="quick-menu-btn active" id="quickFeedBtn" onclick="switchMainSection('feed')">📰 Community Feed</button>
+                <button type="button" class="quick-menu-btn" id="quickMatchBtn" onclick="switchMainSection('matching')">💍 Matching (Same Values)</button>
+                <a href="profile.html" class="quick-menu-link">👤 Edit My Profile</a>
+                <a href="chat.html" class="quick-menu-link">💬 Conversations</a>
+                <a href="settings.html" class="quick-menu-link">⚙️ Preferences &amp; Privacy</a>
+            </div>
+        </aside>
+
+        <!-- CENTER DYNAMIC AREA: FEED OR MATCHING -->
+        <main class="center-workspace">
+            <!-- Mobile Switcher Bar -->
+            <div class="mobile-mode-bar">
+                <button type="button" class="mode-tab active" id="mobileFeedTab" onclick="switchMainSection('feed')">📰 Feed</button>
+                <button type="button" class="mode-tab" id="mobileMatchTab" onclick="switchMainSection('matching')">💍 Matching</button>
+                <a href="profile.html" class="mode-tab">👤 Profile</a>
+            </div>
+
+            <!-- SECTION 1: HALALFEED -->
+            <section id="feedSection" class="workspace-section active">
+                <div class="composer-strip">
+                    <img id="composerAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&amp;fit=crop&amp;w=120&amp;q=80" alt="Avatar">
+                    <button type="button" class="composer-trigger" onclick="openPostModal()">
+                        Share a halal reminder, milestone, or reflection with the community...
+                    </button>
+                    <button type="button" class="btn-emerald-sm" onclick="openPostModal()">Post</button>
+                </div>
+
+                <div id="feedContainer" class="feed-list">
+                    <article class="post-card" data-post-id="1">
+                        <div class="post-header">
+                            <div class="post-author">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&amp;fit=crop&amp;w=200&amp;q=80" alt="Ibrahim Al-Amin">
+                                <div>
+                                    <strong>Ibrahim Al-Amin <span class="verified-pill">✓ Verified</span></strong>
+                                    <small>Kano / Abuja, Nigeria • 2 hours ago</small>
+                                </div>
+                            </div>
+                            <span class="tag-pill">Family &amp; Adab</span>
+                        </div>
+                        <p class="post-text">Alhamdulillah, attended the weekend Islamic seminar on marriage and family ethics. Mutual respect, Taqwa, and clear communication build lasting homes.</p>
+                        <div class="post-footer">
+                            <button type="button" class="action-btn" onclick="likePost(this)">❤️ <span>24</span> Likes</button>
+                            <button type="button" class="action-btn" onclick="toggleCommentBox(this)">💬 <span>5</span> Comments</button>
+                            <button type="button" class="action-btn match-inline-btn" onclick="switchMainSection('matching')">💍 Find Match</button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- SECTION 2: MATCHING (COMPATIBLE MATCHES BASED ON USER DETAILS) -->
+            <section id="matchingSection" class="workspace-section">
+                <div class="matching-banner-card">
+                    <div class="matching-banner-top">
+                        <div>
+                            <span class="eyebrow-badge">💍 Smart Halal Compatibility</span>
+                            <h2>Matches Aligned With Your Profile</h2>
+                            <p id="matchingCriteriaSummary">Showing candidates matched by your gender preference, values, and background.</p>
+                        </div>
+                        <button type="button" class="btn-emerald-sm" onclick="refreshMatches()">↻ Refresh Matches</button>
+                    </div>
+
+                    <div class="user-match-summary-bar" id="userMatchSummaryBar">
+                        <span><strong>Your Profile:</strong> <span id="matchSummaryName">Ayax Member</span></span>
+                        <span><strong>Gender:</strong> <span id="matchSummaryGender">Not set</span></span>
+                        <span><strong>Region:</strong> <span id="matchSummaryCity">Nigeria</span></span>
+                    </div>
+                </div>
+
+                <div id="matchesGrid" class="matches-grid"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- CREATE POST MODAL -->
+    <div class="modal-backdrop" id="postModal" onclick="closePostModalBackdrop(event)">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <h3>Create New HalalFeed Post</h3>
+                <button type="button" class="modal-x-btn" onclick="closePostModal()">&times;</button>
+            </div>
+            <form id="createPostForm" onsubmit="submitNewPost(event)">
+                <div class="form-group">
+                    <label for="postCategory">Topic / Category</label>
+                    <select id="postCategory">
+                        <option value="Family & Adab">Family &amp; Adab</option>
+                        <option value="Islamic Reminder">Islamic Reminder</option>
+                        <option value="Marriage Readiness">Marriage Readiness</option>
+                        <option value="Milestone">Milestone</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="postContentInput">Your Post Message</label>
+                    <textarea id="postContentInput" rows="4" placeholder="Write something beneficial, respectful, and uplifting..." required></textarea>
+                </div>
+                <div class="modal-box-footer">
+                    <button type="button" class="btn-ghost" onclick="closePostModal()">Cancel</button>
+                    <button type="submit" class="btn-emerald-sm" id="publishPostBtn">Publish Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MATCH DETAILS / CONNECT MODAL -->
+    <div class="modal-backdrop" id="matchDetailModal" onclick="closeMatchModalBackdrop(event)">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <h3 id="matchModalTitle">Match Profile</h3>
+                <button type="button" class="modal-x-btn" onclick="closeMatchModal()">&times;</button>
+            </div>
+            <div id="matchModalBody" class="match-modal-content"></div>
+            <div class="modal-box-footer">
+                <button type="button" class="btn-ghost" onclick="closeMatchModal()">Close</button>
+                <a href="chat.html" class="btn-emerald-sm" id="matchChatBtn">💬 Send Halal Interest / Chat</a>
+            </div>
+        </div>
+    </div>
 
     <script>
-        function likePost(btn) {
-            let likes = parseInt(btn.textContent.match(/\d+/)[0]) + 1;
-            btn.textContent = `❤️ ${likes} Likes`;
-            btn.style.color = '#ef4444';
-        }
-        function openPostModal() {
-            const content = prompt("Share your thoughts, reminders, or milestones:");
-            if(content) {
-                const container = document.getElementById('feedContainer');
-                container.innerHTML = `
-                    <div class="post-card">
-                        <div class="post-author">
-                            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" alt="Avatar">
-                            <div><strong>You (Ayax User)</strong><small>Nigeria • Just now</small></div>
-                        </div>
-                        <p class="post-text">${content}</p>
-                        <div class="post-actions"><button>❤️ 0 Likes</button><button>💬 0 Comments</button></div>
-                    </div>
-                ` + container.innerHTML;
+        const API_BASE =
+            window.AYAX_API_URL ||
+            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                ? "http://localhost:5000"
+                : "https://ayax-halallink-backend.onrender.com");
+
+        const CANDIDATE_PROFILES = [
+            {
+                id: "m-101",
+                name: "Amina Yusuf",
+                age: 24,
+                gender: "female",
+                city: "Kano, Nigeria",
+                profession: "Pharmacist & Educator",
+                deedFocus: "Daily Qur'an & Modesty",
+                bio: "Seeking a God-fearing, respectful partner committed to Islamic values, family stability, and lifelong learning.",
+                avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80",
+                tags: ["Kano", "Practicing", "Family-Oriented"]
+            },
+            {
+                id: "m-102",
+                name: "Usman Abdullahi",
+                age: 28,
+                gender: "male",
+                city: "Abuja, Nigeria",
+                profession: "Software Engineer",
+                deedFocus: "Masjid & Community Service",
+                bio: "Calm, purposeful, and serious about building a peaceful home grounded in Sunnah, honesty, and mutual support.",
+                avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80",
+                tags: ["Abuja", "Tech & Business", "Wali Ready"]
+            },
+            {
+                id: "m-103",
+                name: "Hafsat Ibrahim",
+                age: 23,
+                gender: "female",
+                city: "Kaduna, Nigeria",
+                profession: "UI/UX Designer",
+                deedFocus: "Haya & Continuous Growth",
+                bio: "Passionate about purposeful living, kindness, and nurturing a warm, balanced household.",
+                avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80",
+                tags: ["Kaduna", "Creative", "Wali Supported"]
+            },
+            {
+                id: "m-104",
+                name: "Bilal Muhammad",
+                age: 29,
+                gender: "male",
+                city: "Kano, Nigeria",
+                profession: "Entrepreneur & Import Consultant",
+                deedFocus: "Halal Sustenance & Adab",
+                bio: "Looking for a sincere life partner who values faith, generosity, and clear family expectations.",
+                avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80",
+                tags: ["Kano", "Entrepreneur", "Serious"]
+            }
+        ];
+
+        function getCurrentUser() {
+            try {
+                const raw = localStorage.getItem("ayax_user");
+                const parsed = raw ? JSON.parse(raw) : null;
+                return parsed && typeof parsed === "object"
+                    ? parsed
+                    : { name: "Ayax Member", email: "", gender: "", city: "Nigeria", points: 100 };
+            } catch (e) {
+                return { name: "Ayax Member", email: "", gender: "", city: "Nigeria", points: 100 };
             }
         }
+
+        function hydrateUserUI() {
+            const user = getCurrentUser();
+            const displayName = user.name || user.fullName || "Ayax Member";
+            const displayEmail = user.email || "Signed in via Ayax HalalLink";
+            const displayGender = (user.gender || "").toLowerCase();
+            const displayCity = user.city || user.location || "Nigeria";
+            const points = user.points ?? 100;
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+
+            setText("headerUserName", displayName);
+            setText("headerUserPoints", `⭐ ${points} pts`);
+            setText("dropdownUserName", displayName);
+            setText("dropdownUserEmail", displayEmail);
+            setText("drawerUserName", displayName);
+            setText("drawerUserPoints", `${points} pts`);
+            setText("sidebarUserName", displayName);
+            setText("sidebarUserLocation", `${displayCity} • Halal Match Seeker`);
+            setText("sidebarUserPoints", String(points));
+
+            setText("matchSummaryName", displayName);
+            setText(
+                "matchSummaryGender",
+                displayGender === "male"
+                    ? "Brother (Male)"
+                    : displayGender === "female"
+                    ? "Sister (Female)"
+                    : "All Compatible"
+            );
+            setText("matchSummaryCity", displayCity);
+        }
+
+        function computeCompatibilityScore(candidate, user) {
+            let score = 82;
+            const userCity = String(user.city || user.location || "").toLowerCase();
+            if (userCity && candidate.city.toLowerCase().includes(userCity.split(",")[0].trim())) {
+                score += 10;
+            }
+            const userGender = String(user.gender || "").toLowerCase();
+            if (
+                (userGender === "male" && candidate.gender === "female") ||
+                (userGender === "female" && candidate.gender === "male")
+            ) {
+                score += 5;
+            }
+            return Math.min(score, 98);
+        }
+
+        function renderMatches() {
+            const user = getCurrentUser();
+            const userGender = String(user.gender || "").toLowerCase();
+            const grid = document.getElementById("matchesGrid");
+            const badge = document.getElementById("matchCountBadge");
+            const criteriaEl = document.getElementById("matchingCriteriaSummary");
+            if (!grid) return;
+
+            let filtered = CANDIDATE_PROFILES;
+            if (userGender === "male") {
+                filtered = CANDIDATE_PROFILES.filter((p) => p.gender === "female");
+                if (criteriaEl) {
+                    criteriaEl.textContent =
+                        "Matched sisters whose values, location, and marriage readiness align with your profile.";
+                }
+            } else if (userGender === "female") {
+                filtered = CANDIDATE_PROFILES.filter((p) => p.gender === "male");
+                if (criteriaEl) {
+                    criteriaEl.textContent =
+                        "Matched brothers whose values, location, and Wali-respecting standards align with your profile.";
+                }
+            }
+
+            if (badge) badge.textContent = String(filtered.length);
+
+            if (filtered.length > 0) {
+                const topScore = computeCompatibilityScore(filtered[0], user);
+                const scoreEl = document.getElementById("sidebarMatchScore");
+                if (scoreEl) scoreEl.textContent = `${topScore}%`;
+            }
+
+            grid.innerHTML = filtered
+                .map((person) => {
+                    const score = computeCompatibilityScore(person, user);
+                    return `
+                        <div class="match-card">
+                            <div class="match-card-top">
+                                <img src="${person.avatar}" alt="${person.name}">
+                                <div class="match-identity">
+                                    <strong>${person.name}, ${person.age}</strong>
+                                    <small>${person.city} • ${person.profession}</small>
+                                </div>
+                                <span class="match-score-pill">${score}% Match</span>
+                            </div>
+                            <p class="match-bio">${person.bio}</p>
+                            <div class="match-tags">
+                                <span class="match-tag">${person.deedFocus}</span>
+                                ${person.tags.map((t) => `<span class="match-tag soft">${t}</span>`).join("")}
+                            </div>
+                            <div class="match-card-actions">
+                                <button type="button" class="btn-emerald-sm full-w" onclick="openMatchDetails('${person.id}', ${score})">
+                                    View Profile &amp; Match Details
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                })
+                .join("");
+        }
+
+        function refreshMatches() {
+            renderMatches();
+        }
+
+        function openMatchDetails(id, score) {
+            const person = CANDIDATE_PROFILES.find((p) => p.id === id);
+            if (!person) return;
+
+            const modal = document.getElementById("matchDetailModal");
+            const title = document.getElementById("matchModalTitle");
+            const body = document.getElementById("matchModalBody");
+            const chatBtn = document.getElementById("matchChatBtn");
+
+            if (title) title.textContent = `${person.name}, ${person.age} • ${score}% Compatible`;
+            if (body) {
+                body.innerHTML = `
+                    <div class="modal-match-header">
+                        <img src="${person.avatar}" alt="${person.name}">
+                        <div>
+                            <h4>${person.name}</h4>
+                            <p>${person.profession} • ${person.city}</p>
+                            <span class="match-score-pill">${score}% Profile Alignment</span>
+                        </div>
+                    </div>
+                    <p class="modal-match-bio">${person.bio}</p>
+                    <p class="modal-match-meta"><strong>Core Focus:</strong> ${person.deedFocus}</p>
+                `;
+            }
+            if (chatBtn) {
+                chatBtn.href = `chat.html?match=${encodeURIComponent(person.name)}`;
+            }
+            if (modal) modal.classList.add("open");
+        }
+
+        function closeMatchModal() {
+            const modal = document.getElementById("matchDetailModal");
+            if (modal) modal.classList.remove("open");
+        }
+
+        function closeMatchModalBackdrop(e) {
+            if (e.target && e.target.id === "matchDetailModal") closeMatchModal();
+        }
+
+        function switchMainSection(sectionName) {
+            const isFeed = sectionName === "feed";
+            const feedSection = document.getElementById("feedSection");
+            const matchingSection = document.getElementById("matchingSection");
+
+            if (feedSection) feedSection.classList.toggle("active", isFeed);
+            if (matchingSection) matchingSection.classList.toggle("active", !isFeed);
+
+            document.getElementById("navFeedTab")?.classList.toggle("active", isFeed);
+            document.getElementById("navMatchTab")?.classList.toggle("active", !isFeed);
+            document.getElementById("mobileFeedTab")?.classList.toggle("active", isFeed);
+            document.getElementById("mobileMatchTab")?.classList.toggle("active", !isFeed);
+            document.getElementById("quickFeedBtn")?.classList.toggle("active", isFeed);
+            document.getElementById("quickMatchBtn")?.classList.toggle("active", !isFeed);
+
+            if (!isFeed) renderMatches();
+        }
+
+        function toggleSideMenu() {
+            document.getElementById("sideMenuDrawer")?.classList.toggle("open");
+            document.getElementById("drawerBackdrop")?.classList.toggle("open");
+        }
+
+        function closeSideMenu() {
+            document.getElementById("sideMenuDrawer")?.classList.remove("open");
+            document.getElementById("drawerBackdrop")?.classList.remove("open");
+        }
+
+        function toggleProfileDropdown() {
+            document.getElementById("profileDropdown")?.classList.toggle("open");
+        }
+
+        document.addEventListener("click", (e) => {
+            const dropdown = document.getElementById("profileDropdown");
+            const chip = document.querySelector(".profile-chip");
+            if (dropdown && dropdown.classList.contains("open")) {
+                if (!dropdown.contains(e.target) && (!chip || !chip.contains(e.target))) {
+                    dropdown.classList.remove("open");
+                }
+            }
+        });
+
+        function openPostModal() {
+            document.getElementById("postModal")?.classList.add("open");
+            document.getElementById("postContentInput")?.focus();
+        }
+
+        function closePostModal() {
+            document.getElementById("postModal")?.classList.remove("open");
+        }
+
+        function closePostModalBackdrop(e) {
+            if (e.target && e.target.id === "postModal") closePostModal();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function submitNewPost(e) {
+            e.preventDefault();
+            const input = document.getElementById("postContentInput");
+            const categoryEl = document.getElementById("postCategory");
+            const content = (input?.value || "").trim();
+            const category = categoryEl?.value || "Halal Reminder";
+            if (!content) return;
+
+            const user = getCurrentUser();
+            const authorName = user.name || user.fullName || "You (Ayax Member)";
+            const authorCity = user.city || user.location || "Nigeria";
+            const token = localStorage.getItem("ayax_token") || "";
+
+            // Attempt live backend post if endpoint exists
+            try {
+                await fetch(`${API_BASE}/api/posts`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    },
+                    body: JSON.stringify({ content, category }),
+                });
+            } catch (_) {
+                // Local immediate UI render remains responsive
+            }
+
+            const container = document.getElementById("feedContainer");
+            if (container) {
+                const article = document.createElement("article");
+                article.className = "post-card";
+                article.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-author">
+                            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" alt="Avatar">
+                            <div>
+                                <strong>${escapeHtml(authorName)}</strong>
+                                <small>${escapeHtml(authorCity)} • Just now</small>
+                            </div>
+                        </div>
+                        <span class="tag-pill">${escapeHtml(category)}</span>
+                    </div>
+                    <p class="post-text">${escapeHtml(content)}</p>
+                    <div class="post-footer">
+                        <button type="button" class="action-btn" onclick="likePost(this)">❤️ <span>0</span> Likes</button>
+                        <button type="button" class="action-btn" onclick="toggleCommentBox(this)">💬 <span>0</span> Comments</button>
+                        <button type="button" class="action-btn match-inline-btn" onclick="switchMainSection('matching')">💍 Find Match</button>
+                    </div>
+                `;
+                container.prepend(article);
+            }
+
+            if (input) input.value = "";
+            closePostModal();
+            switchMainSection("feed");
+        }
+
+        function likePost(btn) {
+            const countSpan = btn.querySelector("span");
+            if (!countSpan) return;
+            const current = parseInt(countSpan.textContent || "0", 10);
+            countSpan.textContent = String(current + 1);
+            btn.classList.add("liked");
+        }
+
+        function toggleCommentBox(btn) {
+            const card = btn.closest(".post-card");
+            if (!card) return;
+            let box = card.querySelector(".comment-box-wrap");
+            if (!box) {
+                box = document.createElement("div");
+                box.className = "comment-box-wrap";
+                box.innerHTML = `
+                    <div class="comment-list"></div>
+                    <div class="comment-input-row">
+                        <input type="text" placeholder="Write a respectful comment..." />
+                        <button type="button" class="btn-emerald-sm">Send</button>
+                    </div>
+                `;
+                const input = box.querySelector("input");
+                const sendBtn = box.querySelector("button");
+                const list = box.querySelector(".comment-list");
+                const countSpan = btn.querySelector("span");
+
+                sendBtn.addEventListener("click", () => {
+                    const val = (input.value || "").trim();
+                    if (!val) return;
+                    const user = getCurrentUser();
+                    const item = document.createElement("div");
+                    item.className = "comment-item";
+                    item.innerHTML = `<strong>${escapeHtml(user.name || "Member")}:</strong> ${escapeHtml(val)}`;
+                    list.appendChild(item);
+                    input.value = "";
+                    if (countSpan) {
+                        countSpan.textContent = String(parseInt(countSpan.textContent || "0", 10) + 1);
+                    }
+                });
+
+                card.appendChild(box);
+            } else {
+                box.classList.toggle("open");
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem("ayax_token");
+            localStorage.removeItem("ayax_user");
+            window.location.href = "index.html";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            hydrateUserUI();
+            renderMatches();
+        });
     </script>
 </body>
 </html>

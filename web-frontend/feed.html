@@ -184,31 +184,101 @@
             display: block;
         }
 
-        .post-owner-actions {
+        .gender-rule-banner {
+            background: rgba(14, 107, 80, 0.22);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #fde68a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .clickable-member {
+            cursor: pointer;
+        }
+
+        .clickable-member:hover strong,
+        .clickable-member:hover .match-identity strong {
+            text-decoration: underline;
+            color: #fde68a;
+        }
+
+        .post-header-right {
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            position: relative;
         }
 
-        .post-mini-btn {
+        .post-options-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .post-more-btn {
             background: rgba(255, 255, 255, 0.08);
             color: #f8fafc;
             border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 8px;
             padding: 4px 9px;
-            font-size: 11px;
-            font-weight: 700;
+            font-size: 13px;
+            font-weight: 800;
             cursor: pointer;
+            line-height: 1.1;
         }
 
-        .post-mini-btn:hover {
+        .post-more-btn:hover {
             border-color: #D4AF37;
             color: #fde68a;
         }
 
-        .post-mini-btn.delete:hover {
-            background: rgba(239, 68, 68, 0.25);
-            border-color: #ef4444;
+        .post-options-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 110%;
+            min-width: 175px;
+            background: #0f172a;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 12px;
+            padding: 6px;
+            z-index: 60;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        .post-options-menu.open {
+            display: block;
+        }
+
+        .post-option-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            color: #f8fafc;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .post-option-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fde68a;
+        }
+
+        .post-option-item.danger:hover {
+            background: rgba(239, 68, 68, 0.22);
             color: #fecaca;
         }
 
@@ -217,6 +287,41 @@
             color: #94a3b8;
             font-style: italic;
             margin-left: 6px;
+        }
+
+        .hidden-posts-bar {
+            display: none;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(212, 175, 55, 0.4);
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #cbd5e1;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hidden-posts-bar.visible {
+            display: flex;
+        }
+
+        .member-profile-post-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-top: 10px;
+        }
+
+        .member-profile-post-item img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-top: 8px;
         }
     </style>
 </head>
@@ -381,6 +486,17 @@
                 <a href="live.html?mode=host" class="mode-tab live-mobile-tab">🔴 Live</a>
             </div>
 
+            <!-- STRICT OPPOSITE-GENDER VISIBILITY RULE BANNER -->
+            <div class="gender-rule-banner" id="genderVisibilityBanner">
+                <span id="genderRuleText">
+                    🛡️ Tsarin Jinsi (Gender Privacy): Idan namiji ne, ba za ka ga maza ba sai mata kacal; idan mace ce, ba za ki ga mata ba sai maza kacal.
+                </span>
+                <span id="genderQuickSwitchWrap" style="display:flex; gap:6px; align-items:center;">
+                    <button type="button" class="post-mini-btn" onclick="setSessionGender('male')">♂️ Male View</button>
+                    <button type="button" class="post-mini-btn" onclick="setSessionGender('female')">♀️ Female View</button>
+                </span>
+            </div>
+
             <!-- GLOBAL COUNTRY FILTER BAR (VISIBLE ACROSS FEED & PEOPLE) -->
             <div class="country-filter-bar" id="countryFilterBar">
                 <div class="country-select-group">
@@ -414,6 +530,11 @@
                         </button>
                         <button type="button" class="btn-emerald-sm" onclick="openPostModal(false)" data-i18n="btn.create_post">Create Post</button>
                     </div>
+                </div>
+
+                <div class="hidden-posts-bar" id="hiddenPostsBar">
+                    <span id="hiddenPostsSummary">0 hidden posts</span>
+                    <button type="button" class="post-mini-btn" onclick="restoreHiddenPosts()">↺ Unhide All Posts</button>
                 </div>
 
                 <div id="feedContainer" class="feed-list"></div>
@@ -557,6 +678,51 @@
                     <button type="submit" class="btn-emerald-sm" id="postSubmitBtn">Post</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- REPORT POST / USER MODAL -->
+    <div class="modal-backdrop" id="reportModal" onclick="closeBackdrop(event, 'reportModal')">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <h3>🚩 Report Post or Member</h3>
+                <button type="button" class="modal-x-btn" onclick="closeModal('reportModal')">&times;</button>
+            </div>
+            <form onsubmit="submitPostReport(event)">
+                <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;" id="reportTargetSummary"></p>
+                <div class="form-group">
+                    <label for="reportReasonSelect">Reason for Report</label>
+                    <select id="reportReasonSelect">
+                        <option value="Inappropriate or immodest content">Inappropriate or immodest content</option>
+                        <option value="Harassment or disrespect">Harassment or disrespect</option>
+                        <option value="Spam or misleading profile">Spam or misleading profile</option>
+                        <option value="Fraud or financial request">Fraud or financial request</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reportNotesInput">Additional Details (Optional)</label>
+                    <textarea id="reportNotesInput" rows="3" placeholder="Describe what happened..."></textarea>
+                </div>
+                <div class="modal-box-footer">
+                    <button type="button" class="btn-ghost" onclick="closeModal('reportModal')">Cancel</button>
+                    <button type="submit" class="btn-emerald-sm">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MEMBER PROFILE & ALL THEIR POSTS MODAL (CLICKING NAME OR AVATAR) -->
+    <div class="modal-backdrop" id="memberProfileModal" onclick="closeBackdrop(event, 'memberProfileModal')">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <h3 id="memberProfileModalTitle">Member Profile &amp; Posts</h3>
+                <button type="button" class="modal-x-btn" onclick="closeModal('memberProfileModal')">&times;</button>
+            </div>
+            <div id="memberProfileModalBody" class="match-modal-content"></div>
+            <div class="modal-box-footer">
+                <button type="button" class="btn-ghost" onclick="closeModal('memberProfileModal')">Close</button>
+                <a href="chat.html" class="btn-emerald-sm" id="memberProfileChatBtn">💬 Message</a>
+            </div>
         </div>
     </div>
 
@@ -799,6 +965,19 @@
             },
             {
                 id: "p-2",
+                authorId: "u-2",
+                authorHandle: "@amina_yusuf",
+                country: "Nigeria",
+                category: "Islamic Reminder",
+                time: "3 hours ago",
+                text: "Gratitude and patience in daily life bring tranquility to the heart and strength to every halal relationship.",
+                imageUrl: null,
+                likes: 37,
+                comments: 6,
+                edited: false
+            },
+            {
+                id: "p-3",
                 authorId: "u-3",
                 authorHandle: "@m_marzouk",
                 country: "Egypt",
@@ -811,7 +990,7 @@
                 edited: false
             },
             {
-                id: "p-3",
+                id: "p-4",
                 authorId: "u-4",
                 authorHandle: "@zeynep_kaya",
                 country: "Türkiye",
@@ -824,7 +1003,7 @@
                 edited: false
             },
             {
-                id: "p-4",
+                id: "p-5",
                 authorId: "u-5",
                 authorHandle: "@omar_harbi",
                 country: "Saudi Arabia",
@@ -835,6 +1014,19 @@
                 likes: 52,
                 comments: 7,
                 edited: false
+            },
+            {
+                id: "p-6",
+                authorId: "u-6",
+                authorHandle: "@aisha_rahman",
+                country: "United Kingdom",
+                category: "Marriage & Family",
+                time: "11 hours ago",
+                text: "Shared values, sincerity, and family respect are the true foundation of a blessed marriage.",
+                imageUrl: null,
+                likes: 48,
+                comments: 9,
+                edited: false
             }
         ];
 
@@ -843,6 +1035,7 @@
                 id: "live-1",
                 hostName: "Ibrahim Al-Amin",
                 handle: "@ibrahim_amin",
+                gender: "male",
                 country: "Nigeria",
                 title: "Halal Marriage Readiness & Adab Q&A",
                 viewers: 184,
@@ -852,6 +1045,7 @@
                 id: "live-2",
                 hostName: "Zeynep Kaya",
                 handle: "@zeynep_kaya",
+                gender: "female",
                 country: "Türkiye",
                 title: "Peaceful Homes & Daily Gratitude",
                 viewers: 96,
@@ -860,12 +1054,13 @@
         ];
 
         let selectedCountry = "All Countries";
-        let followingIds = new Set(JSON.parse(localStorage.getItem("ayax_following_ids") || '["u-1"]'));
+        let followingIds = new Set(JSON.parse(localStorage.getItem("ayax_following_ids") || '[]'));
+        let hiddenPostIds = new Set(JSON.parse(localStorage.getItem("ayax_hidden_post_ids") || "[]"));
         let extraFollowersCount = Number(localStorage.getItem("ayax_extra_followers") || "0");
         let selectedPostPhotoDataUrl = null;
         let editingPostId = null;
+        let reportingPostId = null;
         let activeMatchTierFilter = "all";
-
         let feedPosts = [];
 
         let activeLanguageName =
@@ -1130,10 +1325,13 @@
                         getSavedAvatarForIdentity("last_active_user") ||
                         DEFAULT_MEMBER_AVATAR;
 
+                    const normalizedGender = String(parsed.gender || "").toLowerCase();
+
                     return {
                         ...parsed,
                         name: cleanName,
                         username: formattedHandle,
+                        gender: normalizedGender === "male" || normalizedGender === "female" ? normalizedGender : "",
                         country: parsed.country || "Nigeria",
                         language: parsed.language || activeLanguageName,
                         avatar: storedAvatar,
@@ -1160,6 +1358,29 @@
                 baseFollowers: 128,
                 baseFollowing: 42
             };
+        }
+
+        function setSessionGender(genderValue) {
+            const g = genderValue === "female" ? "female" : "male";
+            const currentUser = getCurrentUser();
+            const updatedUser = { ...currentUser, gender: g };
+            try {
+                localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
+            } catch (_) {}
+            hydrateUserUI();
+            renderLiveRooms();
+            renderFeed();
+            renderUsersDirectory();
+            renderMatches();
+        }
+
+        function isAllowedByGenderRule(targetGender, currentUser) {
+            const myGender = String(currentUser.gender || "").toLowerCase();
+            const theirGender = String(targetGender || "").toLowerCase();
+            if (!theirGender) return true;
+            if (myGender === "male") return theirGender === "female";
+            if (myGender === "female") return theirGender === "male";
+            return true;
         }
 
         function applyAllUserAvatars(avatarUrl) {
@@ -1255,14 +1476,28 @@
             setText("myFollowingCount", String(followingTotal));
             setText("sidebarUserPoints", Number(user.points || 0).toLocaleString());
 
+            const ruleEl = document.getElementById("genderRuleText");
+            if (ruleEl) {
+                if (user.gender === "male") {
+                    ruleEl.textContent =
+                        "♂️ Tsarin Namiji (Male): Ana nuna mata kacal (`female`)—ba za ka ga hotuna ko bayanan maza ba.";
+                } else if (user.gender === "female") {
+                    ruleEl.textContent =
+                        "♀️ Tsarin Mace (Female): Ana nuna maza kacal (`male`)—ba za ki ga hotuna ko bayanan mata ba.";
+                } else {
+                    ruleEl.textContent =
+                        "🛡️ Tsarin Jinsi (Gender Rule): Idan namiji ne ba zai ga maza ba sai mata; idan mace ce ba za ta ga mata ba sai maza.";
+                }
+            }
+
             setText("matchSummaryName", user.name);
             setText("matchSummaryHandle", user.username);
             setText(
                 "matchSummaryGender",
                 user.gender === "male"
-                    ? "Brother (Male)"
+                    ? "Brother (Male) → Showing Sisters Only"
                     : user.gender === "female"
-                    ? "Sister (Female)"
+                    ? "Sister (Female) → Showing Brothers Only"
                     : "All Compatible"
             );
             setText("matchSummaryAgeRange", `${user.minAge || 18} - ${user.maxAge || 45}`);
@@ -1333,11 +1568,14 @@
             const row = document.getElementById("liveRoomsRow");
             if (!row) return;
 
-            const rooms = selectedCountry === "All Countries"
-                ? LIVE_ROOMS
-                : LIVE_ROOMS.filter((r) => r.country.toLowerCase() === selectedCountry.toLowerCase());
+            const currentUser = getCurrentUser();
+            const genderFilteredRooms = LIVE_ROOMS.filter((r) => isAllowedByGenderRule(r.gender, currentUser));
+            const countryFilteredRooms =
+                selectedCountry === "All Countries"
+                    ? genderFilteredRooms
+                    : genderFilteredRooms.filter((r) => r.country.toLowerCase() === selectedCountry.toLowerCase());
 
-            const displayRooms = rooms.length ? rooms : LIVE_ROOMS;
+            const displayRooms = countryFilteredRooms.length ? countryFilteredRooms : genderFilteredRooms;
             row.innerHTML = displayRooms
                 .map((room) => {
                     const encodedRoom = encodeURIComponent(JSON.stringify(room));
@@ -1374,21 +1612,185 @@
             return false;
         }
 
+        function togglePostOptionsMenu(postId, event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById(`postOptionsMenu-${postId}`);
+            const wasOpen = menu?.classList.contains("open");
+            document.querySelectorAll(".post-options-menu.open").forEach((el) => el.classList.remove("open"));
+            if (menu && !wasOpen) {
+                menu.classList.add("open");
+            }
+        }
+
+        document.addEventListener("click", () => {
+            document.querySelectorAll(".post-options-menu.open").forEach((el) => el.classList.remove("open"));
+        });
+
+        function hidePostById(postId) {
+            hiddenPostIds.add(postId);
+            localStorage.setItem("ayax_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
+            renderFeed();
+        }
+
+        function restoreHiddenPosts() {
+            hiddenPostIds.clear();
+            localStorage.setItem("ayax_hidden_post_ids", JSON.stringify([]));
+            renderFeed();
+        }
+
+        function openReportModal(postId) {
+            const target = feedPosts.find((p) => p.id === postId);
+            if (!target) return;
+            reportingPostId = postId;
+            const summary = document.getElementById("reportTargetSummary");
+            if (summary) {
+                summary.textContent = `Reporting post (${target.category}) by ${target.authorHandle || "member"}.`;
+            }
+            const notes = document.getElementById("reportNotesInput");
+            if (notes) notes.value = "";
+            document.getElementById("reportModal")?.classList.add("open");
+        }
+
+        async function submitPostReport(e) {
+            e.preventDefault();
+            if (!reportingPostId) return;
+            const reason = document.getElementById("reportReasonSelect")?.value || "Inappropriate content";
+            const details = (document.getElementById("reportNotesInput")?.value || "").trim();
+            const user = getCurrentUser();
+
+            try {
+                const reports = JSON.parse(localStorage.getItem("ayax_submitted_reports") || "[]");
+                reports.push({
+                    id: "rep-" + Date.now(),
+                    postId: reportingPostId,
+                    reportedBy: user.username,
+                    reason,
+                    details,
+                    createdAt: new Date().toISOString()
+                });
+                localStorage.setItem("ayax_submitted_reports", JSON.stringify(reports));
+            } catch (_) {}
+
+            hiddenPostIds.add(reportingPostId);
+            localStorage.setItem("ayax_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
+
+            reportingPostId = null;
+            closeModal("reportModal");
+            renderFeed();
+        }
+
+        function openMemberProfileModal(authorId, authorHandle) {
+            const currentUser = getCurrentUser();
+            const isSelf =
+                authorId === "self" ||
+                (authorHandle && currentUser.username && authorHandle.toLowerCase() === currentUser.username.toLowerCase());
+
+            const person = isSelf
+                ? {
+                      id: "self",
+                      name: currentUser.name,
+                      username: currentUser.username,
+                      gender: currentUser.gender || "member",
+                      age: currentUser.age || "",
+                      country: currentUser.country || "Nigeria",
+                      city: currentUser.city || "",
+                      roleTitle: currentUser.profession || "Ayax HalalLink Member",
+                      followers: getTotalFollowersCount(),
+                      following: getTotalFollowingCount(),
+                      avatar: currentUser.avatar,
+                      bio: currentUser.bio || "Active Ayax HalalLink member."
+                  }
+                : COMMUNITY_USERS.find((u) => u.id === authorId) || COMMUNITY_USERS[0];
+
+            const userPosts = feedPosts.filter((p) => {
+                if (hiddenPostIds.has(p.id)) return false;
+                if (isSelf) return canManagePost(p, currentUser);
+                return p.authorId === person.id || (p.authorHandle && p.authorHandle.toLowerCase() === person.username.toLowerCase());
+            });
+
+            const titleEl = document.getElementById("memberProfileModalTitle");
+            const bodyEl = document.getElementById("memberProfileModalBody");
+            const chatBtn = document.getElementById("memberProfileChatBtn");
+
+            if (titleEl) titleEl.textContent = `${person.name} (${person.username})`;
+
+            if (bodyEl) {
+                const postsHtml = userPosts.length
+                    ? userPosts
+                          .map(
+                              (post) => `
+                                  <div class="member-profile-post-item">
+                                      <div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8;">
+                                          <span>${escapeHtml(post.category || "Post")}</span>
+                                          <span>${escapeHtml(post.time || "")}</span>
+                                      </div>
+                                      ${post.text ? `<p style="margin-top:6px; font-size:13px;">${escapeHtml(post.text)}</p>` : ""}
+                                      ${post.imageUrl ? `<img src="${post.imageUrl}" alt="Post photo">` : ""}
+                                  </div>
+                              `
+                          )
+                          .join("")
+                    : `<p style="font-size:12px; color:#94a3b8; margin-top:10px;">No visible posts from this member yet.</p>`;
+
+                bodyEl.innerHTML = `
+                    <div class="modal-match-header">
+                        <img src="${person.avatar}" alt="${person.name}">
+                        <div>
+                            <h4>${escapeHtml(person.name)}${person.age ? `, ${person.age}` : ""}</h4>
+                            <p>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)}${person.city ? ` (${escapeHtml(person.city)})` : ""}</p>
+                            <small style="color:#fde68a;">${escapeHtml(person.roleTitle)} • ${Number(person.followers || 0).toLocaleString()} Followers</small>
+                        </div>
+                    </div>
+                    <p class="modal-match-bio">${escapeHtml(person.bio)}</p>
+                    <h4 style="margin-top:14px; font-size:14px; color:#fde68a;">Posts by ${escapeHtml(person.name)} (${userPosts.length})</h4>
+                    ${postsHtml}
+                `;
+            }
+
+            if (chatBtn) {
+                chatBtn.href = `chat.html?user=${encodeURIComponent(person.username)}`;
+            }
+
+            document.getElementById("memberProfileModal")?.classList.add("open");
+        }
+
         function renderFeed() {
             const container = document.getElementById("feedContainer");
+            const hiddenBar = document.getElementById("hiddenPostsBar");
+            const hiddenSummary = document.getElementById("hiddenPostsSummary");
             if (!container) return;
 
             const currentUser = getCurrentUser();
-            const filteredPosts =
-                selectedCountry === "All Countries"
-                    ? feedPosts
-                    : feedPosts.filter((p) => (p.country || "Nigeria").toLowerCase() === selectedCountry.toLowerCase());
+
+            if (hiddenBar && hiddenSummary) {
+                if (hiddenPostIds.size > 0) {
+                    hiddenBar.classList.add("visible");
+                    hiddenSummary.textContent = `${hiddenPostIds.size} post(s) hidden by you`;
+                } else {
+                    hiddenBar.classList.remove("visible");
+                }
+            }
+
+            const filteredPosts = feedPosts.filter((p) => {
+                if (hiddenPostIds.has(p.id)) return false;
+
+                const countryOk =
+                    selectedCountry === "All Countries" ||
+                    (p.country || "Nigeria").toLowerCase() === selectedCountry.toLowerCase();
+                if (!countryOk) return false;
+
+                const isSelf = canManagePost(p, currentUser);
+                if (isSelf) return true;
+
+                const authorObj = COMMUNITY_USERS.find((u) => u.id === p.authorId);
+                return isAllowedByGenderRule(authorObj?.gender, currentUser);
+            });
 
             if (!filteredPosts.length) {
                 container.innerHTML = `
                     <div class="empty-state-card">
-                        <h3>No posts yet in ${escapeHtml(selectedCountry)}</h3>
-                        <p>Be the first to share a post or switch back to All Countries.</p>
+                        <h3>No posts available for your current filter</h3>
+                        <p>Try switching country or un-hiding posts.</p>
                         <button type="button" class="btn-emerald-sm" onclick="handleCountryChange('All Countries')">Show All Countries</button>
                     </div>
                 `;
@@ -1411,33 +1813,46 @@
 
                     const isFollowed = !isSelf && followingIds.has(author.id);
                     const photoHtml = post.imageUrl
-                        ? `<img src="${post.imageUrl}" alt="Post photo" class="feed-post-image">`
+                        ? `<img src="${post.imageUrl}" alt="Post photo" class="feed-post-image clickable-member" onclick="openMemberProfileModal('${escapeHtml(author.id)}', '${escapeHtml(author.username)}')">`
                         : "";
                     const textHtml = post.text
                         ? `<p class="post-text">${escapeHtml(post.text)}</p>`
                         : "";
                     const editedBadge = post.edited ? `<span class="edited-tag">(Edited)</span>` : "";
 
-                    const rightActionsHtml = isSelf
-                        ? `<div class="post-owner-actions">
-                               <span class="tag-pill">${escapeHtml(post.category)}</span>
-                               <button type="button" class="post-mini-btn" onclick="openEditPostModal('${escapeHtml(post.id)}')">✏️ Edit</button>
-                               <button type="button" class="post-mini-btn delete" onclick="deletePostById('${escapeHtml(post.id)}')">🗑️ Delete</button>
-                           </div>`
-                        : `<div class="post-header-right">
-                               <button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${author.id}')">
-                                   ${isFollowed ? "✓ Following" : "+ Follow"}
-                               </button>
-                               <span class="tag-pill">${escapeHtml(post.category)}</span>
-                           </div>`;
+                    const followBtnHtml = isSelf
+                        ? ""
+                        : `<button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${author.id}')">
+                               ${isFollowed ? "✓ Following" : "+ Follow"}
+                           </button>`;
+
+                    const ownerMenuItems = isSelf
+                        ? `<button type="button" class="post-option-item" onclick="openEditPostModal('${escapeHtml(post.id)}')">✏️ Edit Post</button>
+                           <button type="button" class="post-option-item danger" onclick="deletePostById('${escapeHtml(post.id)}')">🗑️ Delete Post</button>`
+                        : "";
+
+                    const menuHtml = `
+                        <div class="post-options-wrap">
+                            <button type="button" class="post-more-btn" aria-label="Post Options" onclick="togglePostOptionsMenu('${escapeHtml(post.id)}', event)">•••</button>
+                            <div class="post-options-menu" id="postOptionsMenu-${escapeHtml(post.id)}">
+                                ${ownerMenuItems}
+                                <button type="button" class="post-option-item" onclick="hidePostById('${escapeHtml(post.id)}')">🙈 Hide Post</button>
+                                ${
+                                    !isSelf
+                                        ? `<button type="button" class="post-option-item danger" onclick="openReportModal('${escapeHtml(post.id)}')">🚩 Report Post</button>`
+                                        : ""
+                                }
+                            </div>
+                        </div>
+                    `;
 
                     return `
                         <article class="post-card" data-post-id="${escapeHtml(post.id)}">
                             <div class="post-header">
                                 <div class="post-author">
-                                    <img src="${author.avatar}" alt="${author.name}">
+                                    <img src="${author.avatar}" alt="${author.name}" class="clickable-member" onclick="openMemberProfileModal('${escapeHtml(author.id)}', '${escapeHtml(author.username)}')">
                                     <div>
-                                        <div class="author-name-line">
+                                        <div class="author-name-line clickable-member" onclick="openMemberProfileModal('${escapeHtml(author.id)}', '${escapeHtml(author.username)}')">
                                             <strong>${escapeHtml(author.name)}</strong>
                                             <span class="handle-text">${escapeHtml(author.username)}</span>
                                             ${editedBadge}
@@ -1445,7 +1860,11 @@
                                         <small>${escapeHtml(author.roleTitle)} • ${author.followers.toLocaleString()} followers • ${escapeHtml(post.time || "Just now")}</small>
                                     </div>
                                 </div>
-                                ${rightActionsHtml}
+                                <div class="post-header-right">
+                                    ${followBtnHtml}
+                                    <span class="tag-pill">${escapeHtml(post.category)}</span>
+                                    ${menuHtml}
+                                </div>
                             </div>
                             ${textHtml}
                             ${photoHtml}
@@ -1512,10 +1931,13 @@
             const titleEl = document.getElementById("peopleSectionTitle");
             if (!grid) return;
 
+            const currentUser = getCurrentUser();
             const query = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
 
             const list = COMMUNITY_USERS.filter((u) => {
                 if (u.id === "self") return false;
+                if (!isAllowedByGenderRule(u.gender, currentUser)) return false;
+
                 const countryOk =
                     selectedCountry === "All Countries" ||
                     u.country.toLowerCase() === selectedCountry.toLowerCase();
@@ -1551,7 +1973,7 @@
                     const isFollowed = followingIds.has(person.id);
                     return `
                         <div class="user-directory-card">
-                            <div class="user-card-top">
+                            <div class="user-card-top clickable-member" onclick="openMemberProfileModal('${person.id}', '${escapeHtml(person.username)}')">
                                 <img src="${person.avatar}" alt="${person.name}">
                                 <div class="user-card-info">
                                     <strong>${escapeHtml(person.name)}</strong>
@@ -1678,7 +2100,7 @@
 
             return `
                 <div class="match-card">
-                    <div class="match-card-top">
+                    <div class="match-card-top clickable-member" onclick="openMemberProfileModal('${person.id}', '${escapeHtml(person.username)}')">
                         <img src="${person.avatar}" alt="${person.name}">
                         <div class="match-identity">
                             <strong>${escapeHtml(person.name)}, ${person.age}</strong>
@@ -1713,7 +2135,7 @@
             }
 
             const evaluated = COMMUNITY_USERS
-                .filter((u) => u.id !== "self")
+                .filter((u) => u.id !== "self" && isAllowedByGenderRule(u.gender, user))
                 .map((person) => ({
                     person,
                     evalResult: evaluateCandidateMatch(user, person)
@@ -1891,6 +2313,7 @@
 
         function closeModal(id) {
             if (id === "postModal") editingPostId = null;
+            if (id === "reportModal") reportingPostId = null;
             document.getElementById(id)?.classList.remove("open");
         }
 
@@ -2058,7 +2481,8 @@
                 e.key === "ayax_live_points" ||
                 e.key === "ayax_following_ids" ||
                 e.key === "ayax_language" ||
-                e.key === "ayax_feed_posts"
+                e.key === "ayax_feed_posts" ||
+                e.key === "ayax_hidden_post_ids"
             ) {
                 if (e.key === "ayax_language" && e.newValue) {
                     activeLanguageName = e.newValue;
@@ -2066,7 +2490,11 @@
                 if (e.key === "ayax_feed_posts") {
                     feedPosts = loadSavedPostsFromStorage();
                 }
+                if (e.key === "ayax_hidden_post_ids") {
+                    hiddenPostIds = new Set(JSON.parse(e.newValue || "[]"));
+                }
                 hydrateUserUI();
+                renderLiveRooms();
                 renderFeed();
                 renderUsersDirectory();
                 renderMatches();

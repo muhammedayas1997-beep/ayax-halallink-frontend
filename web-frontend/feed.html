@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink • Global Feed, Live, Countries &amp; Matching</title>
+    <title>Jaliq • Global Feed, Live, Countries &amp; Matching</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -325,10 +325,10 @@
         }
     </style>
 </head>
-<body class="halallink-app-body">
+<body class="jaliq-app-body">
 
     <!-- TOP HEADER WITH MENU, LIVE, COUNTRIES & PROFILE -->
-    <header class="halallink-topbar">
+    <header class="jaliq-topbar">
         <div class="topbar-left">
             <button type="button" class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSideMenu()" aria-label="Open Menu">
                 <span></span>
@@ -336,8 +336,8 @@
                 <span></span>
             </button>
             <a href="feed.html?section=feed" class="brand-logo-link" onclick="return returnToFeedSection(event)">
-                <img src="logo.png" alt="Ayax HalalLink" class="topbar-logo-img" onerror="this.style.display='none'">
-                <span class="topbar-brand-text">Ayax <span>HalalLink</span></span>
+                <img src="logo.png" alt="Jaliq" class="topbar-logo-img" onerror="this.style.display='none'">
+                <span class="topbar-brand-text">Jaliq <span>Jaliq</span></span>
             </a>
         </div>
 
@@ -366,7 +366,7 @@
             <div class="profile-chip" onclick="toggleProfileDropdown()" title="View Profile &amp; Followers">
                 <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="Profile">
                 <div class="profile-chip-meta">
-                    <strong id="headerUserName">Ayax Member</strong>
+                    <strong id="headerUserName">Jaliq Member</strong>
                     <small id="headerUserStats">@member • 128 Followers</small>
                 </div>
             </div>
@@ -374,8 +374,8 @@
             <!-- Profile Dropdown Menu -->
             <div class="profile-dropdown" id="profileDropdown">
                 <div class="dropdown-header">
-                    <strong id="dropdownUserName">Ayax Member</strong>
-                    <small id="dropdownUserHandle">@member • member@ayaxhalallink.com</small>
+                    <strong id="dropdownUserName">Jaliq Member</strong>
+                    <small id="dropdownUserHandle">@member • member@jaliq.com</small>
                 </div>
                 <a href="profile.html" class="dropdown-item">👤 My Profile</a>
                 <button type="button" class="dropdown-item" onclick="openLanguageModal(); toggleProfileDropdown();">🌐 Language (<span id="dropdownLangLabel">Hausa</span>)</button>
@@ -393,7 +393,7 @@
     <aside class="side-menu-drawer" id="sideMenuDrawer" aria-label="App Menu">
         <div class="drawer-top">
             <div class="drawer-brand">
-                <strong>Ayax <span>HalalLink</span></strong>
+                <strong>Jaliq <span>Jaliq</span></strong>
                 <small>Global Halal Community</small>
             </div>
             <button type="button" class="drawer-close-btn" onclick="closeSideMenu()">&times;</button>
@@ -402,7 +402,7 @@
         <div class="drawer-user-card">
             <img id="drawerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="User">
             <div>
-                <strong id="drawerUserName">Ayax Member</strong>
+                <strong id="drawerUserName">Jaliq Member</strong>
                 <small id="drawerUserHandle">@member</small>
                 <small id="drawerUserFollowers">128 Followers • 42 Following</small>
             </div>
@@ -425,7 +425,7 @@
     </aside>
 
     <!-- MAIN CONTENT SHELL -->
-    <div class="halallink-shell">
+    <div class="jaliq-shell">
         <!-- LEFT SIDEBAR: PROFILE, FOLLOWERS COUNT & MENU -->
         <aside class="left-profile-sidebar">
             <div class="sidebar-profile-card">
@@ -436,7 +436,7 @@
                     <span class="sidebar-avatar-cam-badge">📷</span>
                 </div>
                 <div class="sidebar-profile-body">
-                    <h2 id="sidebarUserName">Ayax Member</h2>
+                    <h2 id="sidebarUserName">Jaliq Member</h2>
                     <p class="sidebar-handle" id="sidebarUserHandle">@member</p>
                     <p class="sidebar-sub" id="sidebarUserLocation">🌍 Nigeria • Halal Member</p>
                     <p class="sidebar-sub" id="sidebarUserLangBadge">🌐 Language: Hausa</p>
@@ -509,7 +509,7 @@
             <!-- LIVE ROOMS STRIP LINKED TO live.html -->
             <div class="live-rooms-strip">
                 <div class="live-strip-header">
-                    <span><span class="pulse-red"></span> <span id="liveStripHeading">LIVE NOW ON AYAX HALALLINK</span></span>
+                    <span><span class="pulse-red"></span> <span id="liveStripHeading">LIVE NOW ON JALIQ</span></span>
                     <button type="button" class="link-action-btn" onclick="goToLiveStudio('host')">Start Your Live &rarr;</button>
                 </div>
                 <div class="live-rooms-row" id="liveRoomsRow"></div>
@@ -565,7 +565,7 @@
                         <button type="button" class="btn-emerald-sm" onclick="renderMatches()">↻ Refresh</button>
                     </div>
                     <div class="user-match-summary-bar">
-                        <span><strong>Member:</strong> <span id="matchSummaryName">Ayax Member</span> (<span id="matchSummaryHandle">@member</span>)</span>
+                        <span><strong>Member:</strong> <span id="matchSummaryName">Jaliq Member</span> (<span id="matchSummaryHandle">@member</span>)</span>
                         <span><strong>Gender:</strong> <span id="matchSummaryGender">All</span></span>
                         <span><strong>Target Age:</strong> <span id="matchSummaryAgeRange">18 - 45</span></span>
                         <span><strong>Country Filter:</strong> <span id="matchSummaryCountry">All Countries</span></span>
@@ -743,10 +743,10 @@
 
     <script>
         const API_BASE =
-            window.AYAX_API_URL ||
+            window.JALIQ_API_URL ||
             (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
                 ? "http://localhost:5000"
-                : "https://ayax-halallink-backend.onrender.com");
+                : "https://jaliq-backend.onrender.com");
 
         const DEFAULT_MEMBER_AVATAR =
             "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
@@ -983,7 +983,7 @@
                 country: "Egypt",
                 category: "Halal Business & Career",
                 time: "4 hours ago",
-                text: "Honesty in contracts and craftsmanship brings barakah to every business partnership. Greetings from Cairo to all Ayax HalalLink members!",
+                text: "Honesty in contracts and craftsmanship brings barakah to every business partnership. Greetings from Cairo to all Jaliq members!",
                 imageUrl: null,
                 likes: 41,
                 comments: 8,
@@ -1054,9 +1054,9 @@
         ];
 
         let selectedCountry = "All Countries";
-        let followingIds = new Set(JSON.parse(localStorage.getItem("ayax_following_ids") || '[]'));
-        let hiddenPostIds = new Set(JSON.parse(localStorage.getItem("ayax_hidden_post_ids") || "[]"));
-        let extraFollowersCount = Number(localStorage.getItem("ayax_extra_followers") || "0");
+        let followingIds = new Set(JSON.parse(localStorage.getItem("jaliq_following_ids") || '[]'));
+        let hiddenPostIds = new Set(JSON.parse(localStorage.getItem("jaliq_hidden_post_ids") || "[]"));
+        let extraFollowersCount = Number(localStorage.getItem("jaliq_extra_followers") || "0");
         let selectedPostPhotoDataUrl = null;
         let editingPostId = null;
         let reportingPostId = null;
@@ -1064,10 +1064,10 @@
         let feedPosts = [];
 
         let activeLanguageName =
-            localStorage.getItem("ayax_language") ||
+            localStorage.getItem("jaliq_language") ||
             (() => {
                 try {
-                    const u = JSON.parse(localStorage.getItem("ayax_user") || "{}");
+                    const u = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
                     return u && u.language ? String(u.language) : "Hausa";
                 } catch (_) {
                     return "Hausa";
@@ -1082,10 +1082,10 @@
                 const params = new URLSearchParams(window.location.search || "");
                 const fromQuery = (params.get("section") || "").toLowerCase();
                 if (fromQuery === "feed" || fromQuery === "people" || fromQuery === "matching") {
-                    localStorage.setItem("ayax_active_feed_section", fromQuery);
+                    localStorage.setItem("jaliq_active_feed_section", fromQuery);
                     return fromQuery;
                 }
-                const saved = (localStorage.getItem("ayax_active_feed_section") || "").toLowerCase();
+                const saved = (localStorage.getItem("jaliq_active_feed_section") || "").toLowerCase();
                 if (saved === "feed" || saved === "people" || saved === "matching") {
                     return saved;
                 }
@@ -1102,30 +1102,30 @@
 
         function loadSavedPostsFromStorage() {
             try {
-                const raw = localStorage.getItem("ayax_feed_posts");
+                const raw = localStorage.getItem("jaliq_feed_posts");
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed) && parsed.length > 0) {
                         return parsed;
                     }
                 }
-                if (localStorage.getItem("ayax_posts_initialized") === "true") {
+                if (localStorage.getItem("jaliq_posts_initialized") === "true") {
                     return [];
                 }
             } catch (_) {}
-            localStorage.setItem("ayax_posts_initialized", "true");
-            localStorage.setItem("ayax_feed_posts", JSON.stringify(DEFAULT_POSTS));
+            localStorage.setItem("jaliq_posts_initialized", "true");
+            localStorage.setItem("jaliq_feed_posts", JSON.stringify(DEFAULT_POSTS));
             return [...DEFAULT_POSTS];
         }
 
         function persistPostsToStorage(postsArr) {
             feedPosts = Array.isArray(postsArr) ? postsArr : [];
-            localStorage.setItem("ayax_posts_initialized", "true");
-            localStorage.setItem("ayax_feed_posts", JSON.stringify(feedPosts));
+            localStorage.setItem("jaliq_posts_initialized", "true");
+            localStorage.setItem("jaliq_feed_posts", JSON.stringify(feedPosts));
         }
 
         async function syncPostsWithBackend() {
-            const token = localStorage.getItem("ayax_token") || "";
+            const token = localStorage.getItem("jaliq_token") || "";
             try {
                 const res = await fetch(`${API_BASE}/api/posts`, {
                     headers: {
@@ -1145,7 +1145,7 @@
         function getSavedAvatarForIdentity(identityKey) {
             if (!identityKey) return null;
             try {
-                const map = JSON.parse(localStorage.getItem("ayax_saved_avatars") || "{}");
+                const map = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
                 return map[identityKey.toLowerCase()] || null;
             } catch (_) {
                 return null;
@@ -1155,11 +1155,11 @@
         function saveAvatarForIdentity(userObj, dataUrl) {
             if (!dataUrl) return;
             try {
-                const map = JSON.parse(localStorage.getItem("ayax_saved_avatars") || "{}");
+                const map = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
                 if (userObj.email) map[String(userObj.email).toLowerCase()] = dataUrl;
                 if (userObj.username) map[String(userObj.username).toLowerCase()] = dataUrl;
                 map["last_active_user"] = dataUrl;
-                localStorage.setItem("ayax_saved_avatars", JSON.stringify(map));
+                localStorage.setItem("jaliq_saved_avatars", JSON.stringify(map));
             } catch (_) {}
         }
 
@@ -1194,8 +1194,8 @@
                         : `🌐 Language: ${clean}`;
             }
 
-            if (window.AyaxI18n && typeof window.AyaxI18n.apply === "function") {
-                window.AyaxI18n.apply(clean);
+            if (window.JaliqI18n && typeof window.JaliqI18n.apply === "function") {
+                window.JaliqI18n.apply(clean);
             }
         }
 
@@ -1291,18 +1291,18 @@
 
             activeLanguageName = finalLang;
             pendingConfirmLanguageName = null;
-            localStorage.setItem("ayax_language", finalLang);
+            localStorage.setItem("jaliq_language", finalLang);
 
             try {
-                const rawUser = localStorage.getItem("ayax_user");
+                const rawUser = localStorage.getItem("jaliq_user");
                 const u = rawUser ? JSON.parse(rawUser) : {};
-                localStorage.setItem("ayax_user", JSON.stringify({ ...u, language: finalLang }));
+                localStorage.setItem("jaliq_user", JSON.stringify({ ...u, language: finalLang }));
             } catch (_) {}
 
             applyLanguageToPage(finalLang);
             closeModal("languageModal");
 
-            const token = localStorage.getItem("ayax_token") || "";
+            const token = localStorage.getItem("jaliq_token") || "";
             try {
                 await fetch(`${API_BASE}/api/profile/update`, {
                     method: "PUT",
@@ -1331,16 +1331,16 @@
 
         function getCurrentUser() {
             try {
-                const raw = localStorage.getItem("ayax_user");
+                const raw = localStorage.getItem("jaliq_user");
                 const parsed = raw ? JSON.parse(raw) : null;
                 if (parsed && typeof parsed === "object") {
-                    const cleanName = parsed.name || parsed.fullName || "Ayax Member";
+                    const cleanName = parsed.name || parsed.fullName || "Jaliq Member";
                     const cleanHandle =
                         parsed.username ||
                         "@" + cleanName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
                         "@member";
                     const formattedHandle = cleanHandle.startsWith("@") ? cleanHandle : "@" + cleanHandle;
-                    const livePts = Number(localStorage.getItem("ayax_live_points") || parsed.points || 150000);
+                    const livePts = Number(localStorage.getItem("jaliq_live_points") || parsed.points || 150000);
 
                     const storedAvatar =
                         (parsed.avatar && String(parsed.avatar).trim()) ||
@@ -1366,12 +1366,12 @@
                 }
             } catch (_) {}
 
-            const fallbackPts = Number(localStorage.getItem("ayax_live_points") || "150000");
+            const fallbackPts = Number(localStorage.getItem("jaliq_live_points") || "150000");
             const fallbackAvatar =
                 getSavedAvatarForIdentity("last_active_user") || DEFAULT_MEMBER_AVATAR;
 
             return {
-                name: "Ayax Member",
+                name: "Jaliq Member",
                 username: "@member",
                 email: "",
                 gender: "",
@@ -1389,7 +1389,7 @@
             const currentUser = getCurrentUser();
             const updatedUser = { ...currentUser, gender: g };
             try {
-                localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
+                localStorage.setItem("jaliq_user", JSON.stringify(updatedUser));
             } catch (_) {}
             hydrateUserUI();
             renderLiveRooms();
@@ -1437,7 +1437,7 @@
                 };
 
                 try {
-                    localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
+                    localStorage.setItem("jaliq_user", JSON.stringify(updatedUser));
                 } catch (_) {}
                 saveAvatarForIdentity(updatedUser, dataUrl);
 
@@ -1445,7 +1445,7 @@
                 hydrateUserUI();
                 renderFeed();
 
-                const token = localStorage.getItem("ayax_token") || "";
+                const token = localStorage.getItem("jaliq_token") || "";
                 try {
                     await fetch(`${API_BASE}/api/profile`, {
                         method: "PUT",
@@ -1581,7 +1581,7 @@
                 person.followers += 1;
             }
 
-            localStorage.setItem("ayax_following_ids", JSON.stringify([...followingIds]));
+            localStorage.setItem("jaliq_following_ids", JSON.stringify([...followingIds]));
             hydrateUserUI();
             renderFeed();
             renderUsersDirectory();
@@ -1652,13 +1652,13 @@
 
         function hidePostById(postId) {
             hiddenPostIds.add(postId);
-            localStorage.setItem("ayax_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
+            localStorage.setItem("jaliq_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
             renderFeed();
         }
 
         function restoreHiddenPosts() {
             hiddenPostIds.clear();
-            localStorage.setItem("ayax_hidden_post_ids", JSON.stringify([]));
+            localStorage.setItem("jaliq_hidden_post_ids", JSON.stringify([]));
             renderFeed();
         }
 
@@ -1683,7 +1683,7 @@
             const user = getCurrentUser();
 
             try {
-                const reports = JSON.parse(localStorage.getItem("ayax_submitted_reports") || "[]");
+                const reports = JSON.parse(localStorage.getItem("jaliq_submitted_reports") || "[]");
                 reports.push({
                     id: "rep-" + Date.now(),
                     postId: reportingPostId,
@@ -1692,11 +1692,11 @@
                     details,
                     createdAt: new Date().toISOString()
                 });
-                localStorage.setItem("ayax_submitted_reports", JSON.stringify(reports));
+                localStorage.setItem("jaliq_submitted_reports", JSON.stringify(reports));
             } catch (_) {}
 
             hiddenPostIds.add(reportingPostId);
-            localStorage.setItem("ayax_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
+            localStorage.setItem("jaliq_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
 
             reportingPostId = null;
             closeModal("reportModal");
@@ -1718,11 +1718,11 @@
                       age: currentUser.age || "",
                       country: currentUser.country || "Nigeria",
                       city: currentUser.city || "",
-                      roleTitle: currentUser.profession || "Ayax HalalLink Member",
+                      roleTitle: currentUser.profession || "Jaliq Member",
                       followers: getTotalFollowersCount(),
                       following: getTotalFollowingCount(),
                       avatar: currentUser.avatar,
-                      bio: currentUser.bio || "Active Ayax HalalLink member."
+                      bio: currentUser.bio || "Active Jaliq member."
                   }
                 : COMMUNITY_USERS.find((u) => u.id === authorId) || COMMUNITY_USERS[0];
 
@@ -1829,7 +1829,7 @@
                               id: "self",
                               name: currentUser.name,
                               username: currentUser.username,
-                              roleTitle: currentUser.profession || "Ayax Member",
+                              roleTitle: currentUser.profession || "Jaliq Member",
                               followers: getTotalFollowersCount(),
                               avatar: currentUser.avatar
                           }
@@ -1939,7 +1939,7 @@
             persistPostsToStorage(updated);
             renderFeed();
 
-            const token = localStorage.getItem("ayax_token") || "";
+            const token = localStorage.getItem("jaliq_token") || "";
             try {
                 await fetch(`${API_BASE}/api/posts/${encodeURIComponent(postId)}`, {
                     method: "DELETE",
@@ -2272,7 +2272,7 @@
             });
 
             try {
-                localStorage.setItem("ayax_active_feed_section", normalized);
+                localStorage.setItem("jaliq_active_feed_section", normalized);
                 if (!options.fromPopState && window.history && typeof window.history.replaceState === "function") {
                     const url = new URL(window.location.href);
                     url.searchParams.set("section", normalized);
@@ -2380,7 +2380,7 @@
             if (!content && !selectedPostPhotoDataUrl) return;
 
             const user = getCurrentUser();
-            const token = localStorage.getItem("ayax_token") || "";
+            const token = localStorage.getItem("jaliq_token") || "";
 
             if (editingPostId) {
                 const targetIndex = feedPosts.findIndex((p) => p.id === editingPostId);
@@ -2515,26 +2515,26 @@
             if (currentUser && currentUser.avatar && currentUser.avatar !== DEFAULT_MEMBER_AVATAR) {
                 saveAvatarForIdentity(currentUser, currentUser.avatar);
             }
-            localStorage.removeItem("ayax_token");
+            localStorage.removeItem("jaliq_token");
             window.location.href = "index.html";
         }
 
         window.addEventListener("storage", (e) => {
             if (
-                e.key === "ayax_user" ||
-                e.key === "ayax_live_points" ||
-                e.key === "ayax_following_ids" ||
-                e.key === "ayax_language" ||
-                e.key === "ayax_feed_posts" ||
-                e.key === "ayax_hidden_post_ids"
+                e.key === "jaliq_user" ||
+                e.key === "jaliq_live_points" ||
+                e.key === "jaliq_following_ids" ||
+                e.key === "jaliq_language" ||
+                e.key === "jaliq_feed_posts" ||
+                e.key === "jaliq_hidden_post_ids"
             ) {
-                if (e.key === "ayax_language" && e.newValue) {
+                if (e.key === "jaliq_language" && e.newValue) {
                     activeLanguageName = e.newValue;
                 }
-                if (e.key === "ayax_feed_posts") {
+                if (e.key === "jaliq_feed_posts") {
                     feedPosts = loadSavedPostsFromStorage();
                 }
-                if (e.key === "ayax_hidden_post_ids") {
+                if (e.key === "jaliq_hidden_post_ids") {
                     hiddenPostIds = new Set(JSON.parse(e.newValue || "[]"));
                 }
                 hydrateUserUI();
@@ -2557,13 +2557,13 @@
             syncPostsWithBackend();
         });
     </script>
-    <script src="ayax-i18n.js"></script>
+    <script src="jaliq-i18n.js"></script>
 <script>
 (function () {
     const SESSION_KEYS = {
-        loggedIn: "ayax_logged_in",
-        token: "ayax_token",
-        user: "ayax_user"
+        loggedIn: "jaliq_logged_in",
+        token: "jaliq_token",
+        user: "jaliq_user"
     };
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
@@ -2640,11 +2640,11 @@
 
     function readPointsSafe() {
         try {
-            const rawPts = localStorage.getItem("ayax_live_points");
+            const rawPts = localStorage.getItem("jaliq_live_points");
             if (rawPts !== null && rawPts !== "") {
                 return Math.max(0, Number(rawPts) || 0);
             }
-            const rawUser = localStorage.getItem("ayax_user");
+            const rawUser = localStorage.getItem("jaliq_user");
             const u = rawUser ? JSON.parse(rawUser) : {};
             return Math.max(0, Number(u.points ?? 150000) || 0);
         } catch (_) {
@@ -2654,11 +2654,11 @@
 
     function writePointsSafe(nextPts) {
         const safePts = Math.max(0, Math.floor(Number(nextPts) || 0));
-        localStorage.setItem("ayax_live_points", String(safePts));
+        localStorage.setItem("jaliq_live_points", String(safePts));
         try {
-            const rawUser = localStorage.getItem("ayax_user");
+            const rawUser = localStorage.getItem("jaliq_user");
             const u = rawUser ? JSON.parse(rawUser) : {};
-            localStorage.setItem("ayax_user", JSON.stringify({ ...u, points: safePts }));
+            localStorage.setItem("jaliq_user", JSON.stringify({ ...u, points: safePts }));
         } catch (_) {}
 
         const sidebarPts = document.getElementById("sidebarUserPoints");
@@ -2667,7 +2667,7 @@
         if (typeof window.hydrateUserUI === "function") {
             window.hydrateUserUI();
         }
-        window.dispatchEvent(new CustomEvent("ayax:points-updated", { detail: { points: safePts } }));
+        window.dispatchEvent(new CustomEvent("jaliq:points-updated", { detail: { points: safePts } }));
     }
 
     window.toggleCommentBox = function (btn, postId) {
@@ -2708,7 +2708,7 @@
 
                 const user = typeof window.getCurrentUser === "function"
                     ? window.getCurrentUser()
-                    : { name: "Ayax Member", username: "@member" };
+                    : { name: "Jaliq Member", username: "@member" };
                 const esc = typeof window.escapeHtml === "function"
                     ? window.escapeHtml
                     : (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -2751,16 +2751,16 @@
 </script>
 <script src="langHelper.js"></script>
 <script src="notifications.js"></script>
-<!-- Ayax HalalLink Notification Bell & Panel -->
+<!-- Jaliq Notification Bell & Panel -->
 <style>
-  #ayax-notif-widget {
+  #jaliq-notif-widget {
     position: fixed;
     top: 14px;
     right: 16px;
     z-index: 99999;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  #ayaxNotifBellBtn {
+  #jaliqNotifBellBtn {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -2776,11 +2776,11 @@
     font-size: 18px;
     transition: transform 0.15s ease, background-color 0.15s ease;
   }
-  #ayaxNotifBellBtn:hover {
+  #jaliqNotifBellBtn:hover {
     background: #f1f5f9;
     transform: translateY(-1px);
   }
-  #ayaxNotifBellBtn #notifBadge {
+  #jaliqNotifBellBtn #notifBadge {
     display: none;
     position: absolute;
     top: -4px;
@@ -2797,7 +2797,7 @@
     justify-content: center;
     line-height: 1;
   }
-  #ayaxNotifDropdown {
+  #jaliqNotifDropdown {
     display: none;
     position: fixed;
     top: 62px;
@@ -2813,10 +2813,10 @@
     padding: 12px;
     z-index: 100000;
   }
-  #ayaxNotifDropdown.open {
+  #jaliqNotifDropdown.open {
     display: block;
   }
-  .ayax-notif-header {
+  .jaliq-notif-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2825,12 +2825,12 @@
     margin-bottom: 10px;
     border-bottom: 1px solid #1e293b;
   }
-  .ayax-notif-title {
+  .jaliq-notif-title {
     font-size: 14px;
     font-weight: 700;
     color: #f8fafc;
   }
-  #ayaxMarkAllReadBtn {
+  #jaliqMarkAllReadBtn {
     background: #16a34a;
     color: #ffffff;
     border: none;
@@ -2840,10 +2840,10 @@
     font-weight: 600;
     cursor: pointer;
   }
-  #ayaxMarkAllReadBtn:hover {
+  #jaliqMarkAllReadBtn:hover {
     background: #15803d;
   }
-  .ayax-notif-item {
+  .jaliq-notif-item {
     padding: 10px 12px;
     border-radius: 10px;
     background: #1e293b;
@@ -2851,25 +2851,25 @@
     cursor: pointer;
     transition: background-color 0.15s ease;
   }
-  .ayax-notif-item:hover {
+  .jaliq-notif-item:hover {
     background: #273549;
   }
-  .ayax-notif-item.unread {
+  .jaliq-notif-item.unread {
     background: #172554;
     border-left: 3px solid #38bdf8;
   }
-  .ayax-notif-item-top {
+  .jaliq-notif-item-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
-  .ayax-notif-item-title {
+  .jaliq-notif-item-title {
     font-size: 12px;
     font-weight: 700;
     color: #ffffff;
   }
-  .ayax-notif-item-type {
+  .jaliq-notif-item-type {
     font-size: 10px;
     text-transform: uppercase;
     padding: 2px 6px;
@@ -2877,30 +2877,30 @@
     background: rgba(148, 163, 184, 0.18);
     color: #e2e8f0;
   }
-  .ayax-notif-item-msg {
+  .jaliq-notif-item-msg {
     font-size: 12px;
     color: #cbd5e1;
     margin-top: 4px;
     line-height: 1.4;
     word-break: break-word;
   }
-  .ayax-notif-detail {
+  .jaliq-notif-detail {
     display: none;
     margin-top: 8px;
     padding-top: 8px;
     border-top: 1px solid rgba(148, 163, 184, 0.2);
   }
-  .ayax-notif-item.expanded .ayax-notif-detail {
+  .jaliq-notif-item.expanded .jaliq-notif-detail {
     display: block;
   }
-  .ayax-notif-actions {
+  .jaliq-notif-actions {
     display: flex;
     align-items: center;
     gap: 6px;
     margin-top: 6px;
     flex-wrap: wrap;
   }
-  .ayax-notif-btn {
+  .jaliq-notif-btn {
     background: #334155;
     color: #ffffff;
     border: none;
@@ -2911,18 +2911,18 @@
     cursor: pointer;
     text-decoration: none;
   }
-  .ayax-notif-btn.primary {
+  .jaliq-notif-btn.primary {
     background: #0284c7;
   }
-  .ayax-notif-reply-box {
+  .jaliq-notif-reply-box {
     display: none;
     margin-top: 8px;
     gap: 6px;
   }
-  .ayax-notif-reply-box.active {
+  .jaliq-notif-reply-box.active {
     display: flex;
   }
-  .ayax-notif-reply-input {
+  .jaliq-notif-reply-input {
     flex: 1;
     min-width: 0;
     padding: 6px 8px;
@@ -2932,7 +2932,7 @@
     color: #ffffff;
     font-size: 12px;
   }
-  .ayax-notif-reply-send {
+  .jaliq-notif-reply-send {
     background: #16a34a;
     color: #ffffff;
     border: none;
@@ -2942,28 +2942,28 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .ayax-notif-reply-status {
+  .jaliq-notif-reply-status {
     font-size: 11px;
     margin-top: 4px;
     color: #86efac;
   }
-  .ayax-notif-empty {
+  .jaliq-notif-empty {
     color: #94a3b8;
     font-size: 12px;
     padding: 12px 6px;
     text-align: center;
   }
   @media (max-width: 640px) {
-    #ayax-notif-widget {
+    #jaliq-notif-widget {
       top: 10px;
       right: 10px;
     }
-    #ayaxNotifBellBtn {
+    #jaliqNotifBellBtn {
       width: 36px;
       height: 36px;
       font-size: 16px;
     }
-    #ayaxNotifDropdown {
+    #jaliqNotifDropdown {
       top: 52px;
       right: 10px;
       width: calc(100vw - 20px);
@@ -2971,39 +2971,39 @@
   }
 </style>
 
-<div id="ayax-notif-widget">
-  <button id="ayaxNotifBellBtn" type="button" aria-label="Notifications">
+<div id="jaliq-notif-widget">
+  <button id="jaliqNotifBellBtn" type="button" aria-label="Notifications">
     <span>&#128276;</span>
     <span id="notifBadge" data-notif-badge class="notif-badge">0</span>
   </button>
 
-  <div id="ayaxNotifDropdown" role="dialog" aria-label="Notifications panel">
-    <div class="ayax-notif-header">
-      <span class="ayax-notif-title">Notifications</span>
-      <button id="ayaxMarkAllReadBtn" type="button">Mark all read</button>
+  <div id="jaliqNotifDropdown" role="dialog" aria-label="Notifications panel">
+    <div class="jaliq-notif-header">
+      <span class="jaliq-notif-title">Notifications</span>
+      <button id="jaliqMarkAllReadBtn" type="button">Mark all read</button>
     </div>
-    <div id="ayaxNotifList">
-      <div class="ayax-notif-empty">Loading...</div>
+    <div id="jaliqNotifList">
+      <div class="jaliq-notif-empty">Loading...</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const widget = document.getElementById("ayax-notif-widget");
-  const bellBtn = document.getElementById("ayaxNotifBellBtn");
-  const dropdown = document.getElementById("ayaxNotifDropdown");
-  const listEl = document.getElementById("ayaxNotifList");
-  const markAllBtn = document.getElementById("ayaxMarkAllReadBtn");
+  const widget = document.getElementById("jaliq-notif-widget");
+  const bellBtn = document.getElementById("jaliqNotifBellBtn");
+  const dropdown = document.getElementById("jaliqNotifDropdown");
+  const listEl = document.getElementById("jaliqNotifList");
+  const markAllBtn = document.getElementById("jaliqMarkAllReadBtn");
   let currentItems = [];
 
   function resolveApiBase() {
     const candidates = [
-      window.AYAX_API_BASE,
+      window.JALIQ_API_BASE,
       window.API_BASE_URL,
       window.API_BASE,
       window.BACKEND_URL,
-      localStorage.getItem("ayax_api_base"),
+      localStorage.getItem("jaliq_api_base"),
       localStorage.getItem("api_base_url")
     ].filter(Boolean);
 
@@ -3013,12 +3013,12 @@
     if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
       return "http://localhost:5000";
     }
-    return "https://ayax-halallink-backend.onrender.com";
+    return "https://jaliq-backend.onrender.com";
   }
 
   function getUser() {
     try {
-      const keys = ["ayax_user", "currentUser", "user", "halallink_user"];
+      const keys = ["jaliq_user", "currentUser", "user", "jaliq_user"];
       for (const k of keys) {
         const raw = localStorage.getItem(k) || sessionStorage.getItem(k);
         if (raw) {
@@ -3037,8 +3037,8 @@
 
   function getToken() {
     return (
-      localStorage.getItem("ayax_token") ||
-      sessionStorage.getItem("ayax_token") ||
+      localStorage.getItem("jaliq_token") ||
+      sessionStorage.getItem("jaliq_token") ||
       localStorage.getItem("token") ||
       sessionStorage.getItem("token") ||
       ""
@@ -3046,11 +3046,11 @@
   }
 
   function getLang() {
-    if (typeof window.getAyaxUserLang === "function") {
-      return window.getAyaxUserLang();
+    if (typeof window.getJaliqUserLang === "function") {
+      return window.getJaliqUserLang();
     }
     return (
-      localStorage.getItem("ayax_lang") ||
+      localStorage.getItem("jaliq_lang") ||
       document.documentElement.getAttribute("lang") ||
       "en"
     );
@@ -3145,7 +3145,7 @@
   function renderNotifications(items) {
     currentItems = Array.isArray(items) ? items : [];
     if (!currentItems.length) {
-      listEl.innerHTML = '<div class="ayax-notif-empty">No notifications</div>';
+      listEl.innerHTML = '<div class="jaliq-notif-empty">No notifications</div>';
       return;
     }
 
@@ -3160,45 +3160,45 @@
         const chatUrl = refId
           ? `chat.html?conv=${encodeURIComponent(refId)}`
           : (actorId ? `chat.html?user=${encodeURIComponent(actorId)}` : "chat.html");
-        openActionHtml = `<a class="ayax-notif-btn primary" href="${esc(chatUrl)}">Open Chat</a>`;
+        openActionHtml = `<a class="jaliq-notif-btn primary" href="${esc(chatUrl)}">Open Chat</a>`;
       } else if (refId) {
-        openActionHtml = `<button class="ayax-notif-btn primary ayax-open-ref-btn" type="button" data-ref="${esc(refId)}">Open</button>`;
+        openActionHtml = `<button class="jaliq-notif-btn primary jaliq-open-ref-btn" type="button" data-ref="${esc(refId)}">Open</button>`;
       }
 
       const replyBtnHtml = type === "comment"
-        ? `<button class="ayax-notif-btn ayax-toggle-reply-btn" type="button" data-idx="${idx}">Reply</button>`
+        ? `<button class="jaliq-notif-btn jaliq-toggle-reply-btn" type="button" data-idx="${idx}">Reply</button>`
         : "";
 
       return `
-        <div class="ayax-notif-item ${isUnread ? "unread" : ""}" data-idx="${idx}" data-id="${esc(n.id || "")}">
-          <div class="ayax-notif-item-top">
-            <span class="ayax-notif-item-title">${esc(n.title || "Notification")}</span>
-            <span class="ayax-notif-item-type">${esc(type)}</span>
+        <div class="jaliq-notif-item ${isUnread ? "unread" : ""}" data-idx="${idx}" data-id="${esc(n.id || "")}">
+          <div class="jaliq-notif-item-top">
+            <span class="jaliq-notif-item-title">${esc(n.title || "Notification")}</span>
+            <span class="jaliq-notif-item-type">${esc(type)}</span>
           </div>
-          <div class="ayax-notif-item-msg">${esc(n.message || "")}</div>
-          <div class="ayax-notif-detail">
-            <div class="ayax-notif-actions">
+          <div class="jaliq-notif-item-msg">${esc(n.message || "")}</div>
+          <div class="jaliq-notif-detail">
+            <div class="jaliq-notif-actions">
               ${replyBtnHtml}
               ${openActionHtml}
             </div>
             ${type === "comment" ? `
-              <div class="ayax-notif-reply-box" data-reply-box="${idx}">
-                <input class="ayax-notif-reply-input" type="text" placeholder="Write a reply..." aria-label="Write a reply" />
-                <button class="ayax-notif-reply-send" type="button" data-send-idx="${idx}">Send</button>
+              <div class="jaliq-notif-reply-box" data-reply-box="${idx}">
+                <input class="jaliq-notif-reply-input" type="text" placeholder="Write a reply..." aria-label="Write a reply" />
+                <button class="jaliq-notif-reply-send" type="button" data-send-idx="${idx}">Send</button>
               </div>
-              <div class="ayax-notif-reply-status" data-reply-status="${idx}"></div>
+              <div class="jaliq-notif-reply-status" data-reply-status="${idx}"></div>
             ` : ""}
           </div>
         </div>
       `;
     }).join("");
 
-    listEl.querySelectorAll(".ayax-notif-item").forEach((card) => {
+    listEl.querySelectorAll(".jaliq-notif-item").forEach((card) => {
       card.addEventListener("click", async (e) => {
         if (
-          e.target.closest(".ayax-notif-reply-box") ||
-          e.target.closest(".ayax-toggle-reply-btn") ||
-          e.target.closest(".ayax-open-ref-btn") ||
+          e.target.closest(".jaliq-notif-reply-box") ||
+          e.target.closest(".jaliq-toggle-reply-btn") ||
+          e.target.closest(".jaliq-open-ref-btn") ||
           e.target.closest("a")
         ) {
           return;
@@ -3208,17 +3208,17 @@
           card.classList.remove("unread");
           const nid = card.getAttribute("data-id");
           await markSingleRead(nid);
-          const remainingUnread = listEl.querySelectorAll(".ayax-notif-item.unread").length;
+          const remainingUnread = listEl.querySelectorAll(".jaliq-notif-item.unread").length;
           setBadgeCount(remainingUnread);
         }
       });
     });
 
-    listEl.querySelectorAll(".ayax-toggle-reply-btn").forEach((btn) => {
+    listEl.querySelectorAll(".jaliq-toggle-reply-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const idx = btn.getAttribute("data-idx");
-        const card = listEl.querySelector(`.ayax-notif-item[data-idx="${idx}"]`);
+        const card = listEl.querySelector(`.jaliq-notif-item[data-idx="${idx}"]`);
         if (card) card.classList.add("expanded");
         const box = listEl.querySelector(`[data-reply-box="${idx}"]`);
         if (box) {
@@ -3229,7 +3229,7 @@
       });
     });
 
-    listEl.querySelectorAll(".ayax-notif-reply-send").forEach((btn) => {
+    listEl.querySelectorAll(".jaliq-notif-reply-send").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
         const idx = Number(btn.getAttribute("data-send-idx"));
@@ -3243,7 +3243,7 @@
       });
     });
 
-    listEl.querySelectorAll(".ayax-open-ref-btn").forEach((btn) => {
+    listEl.querySelectorAll(".jaliq-open-ref-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const ref = btn.getAttribute("data-ref");
@@ -3278,10 +3278,10 @@
 
   async function openAndLoad() {
     dropdown.classList.add("open");
-    listEl.innerHTML = '<div class="ayax-notif-empty">Loading...</div>';
+    listEl.innerHTML = '<div class="jaliq-notif-empty">Loading...</div>';
 
-    if (typeof window.playAyaxNotificationChime === "function") {
-      try { window.playAyaxNotificationChime(); } catch (_) {}
+    if (typeof window.playJaliqNotificationChime === "function") {
+      try { window.playJaliqNotificationChime(); } catch (_) {}
     }
 
     try {
@@ -3315,7 +3315,7 @@
     } catch (_) {}
 
     setBadgeCount(0);
-    document.querySelectorAll(".ayax-notif-item.unread").forEach((el) => el.classList.remove("unread"));
+    document.querySelectorAll(".jaliq-notif-item.unread").forEach((el) => el.classList.remove("unread"));
   });
 
   document.addEventListener("click", (e) => {
@@ -3327,7 +3327,7 @@
   fetchNotifications().catch(() => {});
 })();
 </script>
-<!-- /Ayax HalalLink Notification Bell & Panel -->
+<!-- /Jaliq Notification Bell & Panel -->
 
 </body>
 </html>

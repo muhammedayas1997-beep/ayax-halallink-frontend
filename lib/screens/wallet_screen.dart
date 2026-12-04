@@ -66,7 +66,7 @@ class _WalletScreenState extends State<WalletScreen> {
   Future<void> _loadSavedBalance() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedPts = prefs.getInt('halallink_points_balance');
+      final savedPts = prefs.getInt('jaliq_points_balance');
       if (savedPts != null && savedPts >= 0 && mounted) {
         setState(() => _currentPointsBalance = savedPts);
       }
@@ -76,7 +76,7 @@ class _WalletScreenState extends State<WalletScreen> {
   Future<void> _saveBalance(int newBalance) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('halallink_points_balance', newBalance);
+      await prefs.setInt('jaliq_points_balance', newBalance);
     } catch (_) {}
   }
 

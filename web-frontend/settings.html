@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink • Edit Profile</title>
+    <title>Jaliq • Edit Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
@@ -75,16 +75,16 @@
     <script>
         const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
         const API_BASE =
-            window.AYAX_API_URL ||
+            window.JALIQ_API_URL ||
             (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
                 ? "http://localhost:5000"
-                : "https://ayax-halallink-backend.onrender.com");
+                : "https://jaliq-backend.onrender.com");
 
         let currentAvatar = DEFAULT_AVATAR;
 
         function hydrateSettingsFromStorage() {
             try {
-                const raw = localStorage.getItem("ayax_user");
+                const raw = localStorage.getItem("jaliq_user");
                 const u = raw ? JSON.parse(raw) : null;
                 if (u && typeof u === "object") {
                     if (u.bio) document.getElementById("bioInput").value = u.bio;
@@ -116,7 +116,7 @@
         async function saveProfile() {
             let existing = {};
             try {
-                existing = JSON.parse(localStorage.getItem("ayax_user") || "{}") || {};
+                existing = JSON.parse(localStorage.getItem("jaliq_user") || "{}") || {};
             } catch (_) {
                 existing = {};
             }
@@ -130,9 +130,9 @@
                 avatar: currentAvatar
             };
 
-            localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
+            localStorage.setItem("jaliq_user", JSON.stringify(updatedUser));
 
-            const token = localStorage.getItem("ayax_token") || "";
+            const token = localStorage.getItem("jaliq_token") || "";
             try {
                 await fetch(`${API_BASE}/api/profile/update`, {
                     method: "PUT",
@@ -156,13 +156,13 @@
 
         document.addEventListener("DOMContentLoaded", hydrateSettingsFromStorage);
     </script>
-    <script src="ayax-i18n.js"></script>
+    <script src="jaliq-i18n.js"></script>
 <script>
 (function () {
     const SESSION_KEYS = {
-        loggedIn: "ayax_logged_in",
-        token: "ayax_token",
-        user: "ayax_user"
+        loggedIn: "jaliq_logged_in",
+        token: "jaliq_token",
+        user: "jaliq_user"
     };
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {

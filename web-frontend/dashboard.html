@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink • Master Admin Control Center</title>
+    <title>Jaliq • Master Admin Control Center</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -554,7 +554,7 @@
     <aside class="admin-sidebar">
         <div>
             <div class="sidebar-brand">
-                <h2>Ayax <span>HalalLink</span></h2>
+                <h2>Jaliq <span>Jaliq</span></h2>
                 <small>Super Admin • Abdulrahman Mohammed Ayas</small>
             </div>
             <ul class="sidebar-menu">
@@ -765,16 +765,16 @@
 
     <div class="toast-banner" id="adminToast"></div>
 
-    <script src="ayax-i18n.js"></script>
+    <script src="jaliq-i18n.js"></script>
     <script>
         const STORAGE_KEYS = {
-            users: "ayax_admin_users_db",
-            withdrawals: "ayax_admin_withdrawals_db",
-            notifications: "ayax_admin_notifications_db",
-            reports: "ayax_admin_reports_db",
-            posts: "ayax_feed_posts",
-            livePoints: "ayax_live_points",
-            currentUser: "ayax_user"
+            users: "jaliq_admin_users_db",
+            withdrawals: "jaliq_admin_withdrawals_db",
+            notifications: "jaliq_admin_notifications_db",
+            reports: "jaliq_admin_reports_db",
+            posts: "jaliq_feed_posts",
+            livePoints: "jaliq_live_points",
+            currentUser: "jaliq_user"
         };
 
         const DEFAULT_USERS = [
@@ -785,7 +785,7 @@
                 email: "fatima@gmail.com",
                 phone: "+966 50 412 8891",
                 country: "Saudi Arabia",
-                bio: "Modest fashion curator & HalalLink community mentor.",
+                bio: "Modest fashion curator & Jaliq community mentor.",
                 points: 1450,
                 status: "Active",
                 joined: "2026-08-14",
@@ -913,10 +913,10 @@
                     id: idx >= 0 ? users[idx].id : "usr-session",
                     name: activeUser.name || activeUser.fullName || (idx >= 0 ? users[idx].name : "Active Member"),
                     username: handle,
-                    email: activeUser.email || (idx >= 0 ? users[idx].email : "member@ayaxhalallink.com"),
+                    email: activeUser.email || (idx >= 0 ? users[idx].email : "member@jaliq.com"),
                     phone: activeUser.phone || (idx >= 0 ? users[idx].phone : "Not provided"),
                     country: activeUser.country || (idx >= 0 ? users[idx].country : "Nigeria"),
-                    bio: activeUser.bio || (idx >= 0 ? users[idx].bio : "Authenticated HalalLink user."),
+                    bio: activeUser.bio || (idx >= 0 ? users[idx].bio : "Authenticated Jaliq user."),
                     points: pts,
                     status: activeUser.isSuspended ? "Suspended" : (idx >= 0 ? users[idx].status : "Active"),
                     joined: idx >= 0 ? users[idx].joined : "2026-12-04",
@@ -956,7 +956,7 @@
                     );
                 }
             }
-            window.dispatchEvent(new CustomEvent("ayax:admin-users-updated", { detail: { users } }));
+            window.dispatchEvent(new CustomEvent("jaliq:admin-users-updated", { detail: { users } }));
         }
 
         function loadWithdrawals() {
@@ -968,7 +968,7 @@
 
         function saveWithdrawals(list) {
             localStorage.setItem(STORAGE_KEYS.withdrawals, JSON.stringify(list));
-            window.dispatchEvent(new CustomEvent("ayax:withdrawals-updated", { detail: { withdrawals: list } }));
+            window.dispatchEvent(new CustomEvent("jaliq:withdrawals-updated", { detail: { withdrawals: list } }));
         }
 
         function loadNotifications() {
@@ -978,7 +978,7 @@
 
         function saveNotifications(list) {
             localStorage.setItem(STORAGE_KEYS.notifications, JSON.stringify(list));
-            window.dispatchEvent(new CustomEvent("ayax:notifications-updated", { detail: { notifications: list } }));
+            window.dispatchEvent(new CustomEvent("jaliq:notifications-updated", { detail: { notifications: list } }));
         }
 
         function loadReports() {
@@ -1015,8 +1015,8 @@
             const threads = [];
             for (let i = 0; i < localStorage.length; i++) {
                 const key = localStorage.key(i);
-                if (key && key.startsWith("ayax_chat_thread_")) {
-                    const partnerHandle = key.replace("ayax_chat_thread_", "");
+                if (key && key.startsWith("jaliq_chat_thread_")) {
+                    const partnerHandle = key.replace("jaliq_chat_thread_", "");
                     const msgs = safeParseJson(localStorage.getItem(key), []);
                     if (Array.isArray(msgs)) {
                         threads.push({
@@ -1029,7 +1029,7 @@
             }
             if (!threads.length) {
                 threads.push({
-                    key: "ayax_chat_thread_@amina_yusuf",
+                    key: "jaliq_chat_thread_@amina_yusuf",
                     partnerHandle: "@amina_yusuf",
                     messages: [
                         {
@@ -1260,7 +1260,7 @@
                 points: 1000,
                 status: "Active",
                 joined: "2026-12-04",
-                bankName: "HalalLink Settlement Bank",
+                bankName: "Jaliq Settlement Bank",
                 accountNumber: accountNumber.trim()
             });
             saveUsers(users);
@@ -1288,7 +1288,7 @@
                 bankName: bank,
                 accountHolder: sampleUser.name,
                 accountNumber: acct,
-                routingOrSwift: "SWIFT-AYAX",
+                routingOrSwift: "SWIFT-JALIQ",
                 requestedAt: new Date().toLocaleString(),
                 status: "Pending",
                 paidAt: null
@@ -1356,7 +1356,7 @@
             saveWithdrawals(list);
 
             // Also record a payment confirmation flag so user sees "Paid" clearly in their dashboard & notifications
-            const paidAlerts = safeParseJson(localStorage.getItem("ayax_user_payment_alerts"), []);
+            const paidAlerts = safeParseJson(localStorage.getItem("jaliq_user_payment_alerts"), []);
             paidAlerts.unshift({
                 id: "pay-" + Date.now(),
                 userId: list[idx].userId,
@@ -1368,7 +1368,7 @@
                 paidAt: paidTime,
                 message: `Admin has paid $${Number(list[idx].amountUsd).toLocaleString()} to your account (${list[idx].bankName} • ${list[idx].accountNumber}) [Ref: ${list[idx].txRef}].`
             });
-            localStorage.setItem("ayax_user_payment_alerts", JSON.stringify(paidAlerts));
+            localStorage.setItem("jaliq_user_payment_alerts", JSON.stringify(paidAlerts));
 
             pushNotificationRecord({
                 targetUserId: list[idx].userId,
@@ -1645,7 +1645,7 @@
             renderAllAdminViews();
         });
 
-        window.addEventListener("ayax:points-updated", () => {
+        window.addEventListener("jaliq:points-updated", () => {
             renderAllAdminViews();
         });
 
@@ -1665,17 +1665,17 @@
             isSuperAdmin: true,
             isAuthenticated: true
         };
-        localStorage.setItem("ayax_super_admin_profile", JSON.stringify(superAdminProfile));
+        localStorage.setItem("jaliq_super_admin_profile", JSON.stringify(superAdminProfile));
     } catch (_) {}
 })();
 </script>
 <script>
 (function () {
     const AUTH_KEYS = [
-        "ayax_logged_in",
-        "ayax_token",
-        "ayax_user",
-        "ayax_admin_role",
+        "jaliq_logged_in",
+        "jaliq_token",
+        "jaliq_user",
+        "jaliq_admin_role",
         "token",
         "user",
         "isLoggedIn"
@@ -1683,7 +1683,7 @@
 
     window.performCleanLogout = function () {
         try {
-            const rawUser = localStorage.getItem("ayax_user");
+            const rawUser = localStorage.getItem("jaliq_user");
             const currentUser = rawUser ? JSON.parse(rawUser) : null;
             if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
                 window.saveAvatarForIdentity(currentUser, currentUser.avatar);
@@ -1696,7 +1696,7 @@
         });
 
         try {
-            sessionStorage.setItem("ayax_just_logged_out", "true");
+            sessionStorage.setItem("jaliq_just_logged_out", "true");
         } catch (_) {}
 
         window.location.replace("index.html");

@@ -91,7 +91,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('auth_token') ?? '';
-      await prefs.setString('halallink_onboarding_profile', jsonEncode(payload));
+      await prefs.setString('jaliq_onboarding_profile', jsonEncode(payload));
 
       try {
         await http

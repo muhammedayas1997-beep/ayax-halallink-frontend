@@ -21,7 +21,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       'email': 'fatima@gmail.com',
       'phone': '+966 50 412 8891',
       'country': 'Saudi Arabia',
-      'bio': 'Modest fashion curator & HalalLink community mentor.',
+      'bio': 'Modest fashion curator & Jaliq community mentor.',
       'points': 1450,
       'status': 'Active',
       'joined': '2026-08-14',
@@ -345,7 +345,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   'points': 1000,
                   'status': 'Active',
                   'joined': '2026-12-04',
-                  'bankName': 'HalalLink Settlement Bank',
+                  'bankName': 'Jaliq Settlement Bank',
                   'accountNumber': acctCtrl.text.trim().isEmpty ? '0192837465' : acctCtrl.text.trim(),
                 });
               });

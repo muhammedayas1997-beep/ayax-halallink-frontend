@@ -1617,7 +1617,7 @@ class _FeedScreenState extends State<FeedScreen> {
             Text('Jaliq ',
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
             Text(
-              'HalalLink',
+              'Jaliq',
               style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 18,

@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink • Live Studio</title>
+    <title>Jaliq • Live Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -781,7 +781,7 @@
     <div class="camera-stage-bg">
         <video id="liveCameraVideo" autoplay playsinline muted class="filter-normal"></video>
         <div class="camera-placeholder-fallback" id="cameraFallbackBox">
-            <h2>Ayax HalalLink Live Studio</h2>
+            <h2>Jaliq Live Studio</h2>
             <p style="max-width:480px; font-size:13px; color:#cbd5e1;">
                 Tap <strong>Open Camera</strong> to turn on your camera, pick a filter, and tap <strong>Start Live</strong>.
             </p>
@@ -1042,10 +1042,10 @@
 
         const POINT_PACKS = [25000, 100000, 250000];
 
-        let selectedCurrency = localStorage.getItem("ayax_currency") || "NGN";
+        let selectedCurrency = localStorage.getItem("jaliq_currency") || "NGN";
         if (!CURRENCIES[selectedCurrency]) selectedCurrency = "NGN";
 
-        let userPoints = Number(localStorage.getItem("ayax_live_points") || "250000");
+        let userPoints = Number(localStorage.getItem("jaliq_live_points") || "250000");
         let liveLikes = 0;
         let selectedQty = 1;
         let battleSecondsLeft = 180;
@@ -1055,7 +1055,7 @@
         let mediaStream = null;
         let isLiveBroadcastActive = false;
         let isHudHiddenDuringLive = false;
-        let pendingWithdrawals = JSON.parse(localStorage.getItem("ayax_24h_withdrawals") || "[]");
+        let pendingWithdrawals = JSON.parse(localStorage.getItem("jaliq_24h_withdrawals") || "[]");
 
         let stageParticipants = [
             { id: "host", role: "Host", name: "Host Stage", handle: "@host", country: "Nigeria", earnedPoints: 0 }
@@ -1097,7 +1097,7 @@
         function changeCurrency(code) {
             if (!CURRENCIES[code]) return;
             selectedCurrency = code;
-            localStorage.setItem("ayax_currency", code);
+            localStorage.setItem("jaliq_currency", code);
             const curr = CURRENCIES[selectedCurrency];
             const wInput = document.getElementById("withdrawAmountInput");
             if (wInput) wInput.value = String(curr.minLocalWithdraw);
@@ -1188,7 +1188,7 @@
         }
 
         function syncAllUI() {
-            localStorage.setItem("ayax_live_points", String(userPoints));
+            localStorage.setItem("jaliq_live_points", String(userPoints));
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
             const rateStr = formatLocalAmount(curr.per100Pts);
             const minWithdrawStr = formatLocalAmount(curr.minLocalWithdraw);
@@ -1312,11 +1312,11 @@
         }
 
         function requestJoinLive() {
-            let name = "Ayax Member";
+            let name = "Jaliq Member";
             let handle = "@member";
             let country = "Nigeria";
             try {
-                const raw = localStorage.getItem("ayax_user");
+                const raw = localStorage.getItem("jaliq_user");
                 if (raw) {
                     const u = JSON.parse(raw);
                     if (u.name) name = u.name;
@@ -1617,7 +1617,7 @@
                 createdAt: new Date().toLocaleString()
             };
             pendingWithdrawals.unshift(entry);
-            localStorage.setItem("ayax_24h_withdrawals", JSON.stringify(pendingWithdrawals));
+            localStorage.setItem("jaliq_24h_withdrawals", JSON.stringify(pendingWithdrawals));
             document.getElementById("withdrawAccountInput").value = "";
             syncAllUI();
             appendLiveLog(
@@ -1731,13 +1731,13 @@
             syncAllUI();
         });
     </script>
-    <script src="ayax-i18n.js"></script>
+    <script src="jaliq-i18n.js"></script>
 <script>
 (function () {
     const SESSION_KEYS = {
-        loggedIn: "ayax_logged_in",
-        token: "ayax_token",
-        user: "ayax_user"
+        loggedIn: "jaliq_logged_in",
+        token: "jaliq_token",
+        user: "jaliq_user"
     };
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {

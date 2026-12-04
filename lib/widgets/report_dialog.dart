@@ -66,13 +66,13 @@ class _ReportScreenState extends State<ReportScreen> {
       final token = prefs.getString('auth_token') ?? '';
 
       List<dynamic> existingReports = [];
-      final rawReports = prefs.getString('halallink_reports');
+      final rawReports = prefs.getString('jaliq_reports');
       if (rawReports != null && rawReports.isNotEmpty) {
         final decoded = jsonDecode(rawReports);
         if (decoded is List) existingReports = decoded;
       }
       existingReports.insert(0, reportPayload);
-      await prefs.setString('halallink_reports', jsonEncode(existingReports));
+      await prefs.setString('jaliq_reports', jsonEncode(existingReports));
 
       try {
         await http

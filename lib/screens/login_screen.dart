@@ -74,7 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('auth_token', data['token'].toString());
         await prefs.setString('user_role', (data['role'] ?? 'user').toString());
-        await prefs.setString('halallink_device_email', email);
+        await prefs.setString('jaliq_device_email', email);
 
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(

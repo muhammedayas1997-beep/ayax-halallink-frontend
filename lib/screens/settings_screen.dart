@@ -76,7 +76,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _hydrateFromStorage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final rawProfile = prefs.getString('halallink_onboarding_profile');
+      final rawProfile = prefs.getString('jaliq_onboarding_profile');
       if (rawProfile != null && rawProfile.isNotEmpty) {
         final decoded = jsonDecode(rawProfile);
         if (decoded is Map<String, dynamic> && mounted) {
@@ -119,7 +119,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final token = prefs.getString('auth_token') ?? '';
 
       Map<String, dynamic> existing = {};
-      final rawExisting = prefs.getString('halallink_onboarding_profile');
+      final rawExisting = prefs.getString('jaliq_onboarding_profile');
       if (rawExisting != null && rawExisting.isNotEmpty) {
         final decoded = jsonDecode(rawExisting);
         if (decoded is Map<String, dynamic>) {
@@ -127,7 +127,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         }
       }
       await prefs.setString(
-        'halallink_onboarding_profile',
+        'jaliq_onboarding_profile',
         jsonEncode({...existing, ...payload}),
       );
 

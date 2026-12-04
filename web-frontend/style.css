@@ -453,14 +453,14 @@ body.auth-body {
 /* =========================================================
    HALALFEED, MENU, PROFILE & MATCHING — FULL WIDTH LAYOUT
    ========================================================= */
-body.halallink-app-body {
+body.jaliq-app-body {
     display: block;
     width: 100%;
     min-height: 100vh;
     background: #f1f5f9;
 }
 
-.halallink-topbar {
+.jaliq-topbar {
     position: sticky;
     top: 0;
     left: 0;
@@ -824,7 +824,7 @@ body.halallink-app-body {
 }
 
 /* Main Content Shell */
-.halallink-shell {
+.jaliq-shell {
     width: 100%;
     max-width: 1280px;
     margin: 28px auto;
@@ -1462,7 +1462,7 @@ body.halallink-app-body {
     .topbar-nav {
         display: none;
     }
-    .halallink-shell {
+    .jaliq-shell {
         grid-template-columns: 1fr;
         padding: 0 16px 36px;
     }
@@ -1472,7 +1472,7 @@ body.halallink-app-body {
     .mobile-mode-bar {
         display: flex;
     }
-    .halallink-topbar {
+    .jaliq-topbar {
         padding: 0 14px;
     }
 }

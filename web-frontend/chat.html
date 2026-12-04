@@ -1,15 +1,15 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink • Real-Time Chat, Points, Photos &amp; Videos</title>
+    <title>Jaliq • Real-Time Chat, Points, Photos &amp; Videos</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        body.halallink-chat-body {
+        body.jaliq-chat-body {
             margin: 0;
             font-family: 'Plus Jakarta+Sans', sans-serif;
             background: #061b15;
@@ -300,11 +300,11 @@
         }
     </style>
 </head>
-<body class="halallink-chat-body">
+<body class="jaliq-chat-body">
     <header class="chat-topbar">
         <div class="chat-topbar-left">
             <a href="feed.html?section=feed" class="back-feed-link">&larr; Back to Feed</a>
-            <strong>💬 HalalLink Real-Time Chat</strong>
+            <strong>💬 Jaliq Real-Time Chat</strong>
         </div>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <span class="points-wallet-pill">🪙 Points: <span id="livePointsBalance">150,000</span></span>
@@ -359,10 +359,10 @@
 
     <script>
         const API_BASE =
-            window.AYAX_API_URL ||
+            window.JALIQ_API_URL ||
             (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
                 ? "http://localhost:5000"
-                : "https://ayax-halallink-backend.onrender.com");
+                : "https://jaliq-backend.onrender.com");
 
         const POINT_COSTS = {
             text: 10,
@@ -398,26 +398,26 @@
 
         function getCurrentUserProfile() {
             try {
-                const raw = localStorage.getItem("ayax_user");
+                const raw = localStorage.getItem("jaliq_user");
                 const u = raw ? JSON.parse(raw) : {};
                 return {
-                    name: u.name || u.fullName || "Ayax Member",
+                    name: u.name || u.fullName || "Jaliq Member",
                     username: (u.username && String(u.username).startsWith("@"))
                         ? String(u.username)
                         : "@" + String(u.username || "member").replace(/^@/, "")
                 };
             } catch (_) {
-                return { name: "Ayax Member", username: "@member" };
+                return { name: "Jaliq Member", username: "@member" };
             }
         }
 
         function getPointsBalance() {
             try {
-                const rawPts = localStorage.getItem("ayax_live_points");
+                const rawPts = localStorage.getItem("jaliq_live_points");
                 if (rawPts !== null && rawPts !== "") {
                     return Math.max(0, Number(rawPts) || 0);
                 }
-                const rawUser = localStorage.getItem("ayax_user");
+                const rawUser = localStorage.getItem("jaliq_user");
                 const u = rawUser ? JSON.parse(rawUser) : {};
                 return Math.max(0, Number(u.points ?? 150000) || 0);
             } catch (_) {
@@ -427,17 +427,17 @@
 
         function setPointsBalance(newPoints) {
             const safePts = Math.max(0, Math.floor(Number(newPoints) || 0));
-            localStorage.setItem("ayax_live_points", String(safePts));
+            localStorage.setItem("jaliq_live_points", String(safePts));
             try {
-                const rawUser = localStorage.getItem("ayax_user");
+                const rawUser = localStorage.getItem("jaliq_user");
                 const u = rawUser ? JSON.parse(rawUser) : {};
-                localStorage.setItem("ayax_user", JSON.stringify({ ...u, points: safePts }));
+                localStorage.setItem("jaliq_user", JSON.stringify({ ...u, points: safePts }));
             } catch (_) {}
 
             const balEl = document.getElementById("livePointsBalance");
             if (balEl) balEl.textContent = safePts.toLocaleString();
 
-            window.dispatchEvent(new CustomEvent("ayax:points-updated", { detail: { points: safePts } }));
+            window.dispatchEvent(new CustomEvent("jaliq:points-updated", { detail: { points: safePts } }));
         }
 
         function topUpDemoPoints(amount) {
@@ -454,7 +454,7 @@
         }
 
         function getThreadStorageKey(handle) {
-            return `ayax_chat_thread_${String(handle || "@member").toLowerCase()}`;
+            return `jaliq_chat_thread_${String(handle || "@member").toLowerCase()}`;
         }
 
         function loadThreadMessages(handle) {
@@ -657,7 +657,7 @@
             renderMessages();
             showStatusBanner(`Sent! -${cost} pts deducted. Remaining balance: ${nextPts.toLocaleString()} pts.`, "info");
 
-            const token = localStorage.getItem("ayax_token") || "";
+            const token = localStorage.getItem("jaliq_token") || "";
             try {
                 await fetch(`${API_BASE}/api/chat/send`, {
                     method: "POST",
@@ -674,7 +674,7 @@
         }
 
         window.addEventListener("storage", (e) => {
-            if (e.key === "ayax_live_points") {
+            if (e.key === "jaliq_live_points") {
                 const balEl = document.getElementById("livePointsBalance");
                 if (balEl) balEl.textContent = getPointsBalance().toLocaleString();
             }

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -35,10 +35,10 @@
 
     <script>
         const API_BASE =
-            window.AYAX_API_URL ||
+            window.JALIQ_API_URL ||
             (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
                 ? "http://localhost:5000"
-                : "https://ayax-halallink-backend.onrender.com");
+                : "https://jaliq-backend.onrender.com");
 
         const params = new URLSearchParams(window.location.search);
         const reportedTarget = params.get("user") || params.get("name") || "Community Member";
@@ -54,9 +54,9 @@
             const reason = document.getElementById("reportReason")?.value || "Inappropriate Behavior";
             const details = (document.getElementById("reportDetails")?.value || "").trim();
 
-            let reporterName = "Ayax Member";
+            let reporterName = "Jaliq Member";
             try {
-                const u = JSON.parse(localStorage.getItem("ayax_user") || "{}");
+                const u = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
                 if (u && u.name) reporterName = u.name;
             } catch (_) {}
 
@@ -77,14 +77,14 @@
 
             let list = [];
             try {
-                list = JSON.parse(localStorage.getItem("ayax_reports") || "[]") || [];
+                list = JSON.parse(localStorage.getItem("jaliq_reports") || "[]") || [];
             } catch (_) {
                 list = [];
             }
             list.unshift(newReport);
-            localStorage.setItem("ayax_reports", JSON.stringify(list));
+            localStorage.setItem("jaliq_reports", JSON.stringify(list));
 
-            const token = localStorage.getItem("ayax_token") || "";
+            const token = localStorage.getItem("jaliq_token") || "";
             try {
                 await fetch(`${API_BASE}/api/reports`, {
                     method: "POST",
@@ -96,17 +96,17 @@
                 });
             } catch (_) {}
 
-            alert("Report submitted. Thank you for keeping Ayax HalalLink safe.");
+            alert("Report submitted. Thank you for keeping Jaliq safe.");
             window.history.back();
         }
     </script>
-    <script src="ayax-i18n.js"></script>
+    <script src="jaliq-i18n.js"></script>
 <script>
 (function () {
     const SESSION_KEYS = {
-        loggedIn: "ayax_logged_in",
-        token: "ayax_token",
-        user: "ayax_user"
+        loggedIn: "jaliq_logged_in",
+        token: "jaliq_token",
+        user: "jaliq_user"
     };
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {

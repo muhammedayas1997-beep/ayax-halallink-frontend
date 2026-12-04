@@ -3,1396 +3,698 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ayax HalalLink • Global Secure Chat &amp; Calls</title>
+    <title>Ayax HalalLink • Real-Time Chat, Points, Photos &amp; Videos</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
         body.halallink-chat-body {
-            background: #060b10;
-            color: #ffffff;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            font-family: 'Plus Jakarta+Sans', sans-serif;
+            background: #061b15;
+            color: #f8fafc;
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
         }
 
-        .chat-app-shell {
-            max-width: 1240px;
-            width: 100%;
-            margin: 0 auto;
-            min-height: 100vh;
-            display: grid;
-            grid-template-columns: 310px 1fr;
-            background: #0b1219;
-            border-left: 1px solid rgba(255, 255, 255, 0.08);
-            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        .chat-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 18px;
+            background: rgba(7, 61, 45, 0.92);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+            flex-wrap: wrap;
         }
 
-        /* Left Contacts & Wallet Panel */
-        .contacts-sidebar {
-            background: #0e1720;
-            border-right: 1px solid rgba(255, 255, 255, 0.09);
+        .chat-topbar-left {
             display: flex;
-            flex-direction: column;
-            padding: 14px;
+            align-items: center;
             gap: 12px;
         }
 
-        .sidebar-brand-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .back-link-pill {
-            background: rgba(255, 255, 255, 0.08);
-            color: #ffffff;
+        .back-feed-link {
+            color: #fde68a;
             text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
             padding: 6px 12px;
             border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .wallet-panel-card {
-            background: rgba(14, 107, 80, 0.22);
-            border: 1.5px solid rgba(212, 175, 55, 0.65);
-            border-radius: 14px;
-            padding: 10px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .wallet-top-line {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .wallet-pts-text {
-            font-size: 13px;
-            font-weight: 800;
-            color: #fde68a;
-        }
-
-        .wallet-fiat-text {
-            font-size: 11px;
-            font-weight: 700;
-            color: #6ee7b7;
-        }
-
-        .wallet-controls-row {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .mini-select {
-            background: #091017;
-            color: #fde68a;
-            border: 1px solid rgba(212, 175, 55, 0.6);
-            border-radius: 999px;
-            padding: 5px 10px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .topup-pill-btn {
-            background: #0E6B50;
-            color: #ffffff;
-            border: none;
-            border-radius: 999px;
-            padding: 5px 11px;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .call-rates-hint {
-            font-size: 10px;
-            color: #cbd5e1;
-            line-height: 1.4;
-        }
-
-        .contacts-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            overflow-y: auto;
-        }
-
-        .contact-tile {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 9px 10px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid transparent;
-            cursor: pointer;
-            text-align: left;
-            color: #ffffff;
-            width: 100%;
-        }
-
-        .contact-tile.active {
-            background: rgba(14, 107, 80, 0.28);
-            border-color: #D4AF37;
-        }
-
-        .clickable-avatar {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            object-fit: cover;
-            cursor: pointer;
-            border: 1.5px solid rgba(212, 175, 55, 0.75);
-            transition: transform 0.15s ease;
-        }
-
-        .clickable-avatar:hover {
-            transform: scale(1.06);
-        }
-
-        .contact-meta {
-            flex: 1;
-        }
-
-        .contact-meta strong {
-            display: block;
-            font-size: 13px;
-        }
-
-        .contact-meta small {
-            display: block;
-            font-size: 11px;
-            color: #94a3b8;
-        }
-
-        /* Main Chat Conversation Area */
-        .chat-main-pane {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            max-height: 100vh;
-        }
-
-        .chat-top-header {
-            background: rgba(17, 24, 39, 0.95);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-            padding: 12px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .chat-peer-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .peer-trigger-btn {
-            background: none;
-            border: none;
-            color: #ffffff;
-            text-align: left;
-            cursor: pointer;
-        }
-
-        .peer-trigger-btn h2 {
-            font-size: 15px;
-            font-weight: 800;
-        }
-
-        .peer-trigger-btn h2:hover {
-            text-decoration: underline;
-            color: #fde68a;
-        }
-
-        .peer-trigger-btn small {
-            font-size: 11px;
-            color: #6ee7b7;
-        }
-
-        .call-action-pills {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .call-pill-btn {
-            border: none;
-            border-radius: 999px;
-            padding: 8px 14px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .voice-call-btn {
-            background: #0E6B50;
-            color: #ffffff;
-        }
-
-        .video-call-btn {
-            background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
-            color: #073D2D;
-        }
-
-        .mobile-switch-contacts-btn {
-            display: none;
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 999px;
-            padding: 6px 11px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .chat-messages-stream {
-            flex: 1;
-            overflow-y: auto;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .bubble-row {
-            display: flex;
-            align-items: flex-end;
-            gap: 8px;
-            max-width: 78%;
-        }
-
-        .bubble-row.incoming {
-            align-self: flex-start;
-        }
-
-        .bubble-row.outgoing {
-            align-self: flex-end;
-            flex-direction: row-reverse;
-        }
-
-        .bubble-avatar {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            object-fit: cover;
-            cursor: pointer;
-            border: 1px solid rgba(212, 175, 55, 0.65);
-            flex-shrink: 0;
-        }
-
-        .bubble-content-col {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .msg-bubble {
-            padding: 10px 14px;
-            border-radius: 16px;
-            font-size: 13px;
-            line-height: 1.45;
-        }
-
-        .incoming .msg-bubble {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-bottom-left-radius: 4px;
-        }
-
-        .outgoing .msg-bubble {
-            background: #0E6B50;
-            color: #ffffff;
-            border-bottom-right-radius: 4px;
-        }
-
-        .msg-photo-img {
-            margin-top: 8px;
-            max-width: 260px;
-            max-height: 220px;
-            border-radius: 12px;
-            display: block;
-            object-fit: cover;
-            border: 1px solid rgba(212, 175, 55, 0.5);
-        }
-
-        .msg-translation {
-            margin-top: 5px;
-            font-size: 11px;
-            color: #fde68a;
-        }
-
-        .msg-time {
-            margin-top: 3px;
-            font-size: 10px;
-            color: #94a3b8;
-        }
-
-        /* Photo Attachment Preview Strip */
-        .photo-preview-strip {
-            display: none;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 14px;
-            background: rgba(17, 24, 39, 0.95);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .photo-preview-strip.visible {
-            display: flex;
-        }
-
-        .photo-preview-strip img {
-            width: 52px;
-            height: 52px;
-            border-radius: 10px;
-            object-fit: cover;
-        }
-
-        .remove-photo-btn {
-            margin-left: auto;
-            background: #dc2626;
-            color: #ffffff;
-            border: none;
-            border-radius: 999px;
-            padding: 5px 10px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        /* Bottom Composer */
-        .chat-composer-bar {
-            background: #111827;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 10px 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .photo-pick-btn {
-            background: rgba(255, 255, 255, 0.1);
-            color: #fde68a;
             border: 1px solid rgba(212, 175, 55, 0.45);
-            border-radius: 999px;
-            padding: 9px 12px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .chat-text-input {
-            flex: 1;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 999px;
-            padding: 10px 16px;
-            color: #ffffff;
-            font-size: 13px;
-            outline: none;
-        }
-
-        .send-msg-btn {
-            background: #0E6B50;
-            color: #ffffff;
-            border: none;
-            border-radius: 999px;
-            padding: 10px 18px;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        /* User Profile Modal when clicking a photo */
-        .profile-sheet-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 210;
-            background: rgba(0, 0, 0, 0.84);
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        .profile-sheet-modal.open {
-            display: flex;
-        }
-
-        .profile-sheet-card {
-            background: #111827;
-            border: 1.5px solid #D4AF37;
-            border-radius: 22px;
-            padding: 20px;
-            max-width: 440px;
-            width: 100%;
-        }
-
-        .profile-sheet-top {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 12px;
-        }
-
-        .profile-sheet-top img {
-            width: 72px;
-            height: 72px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #D4AF37;
-        }
-
-        .profile-sheet-stats {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-            margin: 12px 0;
-        }
-
-        .stat-pill-box {
             background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            padding: 8px 10px;
-            text-align: center;
         }
 
-        .stat-pill-box strong {
-            display: block;
+        .points-wallet-pill {
+            background: rgba(212, 175, 55, 0.16);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            color: #fde68a;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .chat-shell {
+            max-width: 1120px;
+            margin: 18px auto;
+            padding: 0 14px 28px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 820px) {
+            .chat-shell {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chat-sidebar,
+        .chat-main-panel {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .chat-sidebar-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-weight: 800;
             font-size: 14px;
             color: #fde68a;
         }
 
-        .stat-pill-box small {
-            font-size: 11px;
-            color: #94a3b8;
+        .contact-list {
+            display: flex;
+            flex-direction: column;
         }
 
-        .profile-sheet-actions {
+        .contact-item {
             display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            color: #f8fafc;
+            text-align: left;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .contact-item:hover,
+        .contact-item.active {
+            background: rgba(14, 107, 80, 0.35);
+        }
+
+        .contact-item img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-main-panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 560px;
+        }
+
+        .chat-partner-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+
+        .chat-partner-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-partner-info img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .points-tariff-note {
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+
+        .messages-feed {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 440px;
+        }
+
+        .msg-bubble {
+            max-width: 78%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 13px;
+            line-height: 1.45;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            align-self: flex-start;
+        }
+
+        .msg-bubble.outgoing {
+            align-self: flex-end;
+            background: rgba(14, 107, 80, 0.45);
+            border-color: rgba(212, 175, 55, 0.45);
+        }
+
+        .msg-media-img {
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 12px;
+            margin-top: 8px;
+            display: block;
+            object-fit: cover;
+        }
+
+        .msg-media-video {
+            max-width: 100%;
+            max-height: 280px;
+            border-radius: 12px;
+            margin-top: 8px;
+            display: block;
+            background: #000;
+        }
+
+        .msg-meta {
+            margin-top: 6px;
+            font-size: 10px;
+            color: #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .media-preview-strip {
+            display: none;
+            padding: 10px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.25);
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .media-preview-strip.active {
+            display: flex;
+        }
+
+        .media-preview-strip img,
+        .media-preview-strip video {
+            height: 64px;
+            width: auto;
+            max-width: 140px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .chat-composer-form {
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-tools-row {
+            display: flex;
+            align-items: center;
             gap: 8px;
             flex-wrap: wrap;
-            margin-top: 12px;
         }
 
-        .follow-action-btn {
-            background: #D4AF37;
-            color: #073D2D;
-            border: none;
+        .tool-media-btn {
+            background: rgba(255, 255, 255, 0.07);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.4);
             border-radius: 999px;
-            padding: 8px 14px;
+            padding: 6px 12px;
             font-size: 12px;
-            font-weight: 800;
+            font-weight: 700;
             cursor: pointer;
         }
 
-        .follow-action-btn.following {
-            background: #0E6B50;
-            color: #ffffff;
-        }
-
-        /* Live Voice / Video Call Modal */
-        .call-overlay-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 220;
-            background: rgba(4, 8, 12, 0.95);
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 20px;
-        }
-
-        .call-overlay-modal.open {
+        .chat-input-row {
             display: flex;
-        }
-
-        .call-top-banner {
-            display: flex;
-            justify-content: space-between;
+            gap: 8px;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(212, 175, 55, 0.5);
-            border-radius: 16px;
-            padding: 12px 16px;
         }
 
-        .call-billing-pill {
-            background: rgba(212, 175, 55, 0.18);
-            color: #fde68a;
-            border: 1px solid #D4AF37;
-            border-radius: 999px;
-            padding: 5px 12px;
-            font-size: 12px;
-            font-weight: 800;
-        }
-
-        .call-media-stage {
+        .chat-input-row input[type="text"] {
             flex: 1;
-            margin: 16px 0;
-            border-radius: 20px;
-            background: radial-gradient(circle at top, #0E6B50 0%, #09131a 65%, #04070a 100%);
-            border: 1.5px solid rgba(255, 255, 255, 0.14);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 13px;
         }
 
-        #callLocalVideo {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: none;
-        }
-
-        .call-avatar-placeholder {
-            text-align: center;
-        }
-
-        .call-avatar-placeholder img {
-            width: 104px;
-            height: 104px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid #D4AF37;
-            margin-bottom: 10px;
-        }
-
-        .call-controls-dock {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .call-ctrl-btn {
-            border: none;
-            border-radius: 999px;
-            padding: 12px 18px;
+        .send-chat-btn {
+            background: linear-gradient(135deg, #0e6b50 0%, #073d2d 100%);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            border-radius: 12px;
+            padding: 11px 18px;
             font-size: 13px;
             font-weight: 800;
             cursor: pointer;
-            background: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
         }
 
-        .hangup-btn {
-            background: #dc2626;
-            color: #ffffff;
-        }
-
-        /* Buy Points Modal */
-        .points-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 230;
-            background: rgba(0, 0, 0, 0.82);
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        .points-modal.open {
-            display: flex;
-        }
-
-        .points-card {
-            background: #111827;
-            border: 1.5px solid #D4AF37;
-            border-radius: 20px;
-            padding: 20px;
-            max-width: 440px;
-            width: 100%;
-        }
-
-        .packs-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-top: 14px;
-        }
-
-        .pack-btn {
-            background: #0E6B50;
-            color: #ffffff;
-            border: none;
-            border-radius: 12px;
-            padding: 12px 8px;
+        .chat-status-banner {
             font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
+            padding: 8px 16px;
+            display: none;
         }
 
-        @media (max-width: 820px) {
-            .chat-app-shell {
-                grid-template-columns: 1fr;
-            }
-            .contacts-sidebar {
-                display: none;
-                position: fixed;
-                inset: 0;
-                z-index: 150;
-            }
-            .contacts-sidebar.mobile-open {
-                display: flex;
-            }
-            .mobile-switch-contacts-btn {
-                display: inline-flex;
-            }
-            .bubble-row {
-                max-width: 88%;
-            }
+        .chat-status-banner.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.2);
+            color: #fecaca;
+        }
+
+        .chat-status-banner.info {
+            display: block;
+            background: rgba(16, 185, 129, 0.16);
+            color: #a7f3d0;
         }
     </style>
 </head>
 <body class="halallink-chat-body">
+    <header class="chat-topbar">
+        <div class="chat-topbar-left">
+            <a href="feed.html?section=feed" class="back-feed-link">&larr; Back to Feed</a>
+            <strong>💬 HalalLink Real-Time Chat</strong>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="points-wallet-pill">🪙 Points: <span id="livePointsBalance">150,000</span></span>
+            <button type="button" class="tool-media-btn" onclick="topUpDemoPoints(5000)">+ Add 5,000 Points</button>
+        </div>
+    </header>
 
-    <div class="chat-app-shell">
-        <!-- LEFT SIDEBAR: WALLET & CONTACTS -->
-        <aside class="contacts-sidebar" id="contactsSidebar">
-            <div class="sidebar-brand-row">
-                <a href="feed.html?section=feed" class="back-link-pill">&larr; Feed</a>
-                <strong style="font-size:14px; color:#fde68a;">Ayax HalalLink</strong>
-                <button type="button" class="back-link-pill" onclick="toggleMobileContacts(false)" style="border:none; cursor:pointer;">✕</button>
-            </div>
-
-            <div class="wallet-panel-card">
-                <div class="wallet-top-line">
-                    <span class="wallet-pts-text">💎 <span id="walletPtsSpan">250,000</span> Pts</span>
-                    <span class="wallet-fiat-text" id="walletFiatSpan">₦2,500,000</span>
-                </div>
-
-                <div class="wallet-controls-row">
-                    <select id="chatCurrencySelect" class="mini-select" onchange="changeCurrency(this.value)">
-                        <option value="NGN">🇳🇬 NGN (₦)</option>
-                        <option value="USD">🇺🇸 USD ($)</option>
-                        <option value="GBP">🇬🇧 GBP (£)</option>
-                        <option value="SAR">🇸🇦 SAR (﷼)</option>
-                        <option value="AED">🇦🇪 AED (د.إ)</option>
-                        <option value="EGP">🇪🇬 EGP (E£)</option>
-                        <option value="TRY">🇹🇷 TRY (₺)</option>
-                        <option value="MYR">🇲🇾 MYR (RM)</option>
-                        <option value="CAD">🇨🇦 CAD (C$)</option>
-                    </select>
-                    <button type="button" class="topup-pill-btn" onclick="openPointsModal()">+ Buy Points</button>
-                </div>
-
-                <div class="call-rates-hint">
-                    100 Pts = <strong id="ratePer100Label">₦1,000</strong><br>
-                    📞 Voice: <strong id="voiceRateLabel">200 Pts/min</strong> • 📹 Video: <strong id="videoRateLabel">400 Pts/min</strong>
-                </div>
-            </div>
-
-            <div class="contacts-list" id="contactsList"></div>
+    <div class="chat-shell">
+        <aside class="chat-sidebar">
+            <div class="chat-sidebar-header">Conversations</div>
+            <div class="contact-list" id="chatContactList"></div>
         </aside>
 
-        <!-- MAIN CHAT AREA -->
-        <section class="chat-main-pane">
-            <header class="chat-top-header">
-                <div class="chat-peer-info">
-                    <button type="button" class="mobile-switch-contacts-btn" onclick="toggleMobileContacts(true)">👥 Chats</button>
-                    <img id="activePeerAvatar" class="clickable-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80" alt="Peer" onclick="openUserProfileModal(activeContactId)" title="Tap photo to view profile">
-                    <button type="button" class="peer-trigger-btn" onclick="openUserProfileModal(activeContactId)">
-                        <h2 id="activePeerName">Fatima Al-Mansoor</h2>
-                        <small id="activePeerStatus">● Online • Auto-Translated • 🌍 Saudi Arabia</small>
-                    </button>
+        <section class="chat-main-panel">
+            <div class="chat-partner-bar">
+                <div class="chat-partner-info">
+                    <img id="activePartnerAvatar" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="Partner">
+                    <div>
+                        <strong id="activePartnerName">Amina Yusuf</strong><br>
+                        <small id="activePartnerHandle" style="color:#94a3b8;">@amina_yusuf</small>
+                    </div>
                 </div>
-
-                <div class="call-action-pills">
-                    <button type="button" class="call-pill-btn voice-call-btn" onclick="startCallSession('audio')">
-                        📞 Voice Call
-                    </button>
-                    <button type="button" class="call-pill-btn video-call-btn" onclick="startCallSession('video')">
-                        📹 Video Call
-                    </button>
+                <div class="points-tariff-note">
+                    Cost: <strong>10 pts</strong> Text • <strong>25 pts</strong> Photo • <strong>50 pts</strong> Video
                 </div>
-            </header>
-
-            <div class="chat-messages-stream" id="chatMessages"></div>
-
-            <!-- SELECTED PHOTO PREVIEW -->
-            <div class="photo-preview-strip" id="photoPreviewStrip">
-                <img id="selectedPhotoThumb" src="" alt="Preview">
-                <span style="font-size:12px; color:#fde68a;" id="selectedPhotoName">Photo ready to send</span>
-                <button type="button" class="remove-photo-btn" onclick="clearSelectedPhoto()">Remove</button>
             </div>
 
-            <!-- MESSAGE & PHOTO COMPOSER -->
-            <form class="chat-composer-bar" onsubmit="handleSendMessage(event)">
-                <input type="file" id="chatPhotoInput" accept="image/*" style="display:none;" onchange="handlePhotoPicked(event)">
-                <button type="button" class="photo-pick-btn" onclick="document.getElementById('chatPhotoInput').click()">
-                    🖼️ Photo
-                </button>
-                <input type="text" id="messageInput" class="chat-text-input" placeholder="Type a respectful Halal message...">
-                <button type="submit" class="send-msg-btn">Send</button>
+            <div class="chat-status-banner" id="chatStatusBanner"></div>
+
+            <div class="messages-feed" id="messagesFeed"></div>
+
+            <div class="media-preview-strip" id="mediaPreviewStrip">
+                <div id="mediaPreviewContainer"></div>
+                <button type="button" class="tool-media-btn" onclick="clearSelectedMedia()">✕ Remove Attachment</button>
+            </div>
+
+            <form class="chat-composer-form" onsubmit="sendLiveChatMessage(event)">
+                <div class="chat-tools-row">
+                    <input type="file" id="chatImageInput" accept="image/*" style="display:none;" onchange="handleChatMediaSelected(event, 'image')">
+                    <input type="file" id="chatVideoInput" accept="video/*" style="display:none;" onchange="handleChatMediaSelected(event, 'video')">
+                    <button type="button" class="tool-media-btn" onclick="document.getElementById('chatImageInput').click()">🖼️ Send Photo (-25 pts)</button>
+                    <button type="button" class="tool-media-btn" onclick="document.getElementById('chatVideoInput').click()">🎥 Send Video (-50 pts)</button>
+                </div>
+
+                <div class="chat-input-row">
+                    <input type="text" id="chatMessageInput" placeholder="Write a respectful message (10 pts)..." autocomplete="off">
+                    <button type="submit" class="send-chat-btn" id="sendChatBtn">Send (-10 pts)</button>
+                </div>
             </form>
         </section>
     </div>
 
-    <!-- USER PROFILE MODAL (SHOWN WHEN CLICKING ANY USER PHOTO) -->
-    <div class="profile-sheet-modal" id="userProfileModal" onclick="if(event.target.id==='userProfileModal') closeUserProfileModal()">
-        <div class="profile-sheet-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <strong style="font-size:15px; color:#fde68a;">Member Profile</strong>
-                <button type="button" onclick="closeUserProfileModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
-            </div>
-
-            <div class="profile-sheet-top">
-                <img id="profileModalAvatar" src="" alt="User Avatar">
-                <div>
-                    <h3 id="profileModalName" style="font-size:17px;"></h3>
-                    <small id="profileModalHandle" style="color:#6ee7b7; display:block;"></small>
-                    <small id="profileModalLocation" style="color:#cbd5e1; display:block;"></small>
-                </div>
-            </div>
-
-            <p id="profileModalBio" style="font-size:13px; color:#e2e8f0; line-height:1.45;"></p>
-
-            <div class="profile-sheet-stats">
-                <div class="stat-pill-box">
-                    <strong id="profileModalFollowers">0</strong>
-                    <small>Followers</small>
-                </div>
-                <div class="stat-pill-box">
-                    <strong id="profileModalFollowing">0</strong>
-                    <small>Following</small>
-                </div>
-            </div>
-
-            <div class="profile-sheet-actions">
-                <button type="button" class="follow-action-btn" id="profileModalFollowBtn" onclick="toggleFollowFromModal()">+ Follow</button>
-                <button type="button" class="call-pill-btn voice-call-btn" onclick="closeUserProfileModal(); startCallSession('audio');">📞 Voice Call</button>
-                <button type="button" class="call-pill-btn video-call-btn" onclick="closeUserProfileModal(); startCallSession('video');">📹 Video Call</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- REAL VOICE / VIDEO CALL MODAL WITH LIVE POINTS METERING -->
-    <div class="call-overlay-modal" id="callOverlayModal">
-        <div class="call-top-banner">
-            <div>
-                <strong id="callModeTitle">📹 Video Call with Fatima Al-Mansoor</strong><br>
-                <small style="color:#6ee7b7;" id="callTimerLabel">00:00</small>
-            </div>
-            <div class="call-billing-pill" id="callSpentBadge">
-                Billed: 0 Pts (₦0) • Balance: 250,000 Pts
-            </div>
-        </div>
-
-        <div class="call-media-stage">
-            <video id="callLocalVideo" autoplay playsinline muted></video>
-            <div class="call-avatar-placeholder" id="callAvatarBox">
-                <img id="callPeerImg" src="" alt="Peer">
-                <h3 id="callPeerTitle">Fatima Al-Mansoor</h3>
-                <p style="font-size:12px; color:#cbd5e1;" id="callBillingRateText">Rate: 400 Pts / min</p>
-            </div>
-        </div>
-
-        <div class="call-controls-dock">
-            <button type="button" class="call-ctrl-btn" id="muteCallBtn" onclick="toggleMuteMic()">🎙️ Mute</button>
-            <button type="button" class="call-ctrl-btn" id="camCallBtn" onclick="toggleCallCam()">📷 Camera</button>
-            <button type="button" class="call-ctrl-btn hangup-btn" onclick="endCallSession()">📵 End Call</button>
-        </div>
-    </div>
-
-    <!-- BUY POINTS MODAL -->
-    <div class="points-modal" id="pointsModal" onclick="if(event.target.id==='pointsModal') closePointsModal()">
-        <div class="points-card">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3 style="font-size:16px;">💎 Buy Points</h3>
-                <button type="button" onclick="closePointsModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
-            </div>
-            <p style="font-size:12px; color:#cbd5e1; margin-top:6px;">
-                100 Pts = <strong id="modalRateText">₦1,000</strong>. Top up points for voice &amp; video calls:
-            </p>
-            <div class="packs-row">
-                <button type="button" class="pack-btn" onclick="topUpPoints(25000)">+25,000 Pts<br><small id="pack25kFiat"></small></button>
-                <button type="button" class="pack-btn" onclick="topUpPoints(100000)">+100,000 Pts<br><small id="pack100kFiat"></small></button>
-                <button type="button" class="pack-btn" onclick="topUpPoints(250000)">+250,000 Pts<br><small id="pack250kFiat"></small></button>
-            </div>
-        </div>
-    </div>
-
     <script>
-        const CURRENCIES = {
-            NGN: { symbol: "₦", per100Pts: 1000 },
-            USD: { symbol: "$", per100Pts: 0.7 },
-            GBP: { symbol: "£", per100Pts: 0.55 },
-            SAR: { symbol: "﷼", per100Pts: 2.6 },
-            AED: { symbol: "د.إ", per100Pts: 2.5 },
-            EGP: { symbol: "E£", per100Pts: 35 },
-            TRY: { symbol: "₺", per100Pts: 24 },
-            MYR: { symbol: "RM", per100Pts: 3.1 },
-            CAD: { symbol: "C$", per100Pts: 0.95 }
+        const API_BASE =
+            window.AYAX_API_URL ||
+            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                ? "http://localhost:5000"
+                : "https://ayax-halallink-backend.onrender.com");
+
+        const POINT_COSTS = {
+            text: 10,
+            image: 25,
+            video: 50
         };
 
-        const VOICE_PTS_PER_MIN = 200;
-        const VIDEO_PTS_PER_MIN = 400;
-
-        const SELF_PROFILE = {
-            id: "self",
-            name: "You (Ayax Member)",
-            handle: "@member",
-            country: "Nigeria",
-            bio: "HalalLink community member connecting respectfully across countries.",
-            followers: 128,
-            following: 42,
-            avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80"
-        };
-
-        const CONTACTS = [
+        const CHAT_CONTACTS = [
             {
-                id: "c-1",
-                name: "Fatima Al-Mansoor",
-                handle: "@fatima_mansoor",
-                country: "Saudi Arabia",
-                bio: "Sharing reminders on gratitude, family values, and sincere Halal connections.",
-                followers: 1840,
-                following: 210,
-                avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
-                messages: [
-                    {
-                        dir: "incoming",
-                        text: "Assalamu alaikum wa rahmatullah.",
-                        translation: "🌐 السلام عليكم ورحمة الله",
-                        time: "10:12 AM"
-                    },
-                    {
-                        dir: "outgoing",
-                        text: "Wa alaikum assalam wa rahmatullah. How are you?",
-                        time: "10:13 AM"
-                    }
-                ]
+                handle: "@amina_yusuf",
+                name: "Amina Yusuf",
+                avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80"
             },
             {
-                id: "c-2",
-                name: "Ibrahim Al-Amin",
                 handle: "@ibrahim_amin",
-                country: "Nigeria",
-                bio: "Mentor & software builder supporting youth learning and ethical enterprise.",
-                followers: 1420,
-                following: 195,
-                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
-                messages: [
-                    {
-                        dir: "incoming",
-                        text: "Salam! Let's review the community seminar schedule.",
-                        translation: "🌐 السلام عليكم! لنراجع جدول الندوة المجتمعية.",
-                        time: "11:05 AM"
-                    }
-                ]
+                name: "Ibrahim Al-Amin",
+                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80"
             },
             {
-                id: "c-3",
-                name: "Zeynep Kaya",
                 handle: "@zeynep_kaya",
-                country: "Türkiye",
-                bio: "Architect in Istanbul interested in modest design and community dialogue.",
-                followers: 1750,
-                following: 240,
-                avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80",
-                messages: [
-                    {
-                        dir: "incoming",
-                        text: "Selamünaleyküm! Sharing architectural notes from Istanbul.",
-                        translation: "🌐 السلام عليكم! أشارك ملاحظات التصميم من إسطنبول.",
-                        time: "12:20 PM"
-                    }
-                ]
+                name: "Zeynep Kaya",
+                avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=120&q=80"
+            },
+            {
+                handle: "@omar_harbi",
+                name: "Omar Al-Harbi",
+                avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80"
             }
         ];
 
-        const liveChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("ayax_halallink_chat_live") : null;
+        let activeContact = CHAT_CONTACTS[0];
+        let attachedMedia = null; // { type: 'image' | 'video', dataUrl: string, name: string }
 
-        let selectedCurrency = localStorage.getItem("ayax_currency") || "NGN";
-        if (!CURRENCIES[selectedCurrency]) selectedCurrency = "NGN";
-
-        let userPoints = Number(localStorage.getItem("ayax_live_points") || "250000");
-        let activeContactId = CONTACTS[0].id;
-        let inspectedProfileId = CONTACTS[0].id;
-        let followedIds = new Set(JSON.parse(localStorage.getItem("ayax_followed_chat_ids") || "[]"));
-
-        let pendingPhotoDataUrl = null;
-        let pendingPhotoName = "";
-
-        let callStream = null;
-        let callType = "audio";
-        let callSeconds = 0;
-        let callPointsSpent = 0;
-        let callInterval = null;
-        let isMicMuted = false;
-        let isCamOff = false;
-
-        function formatLocal(amount) {
-            const c = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
-            const n = Number(amount || 0);
-            const str = Number.isInteger(n)
-                ? n.toLocaleString()
-                : n.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
-            return `${c.symbol}${str}`;
-        }
-
-        function formatPtsLocal(pts) {
-            const c = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
-            return formatLocal((Number(pts || 0) / 100) * c.per100Pts);
-        }
-
-        function getActiveContact() {
-            return CONTACTS.find((c) => c.id === activeContactId) || CONTACTS[0];
-        }
-
-        function findPersonById(id) {
-            if (id === "self") return SELF_PROFILE;
-            return CONTACTS.find((c) => c.id === id) || CONTACTS[0];
-        }
-
-        function changeCurrency(code) {
-            if (!CURRENCIES[code]) return;
-            selectedCurrency = code;
-            localStorage.setItem("ayax_currency", code);
-            syncChatUI();
-        }
-
-        function syncChatUI() {
-            localStorage.setItem("ayax_live_points", String(userPoints));
-            const c = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
-            const rateStr = formatLocal(c.per100Pts);
-
-            document.getElementById("chatCurrencySelect").value = selectedCurrency;
-            document.getElementById("walletPtsSpan").textContent = userPoints.toLocaleString();
-            document.getElementById("walletFiatSpan").textContent = formatPtsLocal(userPoints);
-            document.getElementById("ratePer100Label").textContent = rateStr;
-            document.getElementById("modalRateText").textContent = rateStr;
-            document.getElementById("voiceRateLabel").textContent = `${VOICE_PTS_PER_MIN} Pts/min (${formatPtsLocal(VOICE_PTS_PER_MIN)})`;
-            document.getElementById("videoRateLabel").textContent = `${VIDEO_PTS_PER_MIN} Pts/min (${formatPtsLocal(VIDEO_PTS_PER_MIN)})`;
-
-            document.getElementById("pack25kFiat").textContent = formatPtsLocal(25000);
-            document.getElementById("pack100kFiat").textContent = formatPtsLocal(100000);
-            document.getElementById("pack250kFiat").textContent = formatPtsLocal(250000);
-
-            const peer = getActiveContact();
-            document.getElementById("activePeerAvatar").src = peer.avatar;
-            document.getElementById("activePeerName").textContent = peer.name;
-            document.getElementById("activePeerStatus").textContent = `● Online • Auto-Translated • 🌍 ${peer.country}`;
-
-            renderContactsList();
-            renderMessages();
-            updateCallBillingBadge();
-        }
-
-        function renderContactsList() {
-            const box = document.getElementById("contactsList");
-            if (!box) return;
-            box.innerHTML = CONTACTS.map((c) => {
-                const isActive = c.id === activeContactId;
-                return `
-                    <div class="contact-tile ${isActive ? "active" : ""}">
-                        <img class="clickable-avatar" src="${c.avatar}" alt="${escapeText(c.name)}" onclick="event.stopPropagation(); openUserProfileModal('${c.id}')" title="View ${escapeText(c.name)}'s profile">
-                        <div class="contact-meta" onclick="selectContact('${c.id}')">
-                            <strong>${escapeText(c.name)}</strong>
-                            <small>${escapeText(c.handle)} • 🌍 ${escapeText(c.country)}</small>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        function selectContact(id) {
-            activeContactId = id;
-            toggleMobileContacts(false);
-            syncChatUI();
-        }
-
-        function toggleMobileContacts(open) {
-            const sidebar = document.getElementById("contactsSidebar");
-            if (!sidebar) return;
-            sidebar.classList.toggle("mobile-open", Boolean(open));
-        }
-
-        function openUserProfileModal(personId) {
-            inspectedProfileId = personId;
-            const person = findPersonById(personId);
-            const isFollowed = followedIds.has(person.id);
-
-            document.getElementById("profileModalAvatar").src = person.avatar;
-            document.getElementById("profileModalName").textContent = person.name;
-            document.getElementById("profileModalHandle").textContent = person.handle;
-            document.getElementById("profileModalLocation").textContent = `🌍 ${person.country} • ● Online`;
-            document.getElementById("profileModalBio").textContent = person.bio;
-            document.getElementById("profileModalFollowers").textContent = Number(person.followers || 0).toLocaleString();
-            document.getElementById("profileModalFollowing").textContent = Number(person.following || 0).toLocaleString();
-
-            const followBtn = document.getElementById("profileModalFollowBtn");
-            followBtn.textContent = isFollowed ? "✓ Following" : "+ Follow";
-            followBtn.classList.toggle("following", isFollowed);
-
-            document.getElementById("userProfileModal").classList.add("open");
-        }
-
-        function closeUserProfileModal() {
-            document.getElementById("userProfileModal").classList.remove("open");
-        }
-
-        function toggleFollowFromModal() {
-            const person = findPersonById(inspectedProfileId);
-            if (!person || person.id === "self") return;
-
-            if (followedIds.has(person.id)) {
-                followedIds.delete(person.id);
-                person.followers = Math.max(0, Number(person.followers || 0) - 1);
-            } else {
-                followedIds.add(person.id);
-                person.followers = Number(person.followers || 0) + 1;
+        function getCurrentUserProfile() {
+            try {
+                const raw = localStorage.getItem("ayax_user");
+                const u = raw ? JSON.parse(raw) : {};
+                return {
+                    name: u.name || u.fullName || "Ayax Member",
+                    username: (u.username && String(u.username).startsWith("@"))
+                        ? String(u.username)
+                        : "@" + String(u.username || "member").replace(/^@/, "")
+                };
+            } catch (_) {
+                return { name: "Ayax Member", username: "@member" };
             }
-            localStorage.setItem("ayax_followed_chat_ids", JSON.stringify([...followedIds]));
-            openUserProfileModal(person.id);
         }
 
-        function renderMessages() {
-            const peer = getActiveContact();
-            const container = document.getElementById("chatMessages");
-            if (!container) return;
-
-            container.innerHTML = peer.messages.map((m) => {
-                const avatarUrl = m.dir === "incoming" ? peer.avatar : SELF_PROFILE.avatar;
-                const avatarOwnerId = m.dir === "incoming" ? peer.id : "self";
-                const photoHtml = m.photoUrl
-                    ? `<img src="${m.photoUrl}" alt="Shared photo" class="msg-photo-img">`
-                    : "";
-                const transHtml = m.translation
-                    ? `<div class="msg-translation">${escapeText(m.translation)}</div>`
-                    : "";
-                const textHtml = m.text ? `<p>${escapeText(m.text)}</p>` : "";
-                return `
-                    <div class="bubble-row ${m.dir}">
-                        <img src="${avatarUrl}" alt="Avatar" class="bubble-avatar" onclick="openUserProfileModal('${avatarOwnerId}')" title="View profile">
-                        <div class="bubble-content-col">
-                            <div class="msg-bubble">
-                                ${textHtml}
-                                ${photoHtml}
-                                ${transHtml}
-                            </div>
-                            <span class="msg-time">${escapeText(m.time || "")}</span>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            container.scrollTop = container.scrollHeight;
-        }
-
-        function handlePhotoPicked(e) {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                pendingPhotoDataUrl = String(reader.result || "");
-                pendingPhotoName = file.name;
-                document.getElementById("selectedPhotoThumb").src = pendingPhotoDataUrl;
-                document.getElementById("selectedPhotoName").textContent = file.name;
-                document.getElementById("photoPreviewStrip").classList.add("visible");
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function clearSelectedPhoto() {
-            pendingPhotoDataUrl = null;
-            pendingPhotoName = "";
-            const fileInput = document.getElementById("chatPhotoInput");
-            if (fileInput) fileInput.value = "";
-            document.getElementById("photoPreviewStrip").classList.remove("visible");
-        }
-
-        function handleSendMessage(e) {
-            e.preventDefault();
-            const input = document.getElementById("messageInput");
-            const txt = (input.value || "").trim();
-            if (!txt && !pendingPhotoDataUrl) return;
-
-            const peer = getActiveContact();
-            const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            const msgItem = {
-                dir: "outgoing",
-                text: txt,
-                photoUrl: pendingPhotoDataUrl,
-                time: nowStr
-            };
-
-            peer.messages.push(msgItem);
-
-            if (liveChannel) {
-                liveChannel.postMessage({
-                    type: "chat_msg",
-                    contactId: peer.id,
-                    message: msgItem
-                });
-            }
-
-            input.value = "";
-            clearSelectedPhoto();
-            renderMessages();
-        }
-
-        if (liveChannel) {
-            liveChannel.onmessage = (event) => {
-                const data = event.data;
-                if (data && data.type === "chat_msg" && data.message) {
-                    const target = CONTACTS.find((c) => c.id === data.contactId);
-                    if (target) {
-                        target.messages.push({
-                            ...data.message,
-                            dir: "incoming"
-                        });
-                        renderMessages();
-                    }
+        function getPointsBalance() {
+            try {
+                const rawPts = localStorage.getItem("ayax_live_points");
+                if (rawPts !== null && rawPts !== "") {
+                    return Math.max(0, Number(rawPts) || 0);
                 }
-            };
+                const rawUser = localStorage.getItem("ayax_user");
+                const u = rawUser ? JSON.parse(rawUser) : {};
+                return Math.max(0, Number(u.points ?? 150000) || 0);
+            } catch (_) {
+                return 150000;
+            }
         }
 
-        async function startCallSession(mode) {
-            const perMinPts = mode === "video" ? VIDEO_PTS_PER_MIN : VOICE_PTS_PER_MIN;
-            const perSecPts = Math.max(1, Math.round(perMinPts / 60));
+        function setPointsBalance(newPoints) {
+            const safePts = Math.max(0, Math.floor(Number(newPoints) || 0));
+            localStorage.setItem("ayax_live_points", String(safePts));
+            try {
+                const rawUser = localStorage.getItem("ayax_user");
+                const u = rawUser ? JSON.parse(rawUser) : {};
+                localStorage.setItem("ayax_user", JSON.stringify({ ...u, points: safePts }));
+            } catch (_) {}
 
-            if (userPoints < perSecPts) {
-                openPointsModal();
+            const balEl = document.getElementById("livePointsBalance");
+            if (balEl) balEl.textContent = safePts.toLocaleString();
+
+            window.dispatchEvent(new CustomEvent("ayax:points-updated", { detail: { points: safePts } }));
+        }
+
+        function topUpDemoPoints(amount) {
+            const next = getPointsBalance() + Number(amount || 0);
+            setPointsBalance(next);
+            showStatusBanner(`+${Number(amount).toLocaleString()} points added. Current balance: ${next.toLocaleString()} pts.`, "info");
+        }
+
+        function showStatusBanner(msg, type = "info") {
+            const el = document.getElementById("chatStatusBanner");
+            if (!el) return;
+            el.textContent = msg;
+            el.className = `chat-status-banner ${type}`;
+        }
+
+        function getThreadStorageKey(handle) {
+            return `ayax_chat_thread_${String(handle || "@member").toLowerCase()}`;
+        }
+
+        function loadThreadMessages(handle) {
+            try {
+                const raw = localStorage.getItem(getThreadStorageKey(handle));
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveThreadMessages(handle, messages) {
+            localStorage.setItem(getThreadStorageKey(handle), JSON.stringify(messages));
+        }
+
+        function computeMessagePointCost() {
+            if (!attachedMedia) return POINT_COSTS.text;
+            return attachedMedia.type === "video" ? POINT_COSTS.video : POINT_COSTS.image;
+        }
+
+        function updateSendButtonCostLabel() {
+            const btn = document.getElementById("sendChatBtn");
+            const cost = computeMessagePointCost();
+            if (btn) btn.textContent = `Send (-${cost} pts)`;
+        }
+
+        function handleChatMediaSelected(event, mediaType) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const maxBytes = mediaType === "video" ? 25 * 1024 * 1024 : 8 * 1024 * 1024;
+            if (file.size > maxBytes) {
+                showStatusBanner(
+                    mediaType === "video"
+                        ? "Please choose a video smaller than 25MB."
+                        : "Please choose an image smaller than 8MB.",
+                    "error"
+                );
+                event.target.value = "";
                 return;
             }
 
-            callType = mode;
-            callSeconds = 0;
-            callPointsSpent = 0;
-            isMicMuted = false;
-            isCamOff = false;
-
-            const peer = getActiveContact();
-            document.getElementById("callModeTitle").textContent =
-                `${mode === "video" ? "📹 Video Call" : "📞 Voice Call"} with ${peer.name}`;
-            document.getElementById("callPeerImg").src = peer.avatar;
-            document.getElementById("callPeerTitle").textContent = peer.name;
-            document.getElementById("callBillingRateText").textContent =
-                `Rate: ${perMinPts} Pts / min (${formatPtsLocal(perMinPts)} / min)`;
-            document.getElementById("callOverlayModal").classList.add("open");
-
-            const videoEl = document.getElementById("callLocalVideo");
-            const avatarBox = document.getElementById("callAvatarBox");
-            videoEl.style.display = "none";
-            avatarBox.style.display = "block";
-
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                try {
-                    callStream = await navigator.mediaDevices.getUserMedia({
-                        audio: true,
-                        video: mode === "video" ? { facingMode: "user" } : false
-                    });
-                    if (mode === "video") {
-                        videoEl.srcObject = callStream;
-                        videoEl.style.display = "block";
-                        avatarBox.style.display = "none";
-                    }
-                } catch (_) {}
-            }
-
-            updateCallBillingBadge();
-
-            callInterval = setInterval(() => {
-                if (userPoints < perSecPts) {
-                    endCallSession();
-                    openPointsModal();
-                    return;
-                }
-                callSeconds += 1;
-                userPoints -= perSecPts;
-                callPointsSpent += perSecPts;
-                localStorage.setItem("ayax_live_points", String(userPoints));
-                updateCallBillingBadge();
-                document.getElementById("walletPtsSpan").textContent = userPoints.toLocaleString();
-                document.getElementById("walletFiatSpan").textContent = formatPtsLocal(userPoints);
-            }, 1000);
+            const reader = new FileReader();
+            reader.onload = () => {
+                attachedMedia = {
+                    type: mediaType,
+                    dataUrl: String(reader.result || ""),
+                    name: file.name
+                };
+                renderMediaPreview();
+                updateSendButtonCostLabel();
+            };
+            reader.readAsDataURL(file);
+            event.target.value = "";
         }
 
-        function updateCallBillingBadge() {
-            const mins = String(Math.floor(callSeconds / 60)).padStart(2, "0");
-            const secs = String(callSeconds % 60).padStart(2, "0");
-            const tEl = document.getElementById("callTimerLabel");
-            if (tEl) tEl.textContent = `${mins}:${secs}`;
+        function renderMediaPreview() {
+            const strip = document.getElementById("mediaPreviewStrip");
+            const container = document.getElementById("mediaPreviewContainer");
+            if (!strip || !container) return;
 
-            const bEl = document.getElementById("callSpentBadge");
-            if (bEl) {
-                bEl.textContent = `Billed: ${callPointsSpent.toLocaleString()} Pts (${formatPtsLocal(callPointsSpent)}) • Balance: ${userPoints.toLocaleString()} Pts`;
+            if (!attachedMedia) {
+                strip.classList.remove("active");
+                container.innerHTML = "";
+                return;
+            }
+
+            strip.classList.add("active");
+            if (attachedMedia.type === "video") {
+                container.innerHTML = `<video src="${attachedMedia.dataUrl}" controls muted></video><span style="font-size:12px; margin-left:8px;">${escapeText(attachedMedia.name)} (-50 pts)</span>`;
+            } else {
+                container.innerHTML = `<img src="${attachedMedia.dataUrl}" alt="Preview"><span style="font-size:12px; margin-left:8px;">${escapeText(attachedMedia.name)} (-25 pts)</span>`;
             }
         }
 
-        function toggleMuteMic() {
-            if (!callStream) return;
-            isMicMuted = !isMicMuted;
-            callStream.getAudioTracks().forEach((t) => (t.enabled = !isMicMuted));
-            document.getElementById("muteCallBtn").textContent = isMicMuted ? "🔇 Unmute" : "🎙️ Mute";
+        function clearSelectedMedia() {
+            attachedMedia = null;
+            renderMediaPreview();
+            updateSendButtonCostLabel();
         }
 
-        function toggleCallCam() {
-            if (!callStream) return;
-            isCamOff = !isCamOff;
-            callStream.getVideoTracks().forEach((t) => (t.enabled = !isCamOff));
-            document.getElementById("camCallBtn").textContent = isCamOff ? "📷 Cam On" : "📷 Cam Off";
+        function renderContacts() {
+            const listEl = document.getElementById("chatContactList");
+            if (!listEl) return;
+
+            listEl.innerHTML = CHAT_CONTACTS.map((c) => {
+                const isActive = c.handle.toLowerCase() === activeContact.handle.toLowerCase();
+                return `
+                    <button type="button" class="contact-item ${isActive ? "active" : ""}" onclick="selectContact('${escapeText(c.handle)}')">
+                        <img src="${c.avatar}" alt="${escapeText(c.name)}">
+                        <div>
+                            <strong>${escapeText(c.name)}</strong><br>
+                            <small style="color:#94a3b8;">${escapeText(c.handle)}</small>
+                        </div>
+                    </button>
+                `;
+            }).join("");
         }
 
-        function endCallSession() {
-            if (callInterval) {
-                clearInterval(callInterval);
-                callInterval = null;
-            }
-            if (callStream) {
-                callStream.getTracks().forEach((t) => t.stop());
-                callStream = null;
-            }
-            document.getElementById("callOverlayModal").classList.remove("open");
+        function selectContact(handle) {
+            const found = CHAT_CONTACTS.find((c) => c.handle.toLowerCase() === String(handle).toLowerCase());
+            if (found) activeContact = found;
 
-            if (callPointsSpent > 0) {
-                const peer = getActiveContact();
-                const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-                peer.messages.push({
-                    dir: "outgoing",
-                    text: `${callType === "video" ? "📹 Video call" : "📞 Voice call"} ended (${callSeconds}s) • Billed ${callPointsSpent.toLocaleString()} Pts (${formatPtsLocal(callPointsSpent)})`,
-                    time: nowStr
-                });
-            }
-            syncChatUI();
-        }
+            const nameEl = document.getElementById("activePartnerName");
+            const handleEl = document.getElementById("activePartnerHandle");
+            const avatarEl = document.getElementById("activePartnerAvatar");
 
-        function openPointsModal() {
-            document.getElementById("pointsModal").classList.add("open");
-        }
+            if (nameEl) nameEl.textContent = activeContact.name;
+            if (handleEl) handleEl.textContent = activeContact.handle;
+            if (avatarEl) avatarEl.src = activeContact.avatar;
 
-        function closePointsModal() {
-            document.getElementById("pointsModal").classList.remove("open");
-        }
-
-        function topUpPoints(pts) {
-            userPoints += pts;
-            closePointsModal();
-            syncChatUI();
+            renderContacts();
+            renderMessages();
         }
 
         function escapeText(str) {
-            const d = document.createElement("div");
-            d.textContent = str;
-            return d.innerHTML;
+            const div = document.createElement("div");
+            div.textContent = String(str || "");
+            return div.innerHTML;
         }
 
-        document.addEventListener("DOMContentLoaded", syncChatUI);
-    </script>
-    <script src="ayax-i18n.js"></script>
-<script>
-(function () {
-    const SESSION_KEYS = {
-        loggedIn: "ayax_logged_in",
-        token: "ayax_token",
-        user: "ayax_user"
-    };
+        function renderMessages() {
+            const feedEl = document.getElementById("messagesFeed");
+            if (!feedEl) return;
 
-    window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
-        try {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-            if (token) {
-                localStorage.setItem(SESSION_KEYS.token, String(token));
+            const msgs = loadThreadMessages(activeContact.handle);
+            if (!msgs.length) {
+                feedEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12px; margin-top:40px;">Start a respectful real-time conversation with ${escapeText(activeContact.name)}.</div>`;
+                return;
             }
-            if (user && typeof user === "object") {
-                const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
-                localStorage.setItem(
-                    SESSION_KEYS.user,
-                    JSON.stringify({
-                        ...existing,
-                        ...user,
-                        isAuthenticated: true
+
+            feedEl.innerHTML = msgs.map((m) => {
+                const mediaHtml = m.mediaType === "video" && m.mediaUrl
+                    ? `<video src="${m.mediaUrl}" controls class="msg-media-video"></video>`
+                    : m.mediaType === "image" && m.mediaUrl
+                    ? `<img src="${m.mediaUrl}" alt="Shared image" class="msg-media-img">`
+                    : "";
+
+                const textHtml = m.text ? `<div>${escapeText(m.text)}</div>` : "";
+                return `
+                    <div class="msg-bubble outgoing">
+                        ${textHtml}
+                        ${mediaHtml}
+                        <div class="msg-meta">
+                            <span>${escapeText(m.timeLabel || "Just now")}</span>
+                            <span>-${Number(m.pointsDeducted || 0)} pts</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            feedEl.scrollTop = feedEl.scrollHeight;
+        }
+
+        async function sendLiveChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById("chatMessageInput");
+            const textVal = (input?.value || "").trim();
+
+            if (!textVal && !attachedMedia) {
+                showStatusBanner("Please type a message or attach a photo/video first.", "error");
+                return;
+            }
+
+            const cost = computeMessagePointCost();
+            const currentPts = getPointsBalance();
+            if (currentPts < cost) {
+                showStatusBanner(
+                    `Insufficient points! You need ${cost} pts, but you only have ${currentPts.toLocaleString()} pts.`,
+                    "error"
+                );
+                return;
+            }
+
+            const nextPts = currentPts - cost;
+            setPointsBalance(nextPts);
+
+            const sender = getCurrentUserProfile();
+            const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+            const newMessage = {
+                id: "msg-" + Date.now(),
+                senderHandle: sender.username,
+                recipientHandle: activeContact.handle,
+                text: textVal,
+                mediaType: attachedMedia ? attachedMedia.type : null,
+                mediaUrl: attachedMedia ? attachedMedia.dataUrl : null,
+                pointsDeducted: cost,
+                timeLabel: nowTime,
+                createdAt: new Date().toISOString()
+            };
+
+            const existing = loadThreadMessages(activeContact.handle);
+            const updated = [...existing, newMessage];
+            saveThreadMessages(activeContact.handle, updated);
+
+            if (input) input.value = "";
+            clearSelectedMedia();
+            renderMessages();
+            showStatusBanner(`Sent! -${cost} pts deducted. Remaining balance: ${nextPts.toLocaleString()} pts.`, "info");
+
+            const token = localStorage.getItem("ayax_token") || "";
+            try {
+                await fetch(`${API_BASE}/api/chat/send`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    },
+                    body: JSON.stringify({
+                        ...newMessage,
+                        remainingPoints: nextPts
                     })
-                );
-            }
-        } catch (_) {}
-    };
-
-    window.hasActivePersistentSession = function () {
-        try {
-            const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
-            const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-            const rawUser = localStorage.getItem(SESSION_KEYS.user);
-            const parsedUser = rawUser ? JSON.parse(rawUser) : null;
-            return Boolean(
-                flag ||
-                token ||
-                (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
-            );
-        } catch (_) {
-            return false;
+                });
+            } catch (_) {}
         }
-    };
 
-    window.logoutUser = function () {
-        try {
-            const rawUser = localStorage.getItem(SESSION_KEYS.user);
-            const currentUser = rawUser ? JSON.parse(rawUser) : null;
-            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
-                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+        window.addEventListener("storage", (e) => {
+            if (e.key === "ayax_live_points") {
+                const balEl = document.getElementById("livePointsBalance");
+                if (balEl) balEl.textContent = getPointsBalance().toLocaleString();
             }
-            localStorage.removeItem(SESSION_KEYS.loggedIn);
-            localStorage.removeItem(SESSION_KEYS.token);
-            if (currentUser && typeof currentUser === "object") {
-                localStorage.setItem(
-                    SESSION_KEYS.user,
-                    JSON.stringify({ ...currentUser, isAuthenticated: false })
-                );
+            if (e.key === getThreadStorageKey(activeContact.handle)) {
+                renderMessages();
             }
-        } catch (_) {}
-        window.location.href = "index.html";
-    };
+        });
 
-    try {
-        const hasSession = window.hasActivePersistentSession();
-        const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-        if (hasSession && !tokenVal) {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-            localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
-        }
-        if (hasSession) {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-        }
-    } catch (_) {}
-})();
-</script>
+        document.addEventListener("DOMContentLoaded", () => {
+            setPointsBalance(getPointsBalance());
+            const params = new URLSearchParams(window.location.search || "");
+            const requestedUser = params.get("user");
+            if (requestedUser) {
+                const cleanHandle = requestedUser.startsWith("@") ? requestedUser : "@" + requestedUser;
+                selectContact(cleanHandle);
+            } else {
+                selectContact(CHAT_CONTACTS[0].handle);
+            }
+            updateSendButtonCostLabel();
+        });
+    </script>
 </body>
 </html>
-
-
-

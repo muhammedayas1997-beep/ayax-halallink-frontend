@@ -1,0 +1,93 @@
+﻿(function () {
+  function normalizeLang(raw) {
+    const val = String(raw || "").toLowerCase().trim();
+    if (val.startsWith("en")) return "en";
+    if (val.startsWith("ar")) return "ar";
+    if (val.startsWith("fr")) return "fr";
+    if (val.startsWith("ha")) return "ha";
+    return "ha";
+  }
+
+  window.getAyaxUserLang = function () {
+    try {
+      const direct =
+        localStorage.getItem("ayax_lang") ||
+        sessionStorage.getItem("ayax_lang") ||
+        localStorage.getItem("lang") ||
+        localStorage.getItem("language");
+      if (direct) return normalizeLang(direct);
+
+      const rawUser = localStorage.getItem("ayax_user") || sessionStorage.getItem("ayax_user");
+      if (rawUser) {
+        const parsed = JSON.parse(rawUser);
+        if (parsed && (parsed.language || parsed.lang)) {
+          return normalizeLang(parsed.language || parsed.lang);
+        }
+      }
+    } catch (_) {}
+
+    const htmlLang = document.documentElement && document.documentElement.getAttribute("lang");
+    return normalizeLang(htmlLang || "ha");
+  };
+
+  window.setAyaxUserLang = function (langCode) {
+    const normalized = normalizeLang(langCode);
+    try {
+      localStorage.setItem("ayax_lang", normalized);
+      localStorage.setItem("lang", normalized);
+      sessionStorage.setItem("ayax_lang", normalized);
+
+      const rawUser = localStorage.getItem("ayax_user");
+      if (rawUser) {
+        const userObj = JSON.parse(rawUser);
+        userObj.lang = normalized;
+        userObj.language = normalized;
+        localStorage.setItem("ayax_user", JSON.stringify(userObj));
+      }
+    } catch (_) {}
+
+    if (document.documentElement) {
+      document.documentElement.setAttribute("lang", normalized);
+      document.documentElement.setAttribute("dir", normalized === "ar" ? "rtl" : "ltr");
+    }
+    return normalized;
+  };
+
+  // Helper don aikawa da request (login, post, comment, message) tare da X-Lang da lang a body
+  window.sendWithAyaxLang = async function (url, options = {}) {
+    const lang = window.getAyaxUserLang();
+    const token =
+      localStorage.getItem("ayax_token") ||
+      sessionStorage.getItem("ayax_token") ||
+      localStorage.getItem("token") ||
+      "";
+
+    const headers = Object.assign(
+      {
+        "X-Lang": lang,
+        "Accept-Language": lang
+      },
+      options.headers || {}
+    );
+
+    if (token && !headers.Authorization) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    let body = options.body;
+    if (body && typeof body === "object" && !(body instanceof FormData)) {
+      headers["Content-Type"] = headers["Content-Type"] || "application/json";
+      body = JSON.stringify(Object.assign({ lang }, body));
+    } else if (typeof body === "string") {
+      try {
+        const parsed = JSON.parse(body);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          if (!parsed.lang) parsed.lang = lang;
+          body = JSON.stringify(parsed);
+        }
+      } catch (_) {}
+    }
+
+    return fetch(url, Object.assign({}, options, { headers, body }));
+  };
+})();

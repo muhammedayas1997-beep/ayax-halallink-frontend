@@ -1,0 +1,222 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink • Setup Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .onboarding-avatar-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .onboarding-avatar-wrap img {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #0E6B50;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body style="background: #f8fafc; padding: 20px; font-family: 'Plus Jakarta Sans', sans-serif;">
+
+    <div style="max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+        <h2 style="color: #0E6B50; margin-bottom: 4px;" id="stepTitle">Personal Information</h2>
+        <p style="color: #64748B; font-size: 13px; margin-bottom: 20px;" id="stepSubtitle">Step 1 of 3</p>
+
+        <!-- Step 1 Form -->
+        <div id="step1" class="onboarding-step">
+            <div class="onboarding-avatar-wrap">
+                <img id="onboardingAvatarPreview" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" alt="Profile Photo" onclick="document.getElementById('onboardingAvatarInput').click()">
+                <input type="file" id="onboardingAvatarInput" accept="image/*" style="display:none;" onchange="handleOnboardingAvatar(event)">
+                <button type="button" onclick="document.getElementById('onboardingAvatarInput').click()" style="background:#ecfdf5; color:#0E6B50; border:1px solid #0E6B50; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer;">📷 Choose Profile Photo</button>
+            </div>
+
+            <div class="field-group" style="margin-bottom: 14px;">
+                <label style="font-size: 12px; font-weight: 700;">Full Name</label>
+                <input type="text" id="fullNameInput" placeholder="e.g., Abdulrahman Ayas" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;">
+            </div>
+            <div class="field-group" style="margin-bottom: 14px;">
+                <label style="font-size: 12px; font-weight: 700;">Gender</label>
+                <select id="genderInput" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none; background:white;">
+                    <option value="male">Brother (Male)</option>
+                    <option value="female">Sister (Female)</option>
+                </select>
+            </div>
+            <div class="field-group" style="margin-bottom: 14px;"><input type="number" id="ageInput" placeholder="Age" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;"></div>
+            <div class="field-group" style="margin-bottom: 14px;"><input type="text" id="countryInput" value="Nigeria" placeholder="Country" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;"></div>
+            <div class="field-group" style="margin-bottom: 20px;"><input type="text" id="cityInput" placeholder="City / State" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;"></div>
+            <button type="button" onclick="goToStep(2)" style="width:100%; padding:14px; background:#0E6B50; color:white; border:none; border-radius:12px; font-weight:700; cursor:pointer;">Next: Bio & Hobbies</button>
+        </div>
+
+        <!-- Step 2 Form -->
+        <div id="step2" class="onboarding-step" style="display: none;">
+            <div class="field-group" style="margin-bottom: 14px;"><textarea id="bioInput" rows="4" placeholder="Short Bio (Tell potential spouses about your deen & goals)" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;"></textarea></div>
+            <div class="field-group" style="margin-bottom: 20px;"><input type="text" id="hobbiesInput" placeholder="Hobbies (e.g., Reading, Quran Study)" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;"></div>
+            <button type="button" onclick="goToStep(3)" style="width:100%; padding:14px; background:#0E6B50; color:white; border:none; border-radius:12px; font-weight:700; cursor:pointer;">Next: Spouse Criteria</button>
+        </div>
+
+        <!-- Step 3 Form -->
+        <div id="step3" class="onboarding-step" style="display: none;">
+            <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+                <input type="number" id="minAgeInput" placeholder="Min Age" value="18" style="width:50%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;">
+                <input type="number" id="maxAgeInput" placeholder="Max Age" value="35" style="width:50%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none;">
+            </div>
+            <div class="field-group" style="margin-bottom: 20px;">
+                <label style="font-size: 12px; font-weight: 700;">Preferred Religiosity Level</label>
+                <select id="religiosityInput" style="width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:12px; outline:none; background:white;">
+                    <option>Very Practicing</option>
+                    <option>Practicing Daily Prayers</option>
+                    <option>Moderate</option>
+                </select>
+            </div>
+            <button type="button" onclick="completeOnboarding()" style="width:100%; padding:14px; background:#0E6B50; color:white; border:none; border-radius:12px; font-weight:700; cursor:pointer;">Complete Profile Setup</button>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
+        let selectedAvatar = DEFAULT_AVATAR;
+
+        function handleOnboardingAvatar(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                selectedAvatar = String(reader.result || DEFAULT_AVATAR);
+                const preview = document.getElementById("onboardingAvatarPreview");
+                if (preview) preview.src = selectedAvatar;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function goToStep(step) {
+            document.querySelectorAll(".onboarding-step").forEach((el) => (el.style.display = "none"));
+            document.getElementById(`step${step}`).style.display = "block";
+            document.getElementById("stepTitle").textContent =
+                step === 2 ? "About You & Hobbies" : step === 3 ? "Spouse Preferences" : "Personal Information";
+            document.getElementById("stepSubtitle").textContent = `Step ${step} of 3`;
+        }
+
+        function completeOnboarding() {
+            let existing = {};
+            try {
+                existing = JSON.parse(localStorage.getItem("ayax_user") || "{}") || {};
+            } catch (_) {
+                existing = {};
+            }
+
+            const nameVal = (document.getElementById("fullNameInput")?.value || "").trim() || existing.name || "Ayax Member";
+            const handleVal =
+                existing.username ||
+                "@" + (nameVal.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) || "member");
+
+            const profileData = {
+                ...existing,
+                name: nameVal,
+                username: handleVal,
+                gender: document.getElementById("genderInput")?.value || "male",
+                age: Number(document.getElementById("ageInput")?.value || 25),
+                country: (document.getElementById("countryInput")?.value || "Nigeria").trim(),
+                city: (document.getElementById("cityInput")?.value || "").trim(),
+                bio: (document.getElementById("bioInput")?.value || "").trim(),
+                hobbies: (document.getElementById("hobbiesInput")?.value || "").trim(),
+                minAge: Number(document.getElementById("minAgeInput")?.value || 18),
+                maxAge: Number(document.getElementById("maxAgeInput")?.value || 35),
+                religiosity: document.getElementById("religiosityInput")?.value || "Practicing Daily Prayers",
+                avatar: selectedAvatar
+            };
+
+            localStorage.setItem("ayax_user", JSON.stringify(profileData));
+            alert("Profile setup completed successfully!");
+            window.location.href = "feed.html?section=feed";
+        }
+    </script>
+    <script src="ayax-i18n.js"></script>
+<script>
+(function () {
+    const SESSION_KEYS = {
+        loggedIn: "ayax_logged_in",
+        token: "ayax_token",
+        user: "ayax_user"
+    };
+
+    window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
+        try {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            if (token) {
+                localStorage.setItem(SESSION_KEYS.token, String(token));
+            }
+            if (user && typeof user === "object") {
+                const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
+                localStorage.setItem(
+                    SESSION_KEYS.user,
+                    JSON.stringify({
+                        ...existing,
+                        ...user,
+                        isAuthenticated: true
+                    })
+                );
+            }
+        } catch (_) {}
+    };
+
+    window.hasActivePersistentSession = function () {
+        try {
+            const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
+            const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+            const rawUser = localStorage.getItem(SESSION_KEYS.user);
+            const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+            return Boolean(
+                flag ||
+                token ||
+                (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
+            );
+        } catch (_) {
+            return false;
+        }
+    };
+
+    window.logoutUser = function () {
+        try {
+            const rawUser = localStorage.getItem(SESSION_KEYS.user);
+            const currentUser = rawUser ? JSON.parse(rawUser) : null;
+            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+            }
+            localStorage.removeItem(SESSION_KEYS.loggedIn);
+            localStorage.removeItem(SESSION_KEYS.token);
+            if (currentUser && typeof currentUser === "object") {
+                localStorage.setItem(
+                    SESSION_KEYS.user,
+                    JSON.stringify({ ...currentUser, isAuthenticated: false })
+                );
+            }
+        } catch (_) {}
+        window.location.href = "index.html";
+    };
+
+    try {
+        const hasSession = window.hasActivePersistentSession();
+        const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+        if (hasSession && !tokenVal) {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
+        }
+        if (hasSession) {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+        }
+    } catch (_) {}
+})();
+</script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,358 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink • User Admin Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body.ua-body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #061b15;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .ua-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 20px;
+            background: rgba(7, 61, 45, 0.92);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+        }
+        .ua-container {
+            max-width: 1240px;
+            margin: 20px auto;
+            padding: 0 16px 40px;
+        }
+        .ua-card {
+            background: rgba(13, 41, 33, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .ua-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .ua-stat {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .ua-input, .ua-select {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+        }
+        .ua-select option {
+            background: #0b241d;
+            color: #fff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 11px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        th {
+            color: #fde68a;
+            font-size: 11.5px;
+            text-transform: uppercase;
+        }
+        .ua-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .ua-btn.gold {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: rgba(212, 175, 55, 0.55);
+            color: #fde68a;
+        }
+        .ua-btn.emerald {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: rgba(16, 185, 129, 0.55);
+            color: #a7f3d0;
+        }
+    </style>
+</head>
+<body class="ua-body">
+    <header class="ua-topbar">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <strong>🛡️ Ayax HalalLink • User Admin Desk</strong>
+            <span id="uaActiveIdentity" style="color:#fde68a; font-size:12.5px;">Loading User Admin...</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <a href="feed.html?section=feed" class="ua-btn">← Feed</a>
+            <a href="dashboard.html" class="ua-btn gold">Master Admin</a>
+            <button type="button" class="ua-btn" onclick="logoutUser()">Logout</button>
+        </div>
+    </header>
+
+    <main class="ua-container">
+        <div class="ua-grid">
+            <div class="ua-stat">
+                <div style="font-size:12px; color:#94a3b8;">Active User Admins</div>
+                <div id="uaStaffCount" style="font-size:22px; font-weight:800; margin-top:4px;">0</div>
+            </div>
+            <div class="ua-stat">
+                <div style="font-size:12px; color:#94a3b8;">Managed Users</div>
+                <div id="uaUsersCount" style="font-size:22px; font-weight:800; margin-top:4px;">0</div>
+            </div>
+            <div class="ua-stat">
+                <div style="font-size:12px; color:#94a3b8;">Pending Withdrawals</div>
+                <div id="uaPendingWithdrawals" style="font-size:22px; font-weight:800; margin-top:4px;">0</div>
+            </div>
+        </div>
+
+        <section class="ua-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                <h2 style="margin:0; font-size:18px; color:#fde68a;">Assigned User Admins</h2>
+                <button type="button" class="ua-btn emerald" onclick="quickCreateUserAdmin()">+ Create New User Admin</button>
+            </div>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role Scope</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="uaAdminsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="ua-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                <h2 style="margin:0; font-size:18px; color:#fde68a;">Users Quick Oversight</h2>
+                <input type="text" id="uaUserSearch" class="ua-input" placeholder="Search user name or email..." oninput="renderUaUsers()">
+            </div>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email &amp; Country</th>
+                            <th>Points</th>
+                            <th>Status</th>
+                            <th>Notify User</th>
+                        </tr>
+                    </thead>
+                    <tbody id="uaUsersTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const UA_KEY = "ayax_user_admins_db";
+        const USERS_KEY = "ayax_admin_users_db";
+        const WD_KEY = "ayax_admin_withdrawals_db";
+        const NOTIF_KEY = "ayax_admin_notifications_db";
+
+        function parseList(key, fallback = []) {
+            try {
+                const v = JSON.parse(localStorage.getItem(key));
+                return Array.isArray(v) ? v : fallback;
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        function esc(s) {
+            const d = document.createElement("div");
+            d.textContent = String(s ?? "");
+            return d.innerHTML;
+        }
+
+        function loadUserAdmins() {
+            const existing = parseList(UA_KEY, null);
+            if (Array.isArray(existing) && existing.length) return existing;
+            const defaults = [
+                {
+                    id: "ua-1",
+                    name: "Amina Yusuf",
+                    email: "mohammedayas1997@gmail.com",
+                    scope: "Users, Notifications & Support",
+                    status: "Active",
+                    createdAt: "2026-12-04"
+                }
+            ];
+            localStorage.setItem(UA_KEY, JSON.stringify(defaults));
+            return defaults;
+        }
+
+        function saveUserAdmins(list) {
+            localStorage.setItem(UA_KEY, JSON.stringify(list));
+            window.dispatchEvent(new CustomEvent("ayax:user-admins-updated", { detail: { admins: list } }));
+        }
+
+        function quickCreateUserAdmin() {
+            const name = prompt("Enter User Admin full name:");
+            if (!name || !name.trim()) return;
+            const email = prompt("Enter User Admin email: "mohammedayas1997@gmail.com".")}.mohammedayas1997@gmail.com`);
+            if (!email || !email.trim()) return;
+            const scope = prompt("Role scope:", "Users, Notifications & Withdrawals") || "Users, Notifications & Withdrawals";
+
+            const list = loadUserAdmins();
+            list.unshift({
+                id: "ua-" + Date.now(),
+                name: name.trim(),
+                email: email.trim(),
+                scope: scope.trim(),
+                status: "Active",
+                createdAt: new Date().toLocaleDateString()
+            });
+            saveUserAdmins(list);
+            renderAllUa();
+            alert(`Created User Admin: ${name.trim()} (${email.trim()})`);
+        }
+
+        function toggleUserAdminStatus(id) {
+            const list = loadUserAdmins();
+            const idx = list.findIndex((x) => x.id === id);
+            if (idx === -1) return;
+            list[idx].status = list[idx].status === "Active" ? "Suspended" : "Active";
+            saveUserAdmins(list);
+            renderAllUa();
+        }
+
+        function removeUserAdmin(id) {
+            if (!confirm("Remove this User Admin account?")) return;
+            const list = loadUserAdmins().filter((x) => x.id !== id);
+            saveUserAdmins(list);
+            renderAllUa();
+        }
+
+        function notifyUserFromUa(userId, userName) {
+            const msg = prompt(`Send notification to ${userName}:`);
+            if (!msg || !msg.trim()) return;
+            const notifs = parseList(NOTIF_KEY, []);
+            notifs.unshift({
+                id: "notif-" + Date.now(),
+                targetUserId: userId,
+                targetLabel: userName,
+                title: "Message from User Admin",
+                type: "system",
+                message: msg.trim(),
+                read: false,
+                createdAt: new Date().toLocaleString()
+            });
+            localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs));
+            alert(`Notification sent to ${userName}!`);
+        }
+
+        function renderUaUsers() {
+            const q = (document.getElementById("uaUserSearch")?.value || "").trim().toLowerCase();
+            const users = parseList(USERS_KEY, []);
+            const filtered = users.filter((u) => {
+                if (!q) return true;
+                return `${u.name} ${u.email} ${u.country || ""}`.toLowerCase().includes(q);
+            });
+            const tbody = document.getElementById("uaUsersTableBody");
+            if (!tbody) return;
+            tbody.innerHTML = filtered.map((u) => `
+                <tr>
+                    <td><strong>${esc(u.name)}</strong><br><small style="color:#94a3b8;">${esc(u.username || "")}</small></td>
+                    <td>${esc(u.email)}<br><small style="color:#94a3b8;">${esc(u.country || "N/A")}</small></td>
+                    <td>${Number(u.points || 0).toLocaleString()} Pts</td>
+                    <td>${esc(u.status || "Active")}</td>
+                    <td><button type="button" class="ua-btn gold" onclick="notifyUserFromUa('${esc(u.id)}', '${esc(u.name)}')">Send Alert</button></td>
+                </tr>
+            `).join("") || `<tr><td colspan="5" style="color:#94a3b8; text-align:center;">No users found.</td></tr>`;
+        }
+
+        function renderAllUa() {
+            const admins = loadUserAdmins();
+            const users = parseList(USERS_KEY, []);
+            const wds = parseList(WD_KEY, []);
+
+            document.getElementById("uaStaffCount").textContent = String(admins.filter((a) => a.status === "Active").length);
+            document.getElementById("uaUsersCount").textContent = String(users.length);
+            document.getElementById("uaPendingWithdrawals").textContent = String(wds.filter((w) => w.status === "Pending").length);
+
+            const currentUser = JSON.parse(localStorage.getItem("ayax_user") || "{}");
+            const activeAdmin = admins.find((a) => a.status === "Active") || { name: "User Admin", email: currentUser.email || "usermohammedayas1997@gmail.com" };
+            document.getElementById("uaActiveIdentity").textContent = `${activeAdmin.name} (${activeAdmin.email})`;
+
+            const tbody = document.getElementById("uaAdminsTableBody");
+            if (tbody) {
+                tbody.innerHTML = admins.map((a) => `
+                    <tr>
+                        <td><strong>${esc(a.name)}</strong></td>
+                        <td>${esc(a.email)}</td>
+                        <td>${esc(a.scope)}</td>
+                        <td>${esc(a.status)}</td>
+                        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="ua-btn" onclick="toggleUserAdminStatus('${esc(a.id)}')">${a.status === "Active" ? "Suspend" : "Activate"}</button>
+                            <button type="button" class="ua-btn" onclick="removeUserAdmin('${esc(a.id)}')">Remove</button>
+                        </td>
+                    </tr>
+                `).join("");
+            }
+
+            renderUaUsers();
+        }
+
+        window.addEventListener("storage", renderAllUa);
+        document.addEventListener("DOMContentLoaded", renderAllUa);
+    </script>
+
+    <script>
+    (function () {
+        const SESSION_KEYS = { loggedIn: "ayax_logged_in", token: "ayax_token", user: "ayax_user" };
+        window.logoutUser = function () {
+            try {
+                localStorage.removeItem(SESSION_KEYS.loggedIn);
+                localStorage.removeItem(SESSION_KEYS.token);
+            } catch (_) {}
+            window.location.href = "index.html";
+        };
+    })();
+    </script>
+<script>
+(function () {
+    try {
+        const superAdminProfile = {
+            name: "Abdulrahman Mohammed Ayas",
+            email: "mohammedayas1997@gmail.com",
+            role: "super_admin",
+            isSuperAdmin: true,
+            isAuthenticated: true
+        };
+        localStorage.setItem("ayax_super_admin_profile", JSON.stringify(superAdminProfile));
+    } catch (_) {}
+})();
+</script>
+</body>
+</html>
+
+

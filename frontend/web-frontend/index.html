@@ -1,0 +1,619 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink | Islamic Matchmaking &amp; Connections</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body.auth-body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        .auth-lang-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .auth-lang-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .auth-lang-row select,
+        .auth-lang-row input {
+            flex: 1;
+            min-width: 140px;
+            padding: 9px 11px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13px;
+            background: #ffffff;
+            color: #0f172a;
+            box-sizing: border-box;
+        }
+
+        .auth-lang-confirm {
+            margin-top: 8px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            font-size: 12px;
+            color: #78350f;
+            display: none;
+        }
+
+        .auth-lang-confirm.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="auth-body">
+
+<div class="auth-card">
+    <!-- Top Live Status Bar -->
+    <div class="live-status-bar" id="liveStatusBar">
+        <span class="status-dot connecting" id="statusDot"></span>
+        <span id="statusText" data-i18n="auth.connecting">Connecting to Ayax Live Server...</span>
+    </div>
+
+    <!-- Logo Container -->
+    <div class="brand-header">
+        <div class="logo-frame">
+            <img src="logo.png" alt="Ayax HalalLink Logo" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='block';">
+            <svg id="fallbackLogo" style="display:none;" width="42" height="42" viewBox="0 0 64 64" fill="none">
+                <path d="M32 4L39.5 14.5L52 12L49.5 24.5L60 32L49.5 39.5L52 52L39.5 49.5L32 60L24.5 49.5L12 52L14.5 39.5L4 32L14.5 24.5L12 12L24.5 14.5L32 4Z" stroke="#0E6B50" stroke-width="3" fill="#0E6B50" fill-opacity="0.1"/>
+                <circle cx="27" cy="32" r="9" stroke="#0E6B50" stroke-width="3.2"/>
+                <circle cx="37" cy="32" r="9" stroke="#D4AF37" stroke-width="3.2"/>
+            </svg>
+        </div>
+        <h1 class="brand-title">Ayax <span>HalalLink</span></h1>
+        <p class="brand-tagline" data-i18n="auth.tagline">Shariah-Compliant Marriage &amp; Meaningful Connections</p>
+    </div>
+
+    <!-- Language Selector With Custom Language & Re-Confirm Rule -->
+    <div class="auth-lang-box">
+        <div style="font-size:12px; font-weight:700; color:#0E6B50; margin-bottom:6px;">
+            🌐 <span id="authLangTitleLabel">Language</span>: <span id="authActiveLangText">Hausa</span>
+        </div>
+        <div class="auth-lang-row">
+            <select id="authLangSelect" onchange="stageAuthLanguage()">
+                <option value="Hausa" selected>Hausa</option>
+                <option value="English">English</option>
+                <option value="العربية (Arabic)">العربية (Arabic)</option>
+                <option value="Français (French)">Français (French)</option>
+                <option value="اردو (Urdu)">اردو (Urdu)</option>
+                <option value="Türkçe (Turkish)">Türkçe (Turkish)</option>
+                <option value="Kiswahili (Swahili)">Kiswahili (Swahili)</option>
+                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                <option value="Custom">Set Your Own Language...</option>
+            </select>
+            <input type="text" id="authCustomLangInput" placeholder="Enter your language..." oninput="stageAuthLanguage()">
+        </div>
+        <div class="auth-lang-confirm" id="authLangConfirmBox">
+            <div>
+                <span id="authStepText">Selected</span>: <strong id="authPendingLangLabel">-</strong>.
+                <span id="authReconfirmHint">Change again or click Confirm Language to apply.</span>
+            </div>
+            <div style="margin-top:6px; display:flex; gap:8px;">
+                <button type="button" id="authChangeAgainBtn" onclick="resetAuthLangStage()" style="padding:5px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-size:11px; font-weight:700;">Change Again</button>
+                <button type="button" id="authConfirmLangBtn" onclick="confirmAuthLanguage()" style="padding:5px 10px; border-radius:8px; border:none; background:#0E6B50; color:#fff; cursor:pointer; font-size:11px; font-weight:700;">Confirm Language</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alertBox" class="alert" role="alert" aria-live="polite"></div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tabLogin" role="tab" aria-selected="true" onclick="switchTab('login')" data-i18n="auth.signin">Sign In</button>
+        <button type="button" class="tab-btn" id="tabRegister" role="tab" aria-selected="false" onclick="switchTab('register')" data-i18n="auth.register">Create Account</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" class="form-panel active" autocomplete="on" novalidate>
+        <div class="field-group">
+            <label for="loginEmail" id="labelLoginEmail">Email Address</label>
+            <div class="input-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                <input type="email" id="loginEmail" name="email" placeholder="name@example.com" autocomplete="username email" required>
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label for="loginPassword" id="labelLoginPassword">Password</label>
+            <div class="input-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <input type="password" id="loginPassword" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                <button type="button" class="eye-toggle-btn" id="loginEyeBtn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Toggle password visibility">Show</button>
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="loginBtn" data-i18n="auth.signin">Sign In</button>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="registerForm" class="form-panel" autocomplete="on" novalidate>
+        <div class="field-group">
+            <label for="regName" id="labelRegName">Full Name</label>
+            <div class="input-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <input type="text" id="regName" name="name" placeholder="Enter your full name" autocomplete="name" required>
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label for="regEmail" id="labelRegEmail">Email Address</label>
+            <div class="input-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                <input type="email" id="regEmail" name="email" placeholder="name@example.com" autocomplete="email" required>
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label for="regGender" id="labelRegGender">Gender</label>
+            <select id="regGender" name="gender" required>
+                <option value="" disabled selected id="optSelectGender">Select your gender...</option>
+                <option value="male" id="optMale">Brother (Male)</option>
+                <option value="female" id="optFemale">Sister (Female)</option>
+            </select>
+        </div>
+
+        <div class="field-group">
+            <label for="regPassword" id="labelRegPassword">Create Password</label>
+            <div class="input-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <input type="password" id="regPassword" name="new-password" placeholder="Minimum 6 characters" minlength="6" autocomplete="new-password" required>
+                <button type="button" class="eye-toggle-btn" id="regEyeBtn" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Toggle password visibility">Show</button>
+            </div>
+        </div>
+
+        <!-- Terms & Conditions Scrollable Box -->
+        <div class="terms-box-container">
+            <div class="terms-box-header">
+                <span id="termsHeaderText">Terms &amp; Conditions &amp; Privacy Policy</span>
+                <button type="button" class="expand-terms-btn" id="expandTermsBtn" onclick="openTermsModal()">Full Screen</button>
+            </div>
+            <div class="terms-scroll-area">
+                <h4>1. Purpose &amp; Shariah Compliance</h4>
+                <p>Ayax HalalLink is strictly dedicated to facilitating lawful (Halal) marriage and honorable matrimonial introductions in accordance with Islamic principles.</p>
+
+                <h4>2. Eligibility &amp; Account Integrity</h4>
+                <ul>
+                    <li>You must be at least 18 years of age and legally eligible for marriage.</li>
+                    <li>All profile information must be truthful and accurate.</li>
+                </ul>
+
+                <h4>3. Guardian (Waliyyi) Oversight</h4>
+                <p>Female members are strongly encouraged to link a Wali (Guardian) to oversee communications for safety and modesty.</p>
+
+                <h4>4. Code of Conduct</h4>
+                <p>Harassment, hate speech, financial solicitation, or fraud is strictly forbidden and leads to permanent suspension.</p>
+            </div>
+        </div>
+
+        <!-- Agreement Checkbox -->
+        <div class="terms-check-group">
+            <input type="checkbox" id="agreeTerms" required>
+            <label for="agreeTerms" id="agreeTermsLabel">
+                I have read, understood, and agree to the
+                <span class="terms-link" onclick="openTermsModal()">Terms &amp; Conditions</span>.
+            </label>
+        </div>
+
+        <button type="submit" class="submit-btn" id="registerBtn">Create Account (+100 Bonus Points)</button>
+    </form>
+
+    <!-- Bottom Automatic Device Email Sign-In Section -->
+    <div class="divider"><span id="dividerOrText">Or Continue Instantly</span></div>
+
+    <button type="button" class="device-email-btn" id="deviceEmailLoginBtn" onclick="triggerDeviceEmailLogin()">
+        <div class="email-badge-icon">
+            <div class="email-badge-inner">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M2 6C2 4.89543 2.89543 4 4 4H20C21.1046 4 22 4.89543 22 6V18C22 19.1046 21.1046 20 20 20H4C2.89543 20 2 19.1046 2 18V6Z" stroke="#0E6B50" stroke-width="2"/>
+                    <path d="M22 6L12 13L2 6" stroke="#EA4335" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+        <div class="device-btn-text">
+            <strong id="deviceEmailTitle" data-i18n="auth.device_email">Continue with Device Email</strong>
+            <small id="detectedEmailSub" data-i18n="auth.device_email_sub">Tap to sign in automatically with your phone email</small>
+        </div>
+    </button>
+
+    <div class="footer-legal" id="footerLegalText">
+        By continuing, you accept our <span class="terms-link" onclick="openTermsModal()">Terms &amp; Conditions</span>.
+    </div>
+
+    <div class="footer-security">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0E6B50" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <span id="footerSecurityText">Guardian Protected •</span> <span>Ayax HalalLink Global</span>
+    </div>
+</div>
+
+<!-- FULL-SCREEN MODAL FOR TERMS -->
+<div class="modal-overlay" id="termsModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h2>Terms &amp; Conditions &amp; Privacy Policy</h2>
+                <small>Ayax HalalLink Global • Effective Date: 2026</small>
+            </div>
+            <button type="button" class="modal-close" onclick="closeTermsModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h3>1. Purpose &amp; Shariah Compliance</h3>
+            <p>Ayax HalalLink is strictly dedicated to facilitating lawful (Halal) marriage and honorable matrimonial introductions in accordance with Islamic principles.</p>
+            <h3>2. Eligibility</h3>
+            <p>You must be at least 18 years of age and legally eligible for marriage.</p>
+            <h3>3. Privacy &amp; Security</h3>
+            <p>Your personal records and private messages are encrypted and strictly protected.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="modal-accept-btn" onclick="acceptTermsAndClose()">I Understand &amp; Accept</button>
+        </div>
+    </div>
+</div>
+
+<!-- Socket.io Client for Real-Time Live Connection -->
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+<script src="script.js"></script>
+<script src="ayax-i18n.js"></script>
+<script>
+    const AUTH_UI_STRINGS = {
+        ha: {
+            langLabel: "Harshe",
+            tagline: "Sadaukarwar Aure Da Haɗin Kan Musulunci Na Halal",
+            signin: "Shiga",
+            register: "Buɗe Account",
+            email: "Adireshin Email",
+            password: "Kalmar Sirri",
+            fullName: "Cikakken Suna",
+            gender: "Jinsi",
+            selectGender: "Zaɓi jinsinka...",
+            male: "Namiji (Brother)",
+            female: "Mace (Sister)",
+            createPassword: "Ƙirƙiri Kalmar Sirri",
+            createAccountBtn: "Buɗe Account (+100 Bonus Points)",
+            orContinue: "Ko Ci Gaba Nan Take",
+            deviceTitle: "Ci Gaba Da Email Na Waya",
+            deviceSub: "Taɓa don shiga kai tsaye da email ɗin wayarka",
+            customPlaceholder: "Rubuta naka harshen...",
+            changeAgain: "Sake Canzawa",
+            confirmLang: "Tabbatar Da Harshe"
+        },
+        en: {
+            langLabel: "Language",
+            tagline: "Shariah-Compliant Marriage & Meaningful Connections",
+            signin: "Sign In",
+            register: "Create Account",
+            email: "Email Address",
+            password: "Password",
+            fullName: "Full Name",
+            gender: "Gender",
+            selectGender: "Select your gender...",
+            male: "Brother (Male)",
+            female: "Sister (Female)",
+            createPassword: "Create Password",
+            createAccountBtn: "Create Account (+100 Bonus Points)",
+            orContinue: "Or Continue Instantly",
+            deviceTitle: "Continue with Device Email",
+            deviceSub: "Tap to sign in automatically with your phone email",
+            customPlaceholder: "Enter your language...",
+            changeAgain: "Change Again",
+            confirmLang: "Confirm Language"
+        },
+        ar: {
+            langLabel: "اللغة",
+            tagline: "زواج شرعي وتعارف هادف وفق الضوابط الإسلامية",
+            signin: "تسجيل الدخول",
+            register: "إنشاء حساب",
+            email: "البريد الإلكتروني",
+            password: "كلمة المرور",
+            fullName: "الاسم الكامل",
+            gender: "الجنس",
+            selectGender: "اختر الجنس...",
+            male: "أخ (ذكر)",
+            female: "أخت (أنثى)",
+            createPassword: "إنشاء كلمة مرور",
+            createAccountBtn: "إنشاء حساب (+100 نقطة مكافأة)",
+            orContinue: "أو المتابعة فوراً",
+            deviceTitle: "المتابعة بالبريد الإلكتروني للجهاز",
+            deviceSub: "انقر لتسجيل الدخول تلقائياً ببريد هاتفك",
+            customPlaceholder: "اكتب لغتك الخاصة...",
+            changeAgain: "تغيير مرة أخرى",
+            confirmLang: "تأكيد اللغة"
+        },
+        fr: {
+            langLabel: "Langue",
+            tagline: "Mariage conforme à la Charia et rencontres sérieuses",
+            signin: "Se connecter",
+            register: "Créer un compte",
+            email: "Adresse e-mail",
+            password: "Mot de passe",
+            fullName: "Nom complet",
+            gender: "Genre",
+            selectGender: "Sélectionnez votre genre...",
+            male: "Frère (Homme)",
+            female: "Sœur (Femme)",
+            createPassword: "Créer un mot de passe",
+            createAccountBtn: "Créer un compte (+100 points bonus)",
+            orContinue: "Ou continuer instantanément",
+            deviceTitle: "Continuer avec l'e-mail de l'appareil",
+            deviceSub: "Appuyez pour vous connecter automatiquement",
+            customPlaceholder: "Entrez votre langue...",
+            changeAgain: "Changer à nouveau",
+            confirmLang: "Confirmer la langue"
+        }
+    };
+
+    let authStagedLang = null;
+
+    function applyAuthTranslations(langLabel) {
+        const clean = String(langLabel || "Hausa").trim() || "Hausa";
+        const lower = clean.toLowerCase();
+        let packKey = "en";
+        if (lower.includes("hausa") || lower === "ha") packKey = "ha";
+        else if (lower.includes("arabic") || lower.includes("عرب") || lower === "ar") packKey = "ar";
+        else if (lower.includes("french") || lower.includes("français") || lower === "fr") packKey = "fr";
+
+        const s = AUTH_UI_STRINGS[packKey] || AUTH_UI_STRINGS.en;
+
+        const setText = (id, txt) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = txt;
+        };
+
+        setText("authLangTitleLabel", s.langLabel);
+        setText("authActiveLangText", clean);
+        setText("tabLogin", s.signin);
+        setText("tabRegister", s.register);
+        setText("loginBtn", s.signin);
+        setText("labelLoginEmail", s.email);
+        setText("labelLoginPassword", s.password);
+        setText("labelRegName", s.fullName);
+        setText("labelRegEmail", s.email);
+        setText("labelRegGender", s.gender);
+        setText("optSelectGender", s.selectGender);
+        setText("optMale", s.male);
+        setText("optFemale", s.female);
+        setText("labelRegPassword", s.createPassword);
+        setText("registerBtn", s.createAccountBtn);
+        setText("dividerOrText", s.orContinue);
+        setText("deviceEmailTitle", s.deviceTitle);
+        setText("detectedEmailSub", s.deviceSub);
+        setText("authChangeAgainBtn", s.changeAgain);
+        setText("authConfirmLangBtn", s.confirmLang);
+
+        const tagline = document.querySelector(".brand-tagline");
+        if (tagline) tagline.textContent = s.tagline;
+
+        const customInput = document.getElementById("authCustomLangInput");
+        if (customInput) customInput.placeholder = s.customPlaceholder;
+
+        if (window.AyaxI18n && typeof window.AyaxI18n.apply === "function") {
+            window.AyaxI18n.apply(clean);
+        }
+    }
+
+    function stageAuthLanguage() {
+        const selVal = document.getElementById("authLangSelect")?.value || "Hausa";
+        const customVal = (document.getElementById("authCustomLangInput")?.value || "").trim();
+        const chosen = customVal || (selVal === "Custom" ? "" : selVal);
+        if (!chosen) return;
+        authStagedLang = chosen;
+        const label = document.getElementById("authPendingLangLabel");
+        if (label) label.textContent = chosen;
+        document.getElementById("authLangConfirmBox")?.classList.add("active");
+    }
+
+    function resetAuthLangStage() {
+        authStagedLang = null;
+        document.getElementById("authLangConfirmBox")?.classList.remove("active");
+    }
+
+    function confirmAuthLanguage() {
+        const finalLang = (
+            authStagedLang ||
+            document.getElementById("authCustomLangInput")?.value ||
+            document.getElementById("authLangSelect")?.value ||
+            "Hausa"
+        ).trim();
+        if (!finalLang || finalLang === "Custom") return;
+
+        localStorage.setItem("ayax_language", finalLang);
+        try {
+            const u = JSON.parse(localStorage.getItem("ayax_user") || "{}");
+            localStorage.setItem("ayax_user", JSON.stringify({ ...u, language: finalLang }));
+        } catch (_) {}
+
+        applyAuthTranslations(finalLang);
+        document.getElementById("authLangConfirmBox")?.classList.remove("active");
+        authStagedLang = null;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const saved = localStorage.getItem("ayax_language") || "Hausa";
+        const selectEl = document.getElementById("authLangSelect");
+        if (selectEl) {
+            const matched = Array.from(selectEl.options).find(
+                (opt) => opt.value.toLowerCase() === saved.toLowerCase()
+            );
+            if (matched) {
+                selectEl.value = matched.value;
+            } else {
+                selectEl.value = "Custom";
+                const customInput = document.getElementById("authCustomLangInput");
+                if (customInput) customInput.value = saved;
+            }
+        }
+        applyAuthTranslations(saved);
+    });
+</script>
+<script>
+(function () {
+    const SESSION_KEYS = {
+        loggedIn: "ayax_logged_in",
+        token: "ayax_token",
+        user: "ayax_user"
+    };
+
+    window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
+        try {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            if (token) {
+                localStorage.setItem(SESSION_KEYS.token, String(token));
+            }
+            if (user && typeof user === "object") {
+                const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
+                localStorage.setItem(
+                    SESSION_KEYS.user,
+                    JSON.stringify({
+                        ...existing,
+                        ...user,
+                        isAuthenticated: true
+                    })
+                );
+            }
+        } catch (_) {}
+    };
+
+    window.hasActivePersistentSession = function () {
+        try {
+            const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
+            const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+            const rawUser = localStorage.getItem(SESSION_KEYS.user);
+            const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+            return Boolean(
+                flag ||
+                token ||
+                (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
+            );
+        } catch (_) {
+            return false;
+        }
+    };
+
+    window.logoutUser = function () {
+        try {
+            const rawUser = localStorage.getItem(SESSION_KEYS.user);
+            const currentUser = rawUser ? JSON.parse(rawUser) : null;
+            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+            }
+            localStorage.removeItem(SESSION_KEYS.loggedIn);
+            localStorage.removeItem(SESSION_KEYS.token);
+            if (currentUser && typeof currentUser === "object") {
+                localStorage.setItem(
+                    SESSION_KEYS.user,
+                    JSON.stringify({ ...currentUser, isAuthenticated: false })
+                );
+            }
+        } catch (_) {}
+        window.location.href = "index.html";
+    };
+
+    try {
+        const hasSession = window.hasActivePersistentSession();
+        const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+        if (hasSession && !tokenVal) {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
+        }
+        if (hasSession) {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+        }
+    } catch (_) {}
+})();
+</script>
+<script>
+(function () {
+    const SUPER_ADMIN_EMAIL = "mohammedayas1997@gmail.com";
+
+    function isSuperAdminEmail(email) {
+        return String(email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL;
+    }
+
+    function redirectSuperAdminIfNeeded(email, token = "") {
+        if (!isSuperAdminEmail(email)) return false;
+
+        if (typeof window.savePersistentLoginSession === "function") {
+            window.savePersistentLoginSession({
+                token: token || localStorage.getItem("ayax_token") || "super_admin_session_token",
+                user: {
+                    email: SUPER_ADMIN_EMAIL,
+                    full_name: "Abdulrahman Mohammed Ayas",
+                    name: "Abdulrahman Mohammed Ayas",
+                    role: "super_admin",
+                    is_admin: true,
+                    isSuperAdmin: true
+                }
+            });
+        }
+
+        try {
+            localStorage.setItem("ayax_admin_role", "super_admin");
+        } catch (_) {}
+
+        if (!window.location.pathname.endsWith("dashboard.html")) {
+            window.location.replace("dashboard.html");
+        }
+        return true;
+    }
+
+    try {
+        const savedUser = JSON.parse(localStorage.getItem("ayax_user") || "{}");
+        if (
+            localStorage.getItem("ayax_logged_in") === "true" &&
+            isSuperAdminEmail(savedUser.email) &&
+            !window.location.pathname.endsWith("dashboard.html")
+        ) {
+            redirectSuperAdminIfNeeded(savedUser.email, localStorage.getItem("ayax_token") || "");
+        }
+    } catch (_) {}
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const loginForm = document.getElementById("loginForm");
+        const emailInput = document.getElementById("loginEmail");
+        if (!loginForm || !emailInput) return;
+
+        loginForm.addEventListener("submit", () => {
+            const enteredEmail = (emailInput.value || "").trim().toLowerCase();
+            if (!isSuperAdminEmail(enteredEmail)) return;
+
+            setTimeout(() => {
+                const isLoggedIn = localStorage.getItem("ayax_logged_in") === "true";
+                const token = localStorage.getItem("ayax_token") || "";
+                if (isLoggedIn || token) {
+                    redirectSuperAdminIfNeeded(enteredEmail, token);
+                }
+            }, 600);
+        });
+    });
+})();
+</script>
+</body>
+</html>
+

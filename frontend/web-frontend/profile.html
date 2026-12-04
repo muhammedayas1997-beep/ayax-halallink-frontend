@@ -1,0 +1,1163 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink • My Profile &amp; Partner Preferences</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .pro-profile-shell {
+            max-width: 1240px;
+            margin: 22px auto 48px;
+            padding: 0 16px;
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .pro-left-col {
+            position: sticky;
+            top: 84px;
+        }
+
+        .pro-right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        .pro-card {
+            background: #111827;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+        }
+
+        .pro-card.gold-border {
+            border-color: rgba(212, 175, 55, 0.55);
+        }
+
+        .pro-card.danger-border {
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+
+        .pro-cover-banner {
+            height: 78px;
+            margin: -20px -20px 0;
+            border-radius: 18px 18px 0 0;
+            background: linear-gradient(135deg, #073D2D 0%, #0E6B50 55%, #15805f 100%);
+        }
+
+        .pro-avatar-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: -42px;
+            text-align: center;
+        }
+
+        .pro-avatar-ring {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #D4AF37;
+            background: #0b1219;
+            cursor: pointer;
+        }
+
+        .pro-avatar-ring img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .pro-avatar-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pro-btn-gold {
+            background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
+            color: #073D2D;
+            border: none;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .pro-btn-ghost {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f1f5f9;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .pro-name {
+            margin-top: 10px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .pro-handle {
+            font-size: 12px;
+            color: #fde68a;
+            margin-top: 2px;
+        }
+
+        .pro-location {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+
+        .pro-badges {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .pro-pill-emerald {
+            background: rgba(14, 107, 80, 0.35);
+            color: #6ee7b7;
+            border: 1px solid rgba(110, 231, 183, 0.35);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .pro-pill-gold {
+            background: rgba(212, 175, 55, 0.16);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .pro-strength-box {
+            margin-top: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .pro-strength-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
+
+        .pro-strength-track {
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+
+        .pro-strength-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0E6B50, #D4AF37);
+            transition: width 0.25s ease;
+        }
+
+        .pro-stats-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .pro-stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 6px;
+            text-align: center;
+        }
+
+        .pro-stat-box strong {
+            display: block;
+            font-size: 15px;
+            color: #fde68a;
+        }
+
+        .pro-stat-box span {
+            display: block;
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .pro-spouse-summary {
+            margin-top: 14px;
+            background: rgba(14, 107, 80, 0.18);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .pro-spouse-summary h4 {
+            font-size: 13px;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
+
+        .pro-spouse-summary p {
+            font-size: 12px;
+            color: #e2e8f0;
+            line-height: 1.45;
+        }
+
+        .pro-section-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-top: 6px;
+        }
+
+        .pro-section-sub {
+            font-size: 13px;
+            color: #94a3b8;
+            margin: 4px 0 16px;
+            line-height: 1.45;
+        }
+
+        .pro-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .pro-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+            width: 100%;
+        }
+
+        .pro-field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .pro-input,
+        .pro-select,
+        .pro-textarea {
+            width: 100%;
+            max-width: 100%;
+            background: #0b1219;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 11px 13px;
+            font-size: 13px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .pro-textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .pro-input:focus,
+        .pro-select:focus,
+        .pro-textarea:focus {
+            outline: none;
+            border-color: #D4AF37;
+        }
+
+        /* Photo Gallery */
+        .pro-gallery-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .pro-gallery-bar input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .pro-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .pro-gallery-card {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #0b1219;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .pro-gallery-card img {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+        }
+
+        .pro-gallery-caption {
+            padding: 7px 9px;
+            font-size: 11px;
+            color: #e2e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pro-gallery-del {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(15, 23, 42, 0.88);
+            color: #ffffff;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .pro-gallery-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 20px 14px;
+            border: 1px dashed rgba(212, 175, 55, 0.45);
+            border-radius: 12px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .pro-save-btn {
+            width: 100%;
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 18px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .pro-save-btn:hover {
+            background: #128262;
+        }
+
+        .pro-danger-btn {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Lightbox */
+        .pro-lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(0, 0, 0, 0.88);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .pro-lightbox.open {
+            display: flex;
+        }
+
+        .pro-lightbox-inner {
+            max-width: 680px;
+            width: 100%;
+            background: #111827;
+            border: 1.5px solid #D4AF37;
+            border-radius: 18px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .pro-lightbox-inner img {
+            width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 920px) {
+            .pro-profile-shell {
+                grid-template-columns: 1fr;
+            }
+            .pro-left-col {
+                position: static;
+            }
+            .pro-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="halallink-app-body">
+
+    <header class="halallink-topbar">
+        <div class="topbar-left">
+            <a href="feed.html?section=feed" class="brand-logo-link">
+                <img src="logo.png" alt="Ayax HalalLink" class="topbar-logo-img" onerror="this.style.display='none'">
+                <span class="topbar-brand-text">Ayax <span>HalalLink</span></span>
+            </a>
+        </div>
+
+        <nav class="topbar-nav" aria-label="Profile Navigation">
+            <a href="feed.html?section=feed" class="nav-link-item">📰 Feed</a>
+            <a href="feed.html#matching" class="nav-link-item">💍 Matching</a>
+            <button type="button" class="nav-pill active">👤 My Profile</button>
+            <a href="chat.html" class="nav-link-item">💬 Chat</a>
+        </nav>
+
+        <div class="topbar-right">
+            <a href="feed.html?section=feed" class="btn-emerald-sm">&larr; Back to Feed</a>
+        </div>
+    </header>
+
+    <div class="pro-profile-shell">
+        <!-- LEFT SIDEBAR -->
+        <aside class="pro-left-col">
+            <div class="pro-card">
+                <div class="pro-cover-banner"></div>
+                <div class="pro-avatar-center">
+                    <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;" onchange="handleProfilePhotoChange(event)">
+                    <div class="pro-avatar-ring" onclick="triggerProfilePhotoPick()" title="Click to change photo">
+                        <img id="profilePreviewAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80" alt="Profile Avatar">
+                    </div>
+
+                    <div class="pro-avatar-btns">
+                        <button type="button" class="pro-btn-gold" onclick="triggerProfilePhotoPick()">📷 Change Photo</button>
+                        <button type="button" class="pro-btn-ghost" onclick="resetProfilePhoto()">Reset</button>
+                    </div>
+
+                    <div class="pro-name" id="profileDisplayName">Ayax Member</div>
+                    <div class="pro-handle" id="profileDisplayHandle">@member</div>
+                    <div class="pro-location" id="profileDisplayMeta">🌍 Nigeria</div>
+
+                    <div class="pro-badges">
+                        <span class="pro-pill-emerald">✓ Halal Verified</span>
+                        <span class="pro-pill-gold" id="profileProfessionBadge">Member</span>
+                    </div>
+                </div>
+
+                <div class="pro-strength-box">
+                    <div class="pro-strength-top">
+                        <span>Profile Strength</span>
+                        <span id="profileStrengthText">0%</span>
+                    </div>
+                    <div class="pro-strength-track">
+                        <div class="pro-strength-fill" id="profileStrengthBar"></div>
+                    </div>
+                </div>
+
+                <div class="pro-stats-3">
+                    <div class="pro-stat-box">
+                        <strong id="profileFollowersCount">128</strong>
+                        <span>Followers</span>
+                    </div>
+                    <div class="pro-stat-box">
+                        <strong id="profileFollowingCount">42</strong>
+                        <span>Following</span>
+                    </div>
+                    <div class="pro-stat-box">
+                        <strong id="profilePointsCount">150,000</strong>
+                        <span>Points</span>
+                    </div>
+                </div>
+
+                <div class="pro-spouse-summary">
+                    <h4>Ideal Partner Summary</h4>
+                    <p id="previewSpouseSummary">Write the qualities and background of the spouse you are looking for on the right.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT MAIN COLUMN -->
+        <main class="pro-right-col">
+            <div id="profileAlert" class="alert" role="alert"></div>
+
+            <!-- GALLERY CARD -->
+            <section class="pro-card" id="photoGallerySection">
+                <span class="pro-pill-emerald">🖼️ Personal Photo Album</span>
+                <div class="pro-section-title">My Photo Gallery (<span id="galleryCountBadge">0</span>)</div>
+                <p class="pro-section-sub">Select and save multiple photos from your device to build your personal album.</p>
+
+                <input type="file" id="galleryMultiInput" accept="image/*" multiple style="display:none;" onchange="handleGalleryPhotosSelected(event)">
+                <div class="pro-gallery-bar">
+                    <input type="text" id="galleryCaptionInput" class="pro-input" placeholder="Optional caption for selected photos (e.g., Kano trip, Seminar)...">
+                    <button type="button" class="pro-btn-gold" style="padding:11px 16px;" onclick="document.getElementById('galleryMultiInput').click()">
+                        + Add Photos
+                    </button>
+                </div>
+
+                <div id="galleryGridContainer" class="pro-gallery-grid"></div>
+            </section>
+
+            <form id="fullProfileForm" onsubmit="saveCompleteProfile(event)" oninput="updateLiveStrengthAndPreview()">
+                <!-- PERSONAL DETAILS -->
+                <div class="pro-card" style="margin-bottom:18px;">
+                    <span class="pro-pill-emerald">👤 Personal Identity &amp; Background</span>
+                    <div class="pro-section-title">Your Complete Profile Details</div>
+                    <p class="pro-section-sub">Fill in your full details so members and matches know who you are clearly and honorably.</p>
+
+                    <div class="pro-grid-2">
+                        <div class="pro-field">
+                            <label for="profFullName">Full Name</label>
+                            <input type="text" id="profFullName" class="pro-input" placeholder="e.g., Abdulrahman Ayas" required>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profUsername">Username (@handle)</label>
+                            <input type="text" id="profUsername" class="pro-input" placeholder="@abdul_ayas" required>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profGender">Your Gender</label>
+                            <select id="profGender" class="pro-select" required>
+                                <option value="">Select gender...</option>
+                                <option value="male">Brother (Male)</option>
+                                <option value="female">Sister (Female)</option>
+                            </select>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profAge">Your Age</label>
+                            <input type="number" id="profAge" class="pro-input" min="18" max="85" placeholder="e.g., 27">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profCountry">Your Country</label>
+                            <select id="profCountry" class="pro-select"></select>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profCity">City / State</label>
+                            <input type="text" id="profCity" class="pro-input" placeholder="e.g., Kano / Abuja">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profProfession">Profession / Occupation</label>
+                            <input type="text" id="profProfession" class="pro-input" placeholder="e.g., Software Engineer, Doctor, Entrepreneur">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profMaritalStatus">Marital Status</label>
+                            <select id="profMaritalStatus" class="pro-select">
+                                <option value="Single (Never Married)">Single (Never Married)</option>
+                                <option value="Divorced">Divorced</option>
+                                <option value="Widowed">Widowed</option>
+                            </select>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profDeedFocus">Religious / Character Focus</label>
+                            <input type="text" id="profDeedFocus" class="pro-input" placeholder="e.g., Five daily prayers, Qur'an study, Taqwa & Haya">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profWaliContact">Wali / Guardian Status or Contact</label>
+                            <input type="text" id="profWaliContact" class="pro-input" placeholder="e.g., Father available as Wali / Family involved">
+                        </div>
+                    </div>
+
+                    <div class="pro-field">
+                        <label for="profBio">About You (Personal Bio)</label>
+                        <textarea id="profBio" class="pro-textarea" rows="4" placeholder="Write clearly about your personality, values, lifestyle, work, and goals for a halal marriage..."></textarea>
+                    </div>
+                </div>
+
+                <!-- IDEAL SPOUSE -->
+                <div class="pro-card gold-border">
+                    <span class="pro-pill-gold">💍 Ideal Partner / Spouse Requirements</span>
+                    <div class="pro-section-title">Describe The Spouse You Are Looking For</div>
+                    <p class="pro-section-sub">Write in your own words the exact qualities, character, faith level, and background you desire in your life partner.</p>
+
+                    <div class="pro-field">
+                        <label for="partnerDescription">Detailed Description of Ideal Spouse</label>
+                        <textarea id="partnerDescription" class="pro-textarea" rows="5" placeholder="Example: I am looking for a pious, kind, respectful, and family-oriented partner who values Islamic modesty, honesty, good communication, and building a peaceful home together..." required></textarea>
+                    </div>
+
+                    <div class="pro-grid-2">
+                        <div class="pro-field">
+                            <label for="partnerAgeMin">Preferred Partner Age (From)</label>
+                            <input type="number" id="partnerAgeMin" class="pro-input" min="18" max="80" placeholder="e.g., 21">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="partnerAgeMax">Preferred Partner Age (To)</label>
+                            <input type="number" id="partnerAgeMax" class="pro-input" min="18" max="85" placeholder="e.g., 30">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="partnerCountry">Preferred Partner Country</label>
+                            <select id="partnerCountry" class="pro-select"></select>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="partnerKeyTraits">Key Must-Have Qualities</label>
+                            <input type="text" id="partnerKeyTraits" class="pro-input" placeholder="e.g., Practicing, Kind, Honest, Family-Oriented">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="pro-save-btn" id="saveProfileBtn">💾 Save Profile &amp; Partner Preferences</button>
+                </div>
+            </form>
+
+            <!-- DANGER ZONE -->
+            <div class="pro-card danger-border">
+                <h3 style="font-size:16px; color:#f87171;">Danger Zone</h3>
+                <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">Permanently remove your local session and account data from this device.</p>
+                <button type="button" class="pro-danger-btn" onclick="deleteAccountAction()">Delete Account Permanently</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- GALLERY LIGHTBOX -->
+    <div class="pro-lightbox" id="galleryLightbox" onclick="if(event.target.id==='galleryLightbox') closeGalleryLightbox()">
+        <div class="pro-lightbox-inner">
+            <img id="lightboxImage" src="" alt="Gallery preview">
+            <p id="lightboxCaption" style="font-size:13px; color:#fde68a; margin-bottom:10px;"></p>
+            <button type="button" class="pro-btn-gold" onclick="closeGalleryLightbox()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE =
+            window.AYAX_API_URL ||
+            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                ? "http://localhost:5000"
+                : "https://ayax-halallink-backend.onrender.com");
+
+        const DEFAULT_AVATAR =
+            "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80";
+
+        const COUNTRIES_LIST = [
+            "Any Country", "Nigeria", "Egypt", "Türkiye", "Saudi Arabia",
+            "United Arab Emirates", "Qatar", "United Kingdom", "United States",
+            "Canada", "Malaysia", "Indonesia", "Morocco", "Jordan",
+            "Kuwait", "South Africa", "Ghana", "Kenya", "Senegal",
+            "Germany", "France"
+        ];
+
+        let currentAvatarUrl = DEFAULT_AVATAR;
+        let galleryPhotos = [];
+
+        function loadGalleryPhotos() {
+            try {
+                const raw = localStorage.getItem("ayax_profile_gallery");
+                const parsed = raw ? JSON.parse(raw) : [];
+                galleryPhotos = Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                galleryPhotos = [];
+            }
+            renderGalleryGrid();
+        }
+
+        function persistGalleryPhotos() {
+            try {
+                localStorage.setItem("ayax_profile_gallery", JSON.stringify(galleryPhotos));
+            } catch (_) {
+                showProfileAlert("error", "Storage limit reached for large photos. Try smaller or fewer images.");
+            }
+        }
+
+        function renderGalleryGrid() {
+            const container = document.getElementById("galleryGridContainer");
+            const badge = document.getElementById("galleryCountBadge");
+            if (badge) badge.textContent = String(galleryPhotos.length);
+            if (!container) return;
+
+            if (!galleryPhotos.length) {
+                container.innerHTML = `
+                    <div class="pro-gallery-empty">
+                        No photos in your gallery yet. Click <strong>+ Add Photos</strong> to save multiple photos.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = galleryPhotos
+                .map((item) => {
+                    const safeCaption = escapeHtml(item.caption || "Saved Photo");
+                    return `
+                        <div class="pro-gallery-card">
+                            <button type="button" class="pro-gallery-del" onclick="deleteGalleryPhoto('${escapeHtml(item.id)}')" title="Delete photo">&times;</button>
+                            <img src="${item.url}" alt="${safeCaption}" onclick="openGalleryLightbox('${escapeHtml(item.id)}')">
+                            <div class="pro-gallery-caption">${safeCaption}</div>
+                        </div>
+                    `;
+                })
+                .join("");
+        }
+
+        function handleGalleryPhotosSelected(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            const captionInput = document.getElementById("galleryCaptionInput");
+            const baseCaption = (captionInput?.value || "").trim();
+
+            files.forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const dataUrl = String(reader.result || "").trim();
+                    if (!dataUrl) return;
+                    const label = baseCaption
+                        ? (files.length > 1 ? `${baseCaption} (${idx + 1})` : baseCaption)
+                        : file.name;
+
+                    galleryPhotos.unshift({
+                        id: `gal-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                        url: dataUrl,
+                        caption: label
+                    });
+                    persistGalleryPhotos();
+                    renderGalleryGrid();
+                    updateLiveStrengthAndPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+
+            if (captionInput) captionInput.value = "";
+            event.target.value = "";
+            showProfileAlert("success", `${files.length} photo(s) added to your gallery!`);
+        }
+
+        function deleteGalleryPhoto(photoId) {
+            galleryPhotos = galleryPhotos.filter((p) => p.id !== photoId);
+            persistGalleryPhotos();
+            renderGalleryGrid();
+            updateLiveStrengthAndPreview();
+        }
+
+        function openGalleryLightbox(photoId) {
+            const item = galleryPhotos.find((p) => p.id === photoId);
+            if (!item) return;
+            document.getElementById("lightboxImage").src = item.url;
+            document.getElementById("lightboxCaption").textContent = item.caption || "Gallery Photo";
+            document.getElementById("galleryLightbox")?.classList.add("open");
+        }
+
+        function closeGalleryLightbox() {
+            document.getElementById("galleryLightbox")?.classList.remove("open");
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function populateCountrySelects() {
+            const profCountry = document.getElementById("profCountry");
+            const partnerCountry = document.getElementById("partnerCountry");
+
+            if (profCountry) {
+                const personalCountries = COUNTRIES_LIST.filter((c) => c !== "Any Country");
+                profCountry.innerHTML = personalCountries
+                    .map((c) => `<option value="${c}">${c}</option>`)
+                    .join("");
+            }
+
+            if (partnerCountry) {
+                partnerCountry.innerHTML = COUNTRIES_LIST
+                    .map((c) => `<option value="${c}">${c}</option>`)
+                    .join("");
+            }
+        }
+
+        function getUserData() {
+            try {
+                const raw = localStorage.getItem("ayax_user");
+                return raw ? JSON.parse(raw) : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function getPartnerCriteria() {
+            try {
+                const raw = localStorage.getItem("ayax_spouse_criteria");
+                return raw ? JSON.parse(raw) : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function showProfileAlert(type, msg) {
+            const box = document.getElementById("profileAlert");
+            if (!box) return;
+            box.className = `alert show alert-${type}`;
+            box.textContent = msg;
+            box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function triggerProfilePhotoPick() {
+            document.getElementById("profileAvatarInput")?.click();
+        }
+
+        function handleProfilePhotoChange(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || "").trim();
+                if (!dataUrl) return;
+                currentAvatarUrl = dataUrl;
+                document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
+
+                const existingUser = getUserData();
+                localStorage.setItem("ayax_user", JSON.stringify({ ...existingUser, avatar: currentAvatarUrl }));
+                updateLiveStrengthAndPreview();
+                showProfileAlert("success", "Profile photo updated! Click Save Profile to sync.");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetProfilePhoto() {
+            currentAvatarUrl = DEFAULT_AVATAR;
+            const input = document.getElementById("profileAvatarInput");
+            if (input) input.value = "";
+            document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
+
+            const existingUser = getUserData();
+            localStorage.setItem("ayax_user", JSON.stringify({ ...existingUser, avatar: currentAvatarUrl }));
+            updateLiveStrengthAndPreview();
+        }
+
+        function calculateProfileStrength(user, criteria) {
+            const checks = [
+                Boolean((user.name || "").trim()),
+                Boolean((user.username || "").trim()),
+                Boolean((user.gender || "").trim()),
+                Boolean((user.age || "").toString().trim()),
+                Boolean((user.country || "").trim()),
+                Boolean((user.city || "").trim()),
+                Boolean((user.profession || "").trim()),
+                Boolean((user.bio || "").trim()),
+                Boolean((criteria.description || "").trim()),
+                Boolean(user.avatar && user.avatar !== DEFAULT_AVATAR),
+                Boolean(galleryPhotos.length > 0)
+            ];
+            return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+        }
+
+        function updateLiveStrengthAndPreview() {
+            const existingUser = getUserData();
+            const name = (document.getElementById("profFullName")?.value || "Ayax Member").trim();
+            let rawHandle = (document.getElementById("profUsername")?.value || "@member").trim();
+            if (!rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
+
+            const country = document.getElementById("profCountry")?.value || "Nigeria";
+            const city = (document.getElementById("profCity")?.value || "").trim();
+            const profession = (document.getElementById("profProfession")?.value || "").trim();
+            const gender = document.getElementById("profGender")?.value || "";
+            const age = document.getElementById("profAge")?.value || "";
+            const bio = (document.getElementById("profBio")?.value || "").trim();
+
+            const criteria = {
+                description: (document.getElementById("partnerDescription")?.value || "").trim(),
+                ageMin: document.getElementById("partnerAgeMin")?.value || "",
+                ageMax: document.getElementById("partnerAgeMax")?.value || "",
+                country: document.getElementById("partnerCountry")?.value || "Any Country",
+                keyTraits: (document.getElementById("partnerKeyTraits")?.value || "").trim()
+            };
+
+            updatePreviewCard(
+                { ...existingUser, name, username: rawHandle, country, city, profession, gender, age, bio, avatar: currentAvatarUrl },
+                criteria
+            );
+        }
+
+        function loadFormValues() {
+            const user = getUserData();
+            const criteria = getPartnerCriteria();
+
+            const name = user.name || user.fullName || "Ayax Member";
+            const handle =
+                user.username ||
+                "@" + name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
+                "@member";
+            const country = user.country || "Nigeria";
+
+            currentAvatarUrl = user.avatar || DEFAULT_AVATAR;
+            document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
+
+            document.getElementById("profFullName").value = name;
+            document.getElementById("profUsername").value = handle.startsWith("@") ? handle : "@" + handle;
+            document.getElementById("profGender").value = (user.gender || "").toLowerCase();
+            document.getElementById("profAge").value = user.age || "";
+            document.getElementById("profCountry").value = COUNTRIES_LIST.includes(country) ? country : "Nigeria";
+            document.getElementById("profCity").value = user.city || "";
+            document.getElementById("profProfession").value = user.profession || "";
+            document.getElementById("profMaritalStatus").value = user.maritalStatus || "Single (Never Married)";
+            document.getElementById("profDeedFocus").value = user.deedFocus || "";
+            document.getElementById("profWaliContact").value = user.waliContact || "";
+            document.getElementById("profBio").value =
+                user.bio || "Seeking a righteous spouse for a blessed Halal marriage.";
+
+            document.getElementById("partnerDescription").value = criteria.description || "";
+            document.getElementById("partnerAgeMin").value = criteria.ageMin || "";
+            document.getElementById("partnerAgeMax").value = criteria.ageMax || "";
+            document.getElementById("partnerCountry").value = criteria.country || "Any Country";
+            document.getElementById("partnerKeyTraits").value = criteria.keyTraits || "";
+
+            updatePreviewCard({ ...user, name, username: handle, avatar: currentAvatarUrl }, criteria);
+        }
+
+        function updatePreviewCard(user, criteria) {
+            const name = user.name || "Ayax Member";
+            const rawHandle = user.username || "@member";
+            const handle = rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle;
+            const country = user.country || "Nigeria";
+            const city = user.city ? `, ${user.city}` : "";
+
+            const followingSaved = JSON.parse(localStorage.getItem("ayax_following_ids") || '["u-1"]');
+            const extraFollowers = Number(localStorage.getItem("ayax_extra_followers") || "0");
+            const livePts = Number(localStorage.getItem("ayax_live_points") || user.points || 150000);
+
+            document.getElementById("profilePreviewAvatar").src = user.avatar || DEFAULT_AVATAR;
+            document.getElementById("profileDisplayName").textContent = name;
+            document.getElementById("profileDisplayHandle").textContent = handle;
+            document.getElementById("profileDisplayMeta").textContent = `🌍 ${country}${city}`;
+            document.getElementById("profileProfessionBadge").textContent =
+                (user.profession || "").trim() || "Halal Member";
+
+            document.getElementById("profileFollowersCount").textContent = String((user.followers ?? 128) + extraFollowers);
+            document.getElementById("profileFollowingCount").textContent = String((user.following ?? 42) + followingSaved.length);
+            document.getElementById("profilePointsCount").textContent = livePts.toLocaleString();
+
+            const pct = calculateProfileStrength(user, criteria);
+            document.getElementById("profileStrengthText").textContent = `${pct}%`;
+            document.getElementById("profileStrengthBar").style.width = `${pct}%`;
+
+            const summaryEl = document.getElementById("previewSpouseSummary");
+            if (summaryEl) {
+                if (criteria.description) {
+                    const agePart = criteria.ageMin || criteria.ageMax
+                        ? ` (Age: ${criteria.ageMin || "18"}–${criteria.ageMax || "Any"})`
+                        : "";
+                    const countryPart = criteria.country && criteria.country !== "Any Country"
+                        ? ` • 🌍 ${criteria.country}`
+                        : "";
+                    summaryEl.textContent = `${criteria.description}${agePart}${countryPart}`;
+                } else {
+                    summaryEl.textContent =
+                        "No partner description saved yet. Describe the spouse you want on the right.";
+                }
+            }
+        }
+
+        async function saveCompleteProfile(event) {
+            event.preventDefault();
+
+            const existingUser = getUserData();
+            const fullName = document.getElementById("profFullName").value.trim();
+            let username = document.getElementById("profUsername").value.trim();
+            if (!username.startsWith("@")) username = "@" + username;
+
+            const updatedUser = {
+                ...existingUser,
+                name: fullName,
+                fullName,
+                username,
+                avatar: currentAvatarUrl || existingUser.avatar || DEFAULT_AVATAR,
+                gender: document.getElementById("profGender").value,
+                age: document.getElementById("profAge").value,
+                country: document.getElementById("profCountry").value,
+                city: document.getElementById("profCity").value.trim(),
+                profession: document.getElementById("profProfession").value.trim(),
+                maritalStatus: document.getElementById("profMaritalStatus").value,
+                deedFocus: document.getElementById("profDeedFocus").value.trim(),
+                waliContact: document.getElementById("profWaliContact").value.trim(),
+                bio: document.getElementById("profBio").value.trim(),
+            };
+
+            const spouseCriteria = {
+                description: document.getElementById("partnerDescription").value.trim(),
+                ageMin: document.getElementById("partnerAgeMin").value,
+                ageMax: document.getElementById("partnerAgeMax").value,
+                country: document.getElementById("partnerCountry").value,
+                keyTraits: document.getElementById("partnerKeyTraits").value.trim(),
+                updatedAt: new Date().toISOString(),
+            };
+
+            localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
+            localStorage.setItem("ayax_spouse_criteria", JSON.stringify(spouseCriteria));
+            persistGalleryPhotos();
+            updatePreviewCard(updatedUser, spouseCriteria);
+
+            const token = localStorage.getItem("ayax_token") || "";
+            try {
+                await fetch(`${API_BASE}/api/profile`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    },
+                    body: JSON.stringify({
+                        profile: updatedUser,
+                        idealPartner: spouseCriteria,
+                        gallery: galleryPhotos,
+                    }),
+                });
+            } catch (_) {}
+
+            showProfileAlert(
+                "success",
+                "Your complete profile, photo, gallery, and ideal spouse requirements have been saved!"
+            );
+        }
+
+        function deleteAccountAction() {
+            if (!confirm("Are you sure you want to permanently delete your account data from this device?")) {
+                return;
+            }
+            localStorage.removeItem("ayax_token");
+            localStorage.removeItem("ayax_user");
+            localStorage.removeItem("ayax_spouse_criteria");
+            localStorage.removeItem("ayax_following_ids");
+            localStorage.removeItem("ayax_profile_gallery");
+            window.location.href = "index.html";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            populateCountrySelects();
+            loadGalleryPhotos();
+            loadFormValues();
+        });
+    </script>
+    <script src="ayax-i18n.js"></script>
+<script>
+(function () {
+    const SESSION_KEYS = {
+        loggedIn: "ayax_logged_in",
+        token: "ayax_token",
+        user: "ayax_user"
+    };
+
+    window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
+        try {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            if (token) {
+                localStorage.setItem(SESSION_KEYS.token, String(token));
+            }
+            if (user && typeof user === "object") {
+                const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
+                localStorage.setItem(
+                    SESSION_KEYS.user,
+                    JSON.stringify({
+                        ...existing,
+                        ...user,
+                        isAuthenticated: true
+                    })
+                );
+            }
+        } catch (_) {}
+    };
+
+    window.hasActivePersistentSession = function () {
+        try {
+            const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
+            const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+            const rawUser = localStorage.getItem(SESSION_KEYS.user);
+            const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+            return Boolean(
+                flag ||
+                token ||
+                (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
+            );
+        } catch (_) {
+            return false;
+        }
+    };
+
+    window.logoutUser = function () {
+        try {
+            const rawUser = localStorage.getItem(SESSION_KEYS.user);
+            const currentUser = rawUser ? JSON.parse(rawUser) : null;
+            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+            }
+            localStorage.removeItem(SESSION_KEYS.loggedIn);
+            localStorage.removeItem(SESSION_KEYS.token);
+            if (currentUser && typeof currentUser === "object") {
+                localStorage.setItem(
+                    SESSION_KEYS.user,
+                    JSON.stringify({ ...currentUser, isAuthenticated: false })
+                );
+            }
+        } catch (_) {}
+        window.location.href = "index.html";
+    };
+
+    try {
+        const hasSession = window.hasActivePersistentSession();
+        const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+        if (hasSession && !tokenVal) {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
+        }
+        if (hasSession) {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+        }
+    } catch (_) {}
+})();
+</script>
+</body>
+</html>
+
+
+
+

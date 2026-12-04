@@ -1,0 +1,1750 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink • Master Admin Control Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --admin-bg: #051611;
+            --admin-surface: #0b241d;
+            --admin-card: rgba(13, 41, 33, 0.92);
+            --admin-border: rgba(212, 175, 55, 0.28);
+            --admin-gold: #f5d061;
+            --admin-gold-soft: rgba(245, 208, 97, 0.14);
+            --admin-emerald: #10b981;
+            --admin-danger: #ef4444;
+            --admin-warning: #f59e0b;
+            --admin-text: #f8fafc;
+            --admin-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body.dashboard-body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.14), transparent 42%), var(--admin-bg);
+            color: var(--admin-text);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: 270px;
+            min-width: 270px;
+            background: linear-gradient(180deg, #07221a 0%, #04120e 100%);
+            border-right: 1px solid var(--admin-border);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 0 10px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-brand h2 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand h2 span {
+            color: var(--admin-gold);
+        }
+
+        .sidebar-brand small {
+            display: block;
+            margin-top: 4px;
+            color: var(--admin-gold);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            border-radius: 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-menu li a:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+
+        .sidebar-menu li a.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(245, 208, 97, 0.16));
+            color: var(--admin-gold);
+            border: 1px solid rgba(245, 208, 97, 0.4);
+        }
+
+        .menu-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(245, 208, 97, 0.18);
+            color: var(--admin-gold);
+        }
+
+        .sidebar-footer {
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .logout-link {
+            color: #fca5a5 !important;
+        }
+
+        /* Main Area */
+        .admin-main {
+            flex: 1;
+            padding: 24px 28px 60px;
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .admin-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .admin-header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .admin-header p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: var(--admin-muted);
+        }
+
+        .header-right-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .admin-profile-badge {
+            background: var(--admin-gold-soft);
+            border: 1px solid var(--admin-border);
+            color: var(--admin-gold);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .live-pulse {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--admin-card);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            color: var(--admin-muted);
+            font-weight: 600;
+        }
+
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 800;
+            margin-top: 6px;
+            color: #fff;
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--admin-gold);
+            margin-top: 4px;
+        }
+
+        /* Sections */
+        .admin-section {
+            display: none;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .toolbar-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .admin-input,
+        .admin-select,
+        .admin-textarea {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .admin-select option {
+            background: #0b241d;
+            color: #fff;
+        }
+
+        .admin-textarea {
+            width: 100%;
+            min-height: 86px;
+            resize: vertical;
+        }
+
+        .table-container {
+            background: var(--admin-card);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--admin-gold);
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .status.active, .status.paid, .status.approved {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+        }
+
+        .status.suspended, .status.rejected, .status.banned {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .status.pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+        }
+
+        .btn-sm {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-sm:hover {
+            border-color: var(--admin-gold);
+            color: var(--admin-gold);
+        }
+
+        .btn-sm.primary {
+            background: linear-gradient(135deg, #10b981, #047857);
+            border-color: rgba(16, 185, 129, 0.6);
+            color: #fff;
+        }
+
+        .btn-sm.gold {
+            background: linear-gradient(135deg, #eab308, #b45309);
+            border-color: rgba(245, 208, 97, 0.7);
+            color: #111827;
+        }
+
+        .btn-sm.danger {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #fecaca;
+        }
+
+        .btn-sm.success {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: rgba(16, 185, 129, 0.55);
+            color: #a7f3d0;
+        }
+
+        /* Two-column / Grid Layouts */
+        .split-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 960px) {
+            body.dashboard-body {
+                flex-direction: column;
+            }
+            .admin-sidebar {
+                width: 100%;
+                min-width: 0;
+                height: auto;
+                position: static;
+            }
+            .split-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-card {
+            background: var(--admin-card);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .panel-card h3 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--admin-gold);
+        }
+
+        .thread-list-item {
+            width: 100%;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .thread-list-item.active,
+        .thread-list-item:hover {
+            border-color: var(--admin-gold);
+            background: rgba(16, 185, 129, 0.14);
+        }
+
+        .chat-monitor-log {
+            max-height: 430px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .monitor-msg {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+        }
+
+        .monitor-msg img,
+        .monitor-msg video {
+            max-width: 240px;
+            max-height: 180px;
+            border-radius: 8px;
+            margin-top: 6px;
+            display: block;
+        }
+
+        .feed-inspect-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .comment-preview-box {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.12);
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        .toast-banner {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: #064e3b;
+            border: 1px solid var(--admin-gold);
+            color: #fef08a;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+
+        .toast-banner.show {
+            display: block;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            background: var(--admin-gold-soft);
+            color: var(--admin-gold);
+            border: 1px solid var(--admin-border);
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
+        }
+
+        .report-card {
+            background: var(--admin-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .report-header h3 {
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+        <div>
+            <div class="sidebar-brand">
+                <h2>Ayax <span>HalalLink</span></h2>
+                <small>Super Admin • Abdulrahman Mohammed Ayas</small>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" id="nav-users" class="active" onclick="switchSection('users', event)"><span>👥 Manage Users</span> <span class="menu-pill" id="pillUsersCount">0</span></a></li>
+                <li><a href="#" id="nav-withdrawals" onclick="switchSection('withdrawals', event)"><span>💸 Withdrawals &amp; Payouts</span> <span class="menu-pill" id="pillWithdrawalsCount">0</span></a></li>
+                <li><a href="#" id="nav-notifications" onclick="switchSection('notifications', event)"><span>🔔 Send Notifications</span> <span class="menu-pill" id="pillNotifsCount">0</span></a></li>
+                <li><a href="#" id="nav-chats" onclick="switchSection('chats', event)"><span>💬 All Chats Inspector</span> <span class="menu-pill" id="pillChatsCount">0</span></a></li>
+                <li><a href="#" id="nav-posts" onclick="switchSection('posts', event)"><span>📝 Posts &amp; Comments</span> <span class="menu-pill" id="pillPostsCount">0</span></a></li>
+                <li><a href="#" id="nav-moderation" onclick="switchSection('moderation', event)"><span>🛡️ Moderation Reports</span> <span class="menu-pill" id="pillReportsCount">0</span></a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="feed.html?section=feed" class="btn-sm" style="text-align:center; text-decoration:none; padding:9px;">&larr; Open User Feed</a>
+            <a href="user-admin.html" class="btn-sm gold" style="text-align:center; text-decoration:none; padding:9px;">🛡️ User Admin Desk</a>
+            <a href="#" class="logout-link btn-sm danger" style="text-align:center; text-decoration:none; padding:9px;" onclick="logoutUser(); return false;">🚪 Logout Session</a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+        <header class="admin-header">
+            <div>
+                <h1>Super Admin Control Center (Abdulrahman Mohammed Ayas)</h1>
+                <p>Full visibility &amp; total authority over users, suspensions, payouts, notifications, chats, and comments.</p>
+            </div>
+            <div class="header-right-controls">
+                <span class="live-pulse"><span class="live-dot"></span> Real-Time Sync Active</span>
+                <div class="admin-profile-badge">mohammedayas1997@gmail.com • Root Access</div>
+            </div>
+        </header>
+
+        <!-- Live KPI Bar -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Registered Users</div>
+                <div class="kpi-value" id="kpiTotalUsers">0</div>
+                <div class="kpi-sub" id="kpiActiveVsSuspended">0 Active • 0 Suspended</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Pending Withdrawals</div>
+                <div class="kpi-value" id="kpiPendingWithdrawals">0</div>
+                <div class="kpi-sub" id="kpiPaidOutTotal">Paid Out: $0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Monitored Chat Messages</div>
+                <div class="kpi-value" id="kpiTotalChats">0</div>
+                <div class="kpi-sub">Across all user threads</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Feed Posts &amp; Comments</div>
+                <div class="kpi-value" id="kpiTotalPosts">0</div>
+                <div class="kpi-sub" id="kpiTotalComments">0 Total Comments</div>
+            </div>
+        </section>
+
+        <!-- 1. MANAGE USERS & FULL PROFILE / DATA VISIBILITY -->
+        <section id="usersSection" class="admin-section active">
+            <div class="section-header">
+                <h2>Registered Users Database (Full Control)</h2>
+                <span id="totalUsersBadge" class="badge">Total Users: 0</span>
+            </div>
+
+            <div class="toolbar-row">
+                <input type="text" id="userSearchInput" class="admin-input" placeholder="Search name, email, handle, country, phone..." oninput="renderUsersTable()" style="min-width:260px;">
+                <select id="userStatusFilter" class="admin-select" onchange="renderUsersTable()">
+                    <option value="all">All Statuses</option>
+                    <option value="Active">Active Only</option>
+                    <option value="Suspended">Suspended Only</option>
+                </select>
+                <button type="button" class="btn-sm primary" onclick="openAddUserQuick()">+ Add / Register User</button>
+                <button type="button" class="btn-sm gold" onclick="sendBroadcastPointsToAll()">🎁 Grant Bonus Pts to All</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User &amp; Handle</th>
+                            <th>Contact &amp; Country</th>
+                            <th>Full Bio &amp; Account Data</th>
+                            <th>Points</th>
+                            <th>Status</th>
+                            <th>Supreme Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="panel-card" id="userDetailInspector" style="margin-top:16px; display:none;">
+                <h3>🔍 Full User Dossier Inspector</h3>
+                <div id="userDetailInspectorContent" style="font-size:13px; line-height:1.6;"></div>
+            </div>
+        </section>
+
+        <!-- 2. WITHDRAWAL REQUESTS, ACCOUNT NUMBERS & PAYOUT CONFIRMATION -->
+        <section id="withdrawalsSection" class="admin-section">
+            <div class="section-header">
+                <h2>Withdrawal Requests, Bank Accounts &amp; Payout Confirmation</h2>
+                <span class="badge" id="withdrawalsSummaryBadge">0 Requests</span>
+            </div>
+
+            <div class="toolbar-row">
+                <button type="button" class="btn-sm primary" onclick="simulateIncomingWithdrawalRequest()">+ Request / Pull Pending Withdrawals</button>
+                <select id="withdrawalFilter" class="admin-select" onchange="renderWithdrawalsTable()">
+                    <option value="all">All Withdrawal Requests</option>
+                    <option value="Pending">Pending Payout</option>
+                    <option value="Paid">Paid / Completed</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Requester</th>
+                            <th>Amount &amp; Points</th>
+                            <th>Bank / Account Number Details</th>
+                            <th>Requested Date</th>
+                            <th>Status</th>
+                            <th>Payout &amp; Notification Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="withdrawalsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. SEND NOTIFICATIONS TO USERS (INDIVIDUAL OR ALL) -->
+        <section id="notificationsSection" class="admin-section">
+            <div class="section-header">
+                <h2>Master Notification Dispatch Center</h2>
+                <span class="badge">Live Delivery to User Dashboards</span>
+            </div>
+
+            <div class="split-grid">
+                <div class="panel-card">
+                    <h3>📣 Compose &amp; Dispatch Notification</h3>
+                    <form id="adminNotifyForm" onsubmit="dispatchAdminNotification(event)" style="display:flex; flex-direction:column; gap:10px;">
+                        <label style="font-size:12px; color:#cbd5e1;">Target Recipient</label>
+                        <select id="notifyRecipientSelect" class="admin-select"></select>
+
+                        <label style="font-size:12px; color:#cbd5e1;">Notification Title</label>
+                        <input type="text" id="notifyTitleInput" class="admin-input" placeholder="e.g. Payment Sent / Account Notice" required>
+
+                        <label style="font-size:12px; color:#cbd5e1;">Notification Type</label>
+                        <select id="notifyTypeInput" class="admin-select">
+                            <option value="payment">💰 Payment / Payout Alert</option>
+                            <option value="system">📢 Official Platform Announcement</option>
+                            <option value="points">🪙 Points / Reward Update</option>
+                            <option value="warning">⚠️ Moderation / Account Warning</option>
+                        </select>
+
+                        <label style="font-size:12px; color:#cbd5e1;">Message Body</label>
+                        <textarea id="notifyMessageInput" class="admin-textarea" placeholder="Write the notification message that will appear in the user's dashboard..." required></textarea>
+
+                        <button type="submit" class="btn-sm primary" style="padding:10px 14px; font-size:13px;">🚀 Send Notification Live</button>
+                    </form>
+                </div>
+
+                <div class="panel-card">
+                    <h3>🕒 Sent Notifications History (Live Log)</h3>
+                    <div id="sentNotificationsLog" style="display:flex; flex-direction:column; gap:10px; max-height:430px; overflow-y:auto;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. INSPECT ALL USER CHATS (TEXT, PHOTOS, VIDEOS) -->
+        <section id="chatsSection" class="admin-section">
+            <div class="section-header">
+                <h2>All Users Chat Inspector (Complete Visibility)</h2>
+                <span class="badge">Read &amp; Audit All Conversations</span>
+            </div>
+
+            <div class="split-grid">
+                <div class="panel-card">
+                    <h3>Conversation Threads</h3>
+                    <div id="adminChatThreadsList"></div>
+                </div>
+
+                <div class="panel-card">
+                    <h3 id="adminActiveThreadTitle">Select a Conversation Thread</h3>
+                    <div class="chat-monitor-log" id="adminChatMessagesContainer"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. INSPECT ALL POSTS & COMMENTS -->
+        <section id="postsSection" class="admin-section">
+            <div class="section-header">
+                <h2>All Feed Posts &amp; Comments Inspector</h2>
+                <span class="badge">Full Content &amp; Comment Oversight</span>
+            </div>
+            <div id="adminPostsListContainer"></div>
+        </section>
+
+        <!-- 6. MODERATION REPORTS -->
+        <section id="moderationSection" class="admin-section">
+            <div class="section-header">
+                <h2>Community Moderation Reports Queue</h2>
+                <span class="badge" id="moderationPendingBadge">Pending: 0</span>
+            </div>
+            <div class="reports-grid" id="moderationReportsContainer"></div>
+        </section>
+    </main>
+
+    <div class="toast-banner" id="adminToast"></div>
+
+    <script src="ayax-i18n.js"></script>
+    <script>
+        const STORAGE_KEYS = {
+            users: "ayax_admin_users_db",
+            withdrawals: "ayax_admin_withdrawals_db",
+            notifications: "ayax_admin_notifications_db",
+            reports: "ayax_admin_reports_db",
+            posts: "ayax_feed_posts",
+            livePoints: "ayax_live_points",
+            currentUser: "ayax_user"
+        };
+
+        const DEFAULT_USERS = [
+            {
+                id: "usr-1",
+                name: "Fatima Al-Mansoor",
+                username: "@fatima_m",
+                email: "fatima@gmail.com",
+                phone: "+966 50 412 8891",
+                country: "Saudi Arabia",
+                bio: "Modest fashion curator & HalalLink community mentor.",
+                points: 1450,
+                status: "Active",
+                joined: "2026-08-14",
+                bankName: "Al Rajhi Bank",
+                accountNumber: "SA4480000123608010167519"
+            },
+            {
+                id: "usr-2",
+                name: "Ibrahim Al-Amin",
+                username: "@ibrahim_amin",
+                email: "ibrahim@gmail.com",
+                phone: "+234 803 551 9021",
+                country: "Nigeria",
+                bio: "Software engineer & Halal trade entrepreneur in Kano.",
+                points: 820,
+                status: "Active",
+                joined: "2026-09-02",
+                bankName: "GTBank Nigeria",
+                accountNumber: "0129485761"
+            },
+            {
+                id: "usr-3",
+                name: "Tariq Mansoor",
+                username: "@tariq_m",
+                email: "tariq@gmail.com",
+                phone: "+971 55 819 3320",
+                country: "UAE",
+                bio: "Community member under moderation review.",
+                points: 50,
+                status: "Suspended",
+                joined: "2026-10-11",
+                bankName: "Emirates NBD",
+                accountNumber: "AE070331234567890123456"
+            }
+        ];
+
+        const DEFAULT_WITHDRAWALS = [
+            {
+                id: "wd-101",
+                userId: "usr-2",
+                userName: "Ibrahim Al-Amin",
+                userHandle: "@ibrahim_amin",
+                amountUsd: 120,
+                pointsRedeemed: 12000,
+                bankName: "GTBank Nigeria",
+                accountHolder: "Ibrahim Al-Amin",
+                accountNumber: "0129485761",
+                routingOrSwift: "GTBINGLA",
+                requestedAt: "2026-12-04 08:45 AM",
+                status: "Pending",
+                paidAt: null
+            },
+            {
+                id: "wd-102",
+                userId: "usr-1",
+                userName: "Fatima Al-Mansoor",
+                userHandle: "@fatima_m",
+                amountUsd: 250,
+                pointsRedeemed: 25000,
+                bankName: "Al Rajhi Bank",
+                accountHolder: "Fatima Al-Mansoor",
+                accountNumber: "SA4480000123608010167519",
+                routingOrSwift: "RJHISARI",
+                requestedAt: "2026-12-03 04:20 PM",
+                status: "Pending",
+                paidAt: null
+            }
+        ];
+
+        const DEFAULT_REPORTS = [
+            {
+                id: "rep-1",
+                reportedUser: "Tariq Mansoor",
+                reportedHandle: "@tariq_m",
+                category: "Inappropriate Behavior",
+                reportedBy: "Amina Bello",
+                date: "Nov 13, 2026",
+                reason: "Sent disrespectful messages ignoring Halal boundaries.",
+                status: "Pending"
+            }
+        ];
+
+        function showToast(message) {
+            const el = document.getElementById("adminToast");
+            if (!el) return;
+            el.textContent = message;
+            el.classList.add("show");
+            clearTimeout(window.__adminToastTimer);
+            window.__adminToastTimer = setTimeout(() => {
+                el.classList.remove("show");
+            }, 3600);
+        }
+
+        function safeParseJson(raw, fallback) {
+            try {
+                const parsed = JSON.parse(raw);
+                return parsed ?? fallback;
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        function loadUsers() {
+            const existing = safeParseJson(localStorage.getItem(STORAGE_KEYS.users), null);
+            let users = Array.isArray(existing) && existing.length ? existing : [...DEFAULT_USERS];
+
+            // Sync active logged-in user from localStorage if present
+            const activeUser = safeParseJson(localStorage.getItem(STORAGE_KEYS.currentUser), null);
+            const livePtsRaw = localStorage.getItem(STORAGE_KEYS.livePoints);
+            if (activeUser && (activeUser.email || activeUser.name)) {
+                const handle = activeUser.username
+                    ? (String(activeUser.username).startsWith("@") ? String(activeUser.username) : "@" + String(activeUser.username))
+                    : "@current_user";
+                const pts = livePtsRaw !== null && livePtsRaw !== ""
+                    ? Math.max(0, Number(livePtsRaw) || 0)
+                    : Math.max(0, Number(activeUser.points ?? 150000) || 0);
+
+                const idx = users.findIndex(
+                    (u) =>
+                        (activeUser.email && u.email && u.email.toLowerCase() === String(activeUser.email).toLowerCase()) ||
+                        u.username.toLowerCase() === handle.toLowerCase()
+                );
+
+                const syncedRecord = {
+                    id: idx >= 0 ? users[idx].id : "usr-session",
+                    name: activeUser.name || activeUser.fullName || (idx >= 0 ? users[idx].name : "Active Member"),
+                    username: handle,
+                    email: activeUser.email || (idx >= 0 ? users[idx].email : "member@ayaxhalallink.com"),
+                    phone: activeUser.phone || (idx >= 0 ? users[idx].phone : "Not provided"),
+                    country: activeUser.country || (idx >= 0 ? users[idx].country : "Nigeria"),
+                    bio: activeUser.bio || (idx >= 0 ? users[idx].bio : "Authenticated HalalLink user."),
+                    points: pts,
+                    status: activeUser.isSuspended ? "Suspended" : (idx >= 0 ? users[idx].status : "Active"),
+                    joined: idx >= 0 ? users[idx].joined : "2026-12-04",
+                    bankName: activeUser.bankName || (idx >= 0 ? users[idx].bankName : "Access Bank"),
+                    accountNumber: activeUser.accountNumber || (idx >= 0 ? users[idx].accountNumber : "0098123456")
+                };
+
+                if (idx >= 0) {
+                    users[idx] = { ...users[idx], ...syncedRecord };
+                } else {
+                    users.unshift(syncedRecord);
+                }
+            }
+
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+            return users;
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+            const activeUser = safeParseJson(localStorage.getItem(STORAGE_KEYS.currentUser), null);
+            if (activeUser) {
+                const match = users.find(
+                    (u) =>
+                        (activeUser.email && u.email && u.email.toLowerCase() === String(activeUser.email).toLowerCase()) ||
+                        (activeUser.username && u.username.replace(/^@/, "").toLowerCase() === String(activeUser.username).replace(/^@/, "").toLowerCase())
+                );
+                if (match) {
+                    localStorage.setItem(STORAGE_KEYS.livePoints, String(match.points));
+                    localStorage.setItem(
+                        STORAGE_KEYS.currentUser,
+                        JSON.stringify({
+                            ...activeUser,
+                            points: match.points,
+                            isSuspended: match.status === "Suspended"
+                        })
+                    );
+                }
+            }
+            window.dispatchEvent(new CustomEvent("ayax:admin-users-updated", { detail: { users } }));
+        }
+
+        function loadWithdrawals() {
+            const existing = safeParseJson(localStorage.getItem(STORAGE_KEYS.withdrawals), null);
+            const list = Array.isArray(existing) ? existing : [...DEFAULT_WITHDRAWALS];
+            localStorage.setItem(STORAGE_KEYS.withdrawals, JSON.stringify(list));
+            return list;
+        }
+
+        function saveWithdrawals(list) {
+            localStorage.setItem(STORAGE_KEYS.withdrawals, JSON.stringify(list));
+            window.dispatchEvent(new CustomEvent("ayax:withdrawals-updated", { detail: { withdrawals: list } }));
+        }
+
+        function loadNotifications() {
+            const existing = safeParseJson(localStorage.getItem(STORAGE_KEYS.notifications), null);
+            return Array.isArray(existing) ? existing : [];
+        }
+
+        function saveNotifications(list) {
+            localStorage.setItem(STORAGE_KEYS.notifications, JSON.stringify(list));
+            window.dispatchEvent(new CustomEvent("ayax:notifications-updated", { detail: { notifications: list } }));
+        }
+
+        function loadReports() {
+            const existing = safeParseJson(localStorage.getItem(STORAGE_KEYS.reports), null);
+            const list = Array.isArray(existing) ? existing : [...DEFAULT_REPORTS];
+            localStorage.setItem(STORAGE_KEYS.reports, JSON.stringify(list));
+            return list;
+        }
+
+        function saveReports(list) {
+            localStorage.setItem(STORAGE_KEYS.reports, JSON.stringify(list));
+        }
+
+        function escapeHtml(value) {
+            const div = document.createElement("div");
+            div.textContent = String(value ?? "");
+            return div.innerHTML;
+        }
+
+        function switchSection(sectionId, event) {
+            if (event) event.preventDefault();
+            document.querySelectorAll(".admin-section").forEach((sec) => sec.classList.remove("active"));
+            document.querySelectorAll(".sidebar-menu a").forEach((a) => a.classList.remove("active"));
+
+            const targetSection = document.getElementById(sectionId + "Section");
+            const navLink = document.getElementById("nav-" + sectionId);
+            if (targetSection) targetSection.classList.add("active");
+            if (navLink) navLink.classList.add("active");
+
+            renderAllAdminViews();
+        }
+
+        function collectAllChatThreads() {
+            const threads = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith("ayax_chat_thread_")) {
+                    const partnerHandle = key.replace("ayax_chat_thread_", "");
+                    const msgs = safeParseJson(localStorage.getItem(key), []);
+                    if (Array.isArray(msgs)) {
+                        threads.push({
+                            key,
+                            partnerHandle: partnerHandle.startsWith("@") ? partnerHandle : "@" + partnerHandle,
+                            messages: msgs
+                        });
+                    }
+                }
+            }
+            if (!threads.length) {
+                threads.push({
+                    key: "ayax_chat_thread_@amina_yusuf",
+                    partnerHandle: "@amina_yusuf",
+                    messages: [
+                        {
+                            id: "sample-1",
+                            senderHandle: "@member",
+                            recipientHandle: "@amina_yusuf",
+                            text: "Assalamu Alaikum! Checking availability for Halal trade mentorship.",
+                            mediaType: null,
+                            pointsDeducted: 10,
+                            timeLabel: "09:15 AM"
+                        }
+                    ]
+                });
+            }
+            return threads;
+        }
+
+        function collectAllPostsAndComments() {
+            const posts = safeParseJson(localStorage.getItem(STORAGE_KEYS.posts), []);
+            return Array.isArray(posts) ? posts : [];
+        }
+
+        function updateKpis(users, withdrawals, notifications, reports) {
+            const activeCount = users.filter((u) => u.status === "Active").length;
+            const suspendedCount = users.filter((u) => u.status === "Suspended").length;
+            const pendingWd = withdrawals.filter((w) => w.status === "Pending");
+            const paidWd = withdrawals.filter((w) => w.status === "Paid");
+            const paidSum = paidWd.reduce((acc, item) => acc + Number(item.amountUsd || 0), 0);
+
+            const threads = collectAllChatThreads();
+            const totalChatMsgs = threads.reduce((acc, t) => acc + t.messages.length, 0);
+
+            const posts = collectAllPostsAndComments();
+            const totalComments = posts.reduce((acc, p) => acc + Number(p.comments || 0), 0);
+
+            document.getElementById("kpiTotalUsers").textContent = String(users.length);
+            document.getElementById("kpiActiveVsSuspended").textContent = `${activeCount} Active • ${suspendedCount} Suspended`;
+            document.getElementById("kpiPendingWithdrawals").textContent = String(pendingWd.length);
+            document.getElementById("kpiPaidOutTotal").textContent = `Paid Out: $${paidSum.toLocaleString()}`;
+            document.getElementById("kpiTotalChats").textContent = String(totalChatMsgs);
+            document.getElementById("kpiTotalPosts").textContent = String(posts.length);
+            document.getElementById("kpiTotalComments").textContent = `${totalComments} Total Comments`;
+
+            document.getElementById("totalUsersBadge").textContent = `Total Users: ${users.length}`;
+            document.getElementById("pillUsersCount").textContent = String(users.length);
+            document.getElementById("pillWithdrawalsCount").textContent = String(pendingWd.length);
+            document.getElementById("pillNotifsCount").textContent = String(notifications.length);
+            document.getElementById("pillChatsCount").textContent = String(totalChatMsgs);
+            document.getElementById("pillPostsCount").textContent = String(posts.length);
+            document.getElementById("pillReportsCount").textContent = String(reports.filter((r) => r.status === "Pending").length);
+            document.getElementById("withdrawalsSummaryBadge").textContent = `${withdrawals.length} Requests (${pendingWd.length} Pending)`;
+            document.getElementById("moderationPendingBadge").textContent = `Pending: ${reports.filter((r) => r.status === "Pending").length}`;
+        }
+
+        function renderUsersTable() {
+            const users = loadUsers();
+            const q = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+            const statusFilter = document.getElementById("userStatusFilter")?.value || "all";
+
+            const filtered = users.filter((u) => {
+                const matchesStatus = statusFilter === "all" || u.status === statusFilter;
+                const hay = `${u.name} ${u.email} ${u.username} ${u.country} ${u.phone} ${u.bio}`.toLowerCase();
+                const matchesQuery = !q || hay.includes(q);
+                return matchesStatus && matchesQuery;
+            });
+
+            const tbody = document.getElementById("usersTableBody");
+            if (!tbody) return;
+
+            tbody.innerHTML = filtered.map((u) => {
+                const isSuspended = u.status === "Suspended";
+                return `
+                    <tr>
+                        <td>
+                            <strong>${escapeHtml(u.name)}</strong><br>
+                            <small style="color:#94a3b8;">${escapeHtml(u.username)}</small>
+                        </td>
+                        <td>
+                            <div>${escapeHtml(u.email)}</div>
+                            <small style="color:#94a3b8;">${escapeHtml(u.country)} • ${escapeHtml(u.phone || "N/A")}</small>
+                        </td>
+                        <td style="max-width:240px;">
+                            <div style="font-size:12px;">${escapeHtml(u.bio || "No bio")}</div>
+                            <small style="color:#fcd34d;">Bank: ${escapeHtml(u.bankName || "N/A")} (${escapeHtml(u.accountNumber || "N/A")})</small>
+                        </td>
+                        <td><strong>${Number(u.points || 0).toLocaleString()} Pts</strong></td>
+                        <td><span class="status ${isSuspended ? "suspended" : "active"}">${escapeHtml(u.status)}</span></td>
+                        <td>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn-sm" onclick="inspectUserDossier('${escapeHtml(u.id)}')">View All Data</button>
+                                <button type="button" class="btn-sm gold" onclick="grantPointsToUser('${escapeHtml(u.id)}')">Grant Pts</button>
+                                <button type="button" class="btn-sm ${isSuspended ? "success" : "danger"}" onclick="toggleUserSuspendById('${escapeHtml(u.id)}')">
+                                    ${isSuspended ? "Unsuspend" : "Suspend"}
+                                </button>
+                                <button type="button" class="btn-sm primary" onclick="quickNotifyUser('${escapeHtml(u.id)}')">Notify</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("") || `<tr><td colspan="6" style="text-align:center; padding:24px; color:#94a3b8;">No matching users found.</td></tr>`;
+
+            populateNotificationRecipients(users);
+        }
+
+        function inspectUserDossier(userId) {
+            const users = loadUsers();
+            const u = users.find((x) => x.id === userId);
+            if (!u) return;
+
+            const panel = document.getElementById("userDetailInspector");
+            const content = document.getElementById("userDetailInspectorContent");
+            if (!panel || !content) return;
+
+            panel.style.display = "block";
+            content.innerHTML = `
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                    <div><strong>Full Name:</strong> ${escapeHtml(u.name)}</div>
+                    <div><strong>Handle:</strong> ${escapeHtml(u.username)}</div>
+                    <div><strong>Email:</strong> ${escapeHtml(u.email)}</div>
+                    <div><strong>Phone:</strong> ${escapeHtml(u.phone || "N/A")}</div>
+                    <div><strong>Country:</strong> ${escapeHtml(u.country)}</div>
+                    <div><strong>Points Balance:</strong> ${Number(u.points || 0).toLocaleString()} Pts</div>
+                    <div><strong>Account Status:</strong> ${escapeHtml(u.status)}</div>
+                    <div><strong>Joined Date:</strong> ${escapeHtml(u.joined || "2026-10-01")}</div>
+                    <div><strong>Bank Name:</strong> ${escapeHtml(u.bankName || "N/A")}</div>
+                    <div><strong>Account Number:</strong> ${escapeHtml(u.accountNumber || "N/A")}</div>
+                </div>
+                <div style="margin-top:10px;"><strong>Profile Bio:</strong> ${escapeHtml(u.bio || "—")}</div>
+            `;
+            panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function grantPointsToUser(userId) {
+            const users = loadUsers();
+            const idx = users.findIndex((u) => u.id === userId);
+            if (idx === -1) return;
+
+            const inputVal = prompt(`Enter points to add to ${users[idx].name} (${users[idx].username}):`, "500");
+            if (inputVal === null) return;
+            const delta = Number(inputVal);
+            if (!Number.isFinite(delta) || delta === 0) {
+                showToast("Enter a valid non-zero points number.");
+                return;
+            }
+
+            users[idx].points = Math.max(0, Number(users[idx].points || 0) + delta);
+            saveUsers(users);
+
+            pushNotificationRecord({
+                targetUserId: users[idx].id,
+                targetLabel: `${users[idx].name} (${users[idx].username})`,
+                title: "Points Balance Updated by Master Admin",
+                type: "points",
+                message: `Master Admin updated your points by ${delta > 0 ? "+" + delta.toLocaleString() : delta.toLocaleString()} pts. New balance: ${users[idx].points.toLocaleString()} pts.`
+            });
+
+            renderAllAdminViews();
+            showToast(`Updated ${users[idx].name} balance to ${users[idx].points.toLocaleString()} pts.`);
+        }
+
+        function sendBroadcastPointsToAll() {
+            const raw = prompt("Enter bonus points to grant to ALL users:", "250");
+            if (raw === null) return;
+            const bonus = Number(raw);
+            if (!Number.isFinite(bonus) || bonus <= 0) {
+                showToast("Enter a positive bonus points amount.");
+                return;
+            }
+
+            const users = loadUsers().map((u) => ({
+                ...u,
+                points: Number(u.points || 0) + bonus
+            }));
+            saveUsers(users);
+
+            pushNotificationRecord({
+                targetUserId: "ALL_USERS",
+                targetLabel: "All Users",
+                title: `Community Bonus: +${bonus.toLocaleString()} Points`,
+                type: "points",
+                message: `Master Admin awarded +${bonus.toLocaleString()} bonus points to all active members.`
+            });
+
+            renderAllAdminViews();
+            showToast(`Granted +${bonus.toLocaleString()} points to all ${users.length} users.`);
+        }
+
+        function toggleUserSuspendById(userId) {
+            const users = loadUsers();
+            const idx = users.findIndex((u) => u.id === userId);
+            if (idx === -1) return;
+
+            const nextStatus = users[idx].status === "Suspended" ? "Active" : "Suspended";
+            users[idx].status = nextStatus;
+            saveUsers(users);
+
+            pushNotificationRecord({
+                targetUserId: users[idx].id,
+                targetLabel: `${users[idx].name} (${users[idx].username})`,
+                title: nextStatus === "Suspended" ? "Account Suspended by Admin" : "Account Suspension Lifted",
+                type: "warning",
+                message: nextStatus === "Suspended"
+                    ? "Your account has been suspended by the Master Admin. Contact support for review."
+                    : "Your account suspension has been lifted. Full access is restored."
+            });
+
+            renderAllAdminViews();
+            showToast(`${users[idx].name} is now ${nextStatus}.`);
+        }
+
+        function openAddUserQuick() {
+            const name = prompt("Enter full name for new user:");
+            if (!name || !name.trim()) return;
+            const email = prompt("Enter user email:", `${name.trim().toLowerCase().replace(/\s+/g, ".")}@gmail.com`) || "user@gmail.com";
+            const country = prompt("Enter country:", "Nigeria") || "Nigeria";
+            const accountNumber = prompt("Enter bank account number:", "0192837465") || "0192837465";
+
+            const users = loadUsers();
+            const handle = "@" + name.trim().toLowerCase().replace(/[^a-z0-9]/g, "_").slice(0, 14);
+            users.unshift({
+                id: "usr-" + Date.now(),
+                name: name.trim(),
+                username: handle,
+                email: email.trim(),
+                phone: "+234 800 000 0000",
+                country: country.trim(),
+                bio: "Added directly by Master Admin.",
+                points: 1000,
+                status: "Active",
+                joined: "2026-12-04",
+                bankName: "HalalLink Settlement Bank",
+                accountNumber: accountNumber.trim()
+            });
+            saveUsers(users);
+            renderAllAdminViews();
+            showToast(`Added ${name.trim()} to users database.`);
+        }
+
+        function simulateIncomingWithdrawalRequest() {
+            const users = loadUsers();
+            const sampleUser = users[0] || { id: "usr-2", name: "Ibrahim Al-Amin", username: "@ibrahim_amin", bankName: "GTBank", accountNumber: "0129485761" };
+            const amountStr = prompt(`Request/log withdrawal amount (USD) for ${sampleUser.name}:`, "150");
+            if (amountStr === null) return;
+            const amountUsd = Math.max(10, Number(amountStr) || 150);
+            const acct = prompt("Recipient Account Number:", sampleUser.accountNumber || "0129485761") || "0129485761";
+            const bank = prompt("Recipient Bank Name:", sampleUser.bankName || "GTBank") || "GTBank";
+
+            const list = loadWithdrawals();
+            list.unshift({
+                id: "wd-" + Date.now(),
+                userId: sampleUser.id,
+                userName: sampleUser.name,
+                userHandle: sampleUser.username,
+                amountUsd,
+                pointsRedeemed: amountUsd * 100,
+                bankName: bank,
+                accountHolder: sampleUser.name,
+                accountNumber: acct,
+                routingOrSwift: "SWIFT-AYAX",
+                requestedAt: new Date().toLocaleString(),
+                status: "Pending",
+                paidAt: null
+            });
+            saveWithdrawals(list);
+            renderAllAdminViews();
+            showToast(`Logged withdrawal request ($${amountUsd}) for account ${acct}.`);
+        }
+
+        function renderWithdrawalsTable() {
+            const list = loadWithdrawals();
+            const filter = document.getElementById("withdrawalFilter")?.value || "all";
+            const tbody = document.getElementById("withdrawalsTableBody");
+            if (!tbody) return;
+
+            const rows = list.filter((w) => filter === "all" || w.status === filter);
+            tbody.innerHTML = rows.map((w) => {
+                const statusClass = w.status === "Paid" ? "paid" : w.status === "Rejected" ? "rejected" : "pending";
+                const isPending = w.status === "Pending";
+                return `
+                    <tr>
+                        <td>
+                            <strong>${escapeHtml(w.userName)}</strong><br>
+                            <small style="color:#94a3b8;">${escapeHtml(w.userHandle)}</small>
+                        </td>
+                        <td>
+                            <strong style="color:#6ee7b7;">$${Number(w.amountUsd || 0).toLocaleString()}</strong><br>
+                            <small style="color:#fcd34d;">${Number(w.pointsRedeemed || 0).toLocaleString()} Pts</small>
+                        </td>
+                        <td>
+                            <div><strong>Acct #:</strong> <span style="color:#fde68a; font-family:monospace;">${escapeHtml(w.accountNumber)}</span></div>
+                            <small style="color:#cbd5e1;">${escapeHtml(w.bankName)} • Holder: ${escapeHtml(w.accountHolder || w.userName)}</small>
+                        </td>
+                        <td>
+                            <div>${escapeHtml(w.requestedAt)}</div>
+                            ${w.paidAt ? `<small style="color:#6ee7b7;">Paid: ${escapeHtml(w.paidAt)}</small>` : ""}
+                        </td>
+                        <td><span class="status ${statusClass}">${escapeHtml(w.status)}</span></td>
+                        <td>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                ${isPending
+                                    ? `<button type="button" class="btn-sm primary" onclick="confirmUserPayout('${escapeHtml(w.id)}')">✅ Paid User Money</button>
+                                       <button type="button" class="btn-sm danger" onclick="rejectWithdrawal('${escapeHtml(w.id)}')">Reject</button>`
+                                    : `<button type="button" class="btn-sm" onclick="resendPaymentNotice('${escapeHtml(w.id)}')">🔔 Re-send Paid Alert</button>`
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("") || `<tr><td colspan="6" style="text-align:center; padding:24px; color:#94a3b8;">No withdrawal requests in this view.</td></tr>`;
+        }
+
+        function confirmUserPayout(withdrawalId) {
+            const list = loadWithdrawals();
+            const idx = list.findIndex((w) => w.id === withdrawalId);
+            if (idx === -1) return;
+
+            const txRef = prompt(`Confirm payment of $${list[idx].amountUsd} to account ${list[idx].accountNumber}. Enter transfer reference (optional):`, `TX-${Date.now().toString().slice(-6)}`);
+            if (txRef === null) return;
+
+            const paidTime = new Date().toLocaleString();
+            list[idx].status = "Paid";
+            list[idx].paidAt = paidTime;
+            list[idx].txRef = txRef.trim() || "ADMIN-PAID";
+            saveWithdrawals(list);
+
+            // Also record a payment confirmation flag so user sees "Paid" clearly in their dashboard & notifications
+            const paidAlerts = safeParseJson(localStorage.getItem("ayax_user_payment_alerts"), []);
+            paidAlerts.unshift({
+                id: "pay-" + Date.now(),
+                userId: list[idx].userId,
+                userHandle: list[idx].userHandle,
+                amountUsd: list[idx].amountUsd,
+                accountNumber: list[idx].accountNumber,
+                bankName: list[idx].bankName,
+                txRef: list[idx].txRef,
+                paidAt: paidTime,
+                message: `Admin has paid $${Number(list[idx].amountUsd).toLocaleString()} to your account (${list[idx].bankName} • ${list[idx].accountNumber}) [Ref: ${list[idx].txRef}].`
+            });
+            localStorage.setItem("ayax_user_payment_alerts", JSON.stringify(paidAlerts));
+
+            pushNotificationRecord({
+                targetUserId: list[idx].userId,
+                targetLabel: `${list[idx].userName} (${list[idx].userHandle})`,
+                title: `💸 Payment Sent: $${Number(list[idx].amountUsd).toLocaleString()} Paid`,
+                type: "payment",
+                message: `Your withdrawal of $${Number(list[idx].amountUsd).toLocaleString()} has been PAID to account ${list[idx].accountNumber} (${list[idx].bankName}) on ${paidTime}. Ref: ${list[idx].txRef}.`
+            });
+
+            renderAllAdminViews();
+            showToast(`Marked $${list[idx].amountUsd} as PAID to ${list[idx].userName} & notified user!`);
+        }
+
+        function rejectWithdrawal(withdrawalId) {
+            const list = loadWithdrawals();
+            const idx = list.findIndex((w) => w.id === withdrawalId);
+            if (idx === -1) return;
+
+            list[idx].status = "Rejected";
+            saveWithdrawals(list);
+
+            pushNotificationRecord({
+                targetUserId: list[idx].userId,
+                targetLabel: `${list[idx].userName} (${list[idx].userHandle})`,
+                title: "Withdrawal Request Update",
+                type: "warning",
+                message: `Your withdrawal request of $${Number(list[idx].amountUsd).toLocaleString()} for account ${list[idx].accountNumber} was marked Rejected by Master Admin.`
+            });
+
+            renderAllAdminViews();
+            showToast(`Withdrawal request rejected and user notified.`);
+        }
+
+        function resendPaymentNotice(withdrawalId) {
+            const list = loadWithdrawals();
+            const w = list.find((item) => item.id === withdrawalId);
+            if (!w) return;
+            pushNotificationRecord({
+                targetUserId: w.userId,
+                targetLabel: `${w.userName} (${w.userHandle})`,
+                title: `💸 Payment Confirmed: $${Number(w.amountUsd).toLocaleString()}`,
+                type: "payment",
+                message: `Confirmed: $${Number(w.amountUsd).toLocaleString()} was sent to ${w.bankName} (${w.accountNumber}).`
+            });
+            renderAllAdminViews();
+            showToast(`Re-sent payment confirmation notification to ${w.userName}.`);
+        }
+
+        function populateNotificationRecipients(users) {
+            const select = document.getElementById("notifyRecipientSelect");
+            if (!select) return;
+            const currentVal = select.value;
+            select.innerHTML = `<option value="ALL_USERS">🌐 All Registered Users (Broadcast)</option>` + users.map((u) =>
+                `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} (${escapeHtml(u.username)}) • ${escapeHtml(u.email)}</option>`
+            ).join("");
+            if (currentVal) select.value = currentVal;
+        }
+
+        function quickNotifyUser(userId) {
+            switchSection("notifications");
+            const select = document.getElementById("notifyRecipientSelect");
+            if (select) select.value = userId;
+            document.getElementById("notifyTitleInput")?.focus();
+        }
+
+        function pushNotificationRecord({ targetUserId, targetLabel, title, type, message }) {
+            const list = loadNotifications();
+            const record = {
+                id: "notif-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                targetUserId,
+                targetLabel,
+                title,
+                type: type || "system",
+                message,
+                read: false,
+                createdAt: new Date().toLocaleString()
+            };
+            list.unshift(record);
+            saveNotifications(list);
+            return record;
+        }
+
+        function dispatchAdminNotification(event) {
+            event.preventDefault();
+            const targetUserId = document.getElementById("notifyRecipientSelect").value;
+            const title = (document.getElementById("notifyTitleInput").value || "").trim();
+            const type = document.getElementById("notifyTypeInput").value;
+            const message = (document.getElementById("notifyMessageInput").value || "").trim();
+
+            if (!title || !message) return;
+
+            const users = loadUsers();
+            const matchedUser = users.find((u) => u.id === targetUserId);
+            const targetLabel = targetUserId === "ALL_USERS"
+                ? "All Users"
+                : `${matchedUser?.name || "User"} (${matchedUser?.username || targetUserId})`;
+
+            pushNotificationRecord({ targetUserId, targetLabel, title, type, message });
+
+            document.getElementById("notifyTitleInput").value = "";
+            document.getElementById("notifyMessageInput").value = "";
+            renderAllAdminViews();
+            showToast(`Notification sent to ${targetLabel}!`);
+        }
+
+        function renderNotificationsLog() {
+            const list = loadNotifications();
+            const container = document.getElementById("sentNotificationsLog");
+            if (!container) return;
+
+            container.innerHTML = list.map((n) => `
+                <div class="monitor-msg">
+                    <div style="display:flex; justify-content:space-between; gap:8px;">
+                        <strong style="color:#fde68a;">${escapeHtml(n.title)}</strong>
+                        <span class="badge">${escapeHtml(n.targetLabel)}</span>
+                    </div>
+                    <p style="margin:6px 0;">${escapeHtml(n.message)}</p>
+                    <small style="color:#94a3b8;">${escapeHtml(n.type.toUpperCase())} • ${escapeHtml(n.createdAt)}</small>
+                </div>
+            `).join("") || `<div style="color:#94a3b8; font-size:13px;">No notifications dispatched yet. Use the form on the left to notify any user or all users live.</div>`;
+        }
+
+        function renderAllChatsInspector() {
+            const threads = collectAllChatThreads();
+            const listEl = document.getElementById("adminChatThreadsList");
+            if (!listEl) return;
+
+            if (!window.__selectedAdminThreadKey && threads.length) {
+                window.__selectedAdminThreadKey = threads[0].key;
+            }
+
+            listEl.innerHTML = threads.map((t) => {
+                const isActive = t.key === window.__selectedAdminThreadKey;
+                return `
+                    <button type="button" class="thread-list-item ${isActive ? "active" : ""}" onclick="selectAdminChatThread('${escapeHtml(t.key)}')">
+                        <strong>Thread with ${escapeHtml(t.partnerHandle)}</strong><br>
+                        <small style="color:#94a3b8;">${t.messages.length} message(s)</small>
+                    </button>
+                `;
+            }).join("");
+
+            const activeThread = threads.find((t) => t.key === window.__selectedAdminThreadKey) || threads[0];
+            const titleEl = document.getElementById("adminActiveThreadTitle");
+            const msgBox = document.getElementById("adminChatMessagesContainer");
+            if (!activeThread || !msgBox) return;
+
+            if (titleEl) titleEl.textContent = `Inspecting Thread: ${activeThread.partnerHandle} (${activeThread.messages.length} messages)`;
+
+            msgBox.innerHTML = activeThread.messages.map((m) => {
+                const mediaHtml = m.mediaType === "video" && m.mediaUrl
+                    ? `<video src="${m.mediaUrl}" controls></video>`
+                    : m.mediaType === "image" && m.mediaUrl
+                    ? `<img src="${m.mediaUrl}" alt="Chat media">`
+                    : "";
+
+                return `
+                    <div class="monitor-msg">
+                        <div style="display:flex; justify-content:space-between; gap:8px;">
+                            <strong>${escapeHtml(m.senderHandle || "@member")} &rarr; ${escapeHtml(m.recipientHandle || activeThread.partnerHandle)}</strong>
+                            <small style="color:#fcd34d;">-${Number(m.pointsDeducted || 0)} pts • ${escapeHtml(m.timeLabel || "")}</small>
+                        </div>
+                        ${m.text ? `<div style="margin-top:6px;">${escapeHtml(m.text)}</div>` : ""}
+                        ${mediaHtml}
+                    </div>
+                `;
+            }).join("") || `<div style="color:#94a3b8;">No messages in this thread.</div>`;
+        }
+
+        function selectAdminChatThread(threadKey) {
+            window.__selectedAdminThreadKey = threadKey;
+            renderAllChatsInspector();
+        }
+
+        function renderPostsAndCommentsInspector() {
+            const posts = collectAllPostsAndComments();
+            const container = document.getElementById("adminPostsListContainer");
+            if (!container) return;
+
+            container.innerHTML = posts.map((p) => {
+                const commentsCount = Number(p.comments || 0);
+                return `
+                    <div class="feed-inspect-item">
+                        <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                            <div>
+                                <strong>${escapeHtml(p.author || "Member")}</strong> <span style="color:#94a3b8;">${escapeHtml(p.handle || "")}</span>
+                                <small style="color:#fcd34d; margin-left:8px;">${escapeHtml(p.category || "Post")} • ${escapeHtml(p.time || "")}</small>
+                            </div>
+                            <button type="button" class="btn-sm danger" onclick="deleteFeedPostAsAdmin('${escapeHtml(p.id)}')">Delete Post</button>
+                        </div>
+                        <p style="margin:8px 0; font-size:13px;">${escapeHtml(p.content || "")}</p>
+                        <div class="comment-preview-box">
+                            💬 <strong>Recorded Comments Count:</strong> ${commentsCount} comment(s) • ❤️ ${Number(p.likes || 0)} likes
+                        </div>
+                    </div>
+                `;
+            }).join("") || `<div class="panel-card" style="color:#94a3b8;">No posts found in feed storage yet.</div>`;
+        }
+
+        function deleteFeedPostAsAdmin(postId) {
+            const posts = collectAllPostsAndComments();
+            const next = posts.filter((p) => String(p.id) !== String(postId));
+            localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(next));
+            renderAllAdminViews();
+            showToast("Post removed by Master Admin.");
+        }
+
+        function renderModerationReports() {
+            const reports = loadReports();
+            const container = document.getElementById("moderationReportsContainer");
+            if (!container) return;
+
+            container.innerHTML = reports.map((r) => `
+                <div class="report-card">
+                    <div class="report-header">
+                        <h3>Reported: ${escapeHtml(r.reportedUser)}</h3>
+                        <span class="badge">${escapeHtml(r.category)}</span>
+                    </div>
+                    <p style="font-size:12.5px; margin:4px 0;"><strong>Reported by:</strong> ${escapeHtml(r.reportedBy)} (${escapeHtml(r.date)})</p>
+                    <p style="font-size:13px; color:#e2e8f0; margin:8px 0;">"${escapeHtml(r.reason)}"</p>
+                    <small style="color:#fcd34d;">Status: ${escapeHtml(r.status)}</small>
+                    <div class="report-actions">
+                        <button type="button" class="btn-sm" onclick="resolveReport('${escapeHtml(r.id)}', 'Dismissed')">Dismiss</button>
+                        <button type="button" class="btn-sm danger" onclick="suspendReportedUser('${escapeHtml(r.id)}')">Suspend User</button>
+                    </div>
+                </div>
+            `).join("") || `<div class="panel-card" style="color:#94a3b8;">No active moderation reports.</div>`;
+        }
+
+        function resolveReport(reportId, outcome) {
+            const reports = loadReports();
+            const idx = reports.findIndex((r) => r.id === reportId);
+            if (idx === -1) return;
+            reports[idx].status = outcome;
+            saveReports(reports);
+            renderAllAdminViews();
+            showToast(`Report marked ${outcome}.`);
+        }
+
+        function suspendReportedUser(reportId) {
+            const reports = loadReports();
+            const rep = reports.find((r) => r.id === reportId);
+            if (!rep) return;
+
+            const users = loadUsers();
+            const targetIdx = users.findIndex(
+                (u) => u.name.toLowerCase() === String(rep.reportedUser || "").toLowerCase() || u.username.toLowerCase() === String(rep.reportedHandle || "").toLowerCase()
+            );
+            if (targetIdx !== -1) {
+                users[targetIdx].status = "Suspended";
+                saveUsers(users);
+            }
+            rep.status = "User Suspended";
+            saveReports(reports);
+            renderAllAdminViews();
+            showToast(`Suspended ${rep.reportedUser} from report queue.`);
+        }
+
+        function renderAllAdminViews() {
+            const users = loadUsers();
+            const withdrawals = loadWithdrawals();
+            const notifications = loadNotifications();
+            const reports = loadReports();
+
+            updateKpis(users, withdrawals, notifications, reports);
+            renderUsersTable();
+            renderWithdrawalsTable();
+            renderNotificationsLog();
+            renderAllChatsInspector();
+            renderPostsAndCommentsInspector();
+            renderModerationReports();
+        }
+
+        window.addEventListener("storage", () => {
+            renderAllAdminViews();
+        });
+
+        window.addEventListener("ayax:points-updated", () => {
+            renderAllAdminViews();
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderAllAdminViews();
+        });
+    </script>
+
+    <script>
+    (function () {
+        const SESSION_KEYS = {
+            loggedIn: "ayax_logged_in",
+            token: "ayax_token",
+            user: "ayax_user"
+        };
+
+        window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
+            try {
+                localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+                if (token) {
+                    localStorage.setItem(SESSION_KEYS.token, String(token));
+                }
+                if (user && typeof user === "object") {
+                    const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
+                    localStorage.setItem(
+                        SESSION_KEYS.user,
+                        JSON.stringify({
+                            ...existing,
+                            ...user,
+                            isAuthenticated: true
+                        })
+                    );
+                }
+            } catch (_) {}
+        };
+
+        window.hasActivePersistentSession = function () {
+            try {
+                const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
+                const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+                const rawUser = localStorage.getItem(SESSION_KEYS.user);
+                const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+                return Boolean(
+                    flag ||
+                    token ||
+                    (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
+                );
+            } catch (_) {
+                return false;
+            }
+        };
+
+        window.logoutUser = function () {
+            try {
+                const rawUser = localStorage.getItem(SESSION_KEYS.user);
+                const currentUser = rawUser ? JSON.parse(rawUser) : null;
+                if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                    window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+                }
+                localStorage.removeItem(SESSION_KEYS.loggedIn);
+                localStorage.removeItem(SESSION_KEYS.token);
+                if (currentUser && typeof currentUser === "object") {
+                    localStorage.setItem(
+                        SESSION_KEYS.user,
+                        JSON.stringify({ ...currentUser, isAuthenticated: false })
+                    );
+                }
+            } catch (_) {}
+            window.location.href = "index.html";
+        };
+
+        try {
+            const hasSession = window.hasActivePersistentSession();
+            const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+            if (hasSession && !tokenVal) {
+                localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+                localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
+            }
+            if (hasSession) {
+                localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            }
+        } catch (_) {}
+    })();
+    </script>
+<script>
+(function () {
+    try {
+        const superAdminProfile = {
+            name: "Abdulrahman Mohammed Ayas",
+            email: "mohammedayas1997@gmail.com",
+            role: "super_admin",
+            isSuperAdmin: true,
+            isAuthenticated: true
+        };
+        localStorage.setItem("ayax_super_admin_profile", JSON.stringify(superAdminProfile));
+    } catch (_) {}
+})();
+</script>
+</body>
+</html>
+
+

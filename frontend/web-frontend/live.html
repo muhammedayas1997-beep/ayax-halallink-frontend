@@ -1,0 +1,1816 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink • Live Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body.live-stage-body {
+            background: #05070a;
+            color: #ffffff;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Real Camera & Stage Background */
+        .camera-stage-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: #070c10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #liveCameraVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+            display: none;
+        }
+
+        .camera-placeholder-fallback {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top, #0E6B50 0%, #071310 50%, #030507 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            gap: 10px;
+        }
+
+        .camera-stage-scrim {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.06) 50%, rgba(0, 0, 0, 0.74) 100%);
+            pointer-events: none;
+        }
+
+        /* Camera Filter Classes */
+        .filter-normal { filter: none; }
+        .filter-bright { filter: brightness(1.16) contrast(1.06) saturate(1.12); }
+        .filter-warm { filter: sepia(0.24) saturate(1.25) brightness(1.05); }
+        .filter-crisp { filter: contrast(1.22) brightness(1.04) saturate(1.08); }
+        .filter-soft { filter: brightness(1.08) contrast(0.95) saturate(1.1); }
+
+        .live-wrapper {
+            position: relative;
+            z-index: 5;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 10px 14px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* Top Stack Container (Game bar + Header + Collapsible Controls stay cleanly at top) */
+        .top-stack-zone {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        /* Top-Most Standalone Game Bar */
+        .standalone-game-bar {
+            align-self: center;
+            background: rgba(10, 15, 20, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(212, 175, 55, 0.75);
+            border-radius: 999px;
+            padding: 5px 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        }
+
+        .standalone-game-tag {
+            font-size: 11px;
+            font-weight: 800;
+            color: #fde68a;
+        }
+
+        .game-timer-badge {
+            background: rgba(239, 68, 68, 0.24);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .game-action-pill-btn {
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .game-action-pill-btn:disabled {
+            background: #334155;
+            color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        /* Top Header Bar (Separate Standalone Pills) */
+        .live-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .live-top-left,
+        .live-top-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .back-feed-btn {
+            background: rgba(15, 23, 42, 0.84);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .live-status-pill {
+            background: #475569;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 11px;
+            border-radius: 999px;
+        }
+
+        .live-status-pill.is-live {
+            background: #dc2626;
+        }
+
+        .currency-picker-select {
+            background: rgba(15, 23, 42, 0.88);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .wallet-chip {
+            background: rgba(17, 24, 39, 0.88);
+            border: 1.5px solid #D4AF37;
+            color: #fde68a;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .action-gold-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
+            color: #073D2D;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .action-emerald-pill {
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .toggle-hud-btn {
+            background: rgba(15, 23, 42, 0.86);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* Collapsible Top Controls: Standalone pills neatly arranged at top */
+        .live-hud-collapsible {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .live-hud-collapsible.hidden-during-live {
+            display: none;
+        }
+
+        .standalone-pills-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .live-title-pill-input {
+            background: rgba(15, 23, 42, 0.84);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            min-width: 175px;
+            max-width: 260px;
+            outline: none;
+        }
+
+        .standalone-pill-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        }
+
+        .pill-cam-btn { background: #2563eb; color: #ffffff; }
+        .pill-start-btn { background: #dc2626; color: #ffffff; }
+        .pill-end-btn { background: #475569; color: #ffffff; }
+        .pill-cohost-btn {
+            background: rgba(15, 23, 42, 0.88);
+            color: #fde68a;
+            border: 1px solid #D4AF37;
+        }
+
+        .filter-pill-tag {
+            background: rgba(15, 23, 42, 0.82);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .filter-chip-btn {
+            background: rgba(15, 23, 42, 0.82);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .filter-chip-btn.active {
+            background: #0E6B50;
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        /* Compact Top Earnings & Stage Strip */
+        .battle-card {
+            background: rgba(10, 15, 20, 0.78);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            border-radius: 14px;
+            padding: 8px 12px;
+            max-width: 820px;
+        }
+
+        .battle-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .battle-title {
+            font-size: 10px;
+            font-weight: 800;
+            color: #D4AF37;
+            text-transform: uppercase;
+        }
+
+        .participants-earnings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .participant-score-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 6px 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .participant-score-box.selected-recipient {
+            border-color: #34d399;
+            background: rgba(14, 107, 80, 0.26);
+        }
+
+        .participant-score-box small {
+            display: block;
+            font-size: 10px;
+            color: #cbd5e1;
+        }
+
+        .participant-score-box strong {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: #34d399;
+        }
+
+        .participant-fiat-tag {
+            font-size: 10px;
+            font-weight: 700;
+            color: #fde68a;
+            text-align: right;
+        }
+
+        .battle-bar-track {
+            width: 100%;
+            height: 6px;
+            background: #334155;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .battle-bar-fill {
+            height: 100%;
+            width: 50%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            transition: width 0.3s ease;
+        }
+
+        .game-result-banner {
+            display: none;
+            margin-top: 6px;
+            background: rgba(212, 175, 55, 0.16);
+            border: 1.5px solid #D4AF37;
+            border-radius: 10px;
+            padding: 7px 11px;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .game-result-banner.visible { display: flex; }
+
+        .cohost-stage-line {
+            margin-top: 6px;
+            font-size: 10px;
+            color: #e2e8f0;
+        }
+
+        /* Open Center Spacer so Face / Stage stays clear on Mobile & PC */
+        .center-stage-clear-zone {
+            flex: 1;
+            min-height: 80px;
+            pointer-events: none;
+        }
+
+        /* Bottom Live Chat + Actions */
+        .live-bottom-area {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .live-feed-box {
+            max-width: 410px;
+            background: rgba(0, 0, 0, 0.56);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 9px 11px;
+        }
+
+        .live-feed-log {
+            max-height: 105px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 7px;
+            font-size: 11px;
+        }
+
+        .live-log-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 5px 9px;
+            border-radius: 9px;
+        }
+
+        .live-log-item strong { color: #fde68a; }
+
+        .live-msg-form {
+            display: flex;
+            gap: 6px;
+        }
+
+        .live-msg-form input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 7px 12px;
+            color: #ffffff;
+            font-size: 11px;
+            outline: none;
+        }
+
+        .live-msg-form button {
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .live-action-dock {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            align-items: flex-end;
+        }
+
+        .dock-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 9px 15px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .join-live-btn { background: #2563eb; color: #ffffff; }
+        .like-live-btn { background: rgba(239, 68, 68, 0.92); color: #ffffff; }
+        .cash-gift-btn { background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%); color: #073D2D; }
+        .open-gifts-btn { background: #0E6B50; color: #ffffff; padding: 10px 18px; font-size: 13px; }
+
+        /* Floating Gift Animations */
+        #animationLayer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            overflow: hidden;
+        }
+
+        .floating-gift-pop {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            animation: giftBurst 1.35s ease-out forwards;
+        }
+
+        .floating-gift-emoji { font-size: 84px; display: block; }
+        .floating-gift-label {
+            margin-top: 6px;
+            display: inline-block;
+            background: rgba(14, 107, 80, 0.95);
+            border: 1.5px solid #D4AF37;
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        @keyframes giftBurst {
+            0% { transform: translate(-50%, -20%) scale(0.4); opacity: 0; }
+            35% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+            100% { transform: translate(-50%, -85%) scale(1); opacity: 0; }
+        }
+
+        /* Modals */
+        .sheet-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            z-index: 120;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .sheet-modal.open { display: flex; }
+
+        .sheet-card {
+            width: 100%;
+            max-width: 820px;
+            background: #111827;
+            border-top: 2px solid #D4AF37;
+            border-radius: 24px 24px 0 0;
+            padding: 20px 22px 26px;
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .sheet-header h3 { font-size: 17px; color: #ffffff; }
+
+        .sheet-close-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .qty-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 12px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+        }
+
+        .qty-bar span { font-size: 12px; font-weight: 700; color: #cbd5e1; }
+
+        .qty-preset-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .qty-preset-btn.active {
+            background: #0E6B50;
+            border-color: #34d399;
+        }
+
+        .custom-qty-input {
+            width: 84px;
+            background: #0f172a;
+            border: 1.5px solid #D4AF37;
+            color: #fde68a;
+            border-radius: 8px;
+            padding: 5px 8px;
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .gifts-catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 12px;
+        }
+
+        .catalog-gift-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .catalog-gift-card:hover {
+            border-color: #D4AF37;
+            background: rgba(212, 175, 55, 0.14);
+        }
+
+        .catalog-gift-emoji { font-size: 34px; margin-bottom: 6px; }
+        .catalog-gift-name { font-size: 14px; font-weight: 800; }
+        .catalog-gift-price { font-size: 12px; font-weight: 800; color: #D4AF37; margin-top: 3px; }
+        .catalog-gift-fiat { font-size: 11px; font-weight: 700; color: #6ee7b7; margin-top: 2px; }
+        .catalog-gift-total { font-size: 11px; color: #cbd5e1; margin-top: 4px; }
+
+        .cohost-list-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+
+        .sm-pill-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-accept { background: #0E6B50; color: #ffffff; }
+        .btn-invite { background: #D4AF37; color: #073D2D; }
+        .btn-decline { background: #dc2626; color: #ffffff; }
+
+        .modal-form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .modal-form-stack label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .modal-form-stack input {
+            width: 100%;
+            background: #0f172a;
+            border: 1.5px solid #334155;
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .withdraw-notice-box {
+            background: rgba(212, 175, 55, 0.12);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #fde68a;
+            line-height: 1.5;
+        }
+
+        .packs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 12px;
+        }
+
+        .pack-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid #D4AF37;
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .pack-card strong { display: block; font-size: 16px; color: #fde68a; margin-bottom: 4px; }
+        .pack-card span { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 10px; }
+
+        /* Mobile Optimization */
+        @media (max-width: 760px) {
+            .live-wrapper {
+                padding: 8px 10px 14px;
+            }
+            .live-title-pill-input {
+                flex: 1 1 100%;
+                max-width: 100%;
+            }
+            .battle-card {
+                max-width: 100%;
+            }
+            .live-bottom-area {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .live-feed-box {
+                max-width: 100%;
+            }
+            .live-feed-log {
+                max-height: 76px;
+            }
+            .live-action-dock {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .dock-btn {
+                padding: 8px 11px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body class="live-stage-body">
+
+    <!-- REAL CAMERA STREAM OR FALLBACK STAGE -->
+    <div class="camera-stage-bg">
+        <video id="liveCameraVideo" autoplay playsinline muted class="filter-normal"></video>
+        <div class="camera-placeholder-fallback" id="cameraFallbackBox">
+            <h2>Ayax HalalLink Live Studio</h2>
+            <p style="max-width:480px; font-size:13px; color:#cbd5e1;">
+                Tap <strong>Open Camera</strong> to turn on your camera, pick a filter, and tap <strong>Start Live</strong>.
+            </p>
+        </div>
+    </div>
+    <div class="camera-stage-scrim"></div>
+
+    <div id="animationLayer"></div>
+
+    <div class="live-wrapper">
+        <!-- TOP STACK: STANDALONE GAME BAR + HEADER + STANDALONE SETUP/FILTER PILLS AT TOP -->
+        <div class="top-stack-zone">
+            <div class="standalone-game-bar" id="standaloneGameBar">
+                <span class="standalone-game-tag" id="gameStageRequirementLabel">⚔️ 2+ ON STAGE FOR GAME (1/2)</span>
+                <span class="game-timer-badge" id="battleTimerDisplay">03:00</span>
+                <button type="button" class="game-action-pill-btn" id="battleGameBtn" onclick="toggleBattleGame()" disabled>▶ Start Game</button>
+            </div>
+
+            <div class="live-top-bar">
+                <div class="live-top-left">
+                    <a href="feed.html?section=feed" class="back-feed-btn">&larr; Back to Feed</a>
+                    <span class="live-status-pill" id="liveRoomStatusBadge">● READY</span>
+                    <button type="button" class="toggle-hud-btn" id="toggleHudBtn" onclick="toggleLiveHud()">
+                        🎛️ Controls
+                    </button>
+                </div>
+
+                <div class="live-top-right">
+                    <select id="currencySelect" class="currency-picker-select" onchange="changeCurrency(this.value)">
+                        <option value="NGN">🇳🇬 Nigeria (NGN ₦)</option>
+                        <option value="USD">🇺🇸 USA (USD $)</option>
+                        <option value="GBP">🇬🇧 UK (GBP £)</option>
+                        <option value="SAR">🇸🇦 Saudi Arabia (SAR ﷼)</option>
+                        <option value="AED">🇦🇪 UAE (AED د.إ)</option>
+                        <option value="EGP">🇪🇬 Egypt (EGP E£)</option>
+                        <option value="TRY">🇹🇷 Türkiye (TRY ₺)</option>
+                        <option value="MYR">🇲🇾 Malaysia (MYR RM)</option>
+                        <option value="CAD">🇨🇦 Canada (CAD C$)</option>
+                    </select>
+
+                    <button type="button" class="wallet-chip" onclick="openBuyPointsModal()">
+                        💎 <span id="userPointsDisplay">250,000</span> Pts (<span id="userFiatDisplay">₦2,500,000</span>)
+                    </button>
+
+                    <button type="button" class="action-gold-btn" id="withdrawHeaderBtn" onclick="openWithdrawModal()">
+                        💸 Withdraw (Min <span id="minWithdrawLabelTop">₦50,000</span>)
+                    </button>
+
+                    <button type="button" class="action-emerald-pill" onclick="openBuyPointsModal()">
+                        + Buy Points
+                    </button>
+                </div>
+            </div>
+
+            <!-- COLLAPSIBLE TOP CONTROLS: STANDALONE PILLS AT TOP -->
+            <div class="live-hud-collapsible" id="liveHudCollapsible">
+                <div class="standalone-pills-row">
+                    <input type="text" id="liveStreamTitleInput" class="live-title-pill-input" placeholder="Enter your live stream title...">
+                    <button type="button" class="standalone-pill-btn pill-cam-btn" id="toggleCameraBtn" onclick="toggleDeviceCamera()">
+                        📷 Open Camera
+                    </button>
+                    <button type="button" class="standalone-pill-btn pill-start-btn" id="startLiveBtn" onclick="startRealLiveSession()">
+                        🔴 Start Live
+                    </button>
+                    <button type="button" class="standalone-pill-btn pill-end-btn" id="endLiveBtn" onclick="endRealLiveSession()" style="display:none;">
+                        ⏹ End Live
+                    </button>
+                    <button type="button" class="standalone-pill-btn pill-cohost-btn" onclick="openCoHostModal()">
+                        🎙️ Join / Invite (<span id="pendingRequestsCount">2</span>)
+                    </button>
+                </div>
+
+                <div class="standalone-pills-row">
+                    <span class="filter-pill-tag">🎨 Filter:</span>
+                    <button type="button" class="filter-chip-btn active" onclick="applyCameraFilter('normal', this)">Normal</button>
+                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('bright', this)">Bright Noor</button>
+                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('warm', this)">Warm Gold</button>
+                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('crisp', this)">Crisp</button>
+                    <button type="button" class="filter-chip-btn" onclick="applyCameraFilter('soft', this)">Soft Glow</button>
+                </div>
+
+                <div class="battle-card">
+                    <div class="battle-top-row">
+                        <span class="battle-title">🏆 Live Earnings &amp; Multi-Stage (100 Pts = <span id="rateLabelText">₦1,000</span>)</span>
+                    </div>
+
+                    <div class="participants-earnings-grid" id="participantsEarningsGrid"></div>
+
+                    <div class="battle-bar-track">
+                        <div class="battle-bar-fill" id="battleProgressBar"></div>
+                    </div>
+
+                    <div class="game-result-banner" id="gameResultBanner">
+                        <span id="gameResultText">Game finished.</span>
+                        <button type="button" class="sm-pill-btn btn-invite" onclick="hideGameResultBanner()">Close Result</button>
+                    </div>
+
+                    <div class="cohost-stage-line">
+                        <strong>🎙️ <span id="stageModeLabel">1 on Stage</span>:</strong>
+                        <span id="activeCohostText">Tap Join Live to request or open Join / Invite for 2-in-1 / multi-guest.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CLEAR CENTER AREA SO CAMERA SUBJECT IS UNOBSTRUCTED ON MOBILE & PC -->
+        <div class="center-stage-clear-zone"></div>
+
+        <!-- BOTTOM CHAT + JOIN / LIKE / CASH / GIFTS -->
+        <div class="live-bottom-area">
+            <div class="live-feed-box">
+                <div class="live-feed-log" id="liveFeedLog">
+                    <div class="live-log-item"><strong>System:</strong> Live ready. Game requires 2+ people on stage; everyone sees live earnings from gifts &amp; cash.</div>
+                </div>
+                <form class="live-msg-form" onsubmit="sendLiveComment(event)">
+                    <input type="text" id="liveCommentInput" placeholder="Write a message in live..." required>
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+
+            <div class="live-action-dock">
+                <button type="button" class="dock-btn join-live-btn" id="joinLiveActionBtn" onclick="requestJoinLive()">
+                    🤝 Join Live
+                </button>
+                <button type="button" class="dock-btn like-live-btn" onclick="sendLiveLike()">
+                    ❤️ Like (<span id="liveLikesCount">0</span>)
+                </button>
+                <button type="button" class="dock-btn cash-gift-btn" onclick="openCashGiftModal()">
+                    💵 Send Cash / Points
+                </button>
+                <button type="button" class="dock-btn open-gifts-btn" onclick="openGiftModal()">
+                    🎁 Gifts &amp; Dimon
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CO-HOST / JOIN REQUESTS & MULTI-INVITE MODAL -->
+    <div class="sheet-modal" id="cohostModal" onclick="closeSheetBackdrop(event, 'cohostModal')">
+        <div class="sheet-card" style="max-width:640px;">
+            <div class="sheet-header">
+                <h3>🎙️ Live Stage (2-in-1 &amp; Multi-Guest)</h3>
+                <button type="button" class="sheet-close-btn" onclick="closeSheet('cohostModal')">&times;</button>
+            </div>
+            <p style="font-size:12px; color:#cbd5e1; margin-bottom:8px;"><strong>Incoming Join Requests:</strong></p>
+            <div id="joinRequestsList"></div>
+            <p style="font-size:12px; color:#cbd5e1; margin:12px 0 8px;"><strong>Invite Viewers (2-in-1 or More):</strong></p>
+            <div id="inviteCandidatesList"></div>
+        </div>
+    </div>
+
+    <!-- GIFT SHOP MODAL -->
+    <div class="sheet-modal" id="giftModal" onclick="closeSheetBackdrop(event, 'giftModal')">
+        <div class="sheet-card">
+            <div class="sheet-header">
+                <h3>🎁 Send Live Gifts to <span id="giftTargetNameLabel">Host Stage</span></h3>
+                <button type="button" class="sheet-close-btn" onclick="closeSheet('giftModal')">&times;</button>
+            </div>
+            <div class="qty-bar">
+                <span>Quantity (Guda):</span>
+                <button type="button" class="qty-preset-btn active" onclick="setGiftQuantity(1, this)">1x</button>
+                <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(2, this)">2x</button>
+                <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(5, this)">5x</button>
+                <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(10, this)">10x</button>
+                <input type="number" id="customQtyInput" class="custom-qty-input" min="1" max="999" value="1" oninput="handleCustomQtyInput(this.value)">
+                <span style="margin-left:auto; color:#fde68a;">
+                    Balance: <strong id="modalBalancePts">250,000</strong> Pts (<span id="modalBalanceFiat">₦2,500,000</span>)
+                </span>
+            </div>
+            <div class="gifts-catalog-grid" id="giftsCatalogGrid"></div>
+        </div>
+    </div>
+
+    <!-- SEND CASH / CUSTOM POINT GIFT MODAL -->
+    <div class="sheet-modal" id="cashGiftModal" onclick="closeSheetBackdrop(event, 'cashGiftModal')">
+        <div class="sheet-card" style="max-width:480px;">
+            <div class="sheet-header">
+                <h3>💵 Send Cash / Point Gift to <span id="cashTargetNameLabel">Host Stage</span></h3>
+                <button type="button" class="sheet-close-btn" onclick="closeSheet('cashGiftModal')">&times;</button>
+            </div>
+            <form class="modal-form-stack" onsubmit="submitCashGift(event)">
+                <label for="cashGiftPointsInput">Amount in Points (100 Pts = <span id="cashModalRateLabel">₦1,000</span>)</label>
+                <input type="number" id="cashGiftPointsInput" min="100" step="100" value="10000" oninput="updateCashPreview()" required>
+                <small id="cashConvertedPreview" style="color:#6ee7b7; font-weight:700;">Value: ₦100,000</small>
+
+                <label for="cashGiftNoteInput">Optional Note</label>
+                <input type="text" id="cashGiftNoteInput" placeholder="Write a note...">
+
+                <button type="submit" class="dock-btn cash-gift-btn" style="justify-content:center; width:100%;">
+                    Send Cash / Point Gift
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- WITHDRAW MODAL -->
+    <div class="sheet-modal" id="withdrawModal" onclick="closeSheetBackdrop(event, 'withdrawModal')">
+        <div class="sheet-card" style="max-width:500px;">
+            <div class="sheet-header">
+                <h3>💸 Withdraw Earnings</h3>
+                <button type="button" class="sheet-close-btn" onclick="closeSheet('withdrawModal')">&times;</button>
+            </div>
+            <div class="withdraw-notice-box" style="margin-bottom:12px;">
+                • Minimum withdrawal: <strong id="withdrawModalMinText">₦50,000 (5,000 Pts)</strong><br>
+                • Payout timing: Funds arrive <strong>after 24 hours</strong> once submitted.
+            </div>
+            <form class="modal-form-stack" onsubmit="submitWithdrawal(event)">
+                <label for="withdrawAmountInput">Amount to Withdraw in <span id="withdrawCurrCodeLabel">NGN</span> (Minimum <span id="withdrawMinInputHint">₦50,000</span>)</label>
+                <input type="number" id="withdrawAmountInput" min="1" step="any" oninput="updateWithdrawPointsPreview()" required>
+                <small id="withdrawPointsEquivText" style="color:#6ee7b7; font-weight:700;"></small>
+
+                <label for="withdrawAccountInput">Bank / Account Details</label>
+                <input type="text" id="withdrawAccountInput" placeholder="Account number & bank / payment details" required>
+
+                <button type="submit" class="action-gold-btn" style="padding:12px; font-size:13px;">
+                    Request Withdrawal (24h Settlement)
+                </button>
+            </form>
+            <div id="pendingWithdrawalsList" style="margin-top:12px;"></div>
+        </div>
+    </div>
+
+    <!-- BUY POINTS MODAL -->
+    <div class="sheet-modal" id="buyPointsModal" onclick="closeSheetBackdrop(event, 'buyPointsModal')">
+        <div class="sheet-card" style="max-width:640px;">
+            <div class="sheet-header">
+                <h3>💎 Buy Points</h3>
+                <button type="button" class="sheet-close-btn" onclick="closeSheet('buyPointsModal')">&times;</button>
+            </div>
+            <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">
+                100 Points = <strong id="packRateText">₦1,000</strong>. Select a bundle when your points finish or to top up:
+            </p>
+            <div class="packs-grid" id="pointPacksGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        const CURRENCIES = {
+            NGN: { symbol: "₦", code: "NGN", per100Pts: 1000, minLocalWithdraw: 50000 },
+            USD: { symbol: "$", code: "USD", per100Pts: 0.7, minLocalWithdraw: 35 },
+            GBP: { symbol: "£", code: "GBP", per100Pts: 0.55, minLocalWithdraw: 27.5 },
+            SAR: { symbol: "﷼", code: "SAR", per100Pts: 2.6, minLocalWithdraw: 130 },
+            AED: { symbol: "د.إ", code: "AED", per100Pts: 2.5, minLocalWithdraw: 125 },
+            EGP: { symbol: "E£", code: "EGP", per100Pts: 35, minLocalWithdraw: 1750 },
+            TRY: { symbol: "₺", code: "TRY", per100Pts: 24, minLocalWithdraw: 1200 },
+            MYR: { symbol: "RM", code: "MYR", per100Pts: 3.1, minLocalWithdraw: 155 },
+            CAD: { symbol: "C$", code: "CAD", per100Pts: 0.95, minLocalWithdraw: 47.5 }
+        };
+
+        const GIFTS_CATALOG = [
+            { id: "ayaba", name: "Ayaba", icon: "🍌", unitPoints: 500 },
+            { id: "dabino", name: "Dabino", icon: "🌴", unitPoints: 1500 },
+            { id: "zamzam", name: "Zamzam", icon: "💧", unitPoints: 4000 },
+            { id: "charbi", name: "Charbi", icon: "🥩", unitPoints: 10000 },
+            { id: "gold", name: "Gold", icon: "🥇", unitPoints: 25000 },
+            { id: "dimon", name: "Dimon", icon: "💎", unitPoints: 100000 }
+        ];
+
+        const POINT_PACKS = [25000, 100000, 250000];
+
+        let selectedCurrency = localStorage.getItem("ayax_currency") || "NGN";
+        if (!CURRENCIES[selectedCurrency]) selectedCurrency = "NGN";
+
+        let userPoints = Number(localStorage.getItem("ayax_live_points") || "250000");
+        let liveLikes = 0;
+        let selectedQty = 1;
+        let battleSecondsLeft = 180;
+        let battleIntervalId = null;
+        let isGameRunning = false;
+        let hasGameStartedOnce = false;
+        let mediaStream = null;
+        let isLiveBroadcastActive = false;
+        let isHudHiddenDuringLive = false;
+        let pendingWithdrawals = JSON.parse(localStorage.getItem("ayax_24h_withdrawals") || "[]");
+
+        let stageParticipants = [
+            { id: "host", role: "Host", name: "Host Stage", handle: "@host", country: "Nigeria", earnedPoints: 0 }
+        ];
+        let selectedGiftRecipientId = "host";
+
+        let incomingJoinRequests = [
+            { id: "req-1", name: "Amina Yusuf", handle: "@amina_yusuf", country: "Nigeria" },
+            { id: "req-2", name: "Omar Al-Harbi", handle: "@omar_harbi", country: "Saudi Arabia" }
+        ];
+
+        let inviteCandidates = [
+            { id: "inv-1", name: "Zeynep Kaya", handle: "@zeynep_kaya", country: "Türkiye" },
+            { id: "inv-2", name: "Mohamed Marzouk", handle: "@m_marzouk", country: "Egypt" },
+            { id: "inv-3", name: "Nurul Huda", handle: "@nurul_huda", country: "Malaysia" }
+        ];
+
+        function formatLocalAmount(amount) {
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            const num = Number(amount || 0);
+            const formatted = Number.isInteger(num)
+                ? num.toLocaleString()
+                : num.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+            return `${curr.symbol}${formatted}`;
+        }
+
+        function formatPointsInLocalCurrency(pts) {
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            const value = (Number(pts || 0) / 100) * curr.per100Pts;
+            return formatLocalAmount(value);
+        }
+
+        function localAmountToPoints(localAmt) {
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            const perPointLocal = curr.per100Pts / 100;
+            return Math.round(Number(localAmt || 0) / perPointLocal);
+        }
+
+        function changeCurrency(code) {
+            if (!CURRENCIES[code]) return;
+            selectedCurrency = code;
+            localStorage.setItem("ayax_currency", code);
+            const curr = CURRENCIES[selectedCurrency];
+            const wInput = document.getElementById("withdrawAmountInput");
+            if (wInput) wInput.value = String(curr.minLocalWithdraw);
+            syncAllUI();
+        }
+
+        function toggleLiveHud() {
+            isHudHiddenDuringLive = !isHudHiddenDuringLive;
+            applyHudVisibility();
+        }
+
+        function applyHudVisibility() {
+            const hud = document.getElementById("liveHudCollapsible");
+            const btn = document.getElementById("toggleHudBtn");
+            if (!hud || !btn) return;
+            hud.classList.toggle("hidden-during-live", isHudHiddenDuringLive);
+            btn.textContent = isHudHiddenDuringLive ? "🎛️ Show Controls" : "🎛️ Hide Controls";
+        }
+
+        function syncGameStateAndButton() {
+            const count = stageParticipants.length;
+            const reqLabel = document.getElementById("gameStageRequirementLabel");
+            const btn = document.getElementById("battleGameBtn");
+
+            if (count < 2) {
+                if (isGameRunning) {
+                    clearInterval(battleIntervalId);
+                    battleIntervalId = null;
+                    isGameRunning = false;
+                }
+                reqLabel.textContent = `⚔️ 2+ ON STAGE FOR GAME (${count}/2)`;
+                btn.disabled = true;
+                btn.textContent = "🔒 Need 2+ Joined";
+                return;
+            }
+
+            reqLabel.textContent = `⚔️ ${count}-IN-1 STAGE READY`;
+            btn.disabled = false;
+            if (isGameRunning) {
+                btn.textContent = "⏸ Pause Game";
+            } else if (hasGameStartedOnce) {
+                btn.textContent = "▶ Resume Game";
+            } else {
+                btn.textContent = "▶ Start Game";
+            }
+        }
+
+        function getSelectedRecipient() {
+            return stageParticipants.find((p) => p.id === selectedGiftRecipientId) || stageParticipants[0];
+        }
+
+        function selectGiftRecipient(id) {
+            if (stageParticipants.some((p) => p.id === id)) {
+                selectedGiftRecipientId = id;
+                syncAllUI();
+            }
+        }
+
+        function renderParticipantsEarnings() {
+            const grid = document.getElementById("participantsEarningsGrid");
+            if (!grid) return;
+
+            grid.innerHTML = stageParticipants
+                .map((p) => {
+                    const isSelected = p.id === selectedGiftRecipientId;
+                    return `
+                        <div class="participant-score-box ${isSelected ? "selected-recipient" : ""}" onclick="selectGiftRecipient('${p.id}')">
+                            <div>
+                                <small>${escapeText(p.role)} • ${escapeText(p.name)}</small>
+                                <strong>${Number(p.earnedPoints || 0).toLocaleString()} Pts</strong>
+                            </div>
+                            <div class="participant-fiat-tag">
+                                ${formatPointsInLocalCurrency(p.earnedPoints)}
+                            </div>
+                        </div>
+                    `;
+                })
+                .join("");
+
+            const totalPts = stageParticipants.reduce((acc, p) => acc + Number(p.earnedPoints || 0), 0);
+            const leaderPts = Math.max(0, ...stageParticipants.map((p) => Number(p.earnedPoints || 0)));
+            const pct = totalPts > 0 ? Math.min(100, Math.max(10, Math.round((leaderPts / totalPts) * 100))) : 50;
+            document.getElementById("battleProgressBar").style.width = `${pct}%`;
+
+            const rec = getSelectedRecipient();
+            document.getElementById("giftTargetNameLabel").textContent = rec ? rec.name : "Host Stage";
+            document.getElementById("cashTargetNameLabel").textContent = rec ? rec.name : "Host Stage";
+        }
+
+        function syncAllUI() {
+            localStorage.setItem("ayax_live_points", String(userPoints));
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            const rateStr = formatLocalAmount(curr.per100Pts);
+            const minWithdrawStr = formatLocalAmount(curr.minLocalWithdraw);
+
+            document.getElementById("currencySelect").value = selectedCurrency;
+            document.getElementById("rateLabelText").textContent = rateStr;
+            document.getElementById("cashModalRateLabel").textContent = rateStr;
+            document.getElementById("packRateText").textContent = rateStr;
+
+            document.getElementById("minWithdrawLabelTop").textContent = minWithdrawStr;
+            document.getElementById("withdrawModalMinText").textContent = `${minWithdrawStr} (5,000 Pts)`;
+            document.getElementById("withdrawCurrCodeLabel").textContent = curr.code;
+            document.getElementById("withdrawMinInputHint").textContent = minWithdrawStr;
+
+            const wInput = document.getElementById("withdrawAmountInput");
+            if (wInput && (!wInput.value || Number(wInput.value) <= 0)) {
+                wInput.value = String(curr.minLocalWithdraw);
+            }
+
+            const ptsFormatted = userPoints.toLocaleString();
+            const fiatFormatted = formatPointsInLocalCurrency(userPoints);
+
+            document.getElementById("userPointsDisplay").textContent = ptsFormatted;
+            document.getElementById("userFiatDisplay").textContent = fiatFormatted;
+            document.getElementById("modalBalancePts").textContent = ptsFormatted;
+            document.getElementById("modalBalanceFiat").textContent = fiatFormatted;
+            document.getElementById("liveLikesCount").textContent = liveLikes.toLocaleString();
+            document.getElementById("pendingRequestsCount").textContent = String(incomingJoinRequests.length);
+
+            const guests = stageParticipants.slice(1);
+            const modeLabel = document.getElementById("stageModeLabel");
+            const cohostEl = document.getElementById("activeCohostText");
+
+            if (!guests.length) {
+                modeLabel.textContent = "1 on Stage (Need 2+ for Game)";
+                cohostEl.textContent = "Tap Join Live to request or open Join / Invite for 2-in-1 / multi-guest.";
+            } else {
+                modeLabel.textContent = `${stageParticipants.length}-in-1 Stage`;
+                cohostEl.textContent = guests.map((g) => `${g.name} (${g.handle})`).join(" • ");
+            }
+
+            renderParticipantsEarnings();
+            syncGameStateAndButton();
+            updateCashPreview();
+            updateWithdrawPointsPreview();
+            renderGiftsCatalog();
+            renderPointPacks();
+            renderCoHostLists();
+            renderPendingWithdrawals();
+        }
+
+        async function toggleDeviceCamera() {
+            const videoEl = document.getElementById("liveCameraVideo");
+            const fallbackEl = document.getElementById("cameraFallbackBox");
+            const btnEl = document.getElementById("toggleCameraBtn");
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach((t) => t.stop());
+                mediaStream = null;
+                videoEl.srcObject = null;
+                videoEl.style.display = "none";
+                fallbackEl.style.display = "flex";
+                btnEl.textContent = "📷 Open Camera";
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                appendLiveLog("Camera", "Camera is not supported on this browser.");
+                return;
+            }
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user" },
+                    audio: true
+                });
+                videoEl.srcObject = mediaStream;
+                videoEl.style.display = "block";
+                fallbackEl.style.display = "none";
+                btnEl.textContent = "📷 Close Camera";
+            } catch (_) {
+                appendLiveLog("Camera", "Please allow camera permission in your browser.");
+            }
+        }
+
+        function applyCameraFilter(filterKey, btnEl) {
+            const videoEl = document.getElementById("liveCameraVideo");
+            videoEl.classList.remove("filter-normal", "filter-bright", "filter-warm", "filter-crisp", "filter-soft");
+            videoEl.classList.add(`filter-${filterKey}`);
+
+            document.querySelectorAll(".filter-chip-btn").forEach((b) => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+        }
+
+        async function startRealLiveSession() {
+            if (!mediaStream) {
+                await toggleDeviceCamera();
+            }
+            const customTitle = (document.getElementById("liveStreamTitleInput").value || "").trim();
+            const badge = document.getElementById("liveRoomStatusBadge");
+            badge.textContent = customTitle ? `● LIVE: ${customTitle.toUpperCase()}` : "● LIVE NOW";
+            badge.classList.add("is-live");
+            isLiveBroadcastActive = true;
+
+            document.getElementById("startLiveBtn").style.display = "none";
+            document.getElementById("endLiveBtn").style.display = "inline-block";
+
+            isHudHiddenDuringLive = true;
+            applyHudVisibility();
+        }
+
+        function endRealLiveSession() {
+            isLiveBroadcastActive = false;
+            const badge = document.getElementById("liveRoomStatusBadge");
+            badge.textContent = "● LIVE ENDED";
+            badge.classList.remove("is-live");
+            document.getElementById("startLiveBtn").style.display = "inline-block";
+            document.getElementById("endLiveBtn").style.display = "none";
+            isHudHiddenDuringLive = false;
+            applyHudVisibility();
+        }
+
+        function requestJoinLive() {
+            let name = "Ayax Member";
+            let handle = "@member";
+            let country = "Nigeria";
+            try {
+                const raw = localStorage.getItem("ayax_user");
+                if (raw) {
+                    const u = JSON.parse(raw);
+                    if (u.name) name = u.name;
+                    if (u.username) handle = u.username;
+                    if (u.country) country = u.country;
+                }
+            } catch (_) {}
+
+            if (!incomingJoinRequests.some((r) => r.handle === handle)) {
+                incomingJoinRequests.unshift({ id: "req-" + Date.now(), name, handle, country });
+            }
+            document.getElementById("joinLiveActionBtn").textContent = "⏳ Join Requested";
+            appendLiveLog("Join Request", `Join request sent for ${name} (${handle}).`);
+            syncAllUI();
+        }
+
+        function openCoHostModal() {
+            renderCoHostLists();
+            document.getElementById("cohostModal").classList.add("open");
+        }
+
+        function addPersonToMultiStage(person) {
+            if (stageParticipants.some((p) => p.handle === person.handle)) return;
+            stageParticipants.push({
+                id: "guest-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+                role: "Guest",
+                name: person.name,
+                handle: person.handle,
+                country: person.country,
+                earnedPoints: 0
+            });
+            closeSheet("cohostModal");
+            syncAllUI();
+            appendLiveLog("Stage", `${person.name} (${person.handle}) joined Live (${stageParticipants.length} on stage).`);
+        }
+
+        function renderCoHostLists() {
+            const reqBox = document.getElementById("joinRequestsList");
+            const invBox = document.getElementById("inviteCandidatesList");
+            if (!reqBox || !invBox) return;
+
+            reqBox.innerHTML = incomingJoinRequests.length
+                ? incomingJoinRequests
+                      .map(
+                          (r) => `
+                        <div class="cohost-list-row">
+                            <div><strong>${escapeText(r.name)}</strong> <small style="color:#6ee7b7;">${escapeText(r.handle)} • 🌍 ${escapeText(r.country)}</small></div>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="sm-pill-btn btn-accept" onclick="bringPersonToStage('${r.id}')">✓ Bring In</button>
+                                <button type="button" class="sm-pill-btn btn-decline" onclick="declineJoinRequest('${r.id}')">✕</button>
+                            </div>
+                        </div>
+                    `
+                      )
+                      .join("")
+                : `<div class="cohost-list-row"><small style="color:#94a3b8;">No pending join requests.</small></div>`;
+
+            invBox.innerHTML = inviteCandidates
+                .map((c) => {
+                    const alreadyOnStage = stageParticipants.some((p) => p.handle === c.handle);
+                    return `
+                        <div class="cohost-list-row">
+                            <div><strong>${escapeText(c.name)}</strong> <small style="color:#fde68a;">${escapeText(c.handle)} • 🌍 ${escapeText(c.country)}</small></div>
+                            ${
+                                alreadyOnStage
+                                    ? `<span style="font-size:11px; color:#6ee7b7; font-weight:800;">On Stage</span>`
+                                    : `<button type="button" class="sm-pill-btn btn-invite" onclick="inviteToStage('${c.id}')">+ Invite to Stage</button>`
+                            }
+                        </div>
+                    `;
+                })
+                .join("");
+        }
+
+        function bringPersonToStage(id) {
+            const person = incomingJoinRequests.find((r) => r.id === id);
+            if (!person) return;
+            incomingJoinRequests = incomingJoinRequests.filter((r) => r.id !== id);
+            addPersonToMultiStage(person);
+        }
+
+        function declineJoinRequest(id) {
+            incomingJoinRequests = incomingJoinRequests.filter((r) => r.id !== id);
+            syncAllUI();
+        }
+
+        function inviteToStage(id) {
+            const person = inviteCandidates.find((c) => c.id === id);
+            if (!person) return;
+            addPersonToMultiStage(person);
+        }
+
+        function setGiftQuantity(qty, btnEl) {
+            selectedQty = Math.max(1, parseInt(qty, 10) || 1);
+            document.getElementById("customQtyInput").value = selectedQty;
+            document.querySelectorAll(".qty-preset-btn").forEach((b) => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+            renderGiftsCatalog();
+        }
+
+        function handleCustomQtyInput(val) {
+            selectedQty = Math.max(1, parseInt(val, 10) || 1);
+            document.querySelectorAll(".qty-preset-btn").forEach((b) => b.classList.remove("active"));
+            renderGiftsCatalog();
+        }
+
+        function renderGiftsCatalog() {
+            const grid = document.getElementById("giftsCatalogGrid");
+            if (!grid) return;
+            grid.innerHTML = GIFTS_CATALOG.map((g) => {
+                const totalCost = g.unitPoints * selectedQty;
+                return `
+                    <div class="catalog-gift-card" onclick="sendCatalogGift('${g.id}')">
+                        <div class="catalog-gift-emoji">${g.icon}</div>
+                        <div class="catalog-gift-name">${g.name}</div>
+                        <div class="catalog-gift-price">${g.unitPoints.toLocaleString()} Pts each</div>
+                        <div class="catalog-gift-fiat">${formatPointsInLocalCurrency(g.unitPoints)} each</div>
+                        <div class="catalog-gift-total">${selectedQty}x = <strong>${totalCost.toLocaleString()} Pts</strong> (${formatPointsInLocalCurrency(totalCost)})</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderPointPacks() {
+            const grid = document.getElementById("pointPacksGrid");
+            if (!grid) return;
+            grid.innerHTML = POINT_PACKS.map((pts, i) => {
+                const titles = ["Starter Bundle", "Gold Bundle", "Dimon Bundle"];
+                return `
+                    <div class="pack-card">
+                        <strong>+${pts.toLocaleString()} Pts</strong>
+                        <span>${titles[i]} • ${formatPointsInLocalCurrency(pts)}</span>
+                        <button type="button" class="dock-btn open-gifts-btn" style="width:100%; justify-content:center;" onclick="buyPointsPack(${pts})">
+                            Buy ${pts.toLocaleString()} Pts
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function deductPointsAndCreditRecipient(amountNeeded) {
+            if (userPoints < amountNeeded) {
+                closeSheet("giftModal");
+                closeSheet("cashGiftModal");
+                appendLiveLog("Points", `Not enough points (${userPoints.toLocaleString()} Pts available). Please buy points.`);
+                openBuyPointsModal();
+                return null;
+            }
+            userPoints -= amountNeeded;
+            const recipient = getSelectedRecipient();
+            recipient.earnedPoints = Number(recipient.earnedPoints || 0) + amountNeeded;
+            syncAllUI();
+            return recipient;
+        }
+
+        function sendCatalogGift(giftId) {
+            const gift = GIFTS_CATALOG.find((g) => g.id === giftId);
+            if (!gift) return;
+            const qty = Math.max(1, parseInt(document.getElementById("customQtyInput").value, 10) || selectedQty);
+            const totalCost = gift.unitPoints * qty;
+            const recipient = deductPointsAndCreditRecipient(totalCost);
+            if (!recipient) return;
+
+            closeSheet("giftModal");
+            triggerGiftAnimation(gift.icon, `${qty}x ${gift.name} → ${recipient.name} (${formatPointsInLocalCurrency(totalCost)})`);
+            appendLiveLog(
+                "Earnings",
+                `${recipient.name} received ${qty}x ${gift.name} ${gift.icon} (+${totalCost.toLocaleString()} Pts / ${formatPointsInLocalCurrency(totalCost)}).`
+            );
+        }
+
+        function updateCashPreview() {
+            const ptsVal = Number(document.getElementById("cashGiftPointsInput")?.value || 0);
+            const el = document.getElementById("cashConvertedPreview");
+            if (el) el.textContent = `Value: ${formatPointsInLocalCurrency(ptsVal)} (${ptsVal.toLocaleString()} Pts)`;
+        }
+
+        function submitCashGift(e) {
+            e.preventDefault();
+            const amount = Math.max(100, parseInt(document.getElementById("cashGiftPointsInput").value, 10) || 0);
+            const note = (document.getElementById("cashGiftNoteInput").value || "").trim();
+            const recipient = deductPointsAndCreditRecipient(amount);
+            if (!recipient) return;
+
+            closeSheet("cashGiftModal");
+            triggerGiftAnimation("💵", `${recipient.name}: ${formatPointsInLocalCurrency(amount)}`);
+            appendLiveLog(
+                "Earnings",
+                `${recipient.name} received ${amount.toLocaleString()} Pts (${formatPointsInLocalCurrency(amount)})${note ? ` — "${note}"` : ""}.`
+            );
+        }
+
+        function buyPointsPack(ptsToAdd) {
+            userPoints += ptsToAdd;
+            syncAllUI();
+            closeSheet("buyPointsModal");
+            appendLiveLog("Wallet", `Added +${ptsToAdd.toLocaleString()} Pts (${formatPointsInLocalCurrency(ptsToAdd)}).`);
+        }
+
+        function sendLiveLike() {
+            liveLikes += 1;
+            syncAllUI();
+            triggerGiftAnimation("❤️", `Like #${liveLikes.toLocaleString()}`);
+        }
+
+        function sendLiveComment(e) {
+            e.preventDefault();
+            const input = document.getElementById("liveCommentInput");
+            const val = (input.value || "").trim();
+            if (!val) return;
+            appendLiveLog("You", val);
+            input.value = "";
+        }
+
+        function toggleBattleGame() {
+            if (stageParticipants.length < 2) {
+                alert("At least 2 people must be on stage (2-in-1 or more) before starting a game.");
+                return;
+            }
+            hideGameResultBanner();
+
+            if (isGameRunning) {
+                clearInterval(battleIntervalId);
+                battleIntervalId = null;
+                isGameRunning = false;
+                syncGameStateAndButton();
+                return;
+            }
+
+            isGameRunning = true;
+            hasGameStartedOnce = true;
+            syncGameStateAndButton();
+            appendLiveLog("Game", `Live game started with ${stageParticipants.length} people on stage.`);
+
+            battleIntervalId = setInterval(() => {
+                if (battleSecondsLeft <= 0) {
+                    clearInterval(battleIntervalId);
+                    battleIntervalId = null;
+                    isGameRunning = false;
+                    hasGameStartedOnce = false;
+                    battleSecondsLeft = 180;
+                    document.getElementById("battleTimerDisplay").textContent = "03:00";
+                    syncGameStateAndButton();
+                    showGameResultBanner();
+                    return;
+                }
+                battleSecondsLeft -= 1;
+                const mins = String(Math.floor(battleSecondsLeft / 60)).padStart(2, "0");
+                const secs = String(battleSecondsLeft % 60).padStart(2, "0");
+                document.getElementById("battleTimerDisplay").textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function showGameResultBanner() {
+            const banner = document.getElementById("gameResultBanner");
+            const textEl = document.getElementById("gameResultText");
+            const sorted = [...stageParticipants].sort((a, b) => Number(b.earnedPoints || 0) - Number(a.earnedPoints || 0));
+            const top = sorted[0];
+            textEl.textContent = `Game Ended — Top Earner: ${top.name} with ${Number(top.earnedPoints || 0).toLocaleString()} Pts (${formatPointsInLocalCurrency(top.earnedPoints)}).`;
+            banner.classList.add("visible");
+        }
+
+        function hideGameResultBanner() {
+            document.getElementById("gameResultBanner")?.classList.remove("visible");
+        }
+
+        function updateWithdrawPointsPreview() {
+            const localAmt = Number(document.getElementById("withdrawAmountInput")?.value || 0);
+            const ptsNeeded = localAmountToPoints(localAmt);
+            const el = document.getElementById("withdrawPointsEquivText");
+            if (el) el.textContent = `Equivalent: ${ptsNeeded.toLocaleString()} Pts`;
+        }
+
+        function submitWithdrawal(e) {
+            e.preventDefault();
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            const localAmt = Number(document.getElementById("withdrawAmountInput").value || 0);
+            const account = (document.getElementById("withdrawAccountInput").value || "").trim();
+
+            if (localAmt < curr.minLocalWithdraw) {
+                alert(`Minimum withdrawal is ${formatLocalAmount(curr.minLocalWithdraw)} (equivalent to ₦50,000).`);
+                return;
+            }
+
+            const ptsToDeduct = localAmountToPoints(localAmt);
+            if (userPoints < ptsToDeduct) {
+                alert(`Insufficient points balance. You need ${ptsToDeduct.toLocaleString()} Pts.`);
+                return;
+            }
+
+            userPoints -= ptsToDeduct;
+            const entry = {
+                id: "wd-" + Date.now(),
+                amountText: formatLocalAmount(localAmt),
+                pts: ptsToDeduct,
+                account,
+                status: "Pending — Arrives after 24 hours",
+                createdAt: new Date().toLocaleString()
+            };
+            pendingWithdrawals.unshift(entry);
+            localStorage.setItem("ayax_24h_withdrawals", JSON.stringify(pendingWithdrawals));
+            document.getElementById("withdrawAccountInput").value = "";
+            syncAllUI();
+            appendLiveLog(
+                "Withdrawal",
+                `Withdrawal of ${entry.amountText} (${ptsToDeduct.toLocaleString()} Pts) submitted — will arrive after 24 hours.`
+            );
+        }
+
+        function renderPendingWithdrawals() {
+            const box = document.getElementById("pendingWithdrawalsList");
+            if (!box) return;
+            if (!pendingWithdrawals.length) {
+                box.innerHTML = "";
+                return;
+            }
+            box.innerHTML = pendingWithdrawals
+                .map(
+                    (w) => `
+                    <div class="cohost-list-row">
+                        <div>
+                            <strong>${escapeText(w.amountText || "")}</strong> (${Number(w.pts || 0).toLocaleString()} Pts) • <small style="color:#fde68a;">${escapeText(w.status)}</small><br>
+                            <small style="color:#94a3b8;">${escapeText(w.account)}</small>
+                        </div>
+                    </div>
+                `
+                )
+                .join("");
+        }
+
+        function triggerGiftAnimation(icon, label) {
+            const layer = document.getElementById("animationLayer");
+            if (!layer) return;
+            const pop = document.createElement("div");
+            pop.className = "floating-gift-pop";
+            pop.innerHTML = `<span class="floating-gift-emoji">${icon}</span><span class="floating-gift-label">${escapeText(label)}</span>`;
+            layer.appendChild(pop);
+            setTimeout(() => pop.remove(), 1350);
+        }
+
+        function openGiftModal() {
+            renderGiftsCatalog();
+            document.getElementById("giftModal").classList.add("open");
+        }
+
+        function openCashGiftModal() {
+            updateCashPreview();
+            document.getElementById("cashGiftModal").classList.add("open");
+        }
+
+        function openWithdrawModal() {
+            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            document.getElementById("withdrawAmountInput").value = String(curr.minLocalWithdraw);
+            updateWithdrawPointsPreview();
+            renderPendingWithdrawals();
+            document.getElementById("withdrawModal").classList.add("open");
+        }
+
+        function openBuyPointsModal() {
+            renderPointPacks();
+            document.getElementById("buyPointsModal").classList.add("open");
+        }
+
+        function closeSheet(id) {
+            document.getElementById(id)?.classList.remove("open");
+        }
+
+        function closeSheetBackdrop(e, id) {
+            if (e.target && e.target.id === id) closeSheet(id);
+        }
+
+        function escapeText(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function applyQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            const host = params.get("host");
+            const handle = params.get("handle");
+            const country = params.get("country");
+            const title = params.get("title");
+            const mode = params.get("mode");
+
+            if (host) {
+                stageParticipants[0].name = host;
+                if (handle) stageParticipants[0].handle = handle;
+            }
+            if (title) {
+                document.getElementById("liveStreamTitleInput").value = title;
+            }
+            if (country) {
+                const c = country.toLowerCase();
+                if (c.includes("nigeria")) changeCurrency("NGN");
+                else if (c.includes("states") || c.includes("usa")) changeCurrency("USD");
+                else if (c.includes("kingdom") || c.includes("uk")) changeCurrency("GBP");
+                else if (c.includes("saudi")) changeCurrency("SAR");
+                else if (c.includes("emirates") || c.includes("uae")) changeCurrency("AED");
+                else if (c.includes("egypt")) changeCurrency("EGP");
+                else if (c.includes("turkiye") || c.includes("türkiye")) changeCurrency("TRY");
+                else if (c.includes("malaysia")) changeCurrency("MYR");
+                else if (c.includes("canada")) changeCurrency("CAD");
+            }
+            if (mode === "host") {
+                toggleDeviceCamera();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            applyQueryParams();
+            syncAllUI();
+        });
+    </script>
+    <script src="ayax-i18n.js"></script>
+<script>
+(function () {
+    const SESSION_KEYS = {
+        loggedIn: "ayax_logged_in",
+        token: "ayax_token",
+        user: "ayax_user"
+    };
+
+    window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
+        try {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            if (token) {
+                localStorage.setItem(SESSION_KEYS.token, String(token));
+            }
+            if (user && typeof user === "object") {
+                const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
+                localStorage.setItem(
+                    SESSION_KEYS.user,
+                    JSON.stringify({
+                        ...existing,
+                        ...user,
+                        isAuthenticated: true
+                    })
+                );
+            }
+        } catch (_) {}
+    };
+
+    window.hasActivePersistentSession = function () {
+        try {
+            const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
+            const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+            const rawUser = localStorage.getItem(SESSION_KEYS.user);
+            const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+            return Boolean(
+                flag ||
+                token ||
+                (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
+            );
+        } catch (_) {
+            return false;
+        }
+    };
+
+    window.logoutUser = function () {
+        try {
+            const rawUser = localStorage.getItem(SESSION_KEYS.user);
+            const currentUser = rawUser ? JSON.parse(rawUser) : null;
+            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+            }
+            localStorage.removeItem(SESSION_KEYS.loggedIn);
+            localStorage.removeItem(SESSION_KEYS.token);
+            if (currentUser && typeof currentUser === "object") {
+                localStorage.setItem(
+                    SESSION_KEYS.user,
+                    JSON.stringify({ ...currentUser, isAuthenticated: false })
+                );
+            }
+        } catch (_) {}
+        window.location.href = "index.html";
+    };
+
+    try {
+        const hasSession = window.hasActivePersistentSession();
+        const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+        if (hasSession && !tokenVal) {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
+        }
+        if (hasSession) {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+        }
+    } catch (_) {}
+})();
+</script>
+</body>
+</html>
+
+
+
+

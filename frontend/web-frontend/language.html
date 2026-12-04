@@ -1,0 +1,406 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink • Select Preferred Language</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .lang-card {
+            max-width: 520px;
+            width: 100%;
+            margin: 24px auto;
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 22px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        .lang-card h2 {
+            color: #0E6B50;
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .lang-sub {
+            color: #64748B;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .lang-search {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 14px;
+        }
+
+        .lang-search:focus {
+            border-color: #0E6B50;
+        }
+
+        .lang-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px;
+            max-height: 360px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .lang-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1.5px solid #E2E8F0;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .lang-list li:hover {
+            border-color: #0E6B50;
+            background: #ECFDF5;
+        }
+
+        .lang-list li.selected {
+            border-color: #0E6B50;
+            background: #0E6B50;
+            color: #ffffff;
+        }
+
+        .lang-list li.selected small {
+            color: #FDE68A;
+        }
+
+        .lang-native {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .lang-meta {
+            color: #64748B;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .lang-empty {
+            text-align: center;
+            color: #64748B;
+            font-size: 13px;
+            padding: 20px;
+            border: 1px dashed #CBD5E1;
+            border-radius: 12px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #09523D;
+        }
+    </style>
+</head>
+<body class="lang-body">
+
+    <div class="lang-card">
+        <h2 id="langHeading">Select Your Preferred Language</h2>
+        <p class="lang-sub" id="langSubheading">Zaɓi yaren da kake so • Choose your language across Ayax HalalLink</p>
+
+        <input
+            type="text"
+            id="langSearchInput"
+            placeholder="Search language (e.g. Hausa, Arabic, French, Urdu, Turkish)..."
+            class="lang-search"
+            oninput="renderLanguageList()"
+        >
+
+        <ul class="lang-list" id="langListContainer"></ul>
+
+        <button type="button" class="submit-btn" id="langContinueBtn" onclick="continueWithLanguage()">
+            Continue
+        </button>
+    </div>
+
+    <script>
+        const API_BASE =
+            window.AYAX_API_URL ||
+            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                ? "http://localhost:5000"
+                : "https://ayax-halallink-backend.onrender.com");
+
+        const WORLD_LANGUAGES = [
+            { code: "ha", native: "Hausa", english: "Hausa (Nigeria / West Africa)", rtl: false },
+            { code: "en", native: "English", english: "English (Global)", rtl: false },
+            { code: "ar", native: "العربية", english: "Arabic (العربية)", rtl: true },
+            { code: "fr", native: "Français", english: "French (Français)", rtl: false },
+            { code: "ur", native: "اردو", english: "Urdu (اردو)", rtl: true },
+            { code: "tr", native: "Türkçe", english: "Turkish (Türkçe)", rtl: false },
+            { code: "es", native: "Español", english: "Spanish (Español)", rtl: false },
+            { code: "pt", native: "Português", english: "Portuguese (Português)", rtl: false },
+            { code: "sw", native: "Kiswahili", english: "Swahili (East Africa)", rtl: false },
+            { code: "yo", native: "Yorùbá", english: "Yoruba (Nigeria)", rtl: false },
+            { code: "ig", native: "Ìgbò", english: "Igbo (Nigeria)", rtl: false },
+            { code: "ff", native: "Fulfulde", english: "Fulfulde / Pulaar (West & Central Africa)", rtl: false },
+            { code: "id", native: "Bahasa Indonesia", english: "Indonesian", rtl: false },
+            { code: "ms", native: "Bahasa Melayu", english: "Malay", rtl: false },
+            { code: "bn", native: "বাংলা", english: "Bengali (বাংলা)", rtl: false },
+            { code: "fa", native: "فارسی", english: "Persian / Farsi (فارسی)", rtl: true },
+            { code: "ru", native: "Русский", english: "Russian (Русский)", rtl: false },
+            { code: "de", native: "Deutsch", english: "German (Deutsch)", rtl: false },
+            { code: "it", native: "Italiano", english: "Italian (Italiano)", rtl: false },
+            { code: "zh", native: "中文 (简体)", english: "Chinese Simplified (中文)", rtl: false },
+            { code: "zh-TW", native: "中文 (繁體)", english: "Chinese Traditional (繁體中文)", rtl: false },
+            { code: "ja", native: "日本語", english: "Japanese (日本語)", rtl: false },
+            { code: "ko", native: "한국어", english: "Korean (한국어)", rtl: false },
+            { code: "hi", native: "हिन्दी", english: "Hindi (हिन्दी)", rtl: false },
+            { code: "ta", native: "தமிழ்", english: "Tamil (தமிழ்)", rtl: false },
+            { code: "te", native: "తెలుగు", english: "Telugu (తెలుగు)", rtl: false },
+            { code: "mr", native: "मराठी", english: "Marathi (मराठी)", rtl: false },
+            { code: "gu", native: "ગુજરાતી", english: "Gujarati (ગુજરાતી)", rtl: false },
+            { code: "pa", native: "ਪੰਜਾਬੀ", english: "Punjabi (ਪੰਜਾਬੀ)", rtl: false },
+            { code: "ps", native: "پښتو", english: "Pashto (پښتو)", rtl: true },
+            { code: "ckb", native: "کوردی", english: "Kurdish Sorani (کوردی)", rtl: true },
+            { code: "sd", native: "سنڌي", english: "Sindhi (سنڌي)", rtl: true },
+            { code: "am", native: "አማርኛ", english: "Amharic (Ethiopia)", rtl: false },
+            { code: "so", native: "Soomaali", english: "Somali (Af-Soomaali)", rtl: false },
+            { code: "wo", native: "Wolof", english: "Wolof (Senegal / Gambia)", rtl: false },
+            { code: "rw", native: "Kinyarwanda", english: "Kinyarwanda (Rwanda)", rtl: false },
+            { code: "zu", native: "isiZulu", english: "Zulu (South Africa)", rtl: false },
+            { code: "xh", native: "isiXhosa", english: "Xhosa (South Africa)", rtl: false },
+            { code: "af", native: "Afrikaans", english: "Afrikaans", rtl: false },
+            { code: "tl", native: "Filipino / Tagalog", english: "Tagalog / Filipino", rtl: false },
+            { code: "vi", native: "Tiếng Việt", english: "Vietnamese", rtl: false },
+            { code: "th", native: "ไทย", english: "Thai (ไทย)", rtl: false },
+            { code: "nl", native: "Nederlands", english: "Dutch (Nederlands)", rtl: false },
+            { code: "pl", native: "Polski", english: "Polish (Polski)", rtl: false },
+            { code: "sv", native: "Svenska", english: "Swedish (Svenska)", rtl: false },
+            { code: "no", native: "Norsk", english: "Norwegian", rtl: false },
+            { code: "da", native: "Dansk", english: "Danish", rtl: false },
+            { code: "fi", native: "Suomi", english: "Finnish", rtl: false },
+            { code: "uk", native: "Українська", english: "Ukrainian (Українська)", rtl: false },
+            { code: "el", native: "Ελληνικά", english: "Greek (Ελληνικά)", rtl: false },
+            { code: "ro", native: "Română", english: "Romanian", rtl: false },
+            { code: "hu", native: "Magyar", english: "Hungarian", rtl: false },
+            { code: "cs", native: "Čeština", english: "Czech", rtl: false },
+            { code: "sr", native: "Српски", english: "Serbian", rtl: false },
+            { code: "bg", native: "Български", english: "Bulgarian", rtl: false }
+        ];
+
+        let selectedLanguageCode = localStorage.getItem("ayax_language_code") || "ha";
+
+        function applyDocumentDirection(langObj) {
+            if (!langObj) return;
+            document.documentElement.lang = langObj.code;
+            document.documentElement.dir = langObj.rtl ? "rtl" : "ltr";
+
+            const heading = document.getElementById("langHeading");
+            const btn = document.getElementById("langContinueBtn");
+
+            if (langObj.code === "ha") {
+                if (heading) heading.textContent = "Zaɓi Harshen Da Kake So";
+                if (btn) btn.textContent = "Ci Gaba →";
+            } else if (langObj.code === "ar") {
+                if (heading) heading.textContent = "اختر لغتك المفضلة";
+                if (btn) btn.textContent = "متابعة ←";
+            } else if (langObj.code === "fr") {
+                if (heading) heading.textContent = "Choisissez votre langue préférée";
+                if (btn) btn.textContent = "Continuer →";
+            } else {
+                if (heading) heading.textContent = "Select Your Preferred Language";
+                if (btn) btn.textContent = "Continue →";
+            }
+        }
+
+        function renderLanguageList() {
+            const listEl = document.getElementById("langListContainer");
+            const query = (document.getElementById("langSearchInput")?.value || "").trim().toLowerCase();
+            if (!listEl) return;
+
+            const filtered = WORLD_LANGUAGES.filter((lang) => {
+                if (!query) return true;
+                return (
+                    lang.native.toLowerCase().includes(query) ||
+                    lang.english.toLowerCase().includes(query) ||
+                    lang.code.toLowerCase().includes(query)
+                );
+            });
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<li class="lang-empty">No matching language found for "${escapeHtml(query)}".</li>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered
+                .map((lang) => {
+                    const isSelected = lang.code === selectedLanguageCode;
+                    return `
+                        <li class="${isSelected ? "selected" : ""}" onclick="chooseLanguage('${escapeHtml(lang.code)}')">
+                            <span class="lang-native">${escapeHtml(lang.native)}</span>
+                            <small class="lang-meta">${escapeHtml(lang.english)}</small>
+                        </li>
+                    `;
+                })
+                .join("");
+        }
+
+        function chooseLanguage(code) {
+            selectedLanguageCode = code;
+            const found = WORLD_LANGUAGES.find((l) => l.code === code) || WORLD_LANGUAGES[0];
+            localStorage.setItem("ayax_language_code", found.code);
+            localStorage.setItem("ayax_language", found.english);
+            applyDocumentDirection(found);
+            renderLanguageList();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = String(text || "");
+            return div.innerHTML;
+        }
+
+        async function continueWithLanguage() {
+            const langObj =
+                WORLD_LANGUAGES.find((l) => l.code === selectedLanguageCode) || WORLD_LANGUAGES[0];
+
+            localStorage.setItem("ayax_language_code", langObj.code);
+            localStorage.setItem("ayax_language", langObj.english);
+
+            try {
+                const rawUser = localStorage.getItem("ayax_user");
+                const userObj = rawUser ? JSON.parse(rawUser) : {};
+                localStorage.setItem(
+                    "ayax_user",
+                    JSON.stringify({
+                        ...userObj,
+                        language: langObj.english,
+                        languageCode: langObj.code
+                    })
+                );
+            } catch (_) {}
+
+            const token = localStorage.getItem("ayax_token") || "";
+            try {
+                await fetch(`${API_BASE}/api/profile/update`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    },
+                    body: JSON.stringify({
+                        language: langObj.english,
+                        languageCode: langObj.code
+                    })
+                });
+            } catch (_) {}
+
+            window.location.href = "feed.html?section=feed";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const currentObj =
+                WORLD_LANGUAGES.find((l) => l.code === selectedLanguageCode) || WORLD_LANGUAGES[0];
+            applyDocumentDirection(currentObj);
+            renderLanguageList();
+        });
+    </script>
+    <script src="ayax-i18n.js"></script>
+<script>
+(function () {
+    const SESSION_KEYS = {
+        loggedIn: "ayax_logged_in",
+        token: "ayax_token",
+        user: "ayax_user"
+    };
+
+    window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
+        try {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            if (token) {
+                localStorage.setItem(SESSION_KEYS.token, String(token));
+            }
+            if (user && typeof user === "object") {
+                const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
+                localStorage.setItem(
+                    SESSION_KEYS.user,
+                    JSON.stringify({
+                        ...existing,
+                        ...user,
+                        isAuthenticated: true
+                    })
+                );
+            }
+        } catch (_) {}
+    };
+
+    window.hasActivePersistentSession = function () {
+        try {
+            const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
+            const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+            const rawUser = localStorage.getItem(SESSION_KEYS.user);
+            const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+            return Boolean(
+                flag ||
+                token ||
+                (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
+            );
+        } catch (_) {
+            return false;
+        }
+    };
+
+    window.logoutUser = function () {
+        try {
+            const rawUser = localStorage.getItem(SESSION_KEYS.user);
+            const currentUser = rawUser ? JSON.parse(rawUser) : null;
+            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+            }
+            localStorage.removeItem(SESSION_KEYS.loggedIn);
+            localStorage.removeItem(SESSION_KEYS.token);
+            if (currentUser && typeof currentUser === "object") {
+                localStorage.setItem(
+                    SESSION_KEYS.user,
+                    JSON.stringify({ ...currentUser, isAuthenticated: false })
+                );
+            }
+        } catch (_) {}
+        window.location.href = "index.html";
+    };
+
+    try {
+        const hasSession = window.hasActivePersistentSession();
+        const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+        if (hasSession && !tokenVal) {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+            localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
+        }
+        if (hasSession) {
+            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+        }
+    } catch (_) {}
+})();
+</script>
+</body>
+</html>
+
+
+

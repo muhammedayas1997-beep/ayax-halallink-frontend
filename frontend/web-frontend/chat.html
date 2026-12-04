@@ -1,0 +1,700 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink • Real-Time Chat, Points, Photos &amp; Videos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body.halallink-chat-body {
+            margin: 0;
+            font-family: 'Plus Jakarta+Sans', sans-serif;
+            background: #061b15;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .chat-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 18px;
+            background: rgba(7, 61, 45, 0.92);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+            flex-wrap: wrap;
+        }
+
+        .chat-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-feed-link {
+            color: #fde68a;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .points-wallet-pill {
+            background: rgba(212, 175, 55, 0.16);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            color: #fde68a;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .chat-shell {
+            max-width: 1120px;
+            margin: 18px auto;
+            padding: 0 14px 28px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 820px) {
+            .chat-shell {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chat-sidebar,
+        .chat-main-panel {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .chat-sidebar-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-weight: 800;
+            font-size: 14px;
+            color: #fde68a;
+        }
+
+        .contact-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            color: #f8fafc;
+            text-align: left;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .contact-item:hover,
+        .contact-item.active {
+            background: rgba(14, 107, 80, 0.35);
+        }
+
+        .contact-item img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-main-panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 560px;
+        }
+
+        .chat-partner-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+
+        .chat-partner-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-partner-info img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .points-tariff-note {
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+
+        .messages-feed {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 440px;
+        }
+
+        .msg-bubble {
+            max-width: 78%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 13px;
+            line-height: 1.45;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            align-self: flex-start;
+        }
+
+        .msg-bubble.outgoing {
+            align-self: flex-end;
+            background: rgba(14, 107, 80, 0.45);
+            border-color: rgba(212, 175, 55, 0.45);
+        }
+
+        .msg-media-img {
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 12px;
+            margin-top: 8px;
+            display: block;
+            object-fit: cover;
+        }
+
+        .msg-media-video {
+            max-width: 100%;
+            max-height: 280px;
+            border-radius: 12px;
+            margin-top: 8px;
+            display: block;
+            background: #000;
+        }
+
+        .msg-meta {
+            margin-top: 6px;
+            font-size: 10px;
+            color: #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .media-preview-strip {
+            display: none;
+            padding: 10px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.25);
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .media-preview-strip.active {
+            display: flex;
+        }
+
+        .media-preview-strip img,
+        .media-preview-strip video {
+            height: 64px;
+            width: auto;
+            max-width: 140px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .chat-composer-form {
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-tools-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tool-media-btn {
+            background: rgba(255, 255, 255, 0.07);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .chat-input-row input[type="text"] {
+            flex: 1;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 13px;
+        }
+
+        .send-chat-btn {
+            background: linear-gradient(135deg, #0e6b50 0%, #073d2d 100%);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            border-radius: 12px;
+            padding: 11px 18px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .chat-status-banner {
+            font-size: 12px;
+            padding: 8px 16px;
+            display: none;
+        }
+
+        .chat-status-banner.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.2);
+            color: #fecaca;
+        }
+
+        .chat-status-banner.info {
+            display: block;
+            background: rgba(16, 185, 129, 0.16);
+            color: #a7f3d0;
+        }
+    </style>
+</head>
+<body class="halallink-chat-body">
+    <header class="chat-topbar">
+        <div class="chat-topbar-left">
+            <a href="feed.html?section=feed" class="back-feed-link">&larr; Back to Feed</a>
+            <strong>💬 HalalLink Real-Time Chat</strong>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="points-wallet-pill">🪙 Points: <span id="livePointsBalance">150,000</span></span>
+            <button type="button" class="tool-media-btn" onclick="topUpDemoPoints(5000)">+ Add 5,000 Points</button>
+        </div>
+    </header>
+
+    <div class="chat-shell">
+        <aside class="chat-sidebar">
+            <div class="chat-sidebar-header">Conversations</div>
+            <div class="contact-list" id="chatContactList"></div>
+        </aside>
+
+        <section class="chat-main-panel">
+            <div class="chat-partner-bar">
+                <div class="chat-partner-info">
+                    <img id="activePartnerAvatar" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="Partner">
+                    <div>
+                        <strong id="activePartnerName">Amina Yusuf</strong><br>
+                        <small id="activePartnerHandle" style="color:#94a3b8;">@amina_yusuf</small>
+                    </div>
+                </div>
+                <div class="points-tariff-note">
+                    Cost: <strong>10 pts</strong> Text • <strong>25 pts</strong> Photo • <strong>50 pts</strong> Video
+                </div>
+            </div>
+
+            <div class="chat-status-banner" id="chatStatusBanner"></div>
+
+            <div class="messages-feed" id="messagesFeed"></div>
+
+            <div class="media-preview-strip" id="mediaPreviewStrip">
+                <div id="mediaPreviewContainer"></div>
+                <button type="button" class="tool-media-btn" onclick="clearSelectedMedia()">✕ Remove Attachment</button>
+            </div>
+
+            <form class="chat-composer-form" onsubmit="sendLiveChatMessage(event)">
+                <div class="chat-tools-row">
+                    <input type="file" id="chatImageInput" accept="image/*" style="display:none;" onchange="handleChatMediaSelected(event, 'image')">
+                    <input type="file" id="chatVideoInput" accept="video/*" style="display:none;" onchange="handleChatMediaSelected(event, 'video')">
+                    <button type="button" class="tool-media-btn" onclick="document.getElementById('chatImageInput').click()">🖼️ Send Photo (-25 pts)</button>
+                    <button type="button" class="tool-media-btn" onclick="document.getElementById('chatVideoInput').click()">🎥 Send Video (-50 pts)</button>
+                </div>
+
+                <div class="chat-input-row">
+                    <input type="text" id="chatMessageInput" placeholder="Write a respectful message (10 pts)..." autocomplete="off">
+                    <button type="submit" class="send-chat-btn" id="sendChatBtn">Send (-10 pts)</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        const API_BASE =
+            window.AYAX_API_URL ||
+            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                ? "http://localhost:5000"
+                : "https://ayax-halallink-backend.onrender.com");
+
+        const POINT_COSTS = {
+            text: 10,
+            image: 25,
+            video: 50
+        };
+
+        const CHAT_CONTACTS = [
+            {
+                handle: "@amina_yusuf",
+                name: "Amina Yusuf",
+                avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80"
+            },
+            {
+                handle: "@ibrahim_amin",
+                name: "Ibrahim Al-Amin",
+                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80"
+            },
+            {
+                handle: "@zeynep_kaya",
+                name: "Zeynep Kaya",
+                avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=120&q=80"
+            },
+            {
+                handle: "@omar_harbi",
+                name: "Omar Al-Harbi",
+                avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80"
+            }
+        ];
+
+        let activeContact = CHAT_CONTACTS[0];
+        let attachedMedia = null; // { type: 'image' | 'video', dataUrl: string, name: string }
+
+        function getCurrentUserProfile() {
+            try {
+                const raw = localStorage.getItem("ayax_user");
+                const u = raw ? JSON.parse(raw) : {};
+                return {
+                    name: u.name || u.fullName || "Ayax Member",
+                    username: (u.username && String(u.username).startsWith("@"))
+                        ? String(u.username)
+                        : "@" + String(u.username || "member").replace(/^@/, "")
+                };
+            } catch (_) {
+                return { name: "Ayax Member", username: "@member" };
+            }
+        }
+
+        function getPointsBalance() {
+            try {
+                const rawPts = localStorage.getItem("ayax_live_points");
+                if (rawPts !== null && rawPts !== "") {
+                    return Math.max(0, Number(rawPts) || 0);
+                }
+                const rawUser = localStorage.getItem("ayax_user");
+                const u = rawUser ? JSON.parse(rawUser) : {};
+                return Math.max(0, Number(u.points ?? 150000) || 0);
+            } catch (_) {
+                return 150000;
+            }
+        }
+
+        function setPointsBalance(newPoints) {
+            const safePts = Math.max(0, Math.floor(Number(newPoints) || 0));
+            localStorage.setItem("ayax_live_points", String(safePts));
+            try {
+                const rawUser = localStorage.getItem("ayax_user");
+                const u = rawUser ? JSON.parse(rawUser) : {};
+                localStorage.setItem("ayax_user", JSON.stringify({ ...u, points: safePts }));
+            } catch (_) {}
+
+            const balEl = document.getElementById("livePointsBalance");
+            if (balEl) balEl.textContent = safePts.toLocaleString();
+
+            window.dispatchEvent(new CustomEvent("ayax:points-updated", { detail: { points: safePts } }));
+        }
+
+        function topUpDemoPoints(amount) {
+            const next = getPointsBalance() + Number(amount || 0);
+            setPointsBalance(next);
+            showStatusBanner(`+${Number(amount).toLocaleString()} points added. Current balance: ${next.toLocaleString()} pts.`, "info");
+        }
+
+        function showStatusBanner(msg, type = "info") {
+            const el = document.getElementById("chatStatusBanner");
+            if (!el) return;
+            el.textContent = msg;
+            el.className = `chat-status-banner ${type}`;
+        }
+
+        function getThreadStorageKey(handle) {
+            return `ayax_chat_thread_${String(handle || "@member").toLowerCase()}`;
+        }
+
+        function loadThreadMessages(handle) {
+            try {
+                const raw = localStorage.getItem(getThreadStorageKey(handle));
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveThreadMessages(handle, messages) {
+            localStorage.setItem(getThreadStorageKey(handle), JSON.stringify(messages));
+        }
+
+        function computeMessagePointCost() {
+            if (!attachedMedia) return POINT_COSTS.text;
+            return attachedMedia.type === "video" ? POINT_COSTS.video : POINT_COSTS.image;
+        }
+
+        function updateSendButtonCostLabel() {
+            const btn = document.getElementById("sendChatBtn");
+            const cost = computeMessagePointCost();
+            if (btn) btn.textContent = `Send (-${cost} pts)`;
+        }
+
+        function handleChatMediaSelected(event, mediaType) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const maxBytes = mediaType === "video" ? 25 * 1024 * 1024 : 8 * 1024 * 1024;
+            if (file.size > maxBytes) {
+                showStatusBanner(
+                    mediaType === "video"
+                        ? "Please choose a video smaller than 25MB."
+                        : "Please choose an image smaller than 8MB.",
+                    "error"
+                );
+                event.target.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                attachedMedia = {
+                    type: mediaType,
+                    dataUrl: String(reader.result || ""),
+                    name: file.name
+                };
+                renderMediaPreview();
+                updateSendButtonCostLabel();
+            };
+            reader.readAsDataURL(file);
+            event.target.value = "";
+        }
+
+        function renderMediaPreview() {
+            const strip = document.getElementById("mediaPreviewStrip");
+            const container = document.getElementById("mediaPreviewContainer");
+            if (!strip || !container) return;
+
+            if (!attachedMedia) {
+                strip.classList.remove("active");
+                container.innerHTML = "";
+                return;
+            }
+
+            strip.classList.add("active");
+            if (attachedMedia.type === "video") {
+                container.innerHTML = `<video src="${attachedMedia.dataUrl}" controls muted></video><span style="font-size:12px; margin-left:8px;">${escapeText(attachedMedia.name)} (-50 pts)</span>`;
+            } else {
+                container.innerHTML = `<img src="${attachedMedia.dataUrl}" alt="Preview"><span style="font-size:12px; margin-left:8px;">${escapeText(attachedMedia.name)} (-25 pts)</span>`;
+            }
+        }
+
+        function clearSelectedMedia() {
+            attachedMedia = null;
+            renderMediaPreview();
+            updateSendButtonCostLabel();
+        }
+
+        function renderContacts() {
+            const listEl = document.getElementById("chatContactList");
+            if (!listEl) return;
+
+            listEl.innerHTML = CHAT_CONTACTS.map((c) => {
+                const isActive = c.handle.toLowerCase() === activeContact.handle.toLowerCase();
+                return `
+                    <button type="button" class="contact-item ${isActive ? "active" : ""}" onclick="selectContact('${escapeText(c.handle)}')">
+                        <img src="${c.avatar}" alt="${escapeText(c.name)}">
+                        <div>
+                            <strong>${escapeText(c.name)}</strong><br>
+                            <small style="color:#94a3b8;">${escapeText(c.handle)}</small>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectContact(handle) {
+            const found = CHAT_CONTACTS.find((c) => c.handle.toLowerCase() === String(handle).toLowerCase());
+            if (found) activeContact = found;
+
+            const nameEl = document.getElementById("activePartnerName");
+            const handleEl = document.getElementById("activePartnerHandle");
+            const avatarEl = document.getElementById("activePartnerAvatar");
+
+            if (nameEl) nameEl.textContent = activeContact.name;
+            if (handleEl) handleEl.textContent = activeContact.handle;
+            if (avatarEl) avatarEl.src = activeContact.avatar;
+
+            renderContacts();
+            renderMessages();
+        }
+
+        function escapeText(str) {
+            const div = document.createElement("div");
+            div.textContent = String(str || "");
+            return div.innerHTML;
+        }
+
+        function renderMessages() {
+            const feedEl = document.getElementById("messagesFeed");
+            if (!feedEl) return;
+
+            const msgs = loadThreadMessages(activeContact.handle);
+            if (!msgs.length) {
+                feedEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12px; margin-top:40px;">Start a respectful real-time conversation with ${escapeText(activeContact.name)}.</div>`;
+                return;
+            }
+
+            feedEl.innerHTML = msgs.map((m) => {
+                const mediaHtml = m.mediaType === "video" && m.mediaUrl
+                    ? `<video src="${m.mediaUrl}" controls class="msg-media-video"></video>`
+                    : m.mediaType === "image" && m.mediaUrl
+                    ? `<img src="${m.mediaUrl}" alt="Shared image" class="msg-media-img">`
+                    : "";
+
+                const textHtml = m.text ? `<div>${escapeText(m.text)}</div>` : "";
+                return `
+                    <div class="msg-bubble outgoing">
+                        ${textHtml}
+                        ${mediaHtml}
+                        <div class="msg-meta">
+                            <span>${escapeText(m.timeLabel || "Just now")}</span>
+                            <span>-${Number(m.pointsDeducted || 0)} pts</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            feedEl.scrollTop = feedEl.scrollHeight;
+        }
+
+        async function sendLiveChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById("chatMessageInput");
+            const textVal = (input?.value || "").trim();
+
+            if (!textVal && !attachedMedia) {
+                showStatusBanner("Please type a message or attach a photo/video first.", "error");
+                return;
+            }
+
+            const cost = computeMessagePointCost();
+            const currentPts = getPointsBalance();
+            if (currentPts < cost) {
+                showStatusBanner(
+                    `Insufficient points! You need ${cost} pts, but you only have ${currentPts.toLocaleString()} pts.`,
+                    "error"
+                );
+                return;
+            }
+
+            const nextPts = currentPts - cost;
+            setPointsBalance(nextPts);
+
+            const sender = getCurrentUserProfile();
+            const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+            const newMessage = {
+                id: "msg-" + Date.now(),
+                senderHandle: sender.username,
+                recipientHandle: activeContact.handle,
+                text: textVal,
+                mediaType: attachedMedia ? attachedMedia.type : null,
+                mediaUrl: attachedMedia ? attachedMedia.dataUrl : null,
+                pointsDeducted: cost,
+                timeLabel: nowTime,
+                createdAt: new Date().toISOString()
+            };
+
+            const existing = loadThreadMessages(activeContact.handle);
+            const updated = [...existing, newMessage];
+            saveThreadMessages(activeContact.handle, updated);
+
+            if (input) input.value = "";
+            clearSelectedMedia();
+            renderMessages();
+            showStatusBanner(`Sent! -${cost} pts deducted. Remaining balance: ${nextPts.toLocaleString()} pts.`, "info");
+
+            const token = localStorage.getItem("ayax_token") || "";
+            try {
+                await fetch(`${API_BASE}/api/chat/send`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    },
+                    body: JSON.stringify({
+                        ...newMessage,
+                        remainingPoints: nextPts
+                    })
+                });
+            } catch (_) {}
+        }
+
+        window.addEventListener("storage", (e) => {
+            if (e.key === "ayax_live_points") {
+                const balEl = document.getElementById("livePointsBalance");
+                if (balEl) balEl.textContent = getPointsBalance().toLocaleString();
+            }
+            if (e.key === getThreadStorageKey(activeContact.handle)) {
+                renderMessages();
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            setPointsBalance(getPointsBalance());
+            const params = new URLSearchParams(window.location.search || "");
+            const requestedUser = params.get("user");
+            if (requestedUser) {
+                const cleanHandle = requestedUser.startsWith("@") ? requestedUser : "@" + requestedUser;
+                selectContact(cleanHandle);
+            } else {
+                selectContact(CHAT_CONTACTS[0].handle);
+            }
+            updateSendButtonCostLabel();
+        });
+    </script>
+</body>
+</html>

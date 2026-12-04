@@ -1,0 +1,25 @@
+﻿{
+  "name": "Jaliq Nikah",
+  "short_name": "Jaliq Nikah",
+  "description": "Jaliq Nikah Global Halal Community & Matchmaking",
+  "start_url": "/feed.html?section=feed",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#061b15",
+  "theme_color": "#073d2d",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

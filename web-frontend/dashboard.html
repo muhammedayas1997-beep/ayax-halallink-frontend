@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -777,83 +777,9 @@
             currentUser: "jaliq_user"
         };
 
-        const DEFAULT_USERS = [
-            {
-                id: "usr-1",
-                name: "Fatima Al-Mansoor",
-                username: "@fatima_m",
-                email: "fatima@gmail.com",
-                phone: "+966 50 412 8891",
-                country: "Saudi Arabia",
-                bio: "Modest fashion curator & Jaliq community mentor.",
-                points: 1450,
-                status: "Active",
-                joined: "2026-08-14",
-                bankName: "Al Rajhi Bank",
-                accountNumber: "SA4480000123608010167519"
-            },
-            {
-                id: "usr-2",
-                name: "Ibrahim Al-Amin",
-                username: "@ibrahim_amin",
-                email: "ibrahim@gmail.com",
-                phone: "+234 803 551 9021",
-                country: "Nigeria",
-                bio: "Software engineer & Halal trade entrepreneur in Kano.",
-                points: 820,
-                status: "Active",
-                joined: "2026-09-02",
-                bankName: "GTBank Nigeria",
-                accountNumber: "0129485761"
-            },
-            {
-                id: "usr-3",
-                name: "Tariq Mansoor",
-                username: "@tariq_m",
-                email: "tariq@gmail.com",
-                phone: "+971 55 819 3320",
-                country: "UAE",
-                bio: "Community member under moderation review.",
-                points: 50,
-                status: "Suspended",
-                joined: "2026-10-11",
-                bankName: "Emirates NBD",
-                accountNumber: "AE070331234567890123456"
-            }
-        ];
+        const DEFAULT_USERS = [];
 
-        const DEFAULT_WITHDRAWALS = [
-            {
-                id: "wd-101",
-                userId: "usr-2",
-                userName: "Ibrahim Al-Amin",
-                userHandle: "@ibrahim_amin",
-                amountUsd: 120,
-                pointsRedeemed: 12000,
-                bankName: "GTBank Nigeria",
-                accountHolder: "Ibrahim Al-Amin",
-                accountNumber: "0129485761",
-                routingOrSwift: "GTBINGLA",
-                requestedAt: "2026-12-04 08:45 AM",
-                status: "Pending",
-                paidAt: null
-            },
-            {
-                id: "wd-102",
-                userId: "usr-1",
-                userName: "Fatima Al-Mansoor",
-                userHandle: "@fatima_m",
-                amountUsd: 250,
-                pointsRedeemed: 25000,
-                bankName: "Al Rajhi Bank",
-                accountHolder: "Fatima Al-Mansoor",
-                accountNumber: "SA4480000123608010167519",
-                routingOrSwift: "RJHISARI",
-                requestedAt: "2026-12-03 04:20 PM",
-                status: "Pending",
-                paidAt: null
-            }
-        ];
+        const DEFAULT_WITHDRAWALS = [];
 
         const DEFAULT_REPORTS = [
             {
@@ -1026,23 +952,6 @@
                         });
                     }
                 }
-            }
-            if (!threads.length) {
-                threads.push({
-                    key: "jaliq_chat_thread_@amina_yusuf",
-                    partnerHandle: "@amina_yusuf",
-                    messages: [
-                        {
-                            id: "sample-1",
-                            senderHandle: "@member",
-                            recipientHandle: "@amina_yusuf",
-                            text: "Assalamu Alaikum! Checking availability for Halal trade mentorship.",
-                            mediaType: null,
-                            pointsDeducted: 10,
-                            timeLabel: "09:15 AM"
-                        }
-                    ]
-                });
             }
             return threads;
         }
@@ -1270,12 +1179,12 @@
 
         function simulateIncomingWithdrawalRequest() {
             const users = loadUsers();
-            const sampleUser = users[0] || { id: "usr-2", name: "Ibrahim Al-Amin", username: "@ibrahim_amin", bankName: "GTBank", accountNumber: "0129485761" };
+            const sampleUser = users[0]; if (!sampleUser) { showToast("No member account available yet.", "warn"); return; }
             const amountStr = prompt(`Request/log withdrawal amount (USD) for ${sampleUser.name}:`, "150");
             if (amountStr === null) return;
             const amountUsd = Math.max(10, Number(amountStr) || 150);
-            const acct = prompt("Recipient Account Number:", sampleUser.accountNumber || "0129485761") || "0129485761";
-            const bank = prompt("Recipient Bank Name:", sampleUser.bankName || "GTBank") || "GTBank";
+            const acct = prompt("Recipient Account Number:", sampleUser.accountNumber || "") || "";
+            const bank = prompt("Recipient Bank Name:", sampleUser.bankName || "") || "";
 
             const list = loadWithdrawals();
             list.unshift({

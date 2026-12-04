@@ -1,673 +1,457 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah • My Profile &amp; Partner Preferences</title>
+    <title>Jaliq Nikah • Complete Profile &amp; Gallery</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        .pro-profile-shell {
-            max-width: 1240px;
-            margin: 22px auto 48px;
-            padding: 0 16px;
+        body.jaliq-profile-body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #061326;
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 20px 14px 40px;
+        }
+
+        .profile-topbar {
+            max-width: 1120px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .profile-back-btn {
+            color: #fde68a;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .profile-layout-grid {
+            max-width: 1120px;
+            margin: 0 auto;
             display: grid;
-            grid-template-columns: 340px minmax(0, 1fr);
-            gap: 20px;
+            grid-template-columns: 320px 1fr;
+            gap: 18px;
             align-items: start;
         }
 
-        .pro-left-col {
-            position: sticky;
-            top: 84px;
+        @media (max-width: 880px) {
+            .profile-layout-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
-        .pro-right-col {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            min-width: 0;
-        }
-
-        .pro-card {
-            background: #111827;
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.12);
+        .profile-card-panel {
+            background: #0b192c;
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 18px;
-            padding: 20px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
         }
 
-        .pro-card.gold-border {
-            border-color: rgba(212, 175, 55, 0.55);
+        .profile-left-banner {
+            height: 92px;
+            background: linear-gradient(135deg, #0e6b50 0%, #073d2d 100%);
         }
 
-        .pro-card.danger-border {
-            border-color: rgba(239, 68, 68, 0.45);
-        }
-
-        .pro-cover-banner {
-            height: 78px;
-            margin: -20px -20px 0;
-            border-radius: 18px 18px 0 0;
-            background: linear-gradient(135deg, #073D2D 0%, #0E6B50 55%, #15805f 100%);
-        }
-
-        .pro-avatar-center {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: -42px;
+        .profile-left-body {
+            padding: 0 18px 20px;
+            margin-top: -46px;
             text-align: center;
         }
 
-        .pro-avatar-ring {
+        .profile-avatar-circle {
             width: 92px;
             height: 92px;
             border-radius: 50%;
-            overflow: hidden;
-            border: 3px solid #D4AF37;
-            background: #0b1219;
+            object-fit: cover;
+            border: 3px solid #eab308;
+            background: #132238;
+        }
+
+        .profile-photo-actions {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-gold-mini {
+            background: #eab308;
+            color: #0b192c;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 800;
             cursor: pointer;
         }
 
-        .pro-avatar-ring img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
+        .btn-dark-mini {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
-        .pro-avatar-btns {
+        .profile-badges-row {
             display: flex;
+            justify-content: center;
             gap: 8px;
             margin-top: 10px;
             flex-wrap: wrap;
-            justify-content: center;
         }
 
-        .pro-btn-gold {
-            background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
-            color: #073D2D;
-            border: none;
-            border-radius: 999px;
-            padding: 7px 14px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .pro-btn-ghost {
-            background: rgba(255, 255, 255, 0.08);
-            color: #f1f5f9;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 999px;
-            padding: 7px 12px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .pro-name {
-            margin-top: 10px;
-            font-size: 19px;
-            font-weight: 800;
-            color: #ffffff;
-        }
-
-        .pro-handle {
-            font-size: 12px;
-            color: #fde68a;
-            margin-top: 2px;
-        }
-
-        .pro-location {
-            font-size: 12px;
-            color: #cbd5e1;
-            margin-top: 4px;
-        }
-
-        .pro-badges {
-            display: flex;
-            gap: 6px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-top: 10px;
-        }
-
-        .pro-pill-emerald {
-            background: rgba(14, 107, 80, 0.35);
+        .badge-verified {
+            background: rgba(16, 185, 129, 0.18);
             color: #6ee7b7;
-            border: 1px solid rgba(110, 231, 183, 0.35);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            padding: 4px 10px;
             border-radius: 999px;
-            padding: 3px 10px;
             font-size: 11px;
             font-weight: 700;
         }
 
-        .pro-pill-gold {
-            background: rgba(212, 175, 55, 0.16);
+        .badge-member {
+            background: rgba(234, 179, 8, 0.16);
             color: #fde68a;
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            border: 1px solid rgba(234, 179, 8, 0.45);
+            padding: 4px 10px;
             border-radius: 999px;
-            padding: 3px 10px;
             font-size: 11px;
             font-weight: 700;
         }
 
-        .pro-strength-box {
-            margin-top: 14px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 10px 12px;
-        }
-
-        .pro-strength-top {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            font-weight: 700;
-            color: #fde68a;
-            margin-bottom: 6px;
-        }
-
-        .pro-strength-track {
-            height: 7px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.12);
-            overflow: hidden;
-        }
-
-        .pro-strength-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #0E6B50, #D4AF37);
-            transition: width 0.25s ease;
-        }
-
-        .pro-stats-3 {
+        .profile-stats-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
-            margin-top: 14px;
+            margin-top: 16px;
         }
 
-        .pro-stat-box {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        .profile-stat-box {
+            background: #11223a;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 12px;
             padding: 10px 6px;
-            text-align: center;
         }
 
-        .pro-stat-box strong {
+        .profile-stat-box strong {
             display: block;
             font-size: 15px;
-            color: #fde68a;
+            color: #f8fafc;
         }
 
-        .pro-stat-box span {
-            display: block;
+        .profile-stat-box span {
             font-size: 11px;
             color: #94a3b8;
-            margin-top: 2px;
         }
 
-        .pro-spouse-summary {
-            margin-top: 14px;
-            background: rgba(14, 107, 80, 0.18);
-            border: 1px solid rgba(212, 175, 55, 0.35);
-            border-radius: 12px;
-            padding: 12px;
+        .profile-right-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
         }
 
-        .pro-spouse-summary h4 {
-            font-size: 13px;
-            color: #fde68a;
-            margin-bottom: 6px;
+        .profile-section-pad {
+            padding: 20px;
         }
 
-        .pro-spouse-summary p {
-            font-size: 12px;
-            color: #e2e8f0;
-            line-height: 1.45;
-        }
-
-        .pro-section-title {
+        .profile-section-pad h2 {
+            margin: 6px 0 4px;
             font-size: 19px;
-            font-weight: 800;
-            color: #ffffff;
-            margin-top: 6px;
         }
 
-        .pro-section-sub {
-            font-size: 13px;
+        .profile-section-pad p.sub {
+            margin: 0 0 16px;
+            font-size: 12px;
             color: #94a3b8;
-            margin: 4px 0 16px;
-            line-height: 1.45;
         }
 
-        .pro-grid-2 {
+        .profile-form-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
         }
 
-        .pro-field {
+        @media (max-width: 640px) {
+            .profile-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .p-field {
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin-bottom: 14px;
-            width: 100%;
         }
 
-        .pro-field label {
+        .p-field.full-span {
+            grid-column: 1 / -1;
+        }
+
+        .p-field label {
             font-size: 12px;
             font-weight: 700;
-            color: #e2e8f0;
+            color: #cbd5e1;
         }
 
-        .pro-input,
-        .pro-select,
-        .pro-textarea {
+        .p-field input,
+        .p-field select,
+        .p-field textarea {
             width: 100%;
-            max-width: 100%;
-            background: #0b1219;
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 12px;
-            padding: 11px 13px;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #132238;
+            color: #f8fafc;
             font-size: 13px;
             font-family: inherit;
-            box-sizing: border-box;
         }
 
-        .pro-textarea {
-            min-height: 120px;
-            resize: vertical;
-            line-height: 1.5;
+        .p-field input[readonly] {
+            opacity: 0.85;
+            background: #0f1b2e;
         }
 
-        .pro-input:focus,
-        .pro-select:focus,
-        .pro-textarea:focus {
-            outline: none;
-            border-color: #D4AF37;
+        .save-profile-bar {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
-        /* Photo Gallery */
-        .pro-gallery-bar {
+        .btn-save-profile {
+            background: linear-gradient(135deg, #0e6b50 0%, #073d2d 100%);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .profile-save-status {
+            font-size: 12px;
+            color: #6ee7b7;
+        }
+
+        .gallery-add-row {
             display: flex;
             gap: 10px;
-            align-items: center;
             flex-wrap: wrap;
             margin-bottom: 14px;
         }
 
-        .pro-gallery-bar input {
+        .gallery-add-row input {
             flex: 1;
             min-width: 220px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #132238;
+            color: #f8fafc;
+            font-size: 13px;
         }
 
-        .pro-gallery-grid {
+        .gallery-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             gap: 12px;
         }
 
-        .pro-gallery-card {
+        .gallery-thumb {
             position: relative;
-            border-radius: 14px;
+            border-radius: 12px;
             overflow: hidden;
-            background: #0b1219;
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #11223a;
         }
 
-        .pro-gallery-card img {
+        .gallery-thumb img {
             width: 100%;
-            height: 145px;
+            height: 140px;
             object-fit: cover;
             display: block;
-            cursor: pointer;
         }
 
-        .pro-gallery-caption {
-            padding: 7px 9px;
+        .gallery-thumb small {
+            display: block;
+            padding: 6px 8px;
             font-size: 11px;
-            color: #e2e8f0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .pro-gallery-del {
-            position: absolute;
-            top: 6px;
-            right: 6px;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            border: none;
-            background: rgba(15, 23, 42, 0.88);
-            color: #ffffff;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .pro-gallery-empty {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 20px 14px;
-            border: 1px dashed rgba(212, 175, 55, 0.45);
-            border-radius: 12px;
-            color: #94a3b8;
-            font-size: 13px;
-        }
-
-        .pro-save-btn {
-            width: 100%;
-            background: #0E6B50;
-            color: #ffffff;
-            border: none;
-            border-radius: 12px;
-            padding: 13px 18px;
-            font-size: 14px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .pro-save-btn:hover {
-            background: #128262;
-        }
-
-        .pro-danger-btn {
-            background: #dc2626;
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            padding: 10px 16px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            margin-top: 10px;
-        }
-
-        /* Lightbox */
-        .pro-lightbox {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 300;
-            background: rgba(0, 0, 0, 0.88);
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        .pro-lightbox.open {
-            display: flex;
-        }
-
-        .pro-lightbox-inner {
-            max-width: 680px;
-            width: 100%;
-            background: #111827;
-            border: 1.5px solid #D4AF37;
-            border-radius: 18px;
-            padding: 16px;
-            text-align: center;
-        }
-
-        .pro-lightbox-inner img {
-            width: 100%;
-            max-height: 70vh;
-            object-fit: contain;
-            border-radius: 12px;
-            margin-bottom: 10px;
-        }
-
-        @media (max-width: 920px) {
-            .pro-profile-shell {
-                grid-template-columns: 1fr;
-            }
-            .pro-left-col {
-                position: static;
-            }
-            .pro-grid-2 {
-                grid-template-columns: 1fr;
-            }
+            color: #cbd5e1;
         }
     </style>
 </head>
-<body class="jaliq-app-body">
+<body class="jaliq-profile-body">
+    <div class="profile-topbar">
+        <a href="feed.html?section=feed" class="profile-back-btn">&larr; Back to Feed</a>
+        <div id="profileSyncBadge" style="font-size:12px; color:#fde68a;">Loading registration profile...</div>
+    </div>
 
-    <header class="jaliq-topbar">
-        <div class="topbar-left">
-            <a href="feed.html?section=feed" class="brand-logo-link">
-                <img src="logo.png" alt="Jaliq" class="topbar-logo-img" onerror="this.style.display='none'" "border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important;; border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important; border-radius:0 !important;">
-                <span class="topbar-brand-text">Jaliq <span>Jaliq</span></span>
-            </a>
-        </div>
-
-        <nav class="topbar-nav" aria-label="Profile Navigation">
-            <a href="feed.html?section=feed" class="nav-link-item">📰 Feed</a>
-            <a href="feed.html#matching" class="nav-link-item">💍 Matching</a>
-            <button type="button" class="nav-pill active">👤 My Profile</button>
-            <a href="chat.html" class="nav-link-item">💬 Chat</a>
-        </nav>
-
-        <div class="topbar-right">
-            <a href="feed.html?section=feed" class="btn-emerald-sm">&larr; Back to Feed</a>
-        </div>
-    </header>
-
-    <div class="pro-profile-shell">
-        <!-- LEFT SIDEBAR -->
-        <aside class="pro-left-col">
-            <div class="pro-card">
-                <div class="pro-cover-banner"></div>
-                <div class="pro-avatar-center">
-                    <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;" onchange="handleProfilePhotoChange(event)">
-                    <div class="pro-avatar-ring" onclick="triggerProfilePhotoPick()" title="Click to change photo">
-                        <img id="profilePreviewAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80" alt="Profile Avatar">
-                    </div>
-
-                    <div class="pro-avatar-btns">
-                        <button type="button" class="pro-btn-gold" onclick="triggerProfilePhotoPick()">📷 Change Photo</button>
-                        <button type="button" class="pro-btn-ghost" onclick="resetProfilePhoto()">Reset</button>
-                    </div>
-
-                    <div class="pro-name" id="profileDisplayName">Jaliq Nikah Member</div>
-                    <div class="pro-handle" id="profileDisplayHandle">@member</div>
-                    <div class="pro-location" id="profileDisplayMeta">🌍 Nigeria</div>
-
-                    <div class="pro-badges">
-                        <span class="pro-pill-emerald">✓ Halal Verified</span>
-                        <span class="pro-pill-gold" id="profileProfessionBadge">Member</span>
-                    </div>
+    <div class="profile-layout-grid">
+        <!-- LEFT SUMMARY CARD -->
+        <aside class="profile-card-panel">
+            <div class="profile-left-banner"></div>
+            <div class="profile-left-body">
+                <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" onchange="handleProfileAvatarUpload(event)">
+                <img id="profileCardAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" alt="Profile Photo" class="profile-avatar-circle">
+                <div class="profile-photo-actions">
+                    <button type="button" class="btn-gold-mini" onclick="document.getElementById('profilePhotoInput').click()">📷 Change Photo</button>
+                    <button type="button" class="btn-dark-mini" onclick="resetProfileAvatar()">Reset</button>
                 </div>
 
-                <div class="pro-strength-box">
-                    <div class="pro-strength-top">
-                        <span>Profile Strength</span>
-                        <span id="profileStrengthText">0%</span>
-                    </div>
-                    <div class="pro-strength-track">
-                        <div class="pro-strength-fill" id="profileStrengthBar"></div>
-                    </div>
+                <h1 id="profileCardName" style="margin:12px 0 2px; font-size:18px;"></h1>
+                <div id="profileCardHandle" style="font-size:12px; color:#94a3b8;"></div>
+                <div id="profileCardEmail" style="font-size:12px; color:#fde68a; margin-top:3px;"></div>
+                <div id="profileCardLocation" style="font-size:12px; color:#cbd5e1; margin-top:4px;"></div>
+
+                <div class="profile-badges-row">
+                    <span class="badge-verified">✓ Halal Verified</span>
+                    <span class="badge-member">Halal Member</span>
                 </div>
 
-                <div class="pro-stats-3">
-                    <div class="pro-stat-box">
-                        <strong id="profileFollowersCount">128</strong>
+                <div class="profile-stats-row">
+                    <div class="profile-stat-box">
+                        <strong id="profileFollowersVal">0</strong>
                         <span>Followers</span>
                     </div>
-                    <div class="pro-stat-box">
-                        <strong id="profileFollowingCount">42</strong>
+                    <div class="profile-stat-box">
+                        <strong id="profileFollowingVal">0</strong>
                         <span>Following</span>
                     </div>
-                    <div class="pro-stat-box">
-                        <strong id="profilePointsCount">150,000</strong>
+                    <div class="profile-stat-box">
+                        <strong id="profilePointsVal">100</strong>
                         <span>Points</span>
                     </div>
-                </div>
-
-                <div class="pro-spouse-summary">
-                    <h4>Ideal Partner Summary</h4>
-                    <p id="previewSpouseSummary">Write the qualities and background of the spouse you are looking for on the right.</p>
                 </div>
             </div>
         </aside>
 
-        <!-- RIGHT MAIN COLUMN -->
-        <main class="pro-right-col">
-            <div id="profileAlert" class="alert" role="alert"></div>
+        <!-- RIGHT COLUMN: GALLERY & COMPLETE REGISTRATION/PROFILE DETAILS -->
+        <div class="profile-right-stack">
+            <!-- PHOTO GALLERY -->
+            <section class="profile-card-panel profile-section-pad">
+                <span class="badge-member">🖼️ Personal Photo Album</span>
+                <h2 id="galleryHeading">My Photo Gallery (0)</h2>
+                <p class="sub">Select and save multiple photos from your device to build your personal album.</p>
 
-            <!-- GALLERY CARD -->
-            <section class="pro-card" id="photoGallerySection">
-                <span class="pro-pill-emerald">🖼️ Personal Photo Album</span>
-                <div class="pro-section-title">My Photo Gallery (<span id="galleryCountBadge">0</span>)</div>
-                <p class="pro-section-sub">Select and save multiple photos from your device to build your personal album.</p>
-
-                <input type="file" id="galleryMultiInput" accept="image/*" multiple style="display:none;" onchange="handleGalleryPhotosSelected(event)">
-                <div class="pro-gallery-bar">
-                    <input type="text" id="galleryCaptionInput" class="pro-input" placeholder="Optional caption for selected photos (e.g., Kano trip, Seminar)...">
-                    <button type="button" class="pro-btn-gold" style="padding:11px 16px;" onclick="document.getElementById('galleryMultiInput').click()">
-                        + Add Photos
-                    </button>
+                <div class="gallery-add-row">
+                    <input type="text" id="galleryCaptionInput" placeholder="Optional caption for selected photos (e.g., Kano trip, Seminar).">
+                    <input type="file" id="galleryFilesInput" accept="image/*" multiple style="display:none;" onchange="handleGalleryFilesUpload(event)">
+                    <button type="button" class="btn-gold-mini" onclick="document.getElementById('galleryFilesInput').click()">+ Add Photos</button>
                 </div>
 
-                <div id="galleryGridContainer" class="pro-gallery-grid"></div>
+                <div id="galleryContainer" class="gallery-grid">
+                    <div style="grid-column:1/-1; border:1px dashed rgba(255,255,255,0.16); border-radius:12px; padding:18px; text-align:center; font-size:12px; color:#94a3b8;">
+                        No photos in your gallery yet. Click + Add Photos to save multiple photos.
+                    </div>
+                </div>
             </section>
 
-            <form id="fullProfileForm" onsubmit="saveCompleteProfile(event)" oninput="updateLiveStrengthAndPreview()">
-                <!-- PERSONAL DETAILS -->
-                <div class="pro-card" style="margin-bottom:18px;">
-                    <span class="pro-pill-emerald">👤 Personal Identity &amp; Background</span>
-                    <div class="pro-section-title">Your Complete Profile Details</div>
-                    <p class="pro-section-sub">Fill in your full details so members and matches know who you are clearly and honorably.</p>
+            <!-- COMPLETE PROFILE DETAILS -->
+            <section class="profile-card-panel profile-section-pad">
+                <span class="badge-verified">🪪 Personal Identity &amp; Background</span>
+                <h2>Your Complete Profile Details</h2>
+                <p class="sub">Showing your registered account details from your profile &amp; database so you can review or update them.</p>
 
-                    <div class="pro-grid-2">
-                        <div class="pro-field">
+                <form id="completeProfileForm" onsubmit="saveCompleteProfileDetails(event)">
+                    <div class="profile-form-grid">
+                        <div class="p-field">
                             <label for="profFullName">Full Name</label>
-                            <input type="text" id="profFullName" class="pro-input" placeholder="e.g., Abdulrahman Ayas" required>
+                            <input type="text" id="profFullName" placeholder="Your full name">
                         </div>
 
-                        <div class="pro-field">
+                        <div class="p-field">
                             <label for="profUsername">Username (@handle)</label>
-                            <input type="text" id="profUsername" class="pro-input" placeholder="@abdul_ayas" required>
+                            <input type="text" id="profUsername" placeholder="@username">
                         </div>
 
-                        <div class="pro-field">
+                        <div class="p-field full-span">
+                            <label for="profEmail">Email Address (Registration Email)</label>
+                            <input type="email" id="profEmail" placeholder="your@email.com">
+                        </div>
+
+                        <div class="p-field">
                             <label for="profGender">Your Gender</label>
-                            <select id="profGender" class="pro-select" required>
-                                <option value="">Select gender...</option>
+                            <select id="profGender">
+                                <option value="">Select Gender</option>
                                 <option value="male">Brother (Male)</option>
                                 <option value="female">Sister (Female)</option>
                             </select>
                         </div>
 
-                        <div class="pro-field">
+                        <div class="p-field">
                             <label for="profAge">Your Age</label>
-                            <input type="number" id="profAge" class="pro-input" min="18" max="85" placeholder="e.g., 27">
+                            <input type="number" id="profAge" min="18" max="100" placeholder="e.g., 27">
                         </div>
 
-                        <div class="pro-field">
+                        <div class="p-field">
                             <label for="profCountry">Your Country</label>
-                            <select id="profCountry" class="pro-select"></select>
+                            <input type="text" id="profCountry" placeholder="e.g., Nigeria">
                         </div>
 
-                        <div class="pro-field">
+                        <div class="p-field">
                             <label for="profCity">City / State</label>
-                            <input type="text" id="profCity" class="pro-input" placeholder="e.g., Kano / Abuja">
+                            <input type="text" id="profCity" placeholder="e.g., Kano / Abuja">
                         </div>
 
-                        <div class="pro-field">
+                        <div class="p-field">
                             <label for="profProfession">Profession / Occupation</label>
-                            <input type="text" id="profProfession" class="pro-input" placeholder="e.g., Software Engineer, Doctor, Entrepreneur">
+                            <input type="text" id="profProfession" placeholder="e.g., Software Engineer, Doctor, Entrepreneur">
                         </div>
 
-                        <div class="pro-field">
+                        <div class="p-field">
                             <label for="profMaritalStatus">Marital Status</label>
-                            <select id="profMaritalStatus" class="pro-select">
+                            <select id="profMaritalStatus">
                                 <option value="Single (Never Married)">Single (Never Married)</option>
                                 <option value="Divorced">Divorced</option>
                                 <option value="Widowed">Widowed</option>
                             </select>
                         </div>
 
-                        <div class="pro-field">
-                            <label for="profDeedFocus">Religious / Character Focus</label>
-                            <input type="text" id="profDeedFocus" class="pro-input" placeholder="e.g., Five daily prayers, Qur'an study, Taqwa & Haya">
+                        <div class="p-field">
+                            <label for="profReligiosity">Religious / Character Focus</label>
+                            <input type="text" id="profReligiosity" placeholder="e.g., Five daily prayers, Qur'an study, Taqwa">
                         </div>
 
-                        <div class="pro-field">
-                            <label for="profWaliContact">Wali / Guardian Status or Contact</label>
-                            <input type="text" id="profWaliContact" class="pro-input" placeholder="e.g., Father available as Wali / Family involved">
-                        </div>
-                    </div>
-
-                    <div class="pro-field">
-                        <label for="profBio">About You (Personal Bio)</label>
-                        <textarea id="profBio" class="pro-textarea" rows="4" placeholder="Write clearly about your personality, values, lifestyle, work, and goals for a halal marriage..."></textarea>
-                    </div>
-                </div>
-
-                <!-- IDEAL SPOUSE -->
-                <div class="pro-card gold-border">
-                    <span class="pro-pill-gold">💍 Ideal Partner / Spouse Requirements</span>
-                    <div class="pro-section-title">Describe The Spouse You Are Looking For</div>
-                    <p class="pro-section-sub">Write in your own words the exact qualities, character, faith level, and background you desire in your life partner.</p>
-
-                    <div class="pro-field">
-                        <label for="partnerDescription">Detailed Description of Ideal Spouse</label>
-                        <textarea id="partnerDescription" class="pro-textarea" rows="5" placeholder="Example: I am looking for a pious, kind, respectful, and family-oriented partner who values Islamic modesty, honesty, good communication, and building a peaceful home together..." required></textarea>
-                    </div>
-
-                    <div class="pro-grid-2">
-                        <div class="pro-field">
-                            <label for="partnerAgeMin">Preferred Partner Age (From)</label>
-                            <input type="number" id="partnerAgeMin" class="pro-input" min="18" max="80" placeholder="e.g., 21">
+                        <div class="p-field">
+                            <label for="profWali">Wali / Guardian Status or Contact</label>
+                            <input type="text" id="profWali" placeholder="e.g., Father available as Wali / Family involved">
                         </div>
 
-                        <div class="pro-field">
-                            <label for="partnerAgeMax">Preferred Partner Age (To)</label>
-                            <input type="number" id="partnerAgeMax" class="pro-input" min="18" max="85" placeholder="e.g., 30">
-                        </div>
-
-                        <div class="pro-field">
-                            <label for="partnerCountry">Preferred Partner Country</label>
-                            <select id="partnerCountry" class="pro-select"></select>
-                        </div>
-
-                        <div class="pro-field">
-                            <label for="partnerKeyTraits">Key Must-Have Qualities</label>
-                            <input type="text" id="partnerKeyTraits" class="pro-input" placeholder="e.g., Practicing, Kind, Honest, Family-Oriented">
+                        <div class="p-field full-span">
+                            <label for="profBio">About You (Personal Bio)</label>
+                            <textarea id="profBio" rows="4" placeholder="Write about yourself and what you seek..."></textarea>
                         </div>
                     </div>
 
-                    <button type="submit" class="pro-save-btn" id="saveProfileBtn">💾 Save Profile &amp; Partner Preferences</button>
-                </div>
-            </form>
-
-            <!-- DANGER ZONE -->
-            <div class="pro-card danger-border">
-                <h3 style="font-size:16px; color:#f87171;">Danger Zone</h3>
-                <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">Permanently remove your local session and account data from this device.</p>
-                <button type="button" class="pro-danger-btn" onclick="deleteAccountAction()">Delete Account Permanently</button>
-            </div>
-        </main>
-    </div>
-
-    <!-- GALLERY LIGHTBOX -->
-    <div class="pro-lightbox" id="galleryLightbox" onclick="if(event.target.id==='galleryLightbox') closeGalleryLightbox()">
-        <div class="pro-lightbox-inner">
-            <img id="lightboxImage" src="" alt="Gallery preview">
-            <p id="lightboxCaption" style="font-size:13px; color:#fde68a; margin-bottom:10px;"></p>
-            <button type="button" class="pro-btn-gold" onclick="closeGalleryLightbox()">Close</button>
+                    <div class="save-profile-bar">
+                        <span class="profile-save-status" id="profileSaveStatus"></span>
+                        <button type="submit" class="btn-save-profile">💾 Save Profile Details</button>
+                    </div>
+                </form>
+            </section>
         </div>
     </div>
 
@@ -679,48 +463,230 @@
                 : "https://ayax-halallink-backend.onrender.com");
 
         const DEFAULT_AVATAR =
-            "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80";
+            "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
 
-        const COUNTRIES_LIST = [
-            "Any Country", "Nigeria", "Egypt", "Türkiye", "Saudi Arabia",
-            "United Arab Emirates", "Qatar", "United Kingdom", "United States",
-            "Canada", "Malaysia", "Indonesia", "Morocco", "Jordan",
-            "Kuwait", "South Africa", "Ghana", "Kenya", "Senegal",
-            "Germany", "France"
-        ];
-
-        let currentAvatarUrl = DEFAULT_AVATAR;
         let galleryPhotos = [];
 
-        function loadGalleryPhotos() {
-            try {
-                const raw = localStorage.getItem("jaliq_profile_gallery");
-                const parsed = raw ? JSON.parse(raw) : [];
-                galleryPhotos = Array.isArray(parsed) ? parsed : [];
-            } catch (_) {
-                galleryPhotos = [];
+        function normalizeHandle(rawHandle, fallbackName) {
+            const cleaned = String(rawHandle || "").trim();
+            if (cleaned) {
+                return cleaned.startsWith("@") ? cleaned : "@" + cleaned;
             }
-            renderGalleryGrid();
+            const slug = String(fallbackName || "member")
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, "")
+                .slice(0, 14);
+            return "@" + (slug || "member");
         }
 
-        function persistGalleryPhotos() {
+        function normalizePoints(val) {
+            const num = Number(val);
+            if (!Number.isFinite(num) || num < 0) return 100;
+            const intVal = Math.floor(num);
+            const spent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
+            if (intVal >= 100000) return Math.max(0, 100 - spent);
+            return intVal;
+        }
+
+        function loadStoredUser() {
             try {
-                localStorage.setItem("jaliq_profile_gallery", JSON.stringify(galleryPhotos));
+                const raw = localStorage.getItem("jaliq_user");
+                const u = raw ? JSON.parse(raw) : {};
+                const fullName = String(u.fullName || u.name || "").trim();
+                const username = normalizeHandle(u.username || u.handle, fullName);
+                const email = String(u.email || u.emailAddress || "").trim();
+                const rawPts = localStorage.getItem("jaliq_live_points");
+                const points =
+                    rawPts !== null && rawPts !== ""
+                        ? normalizePoints(rawPts)
+                        : normalizePoints(u.points ?? 100);
+
+                return {
+                    ...u,
+                    name: fullName,
+                    fullName,
+                    username,
+                    email,
+                    gender: String(u.gender || "").toLowerCase(),
+                    age: u.age !== undefined && u.age !== null ? String(u.age) : "",
+                    country: String(u.country || "").trim(),
+                    city: String(u.city || u.state || "").trim(),
+                    profession: String(u.profession || u.occupation || u.roleTitle || "").trim(),
+                    maritalStatus: String(u.maritalStatus || "Single (Never Married)").trim(),
+                    religiosity: String(u.religiosity || u.religiousFocus || "").trim(),
+                    wali: String(u.wali || u.guardian || "").trim(),
+                    bio: String(u.bio || u.about || "").trim(),
+                    avatar: (u.avatar && String(u.avatar).trim()) || DEFAULT_AVATAR,
+                    followers: Number(u.followers ?? 0),
+                    following: Number(u.following ?? 0),
+                    points
+                };
             } catch (_) {
-                showProfileAlert("error", "Storage limit reached for large photos. Try smaller or fewer images.");
+                return {
+                    name: "",
+                    fullName: "",
+                    username: "@member",
+                    email: "",
+                    gender: "",
+                    age: "",
+                    country: "",
+                    city: "",
+                    profession: "",
+                    maritalStatus: "Single (Never Married)",
+                    religiosity: "",
+                    wali: "",
+                    bio: "",
+                    avatar: DEFAULT_AVATAR,
+                    followers: 0,
+                    following: 0,
+                    points: 100
+                };
             }
         }
 
-        function renderGalleryGrid() {
-            const container = document.getElementById("galleryGridContainer");
-            const badge = document.getElementById("galleryCountBadge");
-            if (badge) badge.textContent = String(galleryPhotos.length);
+        function populateProfileFormAndCard(user) {
+            const displayName = user.name || user.fullName || "Registered Member";
+            const handle = normalizeHandle(user.username, displayName);
+            const emailText = user.email || "";
+            const locText = [user.country, user.city].filter(Boolean).join(" • ") || "Location not set";
+
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val ?? "";
+            };
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val ?? "";
+            };
+
+            setText("profileCardName", displayName);
+            setText("profileCardHandle", handle);
+            setText("profileCardEmail", emailText ? `✉️ ${emailText}` : "");
+            setText("profileCardLocation", `🌍 ${locText}`);
+
+            const cardAvatar = document.getElementById("profileCardAvatar");
+            if (cardAvatar) cardAvatar.src = user.avatar || DEFAULT_AVATAR;
+
+            const followerIds = JSON.parse(localStorage.getItem("jaliq_follower_ids") || "[]");
+            const followingIds = JSON.parse(localStorage.getItem("jaliq_following_ids") || "[]");
+            const extraFollowers = Number(localStorage.getItem("jaliq_extra_followers") || "0");
+
+            setText("profileFollowersVal", String(Number(user.followers || 0) + Math.max(extraFollowers, followerIds.length)));
+            setText("profileFollowingVal", String(Number(user.following || 0) + followingIds.length));
+            setText("profilePointsVal", normalizePoints(user.points).toLocaleString());
+
+            setVal("profFullName", user.name || user.fullName || "");
+            setVal("profUsername", handle);
+            setVal("profEmail", emailText);
+            setVal("profGender", user.gender === "male" || user.gender === "female" ? user.gender : "");
+            setVal("profAge", user.age || "");
+            setVal("profCountry", user.country || "");
+            setVal("profCity", user.city || "");
+            setVal("profProfession", user.profession || "");
+            setVal("profMaritalStatus", user.maritalStatus || "Single (Never Married)");
+            setVal("profReligiosity", user.religiosity || "");
+            setVal("profWali", user.wali || "");
+            setVal("profBio", user.bio || "");
+        }
+
+        async function fetchDatabaseRegistrationProfile() {
+            const badge = document.getElementById("profileSyncBadge");
+            const token = localStorage.getItem("jaliq_token") || "";
+            const localUser = loadStoredUser();
+
+            const endpoints = [`${API_BASE}/api/profile`, `${API_BASE}/api/auth/me`];
+            for (const url of endpoints) {
+                try {
+                    const res = await fetch(url, {
+                        headers: {
+                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                            ...(localUser.email ? { "X-User-Email": localUser.email } : {})
+                        }
+                    });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const dbUser =
+                        (data && data.user && typeof data.user === "object" && data.user) ||
+                        (data && data.profile && typeof data.profile === "object" && data.profile) ||
+                        (data && typeof data === "object" && !Array.isArray(data) ? data : null);
+
+                    if (dbUser && (dbUser.email || dbUser.name || dbUser.fullName || dbUser.username)) {
+                        const merged = {
+                            ...localUser,
+                            ...dbUser,
+                            name: String(dbUser.fullName || dbUser.name || localUser.name || "").trim(),
+                            fullName: String(dbUser.fullName || dbUser.name || localUser.fullName || "").trim(),
+                            username: normalizeHandle(dbUser.username || localUser.username, dbUser.name || localUser.name),
+                            email: String(dbUser.email || dbUser.emailAddress || localUser.email || "").trim(),
+                            gender: String(dbUser.gender || localUser.gender || "").toLowerCase(),
+                            age: dbUser.age !== undefined && dbUser.age !== null && dbUser.age !== "" ? String(dbUser.age) : localUser.age,
+                            country: String(dbUser.country || localUser.country || "").trim(),
+                            city: String(dbUser.city || dbUser.state || localUser.city || "").trim(),
+                            profession: String(dbUser.profession || dbUser.occupation || localUser.profession || "").trim(),
+                            maritalStatus: String(dbUser.maritalStatus || localUser.maritalStatus || "Single (Never Married)").trim(),
+                            religiosity: String(dbUser.religiosity || localUser.religiosity || "").trim(),
+                            wali: String(dbUser.wali || dbUser.guardian || localUser.wali || "").trim(),
+                            bio: String(dbUser.bio || dbUser.about || localUser.bio || "").trim(),
+                            avatar: (dbUser.avatar && String(dbUser.avatar).trim()) || localUser.avatar || DEFAULT_AVATAR,
+                            points: normalizePoints(dbUser.points ?? localUser.points)
+                        };
+
+                        localStorage.setItem("jaliq_user", JSON.stringify(merged));
+                        localStorage.setItem("jaliq_live_points", String(merged.points));
+                        populateProfileFormAndCard(merged);
+                        if (badge) badge.textContent = "✓ Synced with registration & database";
+                        return;
+                    }
+                } catch (_) {}
+            }
+
+            if (badge) {
+                badge.textContent = localUser.email
+                    ? `✓ Registration info loaded (${localUser.email})`
+                    : "✓ Profile details loaded";
+            }
+        }
+
+        function handleProfileAvatarUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || "").trim();
+                if (!dataUrl) return;
+                const current = loadStoredUser();
+                const updated = { ...current, avatar: dataUrl };
+                localStorage.setItem("jaliq_user", JSON.stringify(updated));
+                try {
+                    const saved = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
+                    if (updated.email) saved[updated.email.toLowerCase()] = dataUrl;
+                    if (updated.username) saved[updated.username.toLowerCase()] = dataUrl;
+                    saved["last_active_user"] = dataUrl;
+                    localStorage.setItem("jaliq_saved_avatars", JSON.stringify(saved));
+                } catch (_) {}
+                populateProfileFormAndCard(updated);
+            };
+            reader.readAsDataURL(file);
+            event.target.value = "";
+        }
+
+        function resetProfileAvatar() {
+            const current = loadStoredUser();
+            const updated = { ...current, avatar: DEFAULT_AVATAR };
+            localStorage.setItem("jaliq_user", JSON.stringify(updated));
+            populateProfileFormAndCard(updated);
+        }
+
+        function renderGallery() {
+            const heading = document.getElementById("galleryHeading");
+            const container = document.getElementById("galleryContainer");
+            if (heading) heading.textContent = `My Photo Gallery (${galleryPhotos.length})`;
             if (!container) return;
 
             if (!galleryPhotos.length) {
                 container.innerHTML = `
-                    <div class="pro-gallery-empty">
-                        No photos in your gallery yet. Click <strong>+ Add Photos</strong> to save multiple photos.
+                    <div style="grid-column:1/-1; border:1px dashed rgba(255,255,255,0.16); border-radius:12px; padding:18px; text-align:center; font-size:12px; color:#94a3b8;">
+                        No photos in your gallery yet. Click + Add Photos to save multiple photos.
                     </div>
                 `;
                 return;
@@ -728,436 +694,116 @@
 
             container.innerHTML = galleryPhotos
                 .map((item) => {
-                    const safeCaption = escapeHtml(item.caption || "Saved Photo");
+                    const div = document.createElement("div");
+                    const cap = String(item.caption || "").replace(/</g, "&lt;");
                     return `
-                        <div class="pro-gallery-card">
-                            <button type="button" class="pro-gallery-del" onclick="deleteGalleryPhoto('${escapeHtml(item.id)}')" title="Delete photo">&times;</button>
-                            <img src="${item.url}" alt="${safeCaption}" onclick="openGalleryLightbox('${escapeHtml(item.id)}')">
-                            <div class="pro-gallery-caption">${safeCaption}</div>
+                        <div class="gallery-thumb">
+                            <img src="${item.url}" alt="${cap || "Gallery Photo"}">
+                            ${cap ? `<small>${cap}</small>` : ""}
                         </div>
                     `;
                 })
                 .join("");
         }
 
-        function handleGalleryPhotosSelected(event) {
+        function handleGalleryFilesUpload(event) {
             const files = Array.from(event.target.files || []);
             if (!files.length) return;
+            const caption = (document.getElementById("galleryCaptionInput")?.value || "").trim();
 
-            const captionInput = document.getElementById("galleryCaptionInput");
-            const baseCaption = (captionInput?.value || "").trim();
-
-            files.forEach((file, idx) => {
+            files.forEach((file) => {
                 const reader = new FileReader();
                 reader.onload = () => {
-                    const dataUrl = String(reader.result || "").trim();
-                    if (!dataUrl) return;
-                    const label = baseCaption
-                        ? (files.length > 1 ? `${baseCaption} (${idx + 1})` : baseCaption)
-                        : file.name;
-
-                    galleryPhotos.unshift({
-                        id: `gal-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                        url: dataUrl,
-                        caption: label
+                    galleryPhotos.push({
+                        id: "gal-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                        url: String(reader.result || ""),
+                        caption
                     });
-                    persistGalleryPhotos();
-                    renderGalleryGrid();
-                    updateLiveStrengthAndPreview();
+                    localStorage.setItem("jaliq_profile_gallery", JSON.stringify(galleryPhotos));
+                    renderGallery();
                 };
                 reader.readAsDataURL(file);
             });
-
-            if (captionInput) captionInput.value = "";
             event.target.value = "";
-            showProfileAlert("success", `${files.length} photo(s) added to your gallery!`);
         }
 
-        function deleteGalleryPhoto(photoId) {
-            galleryPhotos = galleryPhotos.filter((p) => p.id !== photoId);
-            persistGalleryPhotos();
-            renderGalleryGrid();
-            updateLiveStrengthAndPreview();
-        }
+        async function saveCompleteProfileDetails(e) {
+            e.preventDefault();
+            const statusEl = document.getElementById("profileSaveStatus");
+            const current = loadStoredUser();
 
-        function openGalleryLightbox(photoId) {
-            const item = galleryPhotos.find((p) => p.id === photoId);
-            if (!item) return;
-            document.getElementById("lightboxImage").src = item.url;
-            document.getElementById("lightboxCaption").textContent = item.caption || "Gallery Photo";
-            document.getElementById("galleryLightbox")?.classList.add("open");
-        }
-
-        function closeGalleryLightbox() {
-            document.getElementById("galleryLightbox")?.classList.remove("open");
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement("div");
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function populateCountrySelects() {
-            const profCountry = document.getElementById("profCountry");
-            const partnerCountry = document.getElementById("partnerCountry");
-
-            if (profCountry) {
-                const personalCountries = COUNTRIES_LIST.filter((c) => c !== "Any Country");
-                profCountry.innerHTML = personalCountries
-                    .map((c) => `<option value="${c}">${c}</option>`)
-                    .join("");
-            }
-
-            if (partnerCountry) {
-                partnerCountry.innerHTML = COUNTRIES_LIST
-                    .map((c) => `<option value="${c}">${c}</option>`)
-                    .join("");
-            }
-        }
-
-        function getUserData() {
-            try {
-                const raw = localStorage.getItem("jaliq_user");
-                return raw ? JSON.parse(raw) : {};
-            } catch (_) {
-                return {};
-            }
-        }
-
-        function getPartnerCriteria() {
-            try {
-                const raw = localStorage.getItem("jaliq_spouse_criteria");
-                return raw ? JSON.parse(raw) : {};
-            } catch (_) {
-                return {};
-            }
-        }
-
-        function showProfileAlert(type, msg) {
-            const box = document.getElementById("profileAlert");
-            if (!box) return;
-            box.className = `alert show alert-${type}`;
-            box.textContent = msg;
-            box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-
-        function triggerProfilePhotoPick() {
-            document.getElementById("profileAvatarInput")?.click();
-        }
-
-        function handleProfilePhotoChange(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = () => {
-                const dataUrl = String(reader.result || "").trim();
-                if (!dataUrl) return;
-                currentAvatarUrl = dataUrl;
-                document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
-
-                const existingUser = getUserData();
-                localStorage.setItem("jaliq_user", JSON.stringify({ ...existingUser, avatar: currentAvatarUrl }));
-                updateLiveStrengthAndPreview();
-                showProfileAlert("success", "Profile photo updated! Click Save Profile to sync.");
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function resetProfilePhoto() {
-            currentAvatarUrl = DEFAULT_AVATAR;
-            const input = document.getElementById("profileAvatarInput");
-            if (input) input.value = "";
-            document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
-
-            const existingUser = getUserData();
-            localStorage.setItem("jaliq_user", JSON.stringify({ ...existingUser, avatar: currentAvatarUrl }));
-            updateLiveStrengthAndPreview();
-        }
-
-        function calculateProfileStrength(user, criteria) {
-            const checks = [
-                Boolean((user.name || "").trim()),
-                Boolean((user.username || "").trim()),
-                Boolean((user.gender || "").trim()),
-                Boolean((user.age || "").toString().trim()),
-                Boolean((user.country || "").trim()),
-                Boolean((user.city || "").trim()),
-                Boolean((user.profession || "").trim()),
-                Boolean((user.bio || "").trim()),
-                Boolean((criteria.description || "").trim()),
-                Boolean(user.avatar && user.avatar !== DEFAULT_AVATAR),
-                Boolean(galleryPhotos.length > 0)
-            ];
-            return Math.round((checks.filter(Boolean).length / checks.length) * 100);
-        }
-
-        function updateLiveStrengthAndPreview() {
-            const existingUser = getUserData();
-            const name = (document.getElementById("profFullName")?.value || "Jaliq Nikah Member").trim();
-            let rawHandle = (document.getElementById("profUsername")?.value || "@member").trim();
-            if (!rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
-
-            const country = document.getElementById("profCountry")?.value || "Nigeria";
+            const fullName = (document.getElementById("profFullName")?.value || "").trim();
+            const username = normalizeHandle(document.getElementById("profUsername")?.value || "", fullName);
+            const email = (document.getElementById("profEmail")?.value || "").trim();
+            const gender = (document.getElementById("profGender")?.value || "").toLowerCase();
+            const age = (document.getElementById("profAge")?.value || "").trim();
+            const country = (document.getElementById("profCountry")?.value || "").trim();
             const city = (document.getElementById("profCity")?.value || "").trim();
             const profession = (document.getElementById("profProfession")?.value || "").trim();
-            const gender = document.getElementById("profGender")?.value || "";
-            const age = document.getElementById("profAge")?.value || "";
+            const maritalStatus = (document.getElementById("profMaritalStatus")?.value || "Single (Never Married)").trim();
+            const religiosity = (document.getElementById("profReligiosity")?.value || "").trim();
+            const wali = (document.getElementById("profWali")?.value || "").trim();
             const bio = (document.getElementById("profBio")?.value || "").trim();
 
-            const criteria = {
-                description: (document.getElementById("partnerDescription")?.value || "").trim(),
-                ageMin: document.getElementById("partnerAgeMin")?.value || "",
-                ageMax: document.getElementById("partnerAgeMax")?.value || "",
-                country: document.getElementById("partnerCountry")?.value || "Any Country",
-                keyTraits: (document.getElementById("partnerKeyTraits")?.value || "").trim()
-            };
-
-            updatePreviewCard(
-                { ...existingUser, name, username: rawHandle, country, city, profession, gender, age, bio, avatar: currentAvatarUrl },
-                criteria
-            );
-        }
-
-        function loadFormValues() {
-            const user = getUserData();
-            const criteria = getPartnerCriteria();
-
-            const name = user.name || user.fullName || "Jaliq Nikah Member";
-            const handle =
-                user.username ||
-                "@" + name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
-                "@member";
-            const country = user.country || "Nigeria";
-
-            currentAvatarUrl = user.avatar || DEFAULT_AVATAR;
-            document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
-
-            document.getElementById("profFullName").value = name;
-            document.getElementById("profUsername").value = handle.startsWith("@") ? handle : "@" + handle;
-            document.getElementById("profGender").value = (user.gender || "").toLowerCase();
-            document.getElementById("profAge").value = user.age || "";
-            document.getElementById("profCountry").value = COUNTRIES_LIST.includes(country) ? country : "Nigeria";
-            document.getElementById("profCity").value = user.city || "";
-            document.getElementById("profProfession").value = user.profession || "";
-            document.getElementById("profMaritalStatus").value = user.maritalStatus || "Single (Never Married)";
-            document.getElementById("profDeedFocus").value = user.deedFocus || "";
-            document.getElementById("profWaliContact").value = user.waliContact || "";
-            document.getElementById("profBio").value =
-                user.bio || "Seeking a righteous spouse for a blessed Halal marriage.";
-
-            document.getElementById("partnerDescription").value = criteria.description || "";
-            document.getElementById("partnerAgeMin").value = criteria.ageMin || "";
-            document.getElementById("partnerAgeMax").value = criteria.ageMax || "";
-            document.getElementById("partnerCountry").value = criteria.country || "Any Country";
-            document.getElementById("partnerKeyTraits").value = criteria.keyTraits || "";
-
-            updatePreviewCard({ ...user, name, username: handle, avatar: currentAvatarUrl }, criteria);
-        }
-
-        function updatePreviewCard(user, criteria) {
-            const name = user.name || "Jaliq Nikah Member";
-            const rawHandle = user.username || "@member";
-            const handle = rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle;
-            const country = user.country || "Nigeria";
-            const city = user.city ? `, ${user.city}` : "";
-
-            const followingSaved = JSON.parse(localStorage.getItem("jaliq_following_ids") || '["u-1"]');
-            const extraFollowers = Number(localStorage.getItem("jaliq_extra_followers") || "0");
-            const livePts = Number(localStorage.getItem("jaliq_live_points") || user.points || 150000);
-
-            document.getElementById("profilePreviewAvatar").src = user.avatar || DEFAULT_AVATAR;
-            document.getElementById("profileDisplayName").textContent = name;
-            document.getElementById("profileDisplayHandle").textContent = handle;
-            document.getElementById("profileDisplayMeta").textContent = `🌍 ${country}${city}`;
-            document.getElementById("profileProfessionBadge").textContent =
-                (user.profession || "").trim() || "Halal Member";
-
-            document.getElementById("profileFollowersCount").textContent = String((user.followers ?? 128) + extraFollowers);
-            document.getElementById("profileFollowingCount").textContent = String((user.following ?? 42) + followingSaved.length);
-            document.getElementById("profilePointsCount").textContent = livePts.toLocaleString();
-
-            const pct = calculateProfileStrength(user, criteria);
-            document.getElementById("profileStrengthText").textContent = `${pct}%`;
-            document.getElementById("profileStrengthBar").style.width = `${pct}%`;
-
-            const summaryEl = document.getElementById("previewSpouseSummary");
-            if (summaryEl) {
-                if (criteria.description) {
-                    const agePart = criteria.ageMin || criteria.ageMax
-                        ? ` (Age: ${criteria.ageMin || "18"}–${criteria.ageMax || "Any"})`
-                        : "";
-                    const countryPart = criteria.country && criteria.country !== "Any Country"
-                        ? ` • 🌍 ${criteria.country}`
-                        : "";
-                    summaryEl.textContent = `${criteria.description}${agePart}${countryPart}`;
-                } else {
-                    summaryEl.textContent =
-                        "No partner description saved yet. Describe the spouse you want on the right.";
-                }
-            }
-        }
-
-        async function saveCompleteProfile(event) {
-            event.preventDefault();
-
-            const existingUser = getUserData();
-            const fullName = document.getElementById("profFullName").value.trim();
-            let username = document.getElementById("profUsername").value.trim();
-            if (!username.startsWith("@")) username = "@" + username;
-
             const updatedUser = {
-                ...existingUser,
+                ...current,
                 name: fullName,
                 fullName,
                 username,
-                avatar: currentAvatarUrl || existingUser.avatar || DEFAULT_AVATAR,
-                gender: document.getElementById("profGender").value,
-                age: document.getElementById("profAge").value,
-                country: document.getElementById("profCountry").value,
-                city: document.getElementById("profCity").value.trim(),
-                profession: document.getElementById("profProfession").value.trim(),
-                maritalStatus: document.getElementById("profMaritalStatus").value,
-                deedFocus: document.getElementById("profDeedFocus").value.trim(),
-                waliContact: document.getElementById("profWaliContact").value.trim(),
-                bio: document.getElementById("profBio").value.trim(),
-            };
-
-            const spouseCriteria = {
-                description: document.getElementById("partnerDescription").value.trim(),
-                ageMin: document.getElementById("partnerAgeMin").value,
-                ageMax: document.getElementById("partnerAgeMax").value,
-                country: document.getElementById("partnerCountry").value,
-                keyTraits: document.getElementById("partnerKeyTraits").value.trim(),
-                updatedAt: new Date().toISOString(),
+                email,
+                gender: gender === "male" || gender === "female" ? gender : "",
+                age,
+                country,
+                city,
+                profession,
+                maritalStatus,
+                religiosity,
+                wali,
+                bio,
+                points: normalizePoints(current.points)
             };
 
             localStorage.setItem("jaliq_user", JSON.stringify(updatedUser));
-            localStorage.setItem("jaliq_spouse_criteria", JSON.stringify(spouseCriteria));
-            persistGalleryPhotos();
-            updatePreviewCard(updatedUser, spouseCriteria);
+            localStorage.setItem("jaliq_live_points", String(updatedUser.points));
+            populateProfileFormAndCard(updatedUser);
+
+            if (statusEl) statusEl.textContent = "Saved locally. Syncing with database...";
 
             const token = localStorage.getItem("jaliq_token") || "";
             try {
-                await fetch(`${API_BASE}/api/profile`, {
+                const res = await fetch(`${API_BASE}/api/profile`, {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json",
-                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
                     },
-                    body: JSON.stringify({
-                        profile: updatedUser,
-                        idealPartner: spouseCriteria,
-                        gallery: galleryPhotos,
-                    }),
+                    body: JSON.stringify(updatedUser)
                 });
-            } catch (_) {}
-
-            showProfileAlert(
-                "success",
-                "Your complete profile, photo, gallery, and ideal spouse requirements have been saved!"
-            );
-        }
-
-        function deleteAccountAction() {
-            if (!confirm("Are you sure you want to permanently delete your account data from this device?")) {
-                return;
+                if (statusEl) {
+                    statusEl.textContent = res.ok
+                        ? "✓ Profile details saved to profile & database."
+                        : "✓ Saved locally (backend endpoint pending).";
+                }
+            } catch (_) {
+                if (statusEl) statusEl.textContent = "✓ Saved locally.";
             }
-            localStorage.removeItem("jaliq_token");
-            localStorage.removeItem("jaliq_user");
-            localStorage.removeItem("jaliq_spouse_criteria");
-            localStorage.removeItem("jaliq_following_ids");
-            localStorage.removeItem("jaliq_profile_gallery");
-            window.location.href = "index.html";
         }
 
         document.addEventListener("DOMContentLoaded", () => {
-            populateCountrySelects();
-            loadGalleryPhotos();
-            loadFormValues();
+            try {
+                galleryPhotos = JSON.parse(localStorage.getItem("jaliq_profile_gallery") || "[]");
+                if (!Array.isArray(galleryPhotos)) galleryPhotos = [];
+            } catch (_) {
+                galleryPhotos = [];
+            }
+            renderGallery();
+
+            const initialUser = loadStoredUser();
+            populateProfileFormAndCard(initialUser);
+            fetchDatabaseRegistrationProfile();
         });
     </script>
-    <script src="jaliq-i18n.js"></script>
-<script>
-(function () {
-    const SESSION_KEYS = {
-        loggedIn: "jaliq_logged_in",
-        token: "jaliq_token",
-        user: "jaliq_user"
-    };
-
-    window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
-        try {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-            if (token) {
-                localStorage.setItem(SESSION_KEYS.token, String(token));
-            }
-            if (user && typeof user === "object") {
-                const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
-                localStorage.setItem(
-                    SESSION_KEYS.user,
-                    JSON.stringify({
-                        ...existing,
-                        ...user,
-                        isAuthenticated: true
-                    })
-                );
-            }
-        } catch (_) {}
-    };
-
-    window.hasActivePersistentSession = function () {
-        try {
-            const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
-            const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-            const rawUser = localStorage.getItem(SESSION_KEYS.user);
-            const parsedUser = rawUser ? JSON.parse(rawUser) : null;
-            return Boolean(
-                flag ||
-                token ||
-                (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
-            );
-        } catch (_) {
-            return false;
-        }
-    };
-
-    window.logoutUser = function () {
-        try {
-            const rawUser = localStorage.getItem(SESSION_KEYS.user);
-            const currentUser = rawUser ? JSON.parse(rawUser) : null;
-            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
-                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
-            }
-            localStorage.removeItem(SESSION_KEYS.loggedIn);
-            localStorage.removeItem(SESSION_KEYS.token);
-            if (currentUser && typeof currentUser === "object") {
-                localStorage.setItem(
-                    SESSION_KEYS.user,
-                    JSON.stringify({ ...currentUser, isAuthenticated: false })
-                );
-            }
-        } catch (_) {}
-        window.location.href = "index.html";
-    };
-
-    try {
-        const hasSession = window.hasActivePersistentSession();
-        const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-        if (hasSession && !tokenVal) {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-            localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
-        }
-        if (hasSession) {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-        }
-    } catch (_) {}
-})();
-</script>
+    <script src="langHelper.js"></script>
+    <script src="notifications.js"></script>
 </body>
 </html>
-
-
-
-

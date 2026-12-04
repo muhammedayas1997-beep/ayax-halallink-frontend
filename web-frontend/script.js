@@ -140,7 +140,7 @@ async function postToFirstAvailableEndpoint(paths, payload) {
         ok: false,
         status: 0,
         message:
-          "Cannot reach live server right now. Check your internet connection or Render backend status.",
+          "Server is starting up or offline — please try again in a moment.",
       };
     }
   }

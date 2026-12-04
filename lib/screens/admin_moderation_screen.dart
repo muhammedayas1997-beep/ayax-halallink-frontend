@@ -64,7 +64,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Ayax HalalLink • Admin Moderation',
+          'Jaliq • Admin Moderation',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: const Color(0xFF0E6B50),

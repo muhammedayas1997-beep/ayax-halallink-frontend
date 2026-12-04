@@ -10,8 +10,8 @@ class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
     this.apiBaseUrl = const String.fromEnvironment(
-      'AYAX_API_URL',
-      defaultValue: 'https://ayax-halallink-backend.onrender.com',
+      'JALIQ_API_URL',
+      defaultValue: 'https://jaliq-backend.onrender.com',
     ),
     this.onRegisterTap,
   });
@@ -140,7 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Text(
                 '1. Purpose & Shariah Compliance\n'
-                'Ayax HalalLink is strictly dedicated to facilitating lawful (Halal) marriage and honorable matrimonial introductions in accordance with Islamic principles. Casual dating or un-Islamic interactions are prohibited.\n\n',
+                'Jaliq is strictly dedicated to facilitating lawful (Halal) marriage and honorable matrimonial introductions in accordance with Islamic principles. Casual dating or un-Islamic interactions are prohibited.\n\n',
                 style: TextStyle(fontSize: 13, color: Colors.black87),
               ),
               Text(
@@ -228,7 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 18),
                   const Text(
-                    'Ayax HalalLink',
+                    'Jaliq',
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.bold,

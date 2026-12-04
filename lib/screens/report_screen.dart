@@ -11,8 +11,8 @@ class ReportScreen extends StatefulWidget {
     super.key,
     this.reportedUser = 'Community Member',
     this.apiBaseUrl = const String.fromEnvironment(
-      'AYAX_API_URL',
-      defaultValue: 'https://ayax-halallink-backend.onrender.com',
+      'JALIQ_API_URL',
+      defaultValue: 'https://jaliq-backend.onrender.com',
     ),
   });
 
@@ -91,7 +91,7 @@ class _ReportScreenState extends State<ReportScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content:
-              Text('Report submitted. Thank you for keeping Ayax HalalLink safe.'),
+              Text('Report submitted. Thank you for keeping Jaliq safe.'),
         ),
       );
       if (Navigator.of(context).canPop()) {

@@ -97,7 +97,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
       _selectedCode = lang.code;
     });
 
-    AyaxHalalLinkApp.setLocale(context, Locale(lang.code));
+    JaliqApp.setLocale(context, Locale(lang.code));
   }
 
   Future<void> _handleContinue() async {
@@ -137,7 +137,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text(
-            'Ayax HalalLink',
+            'Jaliq',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           centerTitle: true,

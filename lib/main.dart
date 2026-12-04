@@ -10,24 +10,24 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final savedLangCode = prefs.getString('selected_language') ?? 'en';
 
-  runApp(AyaxHalalLinkApp(initialLocale: Locale(savedLangCode)));
+  runApp(JaliqApp(initialLocale: Locale(savedLangCode)));
 }
 
-class AyaxHalalLinkApp extends StatefulWidget {
+class JaliqApp extends StatefulWidget {
   final Locale initialLocale;
-  const AyaxHalalLinkApp({super.key, required this.initialLocale});
+  const JaliqApp({super.key, required this.initialLocale});
 
   static void setLocale(BuildContext context, Locale newLocale) {
-    final _AyaxHalalLinkAppState? state =
-        context.findAncestorStateOfType<_AyaxHalalLinkAppState>();
+    final _JaliqAppState? state =
+        context.findAncestorStateOfType<_JaliqAppState>();
     state?.setLocale(newLocale);
   }
 
   @override
-  State<AyaxHalalLinkApp> createState() => _AyaxHalalLinkAppState();
+  State<JaliqApp> createState() => _JaliqAppState();
 }
 
-class _AyaxHalalLinkAppState extends State<AyaxHalalLinkApp> {
+class _JaliqAppState extends State<JaliqApp> {
   late Locale _locale;
 
   @override
@@ -49,7 +49,7 @@ class _AyaxHalalLinkAppState extends State<AyaxHalalLinkApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Ayax HalalLink',
+      title: 'Jaliq',
       debugShowCheckedModeBanner: false,
       locale: _locale,
       // Automatically handles Left-to-Right (LTR) and Right-to-Left (RTL)

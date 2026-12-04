@@ -10,8 +10,8 @@ class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({
     super.key,
     this.apiBaseUrl = const String.fromEnvironment(
-      'AYAX_API_URL',
-      defaultValue: 'https://ayax-halallink-backend.onrender.com',
+      'JALIQ_API_URL',
+      defaultValue: 'https://jaliq-backend.onrender.com',
     ),
     this.onCompleted,
   });

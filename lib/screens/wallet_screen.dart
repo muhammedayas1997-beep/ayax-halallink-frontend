@@ -9,8 +9,8 @@ class WalletScreen extends StatefulWidget {
   const WalletScreen({
     super.key,
     this.apiBaseUrl = const String.fromEnvironment(
-      'AYAX_API_URL',
-      defaultValue: 'https://ayax-halallink-backend.onrender.com',
+      'JALIQ_API_URL',
+      defaultValue: 'https://jaliq-backend.onrender.com',
     ),
   });
 
@@ -207,7 +207,7 @@ class _WalletScreenState extends State<WalletScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Ayax HalalLink • Wallet & Cash Out',
+          'Jaliq • Wallet & Cash Out',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: const Color(0xFF0E6B50),

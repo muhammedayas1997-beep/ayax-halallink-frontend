@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   function normalizeLang(raw) {
     const val = String(raw || "").toLowerCase().trim();
     if (val.startsWith("en")) return "en";
@@ -8,16 +8,16 @@
     return "ha";
   }
 
-  window.getAyaxUserLang = function () {
+  window.getJaliqUserLang = function () {
     try {
       const direct =
-        localStorage.getItem("ayax_lang") ||
-        sessionStorage.getItem("ayax_lang") ||
+        localStorage.getItem("jaliq_lang") ||
+        sessionStorage.getItem("jaliq_lang") ||
         localStorage.getItem("lang") ||
         localStorage.getItem("language");
       if (direct) return normalizeLang(direct);
 
-      const rawUser = localStorage.getItem("ayax_user") || sessionStorage.getItem("ayax_user");
+      const rawUser = localStorage.getItem("jaliq_user") || sessionStorage.getItem("jaliq_user");
       if (rawUser) {
         const parsed = JSON.parse(rawUser);
         if (parsed && (parsed.language || parsed.lang)) {
@@ -30,19 +30,19 @@
     return normalizeLang(htmlLang || "ha");
   };
 
-  window.setAyaxUserLang = function (langCode) {
+  window.setJaliqUserLang = function (langCode) {
     const normalized = normalizeLang(langCode);
     try {
-      localStorage.setItem("ayax_lang", normalized);
+      localStorage.setItem("jaliq_lang", normalized);
       localStorage.setItem("lang", normalized);
-      sessionStorage.setItem("ayax_lang", normalized);
+      sessionStorage.setItem("jaliq_lang", normalized);
 
-      const rawUser = localStorage.getItem("ayax_user");
+      const rawUser = localStorage.getItem("jaliq_user");
       if (rawUser) {
         const userObj = JSON.parse(rawUser);
         userObj.lang = normalized;
         userObj.language = normalized;
-        localStorage.setItem("ayax_user", JSON.stringify(userObj));
+        localStorage.setItem("jaliq_user", JSON.stringify(userObj));
       }
     } catch (_) {}
 
@@ -54,11 +54,11 @@
   };
 
   // Helper don aikawa da request (login, post, comment, message) tare da X-Lang da lang a body
-  window.sendWithAyaxLang = async function (url, options = {}) {
-    const lang = window.getAyaxUserLang();
+  window.sendWithJaliqLang = async function (url, options = {}) {
+    const lang = window.getJaliqUserLang();
     const token =
-      localStorage.getItem("ayax_token") ||
-      sessionStorage.getItem("ayax_token") ||
+      localStorage.getItem("jaliq_token") ||
+      sessionStorage.getItem("jaliq_token") ||
       localStorage.getItem("token") ||
       "";
 

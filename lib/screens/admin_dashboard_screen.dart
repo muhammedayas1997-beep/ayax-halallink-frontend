@@ -508,7 +508,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ayax HalalLink • Master Admin Control Center', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('Jaliq • Master Admin Control Center', style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: const Color(0xFF0E6B50),
         foregroundColor: Colors.white,
         actions: [

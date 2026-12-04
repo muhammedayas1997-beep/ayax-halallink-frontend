@@ -1,11 +1,11 @@
-﻿(function () {
-  const API_BASE = window.AYAX_API_BASE || window.API_BASE_URL || "";
-  const SEEN_NOTIF_KEY = "ayax_seen_notif_ids";
-  const SEEN_MSG_KEY = "ayax_seen_msg_ids";
+(function () {
+  const API_BASE = window.JALIQ_API_BASE || window.API_BASE_URL || "";
+  const SEEN_NOTIF_KEY = "jaliq_seen_notif_ids";
+  const SEEN_MSG_KEY = "jaliq_seen_msg_ids";
 
   function getCurrentUser() {
     try {
-      const raw = localStorage.getItem("ayax_user") || sessionStorage.getItem("ayax_user");
+      const raw = localStorage.getItem("jaliq_user") || sessionStorage.getItem("jaliq_user");
       return raw ? JSON.parse(raw) : null;
     } catch (_) {
       return null;
@@ -14,15 +14,15 @@
 
   function getAuthToken() {
     return (
-      localStorage.getItem("ayax_token") ||
-      sessionStorage.getItem("ayax_token") ||
+      localStorage.getItem("jaliq_token") ||
+      sessionStorage.getItem("jaliq_token") ||
       localStorage.getItem("token") ||
       ""
     );
   }
 
   // Kararrawar notification ba tare da bukatar fayil din MP3 na waje ba
-  window.playAyaxNotificationChime = function () {
+  window.playJaliqNotificationChime = function () {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -49,10 +49,10 @@
   };
 
   function showToastBanner(title, body, targetUrl) {
-    let container = document.getElementById("ayax-toast-container");
+    let container = document.getElementById("jaliq-toast-container");
     if (!container) {
       container = document.createElement("div");
-      container.id = "ayax-toast-container";
+      container.id = "jaliq-toast-container";
       container.style.cssText =
         "position:fixed;top:16px;right:16px;z-index:99999;display:flex;flex-direction:column;gap:10px;max-width:340px;";
       document.body.appendChild(container);
@@ -142,7 +142,7 @@
 
         saveSeenSet(SEEN_NOTIF_KEY, seenNotifs);
         if (hasNewAlert) {
-          window.playAyaxNotificationChime();
+          window.playJaliqNotificationChime();
         }
       }
     } catch (_) {}
@@ -160,7 +160,7 @@
       updateBadges(nextCount, nextCount);
     }
     showToastBanner(title, message, targetUrl);
-    window.playAyaxNotificationChime();
+    window.playJaliqNotificationChime();
   };
 
   document.addEventListener("DOMContentLoaded", () => {

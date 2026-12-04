@@ -19,8 +19,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80';
 
   static const String _apiBaseUrl = String.fromEnvironment(
-    'AYAX_API_BASE_URL',
-    defaultValue: 'https://ayax-halallink-backend.onrender.com',
+    'JALIQ_API_BASE_URL',
+    defaultValue: 'https://jaliq-backend.onrender.com',
   );
 
   static const List<String> _countriesList = [
@@ -48,7 +48,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   ];
 
   final TextEditingController _fullNameController =
-      TextEditingController(text: 'Ayax Member');
+      TextEditingController(text: 'Jaliq Member');
   final TextEditingController _usernameController =
       TextEditingController(text: '@member');
   final TextEditingController _ageController = TextEditingController();
@@ -119,7 +119,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
 
-    final rawUser = prefs.getString('ayax_user');
+    final rawUser = prefs.getString('jaliq_user');
     Map<String, dynamic> userMap = {};
     if (rawUser != null && rawUser.isNotEmpty) {
       try {
@@ -128,7 +128,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       } catch (_) {}
     }
 
-    final rawCriteria = prefs.getString('ayax_spouse_criteria');
+    final rawCriteria = prefs.getString('jaliq_spouse_criteria');
     Map<String, dynamic> criteriaMap = {};
     if (rawCriteria != null && rawCriteria.isNotEmpty) {
       try {
@@ -137,7 +137,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       } catch (_) {}
     }
 
-    final rawGallery = prefs.getString('ayax_profile_gallery');
+    final rawGallery = prefs.getString('jaliq_profile_gallery');
     List> loadedGallery = [];
     if (rawGallery != null && rawGallery.isNotEmpty) {
       try {
@@ -153,7 +153,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     setState(() {
       _fullNameController.text =
-          (userMap['name'] ?? userMap['fullName'] ?? 'Ayax Member').toString();
+          (userMap['name'] ?? userMap['fullName'] ?? 'Jaliq Member').toString();
       final rawHandle =
           (userMap['username'] ?? prefs.getString('user_handle') ?? '@member')
               .toString()
@@ -198,7 +198,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       _followers = (userMap['followers'] as int?) ?? 128;
       _following = (userMap['following'] as int?) ?? 42;
-      _points = prefs.getInt('ayax_live_points') ??
+      _points = prefs.getInt('jaliq_live_points') ??
           (userMap['points'] as int?) ??
           150000;
 
@@ -314,7 +314,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final updatedGallery = [...added, ..._galleryPhotos];
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-          'ayax_profile_gallery', jsonEncode(updatedGallery));
+          'jaliq_profile_gallery', jsonEncode(updatedGallery));
 
       if (!mounted) return;
       setState(() {
@@ -337,7 +337,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Future<void> _deleteGalleryPhoto(String id) async {
     final updated = _galleryPhotos.where((p) => p['id'] != id).toList();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('ayax_profile_gallery', jsonEncode(updated));
+    await prefs.setString('jaliq_profile_gallery', jsonEncode(updated));
     if (!mounted) return;
     setState(() => _galleryPhotos = updated);
   }
@@ -421,7 +421,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('auth_token') ??
-          prefs.getString('ayax_token') ??
+          prefs.getString('jaliq_token') ??
           '';
 
       String? avatarPayload;
@@ -460,10 +460,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         'updatedAt': DateTime.now().toIso8601String(),
       };
 
-      await prefs.setString('ayax_user', jsonEncode(updatedUser));
-      await prefs.setString('ayax_spouse_criteria', jsonEncode(spouseCriteria));
+      await prefs.setString('jaliq_user', jsonEncode(updatedUser));
+      await prefs.setString('jaliq_spouse_criteria', jsonEncode(spouseCriteria));
       await prefs.setString(
-          'ayax_profile_gallery', jsonEncode(_galleryPhotos));
+          'jaliq_profile_gallery', jsonEncode(_galleryPhotos));
       await prefs.setString('user_bio', _bioController.text.trim());
       await prefs.setString('user_city', _cityController.text.trim());
       await prefs.setString('user_country', _country);
@@ -531,7 +531,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               Navigator.pop(dialogCtx);
               final prefs = await SharedPreferences.getInstance();
               final token = prefs.getString('auth_token') ??
-                  prefs.getString('ayax_token') ??
+                  prefs.getString('jaliq_token') ??
                   '';
 
               try {

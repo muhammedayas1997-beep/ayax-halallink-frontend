@@ -1,10 +1,10 @@
 const API_BASE_URL =
-  window.AYAX_API_URL ||
+  window.JALIQ_API_URL ||
   (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
     ? "http://localhost:5000"
-    : "https://ayax-halallink-backend.onrender.com");
+    : "https://jaliq-backend.onrender.com");
 
-let ayaxSocket = null;
+let jaliqSocket = null;
 
 function setLiveStatus(state, message) {
   const dot = document.getElementById("statusDot");
@@ -177,11 +177,11 @@ function saveSessionAndRedirect(authData, fallbackUser = {}) {
     points: rawUser.points ?? authData.points ?? 100,
   };
 
-  if (token) localStorage.setItem("ayax_token", token);
-  localStorage.setItem("ayax_user", JSON.stringify(userObj));
+  if (token) localStorage.setItem("jaliq_token", token);
+  localStorage.setItem("jaliq_user", JSON.stringify(userObj));
 
-  if (ayaxSocket && userObj.id) {
-    ayaxSocket.emit("user_online", { userId: userObj.id, email: userObj.email });
+  if (jaliqSocket && userObj.id) {
+    jaliqSocket.emit("user_online", { userId: userObj.id, email: userObj.email });
   }
 
   const targetPage = getRedirectTarget(userObj);
@@ -289,13 +289,13 @@ async function handleLoginSubmit(event) {
     return;
   }
 
-  showAlert("success", "Signed in successfully! Entering Ayax HalalLink...");
+  showAlert("success", "Signed in successfully! Entering Jaliq...");
   saveSessionAndRedirect(result.data, { email });
 }
 
 function triggerDeviceEmailLogin() {
   clearAlert();
-  const savedUser = JSON.parse(localStorage.getItem("ayax_user") || "null");
+  const savedUser = JSON.parse(localStorage.getItem("jaliq_user") || "null");
   const loginEmailInput = document.getElementById("loginEmail");
 
   if (savedUser?.email) {
@@ -320,7 +320,7 @@ async function checkBackendHealthAndConnectSocket() {
   try {
     const res = await fetchWithTimeout(`${API_BASE_URL}/`, { method: "GET" }, 12000);
     if (res.ok) {
-      setLiveStatus("online", "Live • Connected to Ayax HalalLink Server");
+      setLiveStatus("online", "Live • Connected to Jaliq Server");
     } else {
       setLiveStatus("waking", "Server Responding • Ready for Requests");
     }
@@ -330,16 +330,16 @@ async function checkBackendHealthAndConnectSocket() {
 
   if (typeof window.io === "function") {
     try {
-      ayaxSocket = window.io(API_BASE_URL, {
+      jaliqSocket = window.io(API_BASE_URL, {
         transports: ["websocket", "polling"],
         reconnection: true,
       });
 
-      ayaxSocket.on("connect", () => {
+      jaliqSocket.on("connect", () => {
         setLiveStatus("online", "Real-Time Live • Socket & API Connected");
       });
 
-      ayaxSocket.on("disconnect", () => {
+      jaliqSocket.on("disconnect", () => {
         setLiveStatus("waking", "Reconnecting Live Socket...");
       });
     } catch (e) {
@@ -355,7 +355,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (loginForm) loginForm.addEventListener("submit", handleLoginSubmit);
   if (registerForm) registerForm.addEventListener("submit", handleRegisterSubmit);
 
-  const savedUser = JSON.parse(localStorage.getItem("ayax_user") || "null");
+  const savedUser = JSON.parse(localStorage.getItem("jaliq_user") || "null");
   if (savedUser?.email) {
     const sub = document.getElementById("detectedEmailSub");
     if (sub) sub.textContent = `Saved on device: ${savedUser.email}`;

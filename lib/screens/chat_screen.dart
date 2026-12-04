@@ -30,9 +30,9 @@ class ChatScreen extends StatefulWidget {
     this.partnerAvatar =
         'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80',
     this.partnerBio =
-        'Ayax HalalLink community member connecting respectfully across borders.',
+        'Jaliq community member connecting respectfully across borders.',
     required this.receiverLanguage,
-    this.serverUrl = 'https://ayax-halallink-backend.onrender.com',
+    this.serverUrl = 'https://jaliq-backend.onrender.com',
     this.authToken,
   });
 

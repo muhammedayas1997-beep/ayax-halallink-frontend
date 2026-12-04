@@ -49,7 +49,7 @@
             "heading.lang_select": "Select Your Preferred Language",
             "heading.wallet": "Wallet & Cash Out",
             "heading.settings": "Edit Profile & Settings",
-            "heading.moderation": "Ayax HalalLink • Admin Moderation",
+            "heading.moderation": "Jaliq • Admin Moderation",
             "heading.onboarding": "Personal Information",
             "auth.signin": "Sign In",
             "auth.register": "Create Account",
@@ -197,14 +197,14 @@
     }
 
     function translateKey(key, langLabel) {
-        const active = langLabel || localStorage.getItem("ayax_language") || "Hausa";
+        const active = langLabel || localStorage.getItem("jaliq_language") || "Hausa";
         const langKey = resolveLangKey(active);
         const pack = DICTIONARY[langKey] || DICTIONARY.en;
         return pack[key] || DICTIONARY.en[key] || key;
     }
 
     function applyPageTranslations(langLabel) {
-        const active = langLabel || localStorage.getItem("ayax_language") || "Hausa";
+        const active = langLabel || localStorage.getItem("jaliq_language") || "Hausa";
         const langKey = resolveLangKey(active);
         document.documentElement.lang = langKey;
         document.documentElement.dir = isRtl(active) ? "rtl" : "ltr";
@@ -224,7 +224,7 @@
         });
     }
 
-    window.AyaxI18n = {
+    window.JaliqI18n = {
         t: translateKey,
         apply: applyPageTranslations,
         isRtl: isRtl,
@@ -232,7 +232,7 @@
     };
 
     document.addEventListener("DOMContentLoaded", () => {
-        const saved = localStorage.getItem("ayax_language") || "Hausa";
+        const saved = localStorage.getItem("jaliq_language") || "Hausa";
         applyPageTranslations(saved);
     });
 })(window);

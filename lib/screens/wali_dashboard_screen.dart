@@ -199,7 +199,7 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Ayax HalalLink • Wali Portal',
+          'Jaliq • Wali Portal',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: const Color(0xFF0E6B50),

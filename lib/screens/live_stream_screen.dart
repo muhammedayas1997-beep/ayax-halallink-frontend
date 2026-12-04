@@ -306,7 +306,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
   Future<void> _broadcastLiveEvent(Map<String, dynamic> payload) async {
     try {
       await ZegoUIKitPrebuiltLiveStreamingController().message.send(
-            jsonEncode({'ayax_live_sync': payload}),
+            jsonEncode({'jaliq_live_sync': payload}),
           );
     } catch (_) {}
   }
@@ -316,8 +316,8 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
       try {
         final decoded = jsonDecode(msg.message);
         if (decoded is Map<String, dynamic> &&
-            decoded['ayax_live_sync'] != null) {
-          final ev = Map<String, dynamic>.from(decoded['ayax_live_sync']);
+            decoded['jaliq_live_sync'] != null) {
+          final ev = Map<String, dynamic>.from(decoded['jaliq_live_sync']);
           final type = ev['type'];
           if (type == 'chat') {
             _appendFeed(
@@ -1023,9 +1023,9 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
         widget.userId.trim().isNotEmpty ? widget.userId.trim() : 'user';
     final safeUserName = widget.userName.trim().isNotEmpty
         ? widget.userName.trim()
-        : 'Ayax Member';
+        : 'Jaliq Member';
     final safeLiveId =
-        widget.liveId.trim().isNotEmpty ? widget.liveId.trim() : 'ayax_live';
+        widget.liveId.trim().isNotEmpty ? widget.liveId.trim() : 'jaliq_live';
 
     final Widget liveView =
         (widget.zegoAppId > 0 && widget.zegoAppSign.trim().isNotEmpty)
@@ -1060,7 +1060,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
                 child: const Padding(
                   padding: EdgeInsets.all(24.0),
                   child: Text(
-                    'Ayax HalalLink Live Studio\nConfigure ZEGO_APP_ID & ZEGO_APP_SIGN for live video stream.',
+                    'Jaliq Live Studio\nConfigure ZEGO_APP_ID & ZEGO_APP_SIGN for live video stream.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.white70, fontSize: 13),
                   ),

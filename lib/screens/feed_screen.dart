@@ -17,12 +17,12 @@ class FeedScreen extends StatefulWidget {
   const FeedScreen({
     super.key,
     this.currentUserId = 'member',
-    this.currentUserName = 'Ayax Member',
+    this.currentUserName = 'Jaliq Member',
     this.currentUserGender = '',
     this.currentUserCountry = 'Nigeria',
     this.currentUserAvatar,
     this.authToken,
-    this.apiBaseUrl = 'https://ayax-halallink-backend.onrender.com',
+    this.apiBaseUrl = 'https://jaliq-backend.onrender.com',
   });
 
   @override
@@ -312,7 +312,7 @@ class _FeedScreenState extends State<FeedScreen> {
       'category': 'Halal Business & Career',
       'time': '4 hours ago',
       'text':
-          'Honesty in contracts and craftsmanship brings barakah to every business partnership. Greetings from Cairo to all Ayax HalalLink members!',
+          'Honesty in contracts and craftsmanship brings barakah to every business partnership. Greetings from Cairo to all Jaliq members!',
       'imageUrl': null,
       'localFilePath': null,
       'likes': 41,
@@ -531,8 +531,8 @@ class _FeedScreenState extends State<FeedScreen> {
 
   void _goToLive({bool isHost = true, Map<String, dynamic>? room}) {
     final roomId = room != null
-        ? 'ayax_${room['id']}'
-        : 'ayax_live_${widget.currentUserId}';
+        ? 'jaliq_${room['id']}'
+        : 'jaliq_live_${widget.currentUserId}';
     final displayName =
         room != null ? (room['hostName'] as String) : widget.currentUserName;
     Navigator.of(context).push(
@@ -675,10 +675,10 @@ class _FeedScreenState extends State<FeedScreen> {
             'age': '',
             'country': widget.currentUserCountry,
             'city': '',
-            'roleTitle': 'Ayax HalalLink Member',
+            'roleTitle': 'Jaliq Member',
             'followers': _totalFollowers,
             'avatar': _userAvatarUrl,
-            'bio': 'Active Ayax HalalLink member.',
+            'bio': 'Active Jaliq member.',
           }
         : _communityUsers.firstWhere(
             (u) => u['id'] == authorId,
@@ -1483,7 +1483,7 @@ class _FeedScreenState extends State<FeedScreen> {
         'id': 'self_user',
         'name': widget.currentUserName,
         'username': _userHandle,
-        'roleTitle': 'Ayax HalalLink Member',
+        'roleTitle': 'Jaliq Member',
         'followers': _totalFollowers,
         'avatarProvider': _currentUserAvatarProvider(),
       };
@@ -1614,7 +1614,7 @@ class _FeedScreenState extends State<FeedScreen> {
         foregroundColor: Colors.white,
         title: const Row(
           children: [
-            Text('Ayax ',
+            Text('Jaliq ',
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
             Text(
               'HalalLink',
@@ -1937,7 +1937,7 @@ class _FeedScreenState extends State<FeedScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'LIVE NOW ON AYAX HALALLINK',
+                          'LIVE NOW ON JALIQ',
                           style: TextStyle(
                               color: Colors.redAccent,
                               fontSize: 11,

@@ -10,7 +10,7 @@ class DiscoveryScreen extends StatefulWidget {
 
   const DiscoveryScreen({
     super.key,
-    this.apiBaseUrl = 'https://ayax-halallink-backend.onrender.com',
+    this.apiBaseUrl = 'https://jaliq-backend.onrender.com',
     this.authToken,
   });
 
@@ -180,7 +180,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Ayax HalalLink',
+          'Jaliq',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Color(0xFF0E6B50),

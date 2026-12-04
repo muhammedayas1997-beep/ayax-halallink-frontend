@@ -380,16 +380,16 @@
                     </div>
                 </div>
 
-                <!-- IDEAL PARTNER / BUSINESS ASSOCIATE SUMMARY -->
+                <!-- IDEAL SPOUSE SUMMARY -->
                 <div class="ideal-summary-box">
-                    <h3>💍 Ideal Partner / Business Associate Summary</h3>
-                    <p id="idealPartnerSummaryText">No partner or business associate description saved yet. Fill out your preferences on the right.</p>
+                    <h3>💍 Ideal Spouse Summary</h3>
+                    <p id="idealPartnerSummaryText">No ideal spouse description saved yet. Fill out your preferences on the right.</p>
                     <div class="ideal-meta-chips" id="idealPartnerChips"></div>
                 </div>
             </div>
         </aside>
 
-        <!-- RIGHT COLUMN: GALLERY, COMPLETE REGISTRATION/PROFILE DETAILS & IDEAL PARTNER/BUSINESS ASSOCIATE -->
+        <!-- RIGHT COLUMN: GALLERY, COMPLETE REGISTRATION/PROFILE DETAILS & IDEAL SPOUSE -->
         <div class="profile-right-stack">
             <!-- PHOTO GALLERY -->
             <section class="profile-card-panel profile-section-pad">
@@ -410,7 +410,7 @@
                 </div>
             </section>
 
-            <!-- COMPLETE PROFILE DETAILS + IDEAL PARTNER / BUSINESS ASSOCIATE -->
+            <!-- COMPLETE PROFILE DETAILS + IDEAL SPOUSE -->
             <section class="profile-card-panel profile-section-pad">
                 <span class="badge-verified">🪪 Personal Identity &amp; Background</span>
                 <h2>Your Complete Profile Details</h2>
@@ -459,7 +459,7 @@
 
                         <div class="p-field">
                             <label for="profProfession">Profession / Occupation</label>
-                            <input type="text" id="profProfession" placeholder="e.g., Software Engineer, Doctor, Entrepreneur">
+                            <input type="text" id="profProfession" placeholder="e.g., Software Engineer, Doctor, Teacher">
                         </div>
 
                         <div class="p-field">
@@ -486,30 +486,25 @@
                             <textarea id="profBio" rows="3" placeholder="Write about yourself and what you seek..."></textarea>
                         </div>
 
-                        <!-- IDEAL PARTNER / BUSINESS ASSOCIATE SECTION -->
+                        <!-- IDEAL SPOUSE SECTION -->
                         <div class="p-field full-span" style="margin-top:10px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.12);">
-                            <span class="badge-member">🤝 Ideal Partner / Business Associate</span>
-                            <h3 style="margin:8px 0 2px; font-size:16px; color:#fde68a;">Who You Are Looking For (Spouse or Business Partner)</h3>
-                            <small style="color:#94a3b8;">Describe the spouse or business associate you are looking for—including age range, values, location, work ethic, and every detail that matters to you.</small>
+                            <span class="badge-member">💍 Ideal Spouse Preferences</span>
+                            <h3 style="margin:8px 0 2px; font-size:16px; color:#fde68a;">Who You Are Looking For (Ideal Wife / Husband)</h3>
+                            <small style="color:#94a3b8;">Describe the spouse you are looking for—including age range, character, faith, country, and every detail that matters to you.</small>
                         </div>
 
                         <div class="p-field">
-                            <label for="prefConnectionType">Connection / Partnership Goal</label>
-                            <select id="prefConnectionType">
-                                <option value="Marriage Partner (Spouse)">Marriage Partner (Spouse)</option>
-                                <option value="Business Partner / Associate">Business Partner / Associate</option>
-                                <option value="Both Marriage & Business Partner">Both Marriage &amp; Business Partner</option>
-                            </select>
-                        </div>
-
-                        <div class="p-field">
-                            <label for="prefPartnerGender">Preferred Gender / Partner Type</label>
+                            <label for="prefPartnerGender">Preferred Spouse Gender</label>
                             <select id="prefPartnerGender">
                                 <option value="Opposite Gender (Halal Spouse)">Opposite Gender (Halal Spouse)</option>
-                                <option value="Female (Sister / Partner)">Female (Sister / Partner)</option>
-                                <option value="Male (Brother / Partner)">Male (Brother / Partner)</option>
-                                <option value="Any Respectful Business Associate">Any Respectful Business Associate</option>
+                                <option value="Female (Sister / Wife)">Female (Sister / Wife)</option>
+                                <option value="Male (Brother / Husband)">Male (Brother / Husband)</option>
                             </select>
+                        </div>
+
+                        <div class="p-field">
+                            <label for="prefCountry">Preferred Country / Location</label>
+                            <input type="text" id="prefCountry" placeholder="e.g., Nigeria, Egypt, Türkiye, UK, Any">
                         </div>
 
                         <div class="p-field">
@@ -522,25 +517,20 @@
                             <input type="number" id="prefMaxAge" min="18" max="95" placeholder="e.g., 35">
                         </div>
 
-                        <div class="p-field">
-                            <label for="prefCountry">Preferred Country / Location</label>
-                            <input type="text" id="prefCountry" placeholder="e.g., Nigeria, Egypt, Türkiye, UK, Any">
-                        </div>
-
-                        <div class="p-field">
-                            <label for="prefCharacterTraits">Preferred Character, Faith &amp; Work Ethic</label>
-                            <input type="text" id="prefCharacterTraits" placeholder="e.g., Honest, punctual, prays 5 times, trustworthy in business">
+                        <div class="p-field full-span">
+                            <label for="prefCharacterTraits">Preferred Character, Faith &amp; Values</label>
+                            <input type="text" id="prefCharacterTraits" placeholder="e.g., Honest, kind, prays 5 times, modest, family-oriented">
                         </div>
 
                         <div class="p-field full-span">
-                            <label for="prefIdealDescription">Full Details of Ideal Spouse / Business Partner</label>
-                            <textarea id="prefIdealDescription" rows="5" placeholder="Describe the ideal spouse or business associate you want in full detail—age range, character, faith, profession/business style, background, and everything else you look for..."></textarea>
+                            <label for="prefIdealDescription">Full Details of Ideal Spouse</label>
+                            <textarea id="prefIdealDescription" rows="5" placeholder="Describe the ideal wife or husband you want in full detail—age range, character, faith, background, family values, and everything else you look for..."></textarea>
                         </div>
                     </div>
 
                     <div class="save-profile-bar">
                         <span class="profile-save-status" id="profileSaveStatus"></span>
-                        <button type="submit" class="btn-save-profile">💾 Save Profile &amp; Partner Details</button>
+                        <button type="submit" class="btn-save-profile">💾 Save Profile &amp; Spouse Preferences</button>
                     </div>
                 </form>
             </section>
@@ -611,7 +601,6 @@
                     religiosity: String(u.religiosity || u.religiousFocus || "").trim(),
                     wali: String(u.wali || u.guardian || "").trim(),
                     bio: String(u.bio || u.about || "").trim(),
-                    connectionType: String(u.connectionType || "Marriage Partner (Spouse)").trim(),
                     partnerGender: String(u.partnerGender || "Opposite Gender (Halal Spouse)").trim(),
                     minAge,
                     maxAge,
@@ -638,7 +627,6 @@
                     religiosity: "",
                     wali: "",
                     bio: "",
-                    connectionType: "Marriage Partner (Spouse)",
                     partnerGender: "Opposite Gender (Halal Spouse)",
                     minAge: 18,
                     maxAge: 45,
@@ -660,12 +648,11 @@
             if (summaryTextEl) {
                 summaryTextEl.textContent =
                     user.idealPartnerDescription ||
-                    "No partner or business associate description saved yet. Fill out your preferences on the right.";
+                    "No ideal spouse description saved yet. Fill out your preferences on the right.";
             }
 
             if (chipsEl) {
                 const chips = [
-                    user.connectionType ? `🎯 ${user.connectionType}` : "",
                     `🎂 Age: ${user.minAge || 18}–${user.maxAge || 45}`,
                     user.preferredCountry ? `🌍 ${user.preferredCountry}` : "",
                     user.partnerTraits ? `✨ ${user.partnerTraits}` : ""
@@ -726,7 +713,6 @@
             setVal("profWali", user.wali || "");
             setVal("profBio", user.bio || "");
 
-            setVal("prefConnectionType", user.connectionType || "Marriage Partner (Spouse)");
             setVal("prefPartnerGender", user.partnerGender || "Opposite Gender (Halal Spouse)");
             setVal("prefMinAge", user.minAge || 18);
             setVal("prefMaxAge", user.maxAge || 45);
@@ -775,7 +761,6 @@
                             religiosity: String(dbUser.religiosity || dbUser.religiousFocus || localUser.religiosity || "").trim(),
                             wali: String(dbUser.wali || dbUser.guardian || localUser.wali || "").trim(),
                             bio: String(dbUser.bio || dbUser.about || localUser.bio || "").trim(),
-                            connectionType: String(dbUser.connectionType || localUser.connectionType || "Marriage Partner (Spouse)").trim(),
                             partnerGender: String(dbUser.partnerGender || localUser.partnerGender || "Opposite Gender (Halal Spouse)").trim(),
                             minAge: Number(dbUser.minAge || localUser.minAge || 18) || 18,
                             maxAge: Number(dbUser.maxAge || localUser.maxAge || 45) || 45,
@@ -901,7 +886,6 @@
             const wali = (document.getElementById("profWali")?.value || "").trim();
             const bio = (document.getElementById("profBio")?.value || "").trim();
 
-            const connectionType = (document.getElementById("prefConnectionType")?.value || "Marriage Partner (Spouse)").trim();
             const partnerGender = (document.getElementById("prefPartnerGender")?.value || "Opposite Gender (Halal Spouse)").trim();
             const minAge = Math.max(18, Number(document.getElementById("prefMinAge")?.value || 18) || 18);
             const maxAge = Math.max(minAge, Number(document.getElementById("prefMaxAge")?.value || 45) || 45);
@@ -924,7 +908,6 @@
                 religiosity,
                 wali,
                 bio,
-                connectionType,
                 partnerGender,
                 minAge,
                 maxAge,
@@ -952,7 +935,7 @@
                 });
                 if (statusEl) {
                     statusEl.textContent = res.ok
-                        ? "✓ Profile & partner/business preferences saved to profile & database."
+                        ? "✓ Profile & spouse preferences saved to profile & database."
                         : "✓ Saved locally (backend endpoint pending).";
                 }
             } catch (_) {

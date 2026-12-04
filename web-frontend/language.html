@@ -55,30 +55,33 @@
             gap: 8px;
         }
 
-        .lang-list li {
+        .lang-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            width: 100%;
+            text-align: inherit;
             padding: 12px 14px;
             border-radius: 12px;
             border: 1.5px solid #E2E8F0;
             background: #F8FAFC;
+            color: #0F172A;
             cursor: pointer;
             transition: all 0.15s ease;
         }
 
-        .lang-list li:hover {
+        .lang-item:hover {
             border-color: #0E6B50;
             background: #ECFDF5;
         }
 
-        .lang-list li.selected {
+        .lang-item.selected {
             border-color: #0E6B50;
             background: #0E6B50;
             color: #ffffff;
         }
 
-        .lang-list li.selected small {
+        .lang-item.selected .lang-meta {
             color: #FDE68A;
         }
 
@@ -230,6 +233,12 @@
             }
         }
 
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = String(text || "");
+            return div.innerHTML;
+        }
+
         function renderLanguageList() {
             const listEl = document.getElementById("langListContainer");
             const query = (document.getElementById("langSearchInput")?.value || "").trim().toLowerCase();
@@ -244,22 +253,38 @@
                 );
             });
 
+            listEl.innerHTML = "";
+
             if (!filtered.length) {
-                listEl.innerHTML = `<li class="lang-empty">No matching language found for "${escapeHtml(query)}".</li>`;
+                const li = document.createElement("li");
+                li.className = "lang-empty";
+                li.textContent = `No matching language found for "${query}".`;
+                listEl.appendChild(li);
                 return;
             }
 
-            listEl.innerHTML = filtered
-                .map((lang) => {
-                    const isSelected = lang.code === selectedLanguageCode;
-                    return `
-                        <li class="${isSelected ? "selected" : ""}" onclick="chooseLanguage('${escapeHtml(lang.code)}')">
-                            <span class="lang-native">${escapeHtml(lang.native)}</span>
-                            <small class="lang-meta">${escapeHtml(lang.english)}</small>
-                        </li>
-                    `;
-                })
-                .join("");
+            filtered.forEach((lang) => {
+                const isSelected = lang.code === selectedLanguageCode;
+                const li = document.createElement("li");
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `lang-item${isSelected ? " selected" : ""}`;
+                btn.addEventListener("click", () => chooseLanguage(lang.code));
+
+                const nativeSpan = document.createElement("span");
+                nativeSpan.className = "lang-native";
+                nativeSpan.textContent = lang.native;
+
+                const metaSmall = document.createElement("small");
+                metaSmall.className = "lang-meta";
+                metaSmall.textContent = lang.english;
+
+                btn.appendChild(nativeSpan);
+                btn.appendChild(metaSmall);
+                li.appendChild(btn);
+                listEl.appendChild(li);
+            });
         }
 
         function chooseLanguage(code) {
@@ -269,12 +294,6 @@
             localStorage.setItem("ayax_language", found.english);
             applyDocumentDirection(found);
             renderLanguageList();
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement("div");
-            div.textContent = String(text || "");
-            return div.innerHTML;
         }
 
         async function continueWithLanguage() {
@@ -401,6 +420,3 @@
 </script>
 </body>
 </html>
-
-
-

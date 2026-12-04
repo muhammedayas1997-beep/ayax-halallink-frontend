@@ -325,7 +325,7 @@ async function checkBackendHealthAndConnectSocket() {
       setLiveStatus("waking", "Server Responding • Ready for Requests");
     }
   } catch (err) {
-    setLiveStatus("waking", "Waking Render Server • First request may take a moment");
+    setLiveStatus("waking", "Connecting securely to Jaliq Nikah...");
   }
 
   if (typeof window.io === "function") {

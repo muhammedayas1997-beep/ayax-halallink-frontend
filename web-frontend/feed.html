@@ -753,6 +753,16 @@
 
         const INITIAL_SIGNUP_POINTS = 100;
 
+        /* Known legacy seed handles/posts to filter out when not genuinely created live */
+        const BLOCKED_LEGACY_HANDLES = new Set([
+            "@ibrahim_amin",
+            "@amina_yusuf",
+            "@m_marzouk",
+            "@zeynep_kaya",
+            "@omar_harbi",
+            "@aisha_rahman"
+        ]);
+
         const WORLD_LANGUAGES = [
             { code: "ha", name: "Hausa", rtl: false },
             { code: "en", name: "English", rtl: false },
@@ -820,7 +830,6 @@
             "Malaysia"
         ];
 
-        /* NO HARDCODED FAKE USERS, POSTS, OR LIVE ROOMS IN CODE — ONLY REAL CREATED / BACKEND RECORDS */
         let communityUsers = [];
         let liveRoomsList = [];
         let feedPosts = [];
@@ -838,7 +847,30 @@
         function sanitizePointsValue(val) {
             const num = Number(val);
             if (!Number.isFinite(num) || num < 0) return INITIAL_SIGNUP_POINTS;
-            return Math.floor(num);
+            const intVal = Math.floor(num);
+            const spent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
+            if (intVal >= 100000) {
+                return Math.max(0, INITIAL_SIGNUP_POINTS - spent);
+            }
+            return intVal;
+        }
+
+        function enforceInitialPointsRule() {
+            try {
+                const rawPts = localStorage.getItem("jaliq_live_points");
+                const rawUser = localStorage.getItem("jaliq_user");
+                const parsedUser = rawUser ? JSON.parse(rawUser) : {};
+
+                if (rawPts === null || rawPts === "") {
+                    const base = sanitizePointsValue(parsedUser.points ?? INITIAL_SIGNUP_POINTS);
+                    localStorage.setItem("jaliq_live_points", String(base));
+                    localStorage.setItem("jaliq_user", JSON.stringify({ ...parsedUser, points: base }));
+                } else {
+                    const cleaned = sanitizePointsValue(rawPts);
+                    localStorage.setItem("jaliq_live_points", String(cleaned));
+                    localStorage.setItem("jaliq_user", JSON.stringify({ ...parsedUser, points: cleaned }));
+                }
+            } catch (_) {}
         }
 
         function syncFollowersStorage() {
@@ -915,12 +947,24 @@
             return false;
         }
 
+        function isBlockedLegacyRecord(handle, name) {
+            const h = String(handle || "").trim().toLowerCase();
+            const n = String(name || "").trim().toLowerCase();
+            const normHandle = h ? (h.startsWith("@") ? h : "@" + h) : "";
+            if (normHandle && BLOCKED_LEGACY_HANDLES.has(normHandle)) return true;
+            if (n && (n.includes("marzouk") || n.includes("zeynep") || n.includes("omar harbi") || n.includes("aisha rahman") || n.includes("ibrahim amin") || n.includes("amina yusuf"))) {
+                return true;
+            }
+            return false;
+        }
+
         function normalizeLiveUserRecord(raw, idx = 0) {
             if (!raw || typeof raw !== "object") return null;
             const id = String(raw.id || raw._id || raw.userId || raw.username || raw.email || `live-u-${idx}`).trim();
             const rawName = String(raw.name || raw.fullName || "").trim();
             const rawHandle = String(raw.username || "").trim();
             if (!rawName && !rawHandle) return null;
+            if (isBlockedLegacyRecord(rawHandle, rawName)) return null;
 
             const name = rawName || rawHandle.replace(/^@/, "");
             const handle = rawHandle
@@ -948,25 +992,36 @@
             };
         }
 
+        function filterLivePostsOnly(list) {
+            if (!Array.isArray(list)) return [];
+            return list.filter((p) => {
+                if (!p || typeof p !== "object") return false;
+                if (isBlockedLegacyRecord(p.authorHandle, p.authorName)) return false;
+                return true;
+            });
+        }
+
         function loadSavedPostsFromStorage() {
             try {
                 const raw = localStorage.getItem("jaliq_feed_posts");
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        return parsed;
-                    }
+                    const cleaned = filterLivePostsOnly(parsed);
+                    localStorage.setItem("jaliq_feed_posts", JSON.stringify(cleaned));
+                    return cleaned;
                 }
             } catch (_) {}
             return [];
         }
 
         function persistPostsToStorage(postsArr) {
-            feedPosts = Array.isArray(postsArr) ? postsArr : [];
-            localStorage.setItem("jaliq_feed_posts", JSON.stringify(feedPosts));
+            const cleaned = filterLivePostsOnly(postsArr);
+            feedPosts = cleaned;
+            localStorage.setItem("jaliq_feed_posts", JSON.stringify(cleaned));
         }
 
         async function syncLiveUsersAndPosts() {
+            enforceInitialPointsRule();
             const token = localStorage.getItem("jaliq_token") || "";
             const headers = {
                 ...(token ? { Authorization: `Bearer ${token}` } : {})
@@ -1015,10 +1070,11 @@
                         : Array.isArray(liveData?.rooms)
                         ? liveData.rooms
                         : [];
-                    liveRoomsList = rooms;
+                    liveRoomsList = rooms.filter((r) => !isBlockedLegacyRecord(r.handle, r.hostName));
                 }
             } catch (_) {}
 
+            hydrateUserUI();
             renderLiveRooms();
             renderFeed();
             renderUsersDirectory();
@@ -1371,6 +1427,7 @@
 
             const followersTotal = getTotalFollowersCount();
             const followingTotal = getTotalFollowingCount();
+            const cleanPts = sanitizePointsValue(user.points);
 
             applyAllUserAvatars(user.avatar);
 
@@ -1391,7 +1448,7 @@
             setText("sidebarUserLocation", `🌍 ${user.country} • Halal Member`);
             setText("myFollowersCount", String(followersTotal));
             setText("myFollowingCount", String(followingTotal));
-            setText("sidebarUserPoints", sanitizePointsValue(user.points).toLocaleString());
+            setText("sidebarUserPoints", cleanPts.toLocaleString());
 
             const ruleEl = document.getElementById("genderRuleText");
             if (ruleEl) {
@@ -1491,7 +1548,9 @@
             if (!row) return;
 
             const currentUser = getCurrentUser();
-            const activeRooms = Array.isArray(liveRoomsList) ? liveRoomsList : [];
+            const activeRooms = (Array.isArray(liveRoomsList) ? liveRoomsList : []).filter(
+                (r) => !isBlockedLegacyRecord(r.handle, r.hostName)
+            );
             const genderFilteredRooms = activeRooms.filter((r) => isAllowedByGenderRule(r.gender, currentUser));
             const countryFilteredRooms =
                 selectedCountry === "All Countries"
@@ -1701,6 +1760,7 @@
             if (!container) return;
 
             const currentUser = getCurrentUser();
+            const cleanFeed = filterLivePostsOnly(feedPosts);
 
             if (hiddenBar && hiddenSummary) {
                 if (hiddenPostIds.size > 0) {
@@ -1711,7 +1771,7 @@
                 }
             }
 
-            const filteredPosts = feedPosts.filter((p) => {
+            const filteredPosts = cleanFeed.filter((p) => {
                 if (hiddenPostIds.has(p.id)) return false;
 
                 const countryOk =
@@ -1884,6 +1944,7 @@
 
             const list = communityUsers.filter((u) => {
                 if (u.id === "self") return false;
+                if (isBlockedLegacyRecord(u.username, u.name)) return false;
                 if (currentUser.username && u.username.toLowerCase() === currentUser.username.toLowerCase()) return false;
                 if (!isAllowedByGenderRule(u.gender, currentUser)) return false;
 
@@ -2088,6 +2149,7 @@
             const evaluated = communityUsers
                 .filter((u) => {
                     if (u.id === "self") return false;
+                    if (isBlockedLegacyRecord(u.username, u.name)) return false;
                     if (user.username && u.username.toLowerCase() === user.username.toLowerCase()) return false;
                     return isAllowedByGenderRule(u.gender, user);
                 })
@@ -2488,6 +2550,7 @@
         });
 
         document.addEventListener("DOMContentLoaded", () => {
+            enforceInitialPointsRule();
             feedPosts = loadSavedPostsFromStorage();
             initCountryControls();
             hydrateUserUI();
@@ -2516,10 +2579,12 @@
             }
             if (user && typeof user === "object") {
                 const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
-                const rawPts = user.points ?? existing.points ?? 100;
-                const normalizedPoints = Number.isFinite(Number(rawPts)) && Number(rawPts) >= 0
-                    ? Math.floor(Number(rawPts))
-                    : 100;
+                const rawPts = Number(user.points ?? existing.points ?? 100);
+                const spent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
+                const normalizedPoints =
+                    Number.isFinite(rawPts) && rawPts >= 0
+                        ? (Math.floor(rawPts) >= 100000 ? Math.max(0, 100 - spent) : Math.floor(rawPts))
+                        : 100;
                 localStorage.setItem("jaliq_live_points", String(normalizedPoints));
                 localStorage.setItem(
                     SESSION_KEYS.user,
@@ -2588,22 +2653,30 @@
 
     function readPointsSafe() {
         try {
+            const spent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
             const rawPts = localStorage.getItem("jaliq_live_points");
             if (rawPts !== null && rawPts !== "") {
                 const n = Number(rawPts);
-                return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 100;
+                if (Number.isFinite(n) && n >= 0) {
+                    return Math.floor(n) >= 100000 ? Math.max(0, 100 - spent) : Math.floor(n);
+                }
             }
             const rawUser = localStorage.getItem("jaliq_user");
             const u = rawUser ? JSON.parse(rawUser) : {};
             const uPts = Number(u.points ?? 100);
-            return Number.isFinite(uPts) && uPts >= 0 ? Math.floor(uPts) : 100;
-        } catch (_) {
-            return 100;
-        }
+            if (Number.isFinite(uPts) && uPts >= 0) {
+                return Math.floor(uPts) >= 100000 ? Math.max(0, 100 - spent) : Math.floor(uPts);
+            }
+        } catch (_) {}
+        return 100;
     }
 
-    function writePointsSafe(nextPts) {
+    function writePointsSafe(nextPts, spentDelta = 0) {
         const safePts = Math.max(0, Math.floor(Number(nextPts) || 0));
+        if (spentDelta > 0) {
+            const prevSpent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
+            localStorage.setItem("jaliq_points_spent", String(prevSpent + spentDelta));
+        }
         localStorage.setItem("jaliq_live_points", String(safePts));
         try {
             const rawUser = localStorage.getItem("jaliq_user");
@@ -2654,7 +2727,7 @@
                 }
 
                 const remainingPts = currentPts - COMMENT_POINT_COST;
-                writePointsSafe(remainingPts);
+                writePointsSafe(remainingPts, COMMENT_POINT_COST);
 
                 const user = typeof window.getCurrentUser === "function"
                     ? window.getCurrentUser()

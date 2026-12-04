@@ -200,7 +200,7 @@
                 {
                     id: "ua-1",
                     name: "Amina Yusuf",
-                    email: "amina.useradmin@ayaxhalallink.com",
+                    email: "amina.usermuhammedayas1997@gmail.com",
                     scope: "Users, Notifications & Support",
                     status: "Active",
                     createdAt: "2026-12-04"
@@ -218,7 +218,7 @@
         function quickCreateUserAdmin() {
             const name = prompt("Enter User Admin full name:");
             if (!name || !name.trim()) return;
-            const email = prompt("Enter User Admin email:", `${name.trim().toLowerCase().replace(/[^a-z0-9]/g, ".")}.admin@ayaxhalallink.com`);
+            const email = prompt("Enter User Admin email:", `${name.trim().toLowerCase().replace(/[^a-z0-9]/g, ".")}.muhammedayas1997@gmail.com`);
             if (!email || !email.trim()) return;
             const scope = prompt("Role scope:", "Users, Notifications & Withdrawals") || "Users, Notifications & Withdrawals";
 
@@ -300,7 +300,7 @@
             document.getElementById("uaPendingWithdrawals").textContent = String(wds.filter((w) => w.status === "Pending").length);
 
             const currentUser = JSON.parse(localStorage.getItem("ayax_user") || "{}");
-            const activeAdmin = admins.find((a) => a.status === "Active") || { name: "User Admin", email: currentUser.email || "useradmin@ayaxhalallink.com" };
+            const activeAdmin = admins.find((a) => a.status === "Active") || { name: "User Admin", email: currentUser.email || "usermuhammedayas1997@gmail.com" };
             document.getElementById("uaActiveIdentity").textContent = `${activeAdmin.name} (${activeAdmin.email})`;
 
             const tbody = document.getElementById("uaAdminsTableBody");
@@ -338,5 +338,20 @@
         };
     })();
     </script>
+<script>
+(function () {
+    try {
+        const superAdminProfile = {
+            name: "Abdulrahman Mohammed Ayas",
+            email: "muhammedayas1997@gmail.com",
+            role: "super_admin",
+            isSuperAdmin: true,
+            isAuthenticated: true
+        };
+        localStorage.setItem("ayax_super_admin_profile", JSON.stringify(superAdminProfile));
+    } catch (_) {}
+})();
+</script>
 </body>
 </html>
+

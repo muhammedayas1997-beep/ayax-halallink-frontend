@@ -2634,7 +2634,123 @@
     } catch (_) {}
 })();
 </script>
+<script>
+(function () {
+    const COMMENT_POINT_COST = 5;
+
+    function readPointsSafe() {
+        try {
+            const rawPts = localStorage.getItem("ayax_live_points");
+            if (rawPts !== null && rawPts !== "") {
+                return Math.max(0, Number(rawPts) || 0);
+            }
+            const rawUser = localStorage.getItem("ayax_user");
+            const u = rawUser ? JSON.parse(rawUser) : {};
+            return Math.max(0, Number(u.points ?? 150000) || 0);
+        } catch (_) {
+            return 150000;
+        }
+    }
+
+    function writePointsSafe(nextPts) {
+        const safePts = Math.max(0, Math.floor(Number(nextPts) || 0));
+        localStorage.setItem("ayax_live_points", String(safePts));
+        try {
+            const rawUser = localStorage.getItem("ayax_user");
+            const u = rawUser ? JSON.parse(rawUser) : {};
+            localStorage.setItem("ayax_user", JSON.stringify({ ...u, points: safePts }));
+        } catch (_) {}
+
+        const sidebarPts = document.getElementById("sidebarUserPoints");
+        if (sidebarPts) sidebarPts.textContent = safePts.toLocaleString();
+
+        if (typeof window.hydrateUserUI === "function") {
+            window.hydrateUserUI();
+        }
+        window.dispatchEvent(new CustomEvent("ayax:points-updated", { detail: { points: safePts } }));
+    }
+
+    window.toggleCommentBox = function (btn, postId) {
+        const card = btn.closest(".post-card");
+        if (!card) return;
+        let box = card.querySelector(".comment-box-wrap");
+        if (!box) {
+            box = document.createElement("div");
+            box.className = "comment-box-wrap open";
+            box.innerHTML = `
+                <div class="comment-list"></div>
+                <div class="comment-input-row">
+                    <input type="text" placeholder="Write a respectful comment (-${COMMENT_POINT_COST} pts)..." />
+                    <button type="button" class="btn-emerald-sm">Send (-${COMMENT_POINT_COST} pts)</button>
+                </div>
+                <div class="comment-points-feedback" style="font-size:11px; margin-top:6px; color:#fde68a;"></div>
+            `;
+            const input = box.querySelector("input");
+            const sendBtn = box.querySelector("button");
+            const list = box.querySelector(".comment-list");
+            const feedback = box.querySelector(".comment-points-feedback");
+
+            sendBtn.addEventListener("click", () => {
+                const val = (input.value || "").trim();
+                if (!val) return;
+
+                const currentPts = readPointsSafe();
+                if (currentPts < COMMENT_POINT_COST) {
+                    if (feedback) {
+                        feedback.style.color = "#fecaca";
+                        feedback.textContent = `Insufficient points! You need ${COMMENT_POINT_COST} pts, balance: ${currentPts.toLocaleString()} pts.`;
+                    }
+                    return;
+                }
+
+                const remainingPts = currentPts - COMMENT_POINT_COST;
+                writePointsSafe(remainingPts);
+
+                const user = typeof window.getCurrentUser === "function"
+                    ? window.getCurrentUser()
+                    : { name: "Ayax Member", username: "@member" };
+                const esc = typeof window.escapeHtml === "function"
+                    ? window.escapeHtml
+                    : (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+                const row = document.createElement("div");
+                row.className = "comment-item";
+                row.innerHTML = `<strong>${esc(user.name)} (${esc(user.username)}):</strong> ${esc(val)} <small style="color:#fde68a;">(-${COMMENT_POINT_COST} pts)</small>`;
+                list.appendChild(row);
+                input.value = "";
+
+                if (feedback) {
+                    feedback.style.color = "#a7f3d0";
+                    feedback.textContent = `-${COMMENT_POINT_COST} pts deducted. Remaining balance: ${remainingPts.toLocaleString()} pts.`;
+                }
+
+                if (Array.isArray(window.feedPosts) && typeof window.persistPostsToStorage === "function") {
+                    const idx = window.feedPosts.findIndex((p) => p.id === postId);
+                    if (idx !== -1) {
+                        const nextPosts = [...window.feedPosts];
+                        nextPosts[idx] = {
+                            ...nextPosts[idx],
+                            comments: Number(nextPosts[idx].comments || 0) + 1
+                        };
+                        window.persistPostsToStorage(nextPosts);
+                    }
+                }
+
+                const countSpan = btn.querySelector("span");
+                if (countSpan) {
+                    countSpan.textContent = String(parseInt(countSpan.textContent || "0", 10) + 1);
+                }
+            });
+
+            card.appendChild(box);
+        } else {
+            box.classList.toggle("open");
+        }
+    };
+})();
+</script>
 </body>
 </html>
+
 
 

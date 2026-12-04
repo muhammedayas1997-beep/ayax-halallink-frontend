@@ -183,6 +183,41 @@
         .lang-confirm-banner.active {
             display: block;
         }
+
+        .post-owner-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .post-mini-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .post-mini-btn:hover {
+            border-color: #D4AF37;
+            color: #fde68a;
+        }
+
+        .post-mini-btn.delete:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: #ef4444;
+            color: #fecaca;
+        }
+
+        .edited-tag {
+            font-size: 11px;
+            color: #94a3b8;
+            font-style: italic;
+            margin-left: 6px;
+        }
     </style>
 </head>
 <body class="halallink-app-body">
@@ -195,23 +230,23 @@
                 <span></span>
                 <span></span>
             </button>
-            <a href="feed.html" class="brand-logo-link">
+            <a href="feed_3.html" class="brand-logo-link">
                 <img src="logo.png" alt="Ayax HalalLink" class="topbar-logo-img" onerror="this.style.display='none'">
                 <span class="topbar-brand-text">Ayax <span>HalalLink</span></span>
             </a>
         </div>
 
         <nav class="topbar-nav" aria-label="Main Navigation">
-            <button type="button" class="nav-pill active" id="navFeedTab" onclick="switchMainSection('feed')">
+            <button type="button" class="nav-pill active" id="navFeedTab" onclick="switchMainSection('feed')" data-i18n="nav.feed">
                 📰 Feed
             </button>
-            <button type="button" class="nav-pill" id="navPeopleTab" onclick="switchMainSection('people')">
+            <button type="button" class="nav-pill" id="navPeopleTab" onclick="switchMainSection('people')" data-i18n="nav.people">
                 🌍 People &amp; Countries
             </button>
             <button type="button" class="nav-pill" id="navMatchTab" onclick="switchMainSection('matching')">
-                💍 Matching <span class="nav-badge" id="matchCountBadge">4</span>
+                💍 <span data-i18n="nav.matching">Matching</span> <span class="nav-badge" id="matchCountBadge">0</span>
             </button>
-            <a href="live.html?mode=host" class="nav-pill live-nav-pill" id="navLiveTab">
+            <a href="live.html?mode=host" class="nav-pill live-nav-pill" id="navLiveTab" data-i18n="nav.live">
                 🔴 Go Live
             </a>
         </nav>
@@ -221,7 +256,7 @@
                 🌐 <span id="headerLangLabel">Hausa</span>
             </button>
             <a href="live.html?mode=host" class="btn-live-sm">🔴 Live</a>
-            <button type="button" class="btn-gold-sm" onclick="openPostModal()">+ Post</button>
+            <button type="button" class="btn-gold-sm" onclick="openPostModal()" data-i18n="btn.post">+ Post</button>
 
             <div class="profile-chip" onclick="toggleProfileDropdown()" title="View Profile &amp; Followers">
                 <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="Profile">
@@ -243,7 +278,7 @@
                 <a href="live.html?mode=host" class="dropdown-item">🔴 Live Studio &amp; Gifts</a>
                 <a href="chat.html" class="dropdown-item">💬 Messages</a>
                 <a href="settings.html" class="dropdown-item">⚙️ Settings &amp; Wali</a>
-                <button type="button" class="dropdown-item danger" onclick="logoutUser()">🚪 Sign Out</button>
+                <button type="button" class="dropdown-item danger" onclick="logoutUser()" data-i18n="btn.sign_out">🚪 Sign Out</button>
             </div>
         </div>
     </header>
@@ -280,7 +315,7 @@
         </ul>
 
         <div class="drawer-footer">
-            <button type="button" class="btn-outline-danger full-w" onclick="logoutUser()">Sign Out</button>
+            <button type="button" class="btn-outline-danger full-w" onclick="logoutUser()" data-i18n="btn.sign_out">Sign Out</button>
         </div>
     </aside>
 
@@ -317,15 +352,15 @@
                     </div>
 
                     <div class="sidebar-actions-stack">
-                        <button type="button" class="btn-live-sm full-w" onclick="goToLiveStudio('host')">🔴 Go Live Now</button>
-                        <a href="profile.html" class="btn-primary-soft">👤 View My Profile</a>
-                        <button type="button" class="btn-gold-outline" onclick="switchMainSection('matching')">💍 Find Compatible Match</button>
+                        <button type="button" class="btn-live-sm full-w" onclick="goToLiveStudio('host')" data-i18n="btn.go_live">🔴 Go Live Now</button>
+                        <a href="profile.html" class="btn-primary-soft" data-i18n="btn.view_profile">👤 View My Profile</a>
+                        <button type="button" class="btn-gold-outline" onclick="switchMainSection('matching')" data-i18n="btn.find_match">💍 Find Compatible Match</button>
                     </div>
                 </div>
             </div>
 
             <div class="sidebar-menu-card">
-                <h3>Main Menu</h3>
+                <h3 id="sidebarMainMenuTitle">Main Menu</h3>
                 <button type="button" class="quick-menu-btn active" id="quickFeedBtn" onclick="switchMainSection('feed')">📰 HalalFeed</button>
                 <button type="button" class="quick-menu-btn" id="quickPeopleBtn" onclick="switchMainSection('people')">🌍 Users by Country</button>
                 <button type="button" class="quick-menu-btn" id="quickMatchBtn" onclick="switchMainSection('matching')">💍 Matching</button>
@@ -349,7 +384,7 @@
             <!-- GLOBAL COUNTRY FILTER BAR (VISIBLE ACROSS FEED & PEOPLE) -->
             <div class="country-filter-bar" id="countryFilterBar">
                 <div class="country-select-group">
-                    <label for="countrySelect">🌍 Select Country:</label>
+                    <label for="countrySelect">🌍 <span id="countrySelectLabel">Select Country</span>:</label>
                     <select id="countrySelect" onchange="handleCountryChange(this.value)"></select>
                 </div>
                 <div class="country-quick-chips" id="countryQuickChips"></div>
@@ -358,7 +393,7 @@
             <!-- LIVE ROOMS STRIP LINKED TO live.html -->
             <div class="live-rooms-strip">
                 <div class="live-strip-header">
-                    <span><span class="pulse-red"></span> LIVE NOW ON AYAX HALALLINK</span>
+                    <span><span class="pulse-red"></span> <span id="liveStripHeading">LIVE NOW ON AYAX HALALLINK</span></span>
                     <button type="button" class="link-action-btn" onclick="goToLiveStudio('host')">Start Your Live &rarr;</button>
                 </div>
                 <div class="live-rooms-row" id="liveRoomsRow"></div>
@@ -369,15 +404,15 @@
                 <div class="fb-composer-card">
                     <div class="fb-composer-top">
                         <img id="composerAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="Avatar">
-                        <button type="button" class="composer-trigger" onclick="openPostModal()">
+                        <button type="button" class="composer-trigger" id="composerTriggerBtn" onclick="openPostModal()" data-i18n="placeholder.composer">
                             What's on your mind? Share a post or photo...
                         </button>
                     </div>
                     <div class="fb-composer-actions">
-                        <button type="button" class="fb-photo-btn" onclick="openPostModal(true)">
+                        <button type="button" class="fb-photo-btn" onclick="openPostModal(true)" data-i18n="btn.photo_video">
                             🖼️ Photo / Video
                         </button>
-                        <button type="button" class="btn-emerald-sm" onclick="openPostModal(false)">Create Post</button>
+                        <button type="button" class="btn-emerald-sm" onclick="openPostModal(false)" data-i18n="btn.create_post">Create Post</button>
                     </div>
                 </div>
 
@@ -392,7 +427,7 @@
                         <h2 id="peopleSectionTitle">Members Across All Countries</h2>
                         <p id="peopleSectionSubtitle">Select any country above to view members from that country, follow them, and grow your network.</p>
                     </div>
-                    <input type="text" id="userSearchInput" class="search-input-pill" placeholder="Search by name, @username, or country..." oninput="renderUsersDirectory()">
+                    <input type="text" id="userSearchInput" class="search-input-pill" placeholder="Search by name, @username, or country..." data-i18n-placeholder="placeholder.search_user" oninput="renderUsersDirectory()">
                 </div>
                 <div id="usersDirectoryGrid" class="users-directory-grid"></div>
             </section>
@@ -403,18 +438,30 @@
                     <div class="banner-flex">
                         <div>
                             <span class="eyebrow-badge">💍 Smart Compatibility</span>
-                            <h2>Matches Aligned With Your Profile</h2>
-                            <p id="matchingCriteriaSummary">Showing candidates matched with your profile details and selected country.</p>
+                            <h2 id="matchingSectionHeading">Matches Aligned With Your Profile</h2>
+                            <p id="matchingCriteriaSummary">Comparing your profile, age range, religiosity &amp; preferences with candidates.</p>
                         </div>
                         <button type="button" class="btn-emerald-sm" onclick="renderMatches()">↻ Refresh</button>
                     </div>
                     <div class="user-match-summary-bar">
                         <span><strong>Member:</strong> <span id="matchSummaryName">Ayax Member</span> (<span id="matchSummaryHandle">@member</span>)</span>
                         <span><strong>Gender:</strong> <span id="matchSummaryGender">All</span></span>
+                        <span><strong>Target Age:</strong> <span id="matchSummaryAgeRange">18 - 45</span></span>
                         <span><strong>Country Filter:</strong> <span id="matchSummaryCountry">All Countries</span></span>
                     </div>
+
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                        <button type="button" class="country-chip active" id="matchTierAllBtn" onclick="setMatchTierFilter('all')">All Matches</button>
+                        <button type="button" class="country-chip" id="matchTierMutualBtn" onclick="setMatchTierFilter('mutual')">✓ Mutual / Strong Match (Chat Ready)</button>
+                        <button type="button" class="country-chip" id="matchTierPartialBtn" onclick="setMatchTierFilter('partial')">◑ Partial Match</button>
+                    </div>
                 </div>
-                <div id="matchesGrid" class="matches-grid"></div>
+
+                <h3 style="margin: 14px 0 8px; color: #fde68a; font-size: 15px;" id="mutualMatchesHeading">✓ Mutual &amp; Strong Matches (Chat Ready)</h3>
+                <div id="mutualMatchesGrid" class="matches-grid"></div>
+
+                <h3 style="margin: 20px 0 8px; color: #cbd5e1; font-size: 15px;" id="partialMatchesHeading">◑ Partial Matches</h3>
+                <div id="partialMatchesGrid" class="matches-grid"></div>
             </section>
         </main>
     </div>
@@ -423,7 +470,7 @@
     <div class="modal-backdrop" id="languageModal" onclick="closeBackdrop(event, 'languageModal')">
         <div class="modal-box">
             <div class="modal-box-header">
-                <h3>🌐 Set Your Language</h3>
+                <h3 id="langModalTitle">🌐 Set Your Language</h3>
                 <button type="button" class="modal-x-btn" onclick="closeModal('languageModal')">&times;</button>
             </div>
             <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">
@@ -471,11 +518,11 @@
         </div>
     </div>
 
-    <!-- FACEBOOK-STYLE CREATE POST MODAL (NO COUNTRY PICKER, WITH PHOTO UPLOAD) -->
+    <!-- FACEBOOK-STYLE CREATE / EDIT POST MODAL -->
     <div class="modal-backdrop" id="postModal" onclick="closeBackdrop(event, 'postModal')">
         <div class="modal-box">
             <div class="modal-box-header">
-                <h3>Create Post</h3>
+                <h3 id="postModalTitle">Create Post</h3>
                 <button type="button" class="modal-x-btn" onclick="closeModal('postModal')">&times;</button>
             </div>
             <form id="createPostForm" onsubmit="submitNewPost(event)">
@@ -507,7 +554,7 @@
 
                 <div class="modal-box-footer">
                     <button type="button" class="btn-ghost" onclick="closeModal('postModal')">Cancel</button>
-                    <button type="submit" class="btn-emerald-sm">Post</button>
+                    <button type="submit" class="btn-emerald-sm" id="postSubmitBtn">Post</button>
                 </div>
             </form>
         </div>
@@ -614,6 +661,7 @@
                 age: 28,
                 country: "Nigeria",
                 city: "Kano & Abuja",
+                religiosity: "Practicing Daily Prayers",
                 roleTitle: "Community Mentor & Tech Lead",
                 followers: 1420,
                 following: 215,
@@ -629,6 +677,7 @@
                 age: 24,
                 country: "Nigeria",
                 city: "Kano",
+                religiosity: "Very Practicing",
                 roleTitle: "Clinical Pharmacist",
                 followers: 980,
                 following: 164,
@@ -644,6 +693,7 @@
                 age: 31,
                 country: "Egypt",
                 city: "Cairo",
+                religiosity: "Practicing Daily Prayers",
                 roleTitle: "Textile & Apparel Operations",
                 followers: 2310,
                 following: 309,
@@ -659,6 +709,7 @@
                 age: 26,
                 country: "Türkiye",
                 city: "Istanbul",
+                religiosity: "Practicing Daily Prayers",
                 roleTitle: "Architect & Designer",
                 followers: 1750,
                 following: 240,
@@ -674,6 +725,7 @@
                 age: 29,
                 country: "Saudi Arabia",
                 city: "Riyadh",
+                religiosity: "Very Practicing",
                 roleTitle: "Product & Islamic Finance Analyst",
                 followers: 3120,
                 following: 190,
@@ -689,6 +741,7 @@
                 age: 25,
                 country: "United Kingdom",
                 city: "London",
+                religiosity: "Very Practicing",
                 roleTitle: "Medical Researcher",
                 followers: 1540,
                 following: 275,
@@ -704,6 +757,7 @@
                 age: 27,
                 country: "United Arab Emirates",
                 city: "Dubai",
+                religiosity: "Practicing Daily Prayers",
                 roleTitle: "Logistics & Mobility Lead",
                 followers: 890,
                 following: 145,
@@ -719,6 +773,7 @@
                 age: 24,
                 country: "Malaysia",
                 city: "Kuala Lumpur",
+                religiosity: "Practicing Daily Prayers",
                 roleTitle: "Software Engineer",
                 followers: 1190,
                 following: 210,
@@ -728,50 +783,58 @@
             }
         ];
 
-        const FEED_POSTS = [
+        const DEFAULT_POSTS = [
             {
                 id: "p-1",
                 authorId: "u-1",
+                authorHandle: "@ibrahim_amin",
                 country: "Nigeria",
                 category: "Marriage & Family",
                 time: "2 hours ago",
                 text: "Alhamdulillah, attended the weekend seminar on marriage and family ethics. Mutual respect, Taqwa, and clear communication build lasting homes.",
                 imageUrl: null,
                 likes: 24,
-                comments: 5
+                comments: 5,
+                edited: false
             },
             {
                 id: "p-2",
                 authorId: "u-3",
+                authorHandle: "@m_marzouk",
                 country: "Egypt",
                 category: "Halal Business & Career",
                 time: "4 hours ago",
                 text: "Honesty in contracts and craftsmanship brings barakah to every business partnership. Greetings from Cairo to all Ayax HalalLink members!",
                 imageUrl: null,
                 likes: 41,
-                comments: 8
+                comments: 8,
+                edited: false
             },
             {
                 id: "p-3",
                 authorId: "u-4",
+                authorHandle: "@zeynep_kaya",
                 country: "Türkiye",
                 category: "Islamic Reminder",
                 time: "6 hours ago",
                 text: "Kindness in everyday speech is an act of charity. May Allah bless our families and grant sincere, righteous companionships.",
                 imageUrl: null,
                 likes: 63,
-                comments: 12
+                comments: 12,
+                edited: false
             },
             {
                 id: "p-4",
                 authorId: "u-5",
+                authorHandle: "@omar_harbi",
                 country: "Saudi Arabia",
                 category: "Community & Adab",
                 time: "9 hours ago",
                 text: "Clarity of intention from day one saves time and honors everyone involved in halal matchmaking.",
                 imageUrl: null,
                 likes: 52,
-                comments: 7
+                comments: 7,
+                edited: false
             }
         ];
 
@@ -800,6 +863,10 @@
         let followingIds = new Set(JSON.parse(localStorage.getItem("ayax_following_ids") || '["u-1"]'));
         let extraFollowersCount = Number(localStorage.getItem("ayax_extra_followers") || "0");
         let selectedPostPhotoDataUrl = null;
+        let editingPostId = null;
+        let activeMatchTierFilter = "all";
+
+        let feedPosts = [];
 
         let activeLanguageName =
             localStorage.getItem("ayax_language") ||
@@ -814,6 +881,69 @@
 
         let draftLanguageName = activeLanguageName;
         let pendingConfirmLanguageName = null;
+
+        function loadSavedPostsFromStorage() {
+            try {
+                const raw = localStorage.getItem("ayax_feed_posts");
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed;
+                    }
+                }
+                if (localStorage.getItem("ayax_posts_initialized") === "true") {
+                    return [];
+                }
+            } catch (_) {}
+            localStorage.setItem("ayax_posts_initialized", "true");
+            localStorage.setItem("ayax_feed_posts", JSON.stringify(DEFAULT_POSTS));
+            return [...DEFAULT_POSTS];
+        }
+
+        function persistPostsToStorage(postsArr) {
+            feedPosts = Array.isArray(postsArr) ? postsArr : [];
+            localStorage.setItem("ayax_posts_initialized", "true");
+            localStorage.setItem("ayax_feed_posts", JSON.stringify(feedPosts));
+        }
+
+        async function syncPostsWithBackend() {
+            const token = localStorage.getItem("ayax_token") || "";
+            try {
+                const res = await fetch(`${API_BASE}/api/posts`, {
+                    headers: {
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                const remoteList = Array.isArray(data) ? data : Array.isArray(data?.posts) ? data.posts : null;
+                if (remoteList && remoteList.length > 0) {
+                    persistPostsToStorage(remoteList);
+                    renderFeed();
+                }
+            } catch (_) {}
+        }
+
+        function getSavedAvatarForIdentity(identityKey) {
+            if (!identityKey) return null;
+            try {
+                const map = JSON.parse(localStorage.getItem("ayax_saved_avatars") || "{}");
+                return map[identityKey.toLowerCase()] || null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function saveAvatarForIdentity(userObj, dataUrl) {
+            if (!dataUrl) return;
+            try {
+                const map = JSON.parse(localStorage.getItem("ayax_saved_avatars") || "{}");
+                if (userObj.email) map[String(userObj.email).toLowerCase()] = dataUrl;
+                if (userObj.username) map[String(userObj.username).toLowerCase()] = dataUrl;
+                map["last_active_user"] = dataUrl;
+                localStorage.setItem("ayax_saved_avatars", JSON.stringify(map));
+            } catch (_) {}
+        }
 
         function isRtlLanguage(langLabel) {
             const lower = String(langLabel || "").toLowerCase();
@@ -844,6 +974,10 @@
                     clean.toLowerCase() === "hausa"
                         ? "🌐 Harshe: Hausa"
                         : `🌐 Language: ${clean}`;
+            }
+
+            if (window.AyaxI18n && typeof window.AyaxI18n.apply === "function") {
+                window.AyaxI18n.apply(clean);
             }
         }
 
@@ -986,25 +1120,34 @@
                         parsed.username ||
                         "@" + cleanName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
                         "@member";
+                    const formattedHandle = cleanHandle.startsWith("@") ? cleanHandle : "@" + cleanHandle;
                     const livePts = Number(localStorage.getItem("ayax_live_points") || parsed.points || 150000);
-                    const cleanAvatar =
-                        parsed.avatar && String(parsed.avatar).trim()
-                            ? String(parsed.avatar).trim()
-                            : DEFAULT_MEMBER_AVATAR;
+
+                    const storedAvatar =
+                        (parsed.avatar && String(parsed.avatar).trim()) ||
+                        getSavedAvatarForIdentity(parsed.email) ||
+                        getSavedAvatarForIdentity(formattedHandle) ||
+                        getSavedAvatarForIdentity("last_active_user") ||
+                        DEFAULT_MEMBER_AVATAR;
+
                     return {
                         ...parsed,
                         name: cleanName,
-                        username: cleanHandle.startsWith("@") ? cleanHandle : "@" + cleanHandle,
+                        username: formattedHandle,
                         country: parsed.country || "Nigeria",
                         language: parsed.language || activeLanguageName,
-                        avatar: cleanAvatar,
+                        avatar: storedAvatar,
                         points: livePts,
                         baseFollowers: parsed.followers ?? 128,
                         baseFollowing: parsed.following ?? 42
                     };
                 }
             } catch (_) {}
+
             const fallbackPts = Number(localStorage.getItem("ayax_live_points") || "150000");
+            const fallbackAvatar =
+                getSavedAvatarForIdentity("last_active_user") || DEFAULT_MEMBER_AVATAR;
+
             return {
                 name: "Ayax Member",
                 username: "@member",
@@ -1012,7 +1155,7 @@
                 gender: "",
                 country: "Nigeria",
                 language: activeLanguageName,
-                avatar: DEFAULT_MEMBER_AVATAR,
+                avatar: fallbackAvatar,
                 points: fallbackPts,
                 baseFollowers: 128,
                 baseFollowing: 42
@@ -1027,11 +1170,6 @@
                 const img = document.getElementById(id);
                 if (img) img.src = finalSrc;
             });
-
-            const selfUser = COMMUNITY_USERS.find((u) => u.id === "self");
-            if (selfUser) {
-                selfUser.avatar = finalSrc;
-            }
         }
 
         function triggerSidebarAvatarPick() {
@@ -1056,6 +1194,7 @@
                 try {
                     localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
                 } catch (_) {}
+                saveAvatarForIdentity(updatedUser, dataUrl);
 
                 applyAllUserAvatars(dataUrl);
                 hydrateUserUI();
@@ -1069,7 +1208,7 @@
                             "Content-Type": "application/json",
                             ...(token ? { Authorization: `Bearer ${token}` } : {})
                         },
-                        body: JSON.stringify({ profile: updatedUser })
+                        body: JSON.stringify({ profile: updatedUser, avatar: dataUrl })
                     });
                 } catch (_) {}
             };
@@ -1126,6 +1265,7 @@
                     ? "Sister (Female)"
                     : "All Compatible"
             );
+            setText("matchSummaryAgeRange", `${user.minAge || 18} - ${user.maxAge || 45}`);
             setText("matchSummaryCountry", selectedCountry);
         }
 
@@ -1225,6 +1365,15 @@
             }
         }
 
+        function canManagePost(post, currentUser) {
+            if (!post) return false;
+            if (post.authorId === "self") return true;
+            if (post.authorHandle && currentUser.username && post.authorHandle.toLowerCase() === currentUser.username.toLowerCase()) {
+                return true;
+            }
+            return false;
+        }
+
         function renderFeed() {
             const container = document.getElementById("feedContainer");
             if (!container) return;
@@ -1232,8 +1381,8 @@
             const currentUser = getCurrentUser();
             const filteredPosts =
                 selectedCountry === "All Countries"
-                    ? FEED_POSTS
-                    : FEED_POSTS.filter((p) => p.country.toLowerCase() === selectedCountry.toLowerCase());
+                    ? feedPosts
+                    : feedPosts.filter((p) => (p.country || "Nigeria").toLowerCase() === selectedCountry.toLowerCase());
 
             if (!filteredPosts.length) {
                 container.innerHTML = `
@@ -1248,34 +1397,42 @@
 
             container.innerHTML = filteredPosts
                 .map((post) => {
-                    const author =
-                        post.authorId === "self"
-                            ? {
-                                  id: "self",
-                                  name: currentUser.name,
-                                  username: currentUser.username,
-                                  roleTitle: currentUser.profession || "Ayax Member",
-                                  followers: getTotalFollowersCount(),
-                                  avatar: currentUser.avatar
-                              }
-                            : COMMUNITY_USERS.find((u) => u.id === post.authorId) || COMMUNITY_USERS[0];
+                    const isSelf = canManagePost(post, currentUser);
+                    const author = isSelf
+                        ? {
+                              id: "self",
+                              name: currentUser.name,
+                              username: currentUser.username,
+                              roleTitle: currentUser.profession || "Ayax Member",
+                              followers: getTotalFollowersCount(),
+                              avatar: currentUser.avatar
+                          }
+                        : COMMUNITY_USERS.find((u) => u.id === post.authorId) || COMMUNITY_USERS[0];
 
-                    const isFollowed = followingIds.has(author.id);
+                    const isFollowed = !isSelf && followingIds.has(author.id);
                     const photoHtml = post.imageUrl
                         ? `<img src="${post.imageUrl}" alt="Post photo" class="feed-post-image">`
                         : "";
                     const textHtml = post.text
                         ? `<p class="post-text">${escapeHtml(post.text)}</p>`
                         : "";
-                    const followBtnHtml =
-                        author.id === "self"
-                            ? ""
-                            : `<button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${author.id}')">
+                    const editedBadge = post.edited ? `<span class="edited-tag">(Edited)</span>` : "";
+
+                    const rightActionsHtml = isSelf
+                        ? `<div class="post-owner-actions">
+                               <span class="tag-pill">${escapeHtml(post.category)}</span>
+                               <button type="button" class="post-mini-btn" onclick="openEditPostModal('${escapeHtml(post.id)}')">✏️ Edit</button>
+                               <button type="button" class="post-mini-btn delete" onclick="deletePostById('${escapeHtml(post.id)}')">🗑️ Delete</button>
+                           </div>`
+                        : `<div class="post-header-right">
+                               <button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${author.id}')">
                                    ${isFollowed ? "✓ Following" : "+ Follow"}
-                               </button>`;
+                               </button>
+                               <span class="tag-pill">${escapeHtml(post.category)}</span>
+                           </div>`;
 
                     return `
-                        <article class="post-card" data-post-id="${post.id}">
+                        <article class="post-card" data-post-id="${escapeHtml(post.id)}">
                             <div class="post-header">
                                 <div class="post-author">
                                     <img src="${author.avatar}" alt="${author.name}">
@@ -1283,26 +1440,71 @@
                                         <div class="author-name-line">
                                             <strong>${escapeHtml(author.name)}</strong>
                                             <span class="handle-text">${escapeHtml(author.username)}</span>
+                                            ${editedBadge}
                                         </div>
-                                        <small>${escapeHtml(author.roleTitle)} • ${author.followers.toLocaleString()} followers • ${escapeHtml(post.time)}</small>
+                                        <small>${escapeHtml(author.roleTitle)} • ${author.followers.toLocaleString()} followers • ${escapeHtml(post.time || "Just now")}</small>
                                     </div>
                                 </div>
-                                <div class="post-header-right">
-                                    ${followBtnHtml}
-                                    <span class="tag-pill">${escapeHtml(post.category)}</span>
-                                </div>
+                                ${rightActionsHtml}
                             </div>
                             ${textHtml}
                             ${photoHtml}
                             <div class="post-footer">
-                                <button type="button" class="action-btn" onclick="likePost(this)">❤️ <span>${post.likes}</span> Likes</button>
-                                <button type="button" class="action-btn" onclick="toggleCommentBox(this)">💬 <span>${post.comments}</span> Comments</button>
+                                <button type="button" class="action-btn" onclick="likePostById('${escapeHtml(post.id)}')">❤️ <span>${Number(post.likes || 0)}</span> Likes</button>
+                                <button type="button" class="action-btn" onclick="toggleCommentBox(this, '${escapeHtml(post.id)}')">💬 <span>${Number(post.comments || 0)}</span> Comments</button>
                                 <button type="button" class="action-btn match-inline-btn" onclick="switchMainSection('matching')">💍 Find Match</button>
                             </div>
                         </article>
                     `;
                 })
                 .join("");
+        }
+
+        function openEditPostModal(postId) {
+            const target = feedPosts.find((p) => p.id === postId);
+            if (!target) return;
+
+            editingPostId = postId;
+            const titleEl = document.getElementById("postModalTitle");
+            const submitBtn = document.getElementById("postSubmitBtn");
+            const catEl = document.getElementById("postCategory");
+            const textEl = document.getElementById("postContentInput");
+
+            if (titleEl) titleEl.textContent = "Edit Post";
+            if (submitBtn) submitBtn.textContent = "Save Changes";
+            if (catEl) catEl.value = target.category || "Community & Adab";
+            if (textEl) textEl.value = target.text || "";
+
+            if (target.imageUrl) {
+                selectedPostPhotoDataUrl = target.imageUrl;
+                const previewBox = document.getElementById("postPhotoPreviewBox");
+                const previewImg = document.getElementById("postPhotoPreviewImg");
+                if (previewImg) previewImg.src = target.imageUrl;
+                if (previewBox) previewBox.classList.add("active");
+            } else {
+                clearPostPhoto();
+            }
+
+            document.getElementById("postModal")?.classList.add("open");
+            textEl?.focus();
+        }
+
+        async function deletePostById(postId) {
+            if (!confirm("Are you sure you want to delete this post permanently?")) return;
+
+            const updated = feedPosts.filter((p) => p.id !== postId);
+            persistPostsToStorage(updated);
+            renderFeed();
+
+            const token = localStorage.getItem("ayax_token") || "";
+            try {
+                await fetch(`${API_BASE}/api/posts/${encodeURIComponent(postId)}`, {
+                    method: "DELETE",
+                    headers: {
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    }
+                });
+            } catch (_) {}
         }
 
         function renderUsersDirectory() {
@@ -1374,66 +1576,185 @@
                 .join("");
         }
 
-        function renderMatches() {
-            const grid = document.getElementById("matchesGrid");
-            const badge = document.getElementById("matchCountBadge");
-            if (!grid) return;
-
-            const user = getCurrentUser();
-            const userGender = String(user.gender || "").toLowerCase();
-
-            let candidates = COMMUNITY_USERS.filter((u) => {
-                if (u.id === "self") return false;
-                if (userGender === "male") return u.gender === "female";
-                if (userGender === "female") return u.gender === "male";
-                return true;
+        function setMatchTierFilter(tier) {
+            activeMatchTierFilter = tier;
+            ["all", "mutual", "partial"].forEach((t) => {
+                const btnId =
+                    t === "all"
+                        ? "matchTierAllBtn"
+                        : t === "mutual"
+                        ? "matchTierMutualBtn"
+                        : "matchTierPartialBtn";
+                document.getElementById(btnId)?.classList.toggle("active", t === tier);
             });
-
-            if (selectedCountry !== "All Countries") {
-                const countryMatches = candidates.filter(
-                    (c) => c.country.toLowerCase() === selectedCountry.toLowerCase()
-                );
-                if (countryMatches.length) candidates = countryMatches;
-            }
-
-            if (badge) badge.textContent = String(candidates.length);
-
-            grid.innerHTML = candidates
-                .map((person, idx) => {
-                    const score = Math.min(97, 86 + ((idx * 3) % 10));
-                    const isFollowed = followingIds.has(person.id);
-                    return `
-                        <div class="match-card">
-                            <div class="match-card-top">
-                                <img src="${person.avatar}" alt="${person.name}">
-                                <div class="match-identity">
-                                    <strong>${escapeHtml(person.name)}, ${person.age}</strong>
-                                    <small>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)}</small>
-                                </div>
-                                <span class="match-score-pill">${score}% Match</span>
-                            </div>
-                            <p class="match-bio">${escapeHtml(person.bio)}</p>
-                            <div class="match-tags">
-                                ${person.tags.map((t) => `<span class="match-tag soft">${escapeHtml(t)}</span>`).join("")}
-                                <span class="match-tag">${person.followers.toLocaleString()} Followers</span>
-                            </div>
-                            <div class="match-card-actions-row">
-                                <button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${person.id}')">
-                                    ${isFollowed ? "✓ Following" : "+ Follow"}
-                                </button>
-                                <button type="button" class="btn-emerald-sm flex-1" onclick="openMatchDetails('${person.id}', ${score})">
-                                    Match Details
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                })
-                .join("");
+            renderMatches();
         }
 
-        function openMatchDetails(id, score) {
+        function evaluateCandidateMatch(user, candidate) {
+            let score = 0;
+            const reasons = [];
+
+            const uGender = String(user.gender || "").toLowerCase();
+            const cGender = String(candidate.gender || "").toLowerCase();
+            const genderOpposite =
+                (!uGender && !cGender) ||
+                (uGender === "male" && cGender === "female") ||
+                (uGender === "female" && cGender === "male");
+
+            if (genderOpposite) {
+                score += 30;
+                reasons.push("Compatible gender preference");
+            }
+
+            const minAge = Number(user.minAge || 18);
+            const maxAge = Number(user.maxAge || 45);
+            const cAge = Number(candidate.age || 25);
+            if (cAge >= minAge && cAge <= maxAge) {
+                score += 25;
+                reasons.push(`Age ${cAge} fits your ${minAge}–${maxAge} range`);
+            } else {
+                reasons.push(`Age ${cAge} outside ${minAge}–${maxAge} preference`);
+            }
+
+            const uCountry = String(user.country || "").trim().toLowerCase();
+            const cCountry = String(candidate.country || "").trim().toLowerCase();
+            if (selectedCountry !== "All Countries" && cCountry === selectedCountry.toLowerCase()) {
+                score += 20;
+                reasons.push(`Matches selected country (${candidate.country})`);
+            } else if (uCountry && cCountry === uCountry) {
+                score += 15;
+                reasons.push(`Same country (${candidate.country})`);
+            }
+
+            const uReligiosity = String(user.religiosity || "").toLowerCase();
+            const cReligiosity = String(candidate.religiosity || "Practicing Daily Prayers").toLowerCase();
+            if (
+                uReligiosity &&
+                cReligiosity &&
+                (uReligiosity.includes(cReligiosity.split(" ")[0]) || cReligiosity.includes(uReligiosity.split(" ")[0]))
+            ) {
+                score += 15;
+                reasons.push("Aligned religiosity level");
+            } else {
+                score += 8;
+            }
+
+            const userHobbiesText = `${user.hobbies || ""} ${user.bio || ""}`.toLowerCase();
+            const candText = `${candidate.bio || ""} ${(candidate.tags || []).join(" ")} ${candidate.roleTitle || ""}`.toLowerCase();
+            const sharedKeywords = ["quran", "family", "halal", "marriage", "read", "prayer", "deen", "respect", "tech", "business"].filter(
+                (kw) => userHobbiesText.includes(kw) && candText.includes(kw)
+            );
+            if (sharedKeywords.length > 0) {
+                score += Math.min(10, sharedKeywords.length * 5);
+                reasons.push(`Shared interests: ${sharedKeywords.join(", ")}`);
+            }
+
+            const finalScore = Math.min(99, Math.max(35, score));
+            const isMutualMatch = Boolean(genderOpposite && finalScore >= 70);
+
+            return {
+                score: finalScore,
+                isMutualMatch,
+                tier: isMutualMatch ? "mutual" : "partial",
+                reasons
+            };
+        }
+
+        function buildMatchCardHtml(person, evalResult) {
+            const isFollowed = followingIds.has(person.id);
+            const canChat = evalResult.isMutualMatch;
+
+            const chatActionHtml = canChat
+                ? `<button type="button" class="btn-emerald-sm flex-1" onclick="openMatchDetails('${person.id}', ${evalResult.score}, true)">
+                       💬 Match &amp; Chat (${evalResult.score}%)
+                   </button>`
+                : `<button type="button" class="btn-ghost flex-1" onclick="openMatchDetails('${person.id}', ${evalResult.score}, false)">
+                       🔒 Partial (${evalResult.score}%) • View Fit
+                   </button>`;
+
+            const statusBadge = canChat
+                ? `<span class="match-score-pill">✓ Mutual Match • ${evalResult.score}%</span>`
+                : `<span class="match-tag soft">◑ Partial Match • ${evalResult.score}%</span>`;
+
+            return `
+                <div class="match-card">
+                    <div class="match-card-top">
+                        <img src="${person.avatar}" alt="${person.name}">
+                        <div class="match-identity">
+                            <strong>${escapeHtml(person.name)}, ${person.age}</strong>
+                            <small>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)}</small>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <p class="match-bio">${escapeHtml(person.bio)}</p>
+                    <div class="match-tags">
+                        ${evalResult.reasons.slice(0, 3).map((r) => `<span class="match-tag soft">${escapeHtml(r)}</span>`).join("")}
+                    </div>
+                    <div class="match-card-actions-row">
+                        <button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${person.id}')">
+                            ${isFollowed ? "✓ Following" : "+ Follow"}
+                        </button>
+                        ${chatActionHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMatches() {
+            const mutualGrid = document.getElementById("mutualMatchesGrid");
+            const partialGrid = document.getElementById("partialMatchesGrid");
+            const badge = document.getElementById("matchCountBadge");
+            if (!mutualGrid || !partialGrid) return;
+
+            const user = getCurrentUser();
+            const ageRangeEl = document.getElementById("matchSummaryAgeRange");
+            if (ageRangeEl) {
+                ageRangeEl.textContent = `${user.minAge || 18} - ${user.maxAge || 45}`;
+            }
+
+            const evaluated = COMMUNITY_USERS
+                .filter((u) => u.id !== "self")
+                .map((person) => ({
+                    person,
+                    evalResult: evaluateCandidateMatch(user, person)
+                }))
+                .sort((a, b) => b.evalResult.score - a.evalResult.score);
+
+            const mutualItems = evaluated.filter((item) => item.evalResult.isMutualMatch);
+            const partialItems = evaluated.filter((item) => !item.evalResult.isMutualMatch);
+
+            if (badge) badge.textContent = String(mutualItems.length);
+
+            const showMutual = activeMatchTierFilter === "all" || activeMatchTierFilter === "mutual";
+            const showPartial = activeMatchTierFilter === "all" || activeMatchTierFilter === "partial";
+
+            if (!showMutual) {
+                mutualGrid.innerHTML = "";
+            } else if (!mutualItems.length) {
+                mutualGrid.innerHTML = `<div class="empty-state-card full-span"><p>No full mutual matches yet for your current filters. Update your profile preferences or check Partial Matches below.</p></div>`;
+            } else {
+                mutualGrid.innerHTML = mutualItems
+                    .map((item) => buildMatchCardHtml(item.person, item.evalResult))
+                    .join("");
+            }
+
+            if (!showPartial) {
+                partialGrid.innerHTML = "";
+            } else if (!partialItems.length) {
+                partialGrid.innerHTML = `<div class="empty-state-card full-span"><p>No partial matches in this view.</p></div>`;
+            } else {
+                partialGrid.innerHTML = partialItems
+                    .map((item) => buildMatchCardHtml(item.person, item.evalResult))
+                    .join("");
+            }
+        }
+
+        function openMatchDetails(id, score, canChat = false) {
             const person = COMMUNITY_USERS.find((u) => u.id === id);
             if (!person) return;
+            const user = getCurrentUser();
+            const evalResult = evaluateCandidateMatch(user, person);
+
             const title = document.getElementById("matchModalTitle");
             const body = document.getElementById("matchModalBody");
             const chatBtn = document.getElementById("matchChatBtn");
@@ -1446,14 +1767,33 @@
                         <div>
                             <h4>${escapeHtml(person.name)}, ${person.age}</h4>
                             <p>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)} (${escapeHtml(person.city)})</p>
-                            <span class="match-score-pill">${score}% Compatibility • ${person.followers.toLocaleString()} Followers</span>
+                            <span class="match-score-pill">${canChat ? "✓ Mutual Match Unlocked" : "◑ Partial Match"} • ${score}%</span>
                         </div>
                     </div>
                     <p class="modal-match-bio">${escapeHtml(person.bio)}</p>
-                    <p class="modal-match-meta"><strong>Focus:</strong> ${escapeHtml(person.roleTitle)}</p>
+                    <div style="margin-top:10px; font-size:13px;">
+                        <strong>Matching Breakdown:</strong>
+                        <ul style="margin:6px 0 0 18px;">
+                            ${evalResult.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
+                        </ul>
+                    </div>
                 `;
             }
-            if (chatBtn) chatBtn.href = `chat.html?user=${encodeURIComponent(person.username)}`;
+
+            if (chatBtn) {
+                if (canChat) {
+                    chatBtn.href = `chat.html?user=${encodeURIComponent(person.username)}`;
+                    chatBtn.style.pointerEvents = "auto";
+                    chatBtn.style.opacity = "1";
+                    chatBtn.textContent = "💬 Message Match";
+                } else {
+                    chatBtn.href = "#";
+                    chatBtn.style.pointerEvents = "none";
+                    chatBtn.style.opacity = "0.5";
+                    chatBtn.textContent = "🔒 Mutual Match Required to Chat";
+                }
+            }
+
             document.getElementById("matchDetailModal")?.classList.add("open");
         }
 
@@ -1511,11 +1851,20 @@
         });
 
         function openPostModal(triggerPhotoPicker = false) {
+            editingPostId = null;
+            const titleEl = document.getElementById("postModalTitle");
+            const submitBtn = document.getElementById("postSubmitBtn");
+            const input = document.getElementById("postContentInput");
+            if (titleEl) titleEl.textContent = "Create Post";
+            if (submitBtn) submitBtn.textContent = "Post";
+            if (input) input.value = "";
+            clearPostPhoto();
+
             document.getElementById("postModal")?.classList.add("open");
             if (triggerPhotoPicker) {
                 document.getElementById("postPhotoFileInput")?.click();
             } else {
-                document.getElementById("postContentInput")?.focus();
+                input?.focus();
             }
         }
 
@@ -1541,6 +1890,7 @@
         }
 
         function closeModal(id) {
+            if (id === "postModal") editingPostId = null;
             document.getElementById(id)?.classList.remove("open");
         }
 
@@ -1550,7 +1900,7 @@
 
         function escapeHtml(text) {
             const div = document.createElement("div");
-            div.textContent = text;
+            div.textContent = String(text || "");
             return div.innerHTML;
         }
 
@@ -1565,6 +1915,58 @@
             const user = getCurrentUser();
             const token = localStorage.getItem("ayax_token") || "";
 
+            if (editingPostId) {
+                const targetIndex = feedPosts.findIndex((p) => p.id === editingPostId);
+                if (targetIndex !== -1) {
+                    const updatedPost = {
+                        ...feedPosts[targetIndex],
+                        text: content,
+                        category,
+                        imageUrl: selectedPostPhotoDataUrl || null,
+                        edited: true
+                    };
+                    const nextPosts = [...feedPosts];
+                    nextPosts[targetIndex] = updatedPost;
+                    persistPostsToStorage(nextPosts);
+                    renderFeed();
+
+                    try {
+                        await fetch(`${API_BASE}/api/posts/${encodeURIComponent(updatedPost.id)}`, {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json",
+                                ...(token ? { Authorization: `Bearer ${token}` } : {})
+                            },
+                            body: JSON.stringify(updatedPost)
+                        });
+                    } catch (_) {}
+                }
+
+                editingPostId = null;
+                input.value = "";
+                clearPostPhoto();
+                closeModal("postModal");
+                return;
+            }
+
+            const newPost = {
+                id: "p-" + Date.now(),
+                authorId: "self",
+                authorHandle: user.username,
+                country: user.country || "Nigeria",
+                category,
+                time: "Just now",
+                text: content,
+                imageUrl: selectedPostPhotoDataUrl,
+                likes: 0,
+                comments: 0,
+                edited: false
+            };
+
+            const nextPosts = [newPost, ...feedPosts];
+            persistPostsToStorage(nextPosts);
+            renderFeed();
+
             try {
                 await fetch(`${API_BASE}/api/posts`, {
                     method: "POST",
@@ -1572,41 +1974,29 @@
                         "Content-Type": "application/json",
                         ...(token ? { Authorization: `Bearer ${token}` } : {})
                     },
-                    body: JSON.stringify({
-                        content,
-                        category,
-                        imageUrl: selectedPostPhotoDataUrl
-                    })
+                    body: JSON.stringify(newPost)
                 });
             } catch (_) {}
-
-            FEED_POSTS.unshift({
-                id: "p-" + Date.now(),
-                authorId: "self",
-                country: user.country || "Nigeria",
-                category,
-                time: "Just now",
-                text: content,
-                imageUrl: selectedPostPhotoDataUrl,
-                likes: 0,
-                comments: 0
-            });
 
             input.value = "";
             clearPostPhoto();
             closeModal("postModal");
             switchMainSection("feed");
+        }
+
+        function likePostById(postId) {
+            const idx = feedPosts.findIndex((p) => p.id === postId);
+            if (idx === -1) return;
+            const nextPosts = [...feedPosts];
+            nextPosts[idx] = {
+                ...nextPosts[idx],
+                likes: Number(nextPosts[idx].likes || 0) + 1
+            };
+            persistPostsToStorage(nextPosts);
             renderFeed();
         }
 
-        function likePost(btn) {
-            const span = btn.querySelector("span");
-            if (!span) return;
-            span.textContent = String(parseInt(span.textContent || "0", 10) + 1);
-            btn.classList.add("liked");
-        }
-
-        function toggleCommentBox(btn) {
+        function toggleCommentBox(btn, postId) {
             const card = btn.closest(".post-card");
             if (!card) return;
             let box = card.querySelector(".comment-box-wrap");
@@ -1623,7 +2013,6 @@
                 const input = box.querySelector("input");
                 const sendBtn = box.querySelector("button");
                 const list = box.querySelector(".comment-list");
-                const countSpan = btn.querySelector("span");
 
                 sendBtn.addEventListener("click", () => {
                     const val = (input.value || "").trim();
@@ -1634,6 +2023,17 @@
                     row.innerHTML = `<strong>${escapeHtml(user.name)} (${escapeHtml(user.username)}):</strong> ${escapeHtml(val)}`;
                     list.appendChild(row);
                     input.value = "";
+
+                    const idx = feedPosts.findIndex((p) => p.id === postId);
+                    if (idx !== -1) {
+                        const nextPosts = [...feedPosts];
+                        nextPosts[idx] = {
+                            ...nextPosts[idx],
+                            comments: Number(nextPosts[idx].comments || 0) + 1
+                        };
+                        persistPostsToStorage(nextPosts);
+                    }
+                    const countSpan = btn.querySelector("span");
                     if (countSpan) countSpan.textContent = String(parseInt(countSpan.textContent || "0", 10) + 1);
                 });
 
@@ -1644,8 +2044,11 @@
         }
 
         function logoutUser() {
+            const currentUser = getCurrentUser();
+            if (currentUser && currentUser.avatar && currentUser.avatar !== DEFAULT_MEMBER_AVATAR) {
+                saveAvatarForIdentity(currentUser, currentUser.avatar);
+            }
             localStorage.removeItem("ayax_token");
-            localStorage.removeItem("ayax_user");
             window.location.href = "index.html";
         }
 
@@ -1654,10 +2057,14 @@
                 e.key === "ayax_user" ||
                 e.key === "ayax_live_points" ||
                 e.key === "ayax_following_ids" ||
-                e.key === "ayax_language"
+                e.key === "ayax_language" ||
+                e.key === "ayax_feed_posts"
             ) {
                 if (e.key === "ayax_language" && e.newValue) {
                     activeLanguageName = e.newValue;
+                }
+                if (e.key === "ayax_feed_posts") {
+                    feedPosts = loadSavedPostsFromStorage();
                 }
                 hydrateUserUI();
                 renderFeed();
@@ -1667,12 +2074,14 @@
         });
 
         document.addEventListener("DOMContentLoaded", () => {
+            feedPosts = loadSavedPostsFromStorage();
             initCountryControls();
             hydrateUserUI();
             renderLiveRooms();
             renderFeed();
             renderUsersDirectory();
             renderMatches();
+            syncPostsWithBackend();
         });
     </script>
     <script src="ayax-i18n.js"></script>

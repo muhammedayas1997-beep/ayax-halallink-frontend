@@ -1,74 +1,238 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
-class ReportDialog extends StatefulWidget {
-  final int reportedUserId;
+class ReportScreen extends StatefulWidget {
+  final String reportedUser;
+  final String apiBaseUrl;
 
-  const ReportDialog({super.key, required this.reportedUserId});
+  const ReportScreen({
+    super.key,
+    this.reportedUser = 'Community Member',
+    this.apiBaseUrl = const String.fromEnvironment(
+      'AYAX_API_URL',
+      defaultValue: 'https://ayax-halallink-backend.onrender.com',
+    ),
+  });
 
   @override
-  State<ReportDialog> createState() => _ReportDialogState();
+  State<ReportScreen> createState() => _ReportScreenState();
 }
 
-class _ReportDialogState extends State<ReportDialog> {
-  String _selectedReason = 'Inappropriate Behavior';
-  final TextEditingController _detailsController = TextEditingController();
-
-  final List<String> _reasons = [
+class _ReportScreenState extends State<ReportScreen> {
+  static const List<String> _reasons = [
     'Inappropriate Behavior',
     'Fake Profile / Catfishing',
     'Harassment or Disrespect',
     'Not Halal Compliant',
-    'Spam or Scam'
+    'Spam or Scam',
   ];
 
-  void _submitReport() {
-    // Send report to backend POST /api/moderation/report
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Report submitted. Thank you for keeping Ayax HalalLink safe.')),
-    );
+  final TextEditingController _detailsController = TextEditingController();
+  String _selectedReason = _reasons.first;
+  bool _isSubmitting = false;
+
+  @override
+  void dispose() {
+    _detailsController.dispose();
+    super.dispose();
+  }
+
+  String get _cleanBaseUrl {
+    final trimmed = widget.apiBaseUrl.trim();
+    if (trimmed.endsWith('/')) {
+      return trimmed.substring(0, trimmed.length - 1);
+    }
+    return trimmed;
+  }
+
+  Future<void> _submitReport() async {
+    setState(() => _isSubmitting = true);
+
+    final reportPayload = {
+      'id': 'report-${DateTime.now().millisecondsSinceEpoch}',
+      'reportedUser': widget.reportedUser.trim().isEmpty
+          ? 'Community Member'
+          : widget.reportedUser.trim(),
+      'reason': _selectedReason,
+      'details': _detailsController.text.trim().isEmpty
+          ? 'Submitted via safety report form.'
+          : _detailsController.text.trim(),
+    };
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token') ?? '';
+
+      List<dynamic> existingReports = [];
+      final rawReports = prefs.getString('halallink_reports');
+      if (rawReports != null && rawReports.isNotEmpty) {
+        final decoded = jsonDecode(rawReports);
+        if (decoded is List) existingReports = decoded;
+      }
+      existingReports.insert(0, reportPayload);
+      await prefs.setString('halallink_reports', jsonEncode(existingReports));
+
+      try {
+        await http
+            .post(
+              Uri.parse('$_cleanBaseUrl/api/reports'),
+              headers: {
+                'Content-Type': 'application/json',
+                if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+              },
+              body: jsonEncode(reportPayload),
+            )
+            .timeout(const Duration(seconds: 15));
+      } catch (_) {}
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content:
+              Text('Report submitted. Thank you for keeping Ayax HalalLink safe.'),
+        ),
+      );
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop(reportPayload);
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Report User', style: TextStyle(color: Color(0xFF0E6B50), fontWeight: FontWeight.bold)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Select a reason for reporting this user:'),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            value: _selectedReason,
-            decoration: InputDecoration(
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+    final targetName = widget.reportedUser.trim().isEmpty
+        ? 'Community Member'
+        : widget.reportedUser.trim();
+    final headingText = targetName == 'Community Member'
+        ? 'Report User'
+        : 'Report $targetName';
+
+    return Scaffold(
+      backgroundColor: Colors.black.withOpacity(0.6),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 400),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 30,
+                  offset: const Offset(0, 12),
+                ),
+              ],
             ),
-            items: _reasons.map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
-            onChanged: (val) => setState(() => _selectedReason = val!),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _detailsController,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: 'Additional Details (Optional)',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  headingText,
+                  style: const TextStyle(
+                    color: Color(0xFF0E6B50),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Select a reason for reporting this user:',
+                  style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  value: _selectedReason,
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  items: _reasons
+                      .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) setState(() => _selectedReason = val);
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _detailsController,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    hintText: 'Additional Details (Optional)',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFE2E8F0),
+                          foregroundColor: const Color(0xFF334155),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: _isSubmitting
+                            ? null
+                            : () {
+                                if (Navigator.of(context).canPop()) {
+                                  Navigator.of(context).pop();
+                                }
+                              },
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFEF4444),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: _isSubmitting ? null : _submitReport,
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text(
+                                'Submit Report',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-          onPressed: _submitReport,
-          child: const Text('Submit Report'),
-        ),
-      ],
     );
   }
 }

@@ -15,7 +15,6 @@ class WaliDashboardScreen extends StatefulWidget {
 }
 
 class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
-  // Mock active matched suitors monitored by the Wali
   final List> _monitoredMatches = [
     {
       'matchId': 201,
@@ -25,7 +24,8 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
       'suitorCountry': 'United Kingdom',
       'matchDate': 'Nov 10, 2026',
       'status': 'Active Chaperoned Discussion',
-      'lastMessage': 'I would love to arrange a formal meeting with you and your family.',
+      'lastMessage':
+          'I would love to arrange a formal meeting with you and your family.',
       'safetyScore': '100% Halal Compliant',
     },
     {
@@ -36,13 +36,32 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
       'suitorCountry': 'Saudi Arabia',
       'matchDate': 'Nov 05, 2026',
       'status': 'Pending Wali Approval',
-      'lastMessage': 'Assalamu Alaikum uncle, I am writing to formally express my marriage intent.',
+      'lastMessage':
+          'Assalamu Alaikum uncle, I am writing to formally express my marriage intent.',
       'safetyScore': '100% Halal Compliant',
     },
   ];
 
+  void _updateMatchStatus(int matchId, String newStatus, String snackMessage) {
+    setState(() {
+      for (final match in _monitoredMatches) {
+        if (match['matchId'] == matchId) {
+          match['status'] = newStatus;
+          break;
+        }
+      }
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(snackMessage)),
+    );
+  }
+
   void _openConversationTranscript(Map<String, dynamic> match) {
-    showModalBottomSheet(
+    final matchId = match['matchId'] as int;
+    final suitorName = (match['suitorName'] ?? 'Suitor').toString();
+    final lastMessage = (match['lastMessage'] ?? '').toString();
+
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -55,11 +74,17 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.between,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Transcript: ${widget.wardName} & ${match['suitorName']}',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0E6B50)),
+                Expanded(
+                  child: Text(
+                    'Transcript: ${widget.wardName} & $suitorName',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0E6B50),
+                    ),
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -70,14 +95,22 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
             const Divider(),
             const Text(
               'Wali Chaperone Notice: All messages are scanned by AI for respectful dialogue.',
-              style: TextStyle(fontSize: 12, color: Colors.grey, fontStyle: FontStyle.italic),
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey,
+                fontStyle: FontStyle.italic,
+              ),
             ),
             const SizedBox(height: 12),
             Expanded(
               child: ListView(
                 children: [
-                  _buildTranscriptBubble(widget.wardName, 'Wa Alaikum Assalam. Thank you for reaching out.', true),
-                  _buildTranscriptBubble(match['suitorName'], match['lastMessage'], false),
+                  _buildTranscriptBubble(
+                    widget.wardName,
+                    'Wa Alaikum Assalam. Thank you for reaching out.',
+                    true,
+                  ),
+                  _buildTranscriptBubble(suitorName, lastMessage, false),
                 ],
               ),
             ),
@@ -89,14 +122,18 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.red,
                       side: const BorderSide(color: Colors.red),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     icon: const Icon(Icons.block),
                     label: const Text('Intervene / End Match'),
                     onPressed: () {
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Match intervention recorded. Ward notified.')),
+                      _updateMatchStatus(
+                        matchId,
+                        'Ended by Wali',
+                        'Match intervention recorded. Ward notified.',
                       );
                     },
                   ),
@@ -107,14 +144,18 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0E6B50),
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     icon: const Icon(Icons.check_circle),
                     label: const Text('Approve Suitor'),
                     onPressed: () {
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Suitor officially approved by Wali.')),
+                      _updateMatchStatus(
+                        matchId,
+                        'Approved by Wali',
+                        'Suitor officially approved by Wali.',
                       );
                     },
                   ),
@@ -138,7 +179,14 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(sender, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: isWard ? const Color(0xFF0E6B50) : Colors.grey[700])),
+          Text(
+            sender,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color: isWard ? const Color(0xFF0E6B50) : Colors.grey[700],
+            ),
+          ),
           const SizedBox(height: 4),
           Text(text, style: const TextStyle(fontSize: 14)),
         ],
@@ -167,11 +215,17 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFF0E6B50).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF0E6B50).withOpacity(0.3)),
+                border: Border.all(
+                  color: const Color(0xFF0E6B50).withOpacity(0.3),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.security, color: Color(0xFF0E6B50), size: 36),
+                  const Icon(
+                    Icons.security,
+                    color: Color(0xFF0E6B50),
+                    size: 36,
+                  ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -179,12 +233,18 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
                       children: [
                         Text(
                           'Guardian: ${widget.guardianName}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Monitoring Ward: ${widget.wardName}',
-                          style: const TextStyle(color: Colors.black8Text || Colors.black87, fontSize: 14),
+                          style: const TextStyle(
+                            color: Colors.black87,
+                            fontSize: 14,
+                          ),
                         ),
                       ],
                     ),
@@ -195,7 +255,11 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
             const SizedBox(height: 20),
             const Text(
               'Monitored Suitor Proposals',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0E6B50)),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0E6B50),
+              ),
             ),
             const SizedBox(height: 12),
             Expanded(
@@ -206,28 +270,41 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
                   return Card(
                     elevation: 3,
                     margin: const EdgeInsets.only(bottom: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.between,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                match['suitorName'],
-                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                match['suitorName'].toString(),
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFD4AF37).withOpacity(0.2),
+                                  color: const Color(0xFFD4AF37)
+                                      .withOpacity(0.2),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  match['status'],
-                                  style: const TextStyle(color: Color(0xFF8C7323), fontSize: 11, fontWeight: FontWeight.bold),
+                                  match['status'].toString(),
+                                  style: const TextStyle(
+                                    color: Color(0xFF8C7323),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ],
@@ -235,12 +312,18 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
                           const SizedBox(height: 4),
                           Text(
                             '${match['suitorProfession']} • ${match['suitorCountry']} (${match['suitorAge']} yrs)',
-                            style: const TextStyle(color: Colors.grey, fontSize: 14),
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 14,
+                            ),
                           ),
                           const Divider(height: 16),
                           Text(
                             'Latest: "${match['lastMessage']}"',
-                            style: const TextStyle(fontSize: 13, fontStyle: FontStyle.italic),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontStyle: FontStyle.italic,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           SizedBox(
@@ -249,11 +332,14 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF0E6B50),
                                 foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
                               ),
                               icon: const Icon(Icons.visibility, size: 18),
                               label: const Text('Review Chaperoned Transcript'),
-                              onPressed: () => _openConversationTranscript(match),
+                              onPressed: () =>
+                                  _openConversationTranscript(match),
                             ),
                           ),
                         ],

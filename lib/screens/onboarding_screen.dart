@@ -1,8 +1,20 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
-Image.asset('assets/images/logo.png', height: 100);
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  final String apiBaseUrl;
+  final VoidCallback? onCompleted;
+
+  const OnboardingScreen({
+    super.key,
+    this.apiBaseUrl = const String.fromEnvironment(
+      'AYAX_API_URL',
+      defaultValue: 'https://ayax-halallink-backend.onrender.com',
+    ),
+    this.onCompleted,
+  });
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -11,33 +23,122 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentStep = 0;
+  bool _isSubmitting = false;
 
-  // Form Controllers
   String _gender = 'male';
+  final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _ageController = TextEditingController();
-  final TextEditingController _countryController = TextEditingController();
+  final TextEditingController _countryController =
+      TextEditingController(text: 'Nigeria');
   final TextEditingController _cityController = TextEditingController();
   final TextEditingController _bioController = TextEditingController();
   final TextEditingController _hobbiesController = TextEditingController();
   final TextEditingController _photoUrlController = TextEditingController();
-  
-  // Spouse Preferences Controllers
-  final TextEditingController _spouseMinAgeController = TextEditingController(text: '18');
-  final TextEditingController _spouseMaxAgeController = TextEditingController(text: '35');
+
+  final TextEditingController _spouseMinAgeController =
+      TextEditingController(text: '18');
+  final TextEditingController _spouseMaxAgeController =
+      TextEditingController(text: '35');
   String _spouseReligiosity = 'Practicing Daily Prayers';
   String _spouseMadhab = 'Any / Sunni';
 
+  @override
+  void dispose() {
+    _pageController.dispose();
+    _fullNameController.dispose();
+    _ageController.dispose();
+    _countryController.dispose();
+    _cityController.dispose();
+    _bioController.dispose();
+    _hobbiesController.dispose();
+    _photoUrlController.dispose();
+    _spouseMinAgeController.dispose();
+    _spouseMaxAgeController.dispose();
+    super.dispose();
+  }
+
+  String get _cleanBaseUrl {
+    final trimmed = widget.apiBaseUrl.trim();
+    if (trimmed.endsWith('/')) {
+      return trimmed.substring(0, trimmed.length - 1);
+    }
+    return trimmed;
+  }
+
+  Future<void> _submitOnboarding() async {
+    setState(() => _isSubmitting = true);
+
+    final minAge = int.tryParse(_spouseMinAgeController.text.trim()) ?? 18;
+    final maxAge = int.tryParse(_spouseMaxAgeController.text.trim()) ?? 35;
+
+    final payload = {
+      'fullName': _fullNameController.text.trim(),
+      'gender': _gender,
+      'age': int.tryParse(_ageController.text.trim()),
+      'country': _countryController.text.trim(),
+      'city': _cityController.text.trim(),
+      'bio': _bioController.text.trim(),
+      'hobbies': _hobbiesController.text.trim(),
+      'photoUrl': _photoUrlController.text.trim(),
+      'preferences': {
+        'minAge': minAge < 18 ? 18 : minAge,
+        'maxAge': maxAge < 18 ? 35 : maxAge,
+        'religiosity': _spouseReligiosity,
+        'madhab': _spouseMadhab,
+      },
+    };
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token') ?? '';
+      await prefs.setString('halallink_onboarding_profile', jsonEncode(payload));
+
+      try {
+        await http
+            .put(
+              Uri.parse('$_cleanBaseUrl/api/profile/update'),
+              headers: {
+                'Content-Type': 'application/json',
+                if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+              },
+              body: jsonEncode(payload),
+            )
+            .timeout(const Duration(seconds: 15));
+      } catch (_) {
+        // Keep local onboarding profile saved even if offline
+      }
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile setup completed successfully!')),
+      );
+
+      if (widget.onCompleted != null) {
+        widget.onCompleted!();
+        return;
+      }
+
+      try {
+        Navigator.pushReplacementNamed(context, '/home');
+      } catch (_) {
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop(payload);
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
   void _nextStep() {
+    if (_isSubmitting) return;
     if (_currentStep < 2) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
     } else {
-      // Submit onboarding data to backend
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile setup completed successfully!')),
-      );
+      _submitOnboarding();
     }
   }
 
@@ -45,20 +146,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Setup Profile (Step ${_currentStep + 1} of 3)', style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          'Setup Profile (Step ${_currentStep + 1} of 3)',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: const Color(0xFF0E6B50),
         foregroundColor: Colors.white,
+        leading: _currentStep > 0
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () {
+                  _pageController.previousPage(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  );
+                },
+              )
+            : null,
       ),
       body: PageView(
         controller: _pageController,
         physics: const NeverScrollableScrollPhysics(),
         onPageChanged: (index) => setState(() => _currentStep = index),
         children: [
-          // Step 1: Personal Details & Photo
           _buildStep1(),
-          // Step 2: Bio & Hobbies
           _buildStep2(),
-          // Step 3: Spouse Preferences (Wife/Husband Criteria)
           _buildStep3(),
         ],
       ),
@@ -70,43 +182,88 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       padding: const EdgeInsets.all(24.0),
       child: ListView(
         children: [
-          const Text('Personal Information', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0E6B50))),
+          const Text(
+            'Personal Information',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0E6B50),
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _fullNameController,
+            decoration: InputDecoration(
+              labelText: 'Full Name',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             value: _gender,
-            decoration: InputDecoration(labelText: 'Gender', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+            decoration: InputDecoration(
+              labelText: 'Gender',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
             items: const [
               DropdownMenuItem(value: 'male', child: Text('Male')),
               DropdownMenuItem(value: 'female', child: Text('Female')),
             ],
-            onChanged: (val) => setState(() => _gender = val!),
+            onChanged: (val) {
+              if (val != null) setState(() => _gender = val);
+            },
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _ageController,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: 'Age', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+            decoration: InputDecoration(
+              labelText: 'Age',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _countryController,
-            decoration: InputDecoration(labelText: 'Country', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+            decoration: InputDecoration(
+              labelText: 'Country',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _cityController,
-            decoration: InputDecoration(labelText: 'City / State', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+            decoration: InputDecoration(
+              labelText: 'City / State',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _photoUrlController,
-            decoration: InputDecoration(labelText: 'Profile Photo URL', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+            decoration: InputDecoration(
+              labelText: 'Profile Photo URL',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0E6B50), foregroundColor: Colors.white, padding: const EdgeInsets.all(14)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0E6B50),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.all(14),
+            ),
             onPressed: _nextStep,
-            child: const Text('Next: Bio & Hobbies', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Next: Bio & Hobbies',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -118,23 +275,46 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       padding: const EdgeInsets.all(24.0),
       child: ListView(
         children: [
-          const Text('About You & Hobbies', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0E6B50))),
+          const Text(
+            'About You & Hobbies',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0E6B50),
+            ),
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: _bioController,
             maxLines: 4,
-            decoration: InputDecoration(labelText: 'Short Bio (Tell potential spouses about your deen & goals)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+            decoration: InputDecoration(
+              labelText:
+                  'Short Bio (Tell potential spouses about your deen & goals)',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _hobbiesController,
-            decoration: InputDecoration(labelText: 'Hobbies (e.g., Reading, Traveling, Quran Study)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+            decoration: InputDecoration(
+              labelText: 'Hobbies (e.g., Reading, Traveling, Quran Study)',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0E6B50), foregroundColor: Colors.white, padding: const EdgeInsets.all(14)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0E6B50),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.all(14),
+            ),
             onPressed: _nextStep,
-            child: const Text('Next: Spouse Criteria', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Next: Spouse Criteria',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -146,8 +326,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       padding: const EdgeInsets.all(24.0),
       child: ListView(
         children: [
-          const Text('Spouse Preferences', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0E6B50))),
-          const Text('Define the qualities you are looking for in a partner.', style: TextStyle(color: Colors.grey)),
+          const Text(
+            'Spouse Preferences',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0E6B50),
+            ),
+          ),
+          const Text(
+            'Define the qualities you are looking for in a partner.',
+            style: TextStyle(color: Colors.grey),
+          ),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -155,7 +345,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: TextField(
                   controller: _spouseMinAgeController,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: 'Min Age', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                  decoration: InputDecoration(
+                    labelText: 'Min Age',
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -163,7 +357,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: TextField(
                   controller: _spouseMaxAgeController,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: 'Max Age', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                  decoration: InputDecoration(
+                    labelText: 'Max Age',
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
                 ),
               ),
             ],
@@ -171,19 +369,61 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             value: _spouseReligiosity,
-            decoration: InputDecoration(labelText: 'Preferred Religiosity Level', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+            decoration: InputDecoration(
+              labelText: 'Preferred Religiosity Level',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
             items: const [
-              DropdownMenuItem(value: 'Very Practicing', child: Text('Very Practicing')),
-              DropdownMenuItem(value: 'Practicing Daily Prayers', child: Text('Practicing Daily Prayers')),
+              DropdownMenuItem(
+                  value: 'Very Practicing', child: Text('Very Practicing')),
+              DropdownMenuItem(
+                  value: 'Practicing Daily Prayers',
+                  child: Text('Practicing Daily Prayers')),
               DropdownMenuItem(value: 'Moderate', child: Text('Moderate')),
             ],
-            onChanged: (val) => setState(() => _spouseReligiosity = val!),
+            onChanged: (val) {
+              if (val != null) setState(() => _spouseReligiosity = val);
+            },
+          ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            value: _spouseMadhab,
+            decoration: InputDecoration(
+              labelText: 'Preferred Madhab / Methodology',
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            items: const [
+              DropdownMenuItem(value: 'Any / Sunni', child: Text('Any / Sunni')),
+              DropdownMenuItem(value: 'Maliki', child: Text('Maliki')),
+              DropdownMenuItem(value: 'Hanafi', child: Text('Hanafi')),
+              DropdownMenuItem(value: 'Shafi\'i', child: Text('Shafi\'i')),
+              DropdownMenuItem(value: 'Salafi', child: Text('Salafi')),
+            ],
+            onChanged: (val) {
+              if (val != null) setState(() => _spouseMadhab = val);
+            },
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0E6B50), foregroundColor: Colors.white, padding: const EdgeInsets.all(14)),
-            onPressed: _nextStep,
-            child: const Text('Complete Profile Setup', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0E6B50),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.all(14),
+            ),
+            onPressed: _isSubmitting ? null : _nextStep,
+            child: _isSubmitting
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                        color: Colors.white, strokeWidth: 2.5),
+                  )
+                : const Text(
+                    'Complete Profile Setup',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
           ),
         ],
       ),

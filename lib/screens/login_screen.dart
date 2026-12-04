@@ -4,7 +4,17 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final String apiBaseUrl;
+  final VoidCallback? onRegisterTap;
+
+  const LoginScreen({
+    super.key,
+    this.apiBaseUrl = const String.fromEnvironment(
+      'AYAX_API_URL',
+      defaultValue: 'https://ayax-halallink-backend.onrender.com',
+    ),
+    this.onRegisterTap,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -15,38 +25,62 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
+  bool _obscurePassword = true;
 
-  // Function to Login with Backend
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  String get _cleanBaseUrl {
+    final trimmed = widget.apiBaseUrl.trim();
+    if (trimmed.endsWith('/')) {
+      return trimmed.substring(0, trimmed.length - 1);
+    }
+    return trimmed;
+  }
+
   Future<void> _loginUser() async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
 
-    try {
-      final response = await http.post(
-        Uri.parse('http://localhost:5000/api/auth/login'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': _emailController.text.trim(),
-          'password': _passwordController.text.trim(),
-        }),
-      );
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
 
-      final data = jsonDecode(response.body);
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$_cleanBaseUrl/api/auth/login'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'email': email,
+              'password': password,
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+
+      Map<String, dynamic> data = {};
+      if (response.body.isNotEmpty) {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map<String, dynamic>) {
+          data = decoded;
+        }
+      }
 
       if (response.statusCode == 200 && data['token'] != null) {
-        // Save Token in SharedPreferences
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('auth_token', data['token']);
-        await prefs.setString('user_role', data['role'] ?? 'user');
-        await prefs.setString('halallink_device_email', _emailController.text.trim());
+        await prefs.setString('auth_token', data['token'].toString());
+        await prefs.setString('user_role', (data['role'] ?? 'user').toString());
+        await prefs.setString('halallink_device_email', email);
 
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Login successful! Welcome back.')),
         );
 
-        // Navigate based on user role
         if (data['role'] == 'admin') {
           Navigator.pushReplacementNamed(context, '/admin_dashboard');
         } else {
@@ -55,10 +89,15 @@ class _LoginScreenState extends State<LoginScreen> {
       } else {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(data['error'] ?? 'Login failed. Please check your credentials.')),
+          SnackBar(
+            content: Text(
+              (data['error'] ?? data['message'] ?? 'Login failed. Please check your credentials.')
+                  .toString(),
+            ),
+          ),
         );
       }
-    } catch (err) {
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Server connection error. Please try again.')),
@@ -68,15 +107,32 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // Terms and Conditions Dialog Modal
+  void _handleRegisterTap() {
+    if (widget.onRegisterTap != null) {
+      widget.onRegisterTap!();
+      return;
+    }
+    try {
+      Navigator.pushNamed(context, '/register');
+    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Registration route is not configured yet.')),
+      );
+    }
+  }
+
   void _showTermsDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text(
           'Terms & Conditions & Privacy Policy',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0E6B50)),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF0E6B50),
+          ),
         ),
         content: const SingleChildScrollView(
           child: Column(
@@ -108,7 +164,13 @@ class _LoginScreenState extends State<LoginScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close', style: TextStyle(color: Color(0xFF0E6B50), fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Close',
+              style: TextStyle(
+                color: Color(0xFF0E6B50),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -141,7 +203,6 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // App Logo Badge
                   Container(
                     width: 76,
                     height: 76,
@@ -181,14 +242,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(fontSize: 13.5, color: Color(0xFF64748B)),
                   ),
                   const SizedBox(height: 28),
-
-                  // Email Field
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
                       labelText: 'Email Address',
-                      prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFF0E6B50)),
+                      prefixIcon: const Icon(
+                        Icons.email_outlined,
+                        color: Color(0xFF0E6B50),
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
@@ -199,22 +262,50 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFF0E6B50), width: 2),
+                        borderSide: const BorderSide(
+                          color: Color(0xFF0E6B50),
+                          width: 2,
+                        ),
                       ),
                       filled: true,
                       fillColor: const Color(0xFFF8FAFC),
                     ),
-                    validator: (value) => value!.isEmpty ? 'Please enter your email' : null,
+                    validator: (value) {
+                      final trimmed = (value ?? '').trim();
+                      if (trimmed.isEmpty) {
+                        return 'Please enter your email';
+                      }
+                      if (!trimmed.contains('@') || !trimmed.contains('.')) {
+                        return 'Please enter a valid email address';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 16),
-
-                  // Password Field
                   TextFormField(
                     controller: _passwordController,
-                    obscureText: true,
+                    obscureText: _obscurePassword,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) {
+                      if (!_isLoading) _loginUser();
+                    },
                     decoration: InputDecoration(
                       labelText: 'Password',
-                      prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF0E6B50)),
+                      prefixIcon: const Icon(
+                        Icons.lock_outline,
+                        color: Color(0xFF0E6B50),
+                      ),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          color: const Color(0xFF64748B),
+                        ),
+                        onPressed: () {
+                          setState(() => _obscurePassword = !_obscurePassword);
+                        },
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
@@ -225,16 +316,22 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFF0E6B50), width: 2),
+                        borderSide: const BorderSide(
+                          color: Color(0xFF0E6B50),
+                          width: 2,
+                        ),
                       ),
                       filled: true,
                       fillColor: const Color(0xFFF8FAFC),
                     ),
-                    validator: (value) => value!.isEmpty ? 'Please enter your password' : null,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your password';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 24),
-
-                  // Sign In Button
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -253,17 +350,21 @@ class _LoginScreenState extends State<LoginScreen> {
                           ? const SizedBox(
                               width: 24,
                               height: 24,
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.5,
+                              ),
                             )
                           : const Text(
                               'Sign In',
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                     ),
                   ),
                   const SizedBox(height: 18),
-
-                  // Terms & Conditions Notice Link
                   GestureDetector(
                     onTap: _showTermsDialog,
                     child: const Text(
@@ -277,16 +378,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-
-                  // Register Navigation Link
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text("Don't have an account? ", style: TextStyle(color: Color(0xFF64748B), fontSize: 13.5)),
+                      const Text(
+                        "Don't have an account? ",
+                        style: TextStyle(
+                          color: Color(0xFF64748B),
+                          fontSize: 13.5,
+                        ),
+                      ),
                       GestureDetector(
-                        onTap: () {
-                          // Navigate to Register screen or route
-                        },
+                        onTap: _handleRegisterTap,
                         child: const Text(
                           'Create Account',
                           style: TextStyle(

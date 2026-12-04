@@ -1969,3 +1969,15 @@ body.jaliq-app-body {
     padding: 7px 10px;
     font-size: 12px;
 }
+/* Cire zane/kewayewa a kan logo domin ya zauna a sarari */
+img[src*="logo.png"],
+.brand-logo img,
+.logo-box img,
+.auth-logo img {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}

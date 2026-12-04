@@ -11,7 +11,7 @@
     <style>
         body.jaliq-chat-body {
             margin: 0;
-            font-family: 'Plus Jakarta+Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             background: #061b15;
             color: #f8fafc;
             min-height: 100vh;
@@ -307,7 +307,7 @@
             <strong>💬 Jaliq Real-Time Chat</strong>
         </div>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span class="points-wallet-pill">🪙 Points: <span id="livePointsBalance">150,000</span></span>
+            <span class="points-wallet-pill">🪙 Points: <span id="livePointsBalance">100</span></span>
             <button type="button" class="tool-media-btn" onclick="topUpDemoPoints(5000)">+ Add 5,000 Points</button>
         </div>
     </header>
@@ -321,7 +321,7 @@
         <section class="chat-main-panel">
             <div class="chat-partner-bar">
                 <div class="chat-partner-info">
-                    <img id="activePartnerAvatar" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="Partner">
+                    <img id="activePartnerAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="Your Profile">
                     <div>
                         <strong id="activePartnerName">No Conversation Selected</strong><br>
                         <small id="activePartnerHandle" style="color:#94a3b8;">@none</small>
@@ -364,48 +364,98 @@
                 ? "http://localhost:5000"
                 : "https://ayax-halallink-backend.onrender.com");
 
+        const DEFAULT_SELF_AVATAR =
+            "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80";
+
+        const INITIAL_SIGNUP_POINTS = 100;
+
         const POINT_COSTS = {
             text: 10,
             image: 25,
             video: 50
         };
 
-                                const CHAT_CONTACTS = [];
-
-        let activeContact = CHAT_CONTACTS[0] || { handle: "", name: "No Conversation Selected", avatar: "" };
-        let attachedMedia = null; // { type: 'image' | 'video', dataUrl: string, name: string }
+        let CHAT_CONTACTS = [];
+        let activeContact = null;
+        let attachedMedia = null;
 
         function getCurrentUserProfile() {
             try {
                 const raw = localStorage.getItem("jaliq_user");
                 const u = raw ? JSON.parse(raw) : {};
+                const cleanName = u.name || u.fullName || "Jaliq Nikah Member";
+                const rawHandle = u.username || ("@" + cleanName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) || "@member");
+                const username = rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle;
+                const gender = String(u.gender || "").toLowerCase();
+
+                let avatar = (u.avatar && String(u.avatar).trim()) || "";
+                if (!avatar) {
+                    const savedAvatars = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
+                    avatar =
+                        (u.email && savedAvatars[String(u.email).toLowerCase()]) ||
+                        savedAvatars[username.toLowerCase()] ||
+                        savedAvatars["last_active_user"] ||
+                        DEFAULT_SELF_AVATAR;
+                }
+
                 return {
-                    name: u.name || u.fullName || "Jaliq Nikah Member",
-                    username: (u.username && String(u.username).startsWith("@"))
-                        ? String(u.username)
-                        : "@" + String(u.username || "member").replace(/^@/, "")
+                    name: cleanName,
+                    username,
+                    email: u.email || "",
+                    gender: gender === "male" || gender === "female" ? gender : "",
+                    avatar
                 };
             } catch (_) {
-                return { name: "Jaliq Nikah Member", username: "@member" };
+                return {
+                    name: "Jaliq Nikah Member",
+                    username: "@member",
+                    email: "",
+                    gender: "",
+                    avatar: DEFAULT_SELF_AVATAR
+                };
             }
+        }
+
+        function getCurrentUserAvatarSafe() {
+            return getCurrentUserProfile().avatar || DEFAULT_SELF_AVATAR;
+        }
+
+        function sanitizePointsValue(val) {
+            const num = Number(val);
+            if (!Number.isFinite(num) || num < 0) return INITIAL_SIGNUP_POINTS;
+            const intVal = Math.floor(num);
+            const spent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
+            const topups = Math.max(0, Number(localStorage.getItem("jaliq_points_topups") || "0"));
+            if (intVal >= 100000) {
+                return Math.max(0, INITIAL_SIGNUP_POINTS + topups - spent);
+            }
+            return intVal;
         }
 
         function getPointsBalance() {
             try {
                 const rawPts = localStorage.getItem("jaliq_live_points");
                 if (rawPts !== null && rawPts !== "") {
-                    return Math.max(0, Number(rawPts) || 0);
+                    return sanitizePointsValue(rawPts);
                 }
                 const rawUser = localStorage.getItem("jaliq_user");
                 const u = rawUser ? JSON.parse(rawUser) : {};
-                return Math.max(0, Number(u.points ?? 150000) || 0);
+                return sanitizePointsValue(u.points ?? INITIAL_SIGNUP_POINTS);
             } catch (_) {
-                return 150000;
+                return INITIAL_SIGNUP_POINTS;
             }
         }
 
-        function setPointsBalance(newPoints) {
+        function setPointsBalance(newPoints, topupDelta = 0, spentDelta = 0) {
             const safePts = Math.max(0, Math.floor(Number(newPoints) || 0));
+            if (topupDelta > 0) {
+                const prevTop = Math.max(0, Number(localStorage.getItem("jaliq_points_topups") || "0"));
+                localStorage.setItem("jaliq_points_topups", String(prevTop + topupDelta));
+            }
+            if (spentDelta > 0) {
+                const prevSpent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
+                localStorage.setItem("jaliq_points_spent", String(prevSpent + spentDelta));
+            }
             localStorage.setItem("jaliq_live_points", String(safePts));
             try {
                 const rawUser = localStorage.getItem("jaliq_user");
@@ -420,9 +470,10 @@
         }
 
         function topUpDemoPoints(amount) {
-            const next = getPointsBalance() + Number(amount || 0);
-            setPointsBalance(next);
-            showStatusBanner(`+${Number(amount).toLocaleString()} points added. Current balance: ${next.toLocaleString()} pts.`, "info");
+            const delta = Math.max(0, Number(amount || 0));
+            const next = getPointsBalance() + delta;
+            setPointsBalance(next, delta, 0);
+            showStatusBanner(`+${delta.toLocaleString()} points added. Current balance: ${next.toLocaleString()} pts.`, "info");
         }
 
         function showStatusBanner(msg, type = "info") {
@@ -432,11 +483,67 @@
             el.className = `chat-status-banner ${type}`;
         }
 
+        function isAllowedPartnerByGender(partnerGender, currentUser) {
+            const myG = String(currentUser.gender || "").toLowerCase();
+            const theirG = String(partnerGender || "").toLowerCase();
+            if (!theirG) return true;
+            if (myG === "male") return theirG === "female";
+            if (myG === "female") return theirG === "male";
+            return true;
+        }
+
+        function loadAvailableContacts() {
+            const currentUser = getCurrentUserProfile();
+            const map = new Map();
+
+            try {
+                const savedContacts = JSON.parse(localStorage.getItem("jaliq_chat_contacts") || "[]");
+                if (Array.isArray(savedContacts)) {
+                    savedContacts.forEach((c) => {
+                        if (!c) return;
+                        const rawH = String(c.handle || c.username || "").trim();
+                        if (!rawH) return;
+                        const handle = rawH.startsWith("@") ? rawH : "@" + rawH;
+                        if (handle.toLowerCase() === currentUser.username.toLowerCase()) return;
+                        if (!isAllowedPartnerByGender(c.gender, currentUser)) return;
+                        map.set(handle.toLowerCase(), {
+                            name: String(c.name || c.fullName || handle.replace(/^@/, "")).trim(),
+                            handle,
+                            gender: String(c.gender || "").toLowerCase(),
+                            avatar: (c.avatar && String(c.avatar).trim()) || DEFAULT_SELF_AVATAR
+                        });
+                    });
+                }
+            } catch (_) {}
+
+            CHAT_CONTACTS = Array.from(map.values());
+        }
+
+        function renderEmptyConversationHeader() {
+            activeContact = null;
+            const nameEl = document.getElementById("activePartnerName");
+            const handleEl = document.getElementById("activePartnerHandle");
+            const avatarEl = document.getElementById("activePartnerAvatar");
+            const feedEl = document.getElementById("messagesFeed");
+
+            if (nameEl) nameEl.textContent = "No Conversation Selected";
+            if (handleEl) handleEl.textContent = "@none";
+            if (avatarEl) {
+                avatarEl.src = getCurrentUserAvatarSafe();
+                avatarEl.alt = getCurrentUserProfile().name;
+            }
+            if (feedEl) {
+                feedEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12px; margin-top:40px;">No conversation selected. Choose a conversation on the left to start chatting.</div>`;
+            }
+            renderContacts();
+        }
+
         function getThreadStorageKey(handle) {
-            return `jaliq_chat_thread_${String(handle || "@member").toLowerCase()}`;
+            return `jaliq_chat_thread_${String(handle || "none").toLowerCase()}`;
         }
 
         function loadThreadMessages(handle) {
+            if (!handle) return [];
             try {
                 const raw = localStorage.getItem(getThreadStorageKey(handle));
                 const parsed = raw ? JSON.parse(raw) : [];
@@ -447,6 +554,7 @@
         }
 
         function saveThreadMessages(handle, messages) {
+            if (!handle) return;
             localStorage.setItem(getThreadStorageKey(handle), JSON.stringify(messages));
         }
 
@@ -520,11 +628,18 @@
             const listEl = document.getElementById("chatContactList");
             if (!listEl) return;
 
+            if (!CHAT_CONTACTS.length) {
+                listEl.innerHTML = `<div style="padding:18px 16px; color:#94a3b8; font-size:12px;">No active conversations yet.</div>`;
+                return;
+            }
+
             listEl.innerHTML = CHAT_CONTACTS.map((c) => {
-                const isActive = String(c.handle || "").toLowerCase() === String((activeContact && activeContact.handle) || "").toLowerCase();
+                const isActive =
+                    activeContact &&
+                    String(c.handle || "").toLowerCase() === String(activeContact.handle || "").toLowerCase();
                 return `
                     <button type="button" class="contact-item ${isActive ? "active" : ""}" onclick="selectContact('${escapeText(c.handle)}')">
-                        <img src="${c.avatar}" alt="${escapeText(c.name)}">
+                        <img src="${c.avatar || getCurrentUserAvatarSafe()}" alt="${escapeText(c.name)}">
                         <div>
                             <strong>${escapeText(c.name)}</strong><br>
                             <small style="color:#94a3b8;">${escapeText(c.handle)}</small>
@@ -535,8 +650,19 @@
         }
 
         function selectContact(handle) {
-            const found = CHAT_CONTACTS.find((c) => c.handle.toLowerCase() === String(handle).toLowerCase());
-            if (found) activeContact = found;
+            const cleanHandle = String(handle || "").trim();
+            if (!cleanHandle) {
+                renderEmptyConversationHeader();
+                return;
+            }
+
+            const found = CHAT_CONTACTS.find((c) => c.handle.toLowerCase() === cleanHandle.toLowerCase());
+            if (!found) {
+                renderEmptyConversationHeader();
+                return;
+            }
+
+            activeContact = found;
 
             const nameEl = document.getElementById("activePartnerName");
             const handleEl = document.getElementById("activePartnerHandle");
@@ -544,7 +670,10 @@
 
             if (nameEl) nameEl.textContent = activeContact.name;
             if (handleEl) handleEl.textContent = activeContact.handle;
-            if (avatarEl) avatarEl.src = activeContact.avatar;
+            if (avatarEl) {
+                avatarEl.src = activeContact.avatar || getCurrentUserAvatarSafe();
+                avatarEl.alt = activeContact.name;
+            }
 
             renderContacts();
             renderMessages();
@@ -559,6 +688,11 @@
         function renderMessages() {
             const feedEl = document.getElementById("messagesFeed");
             if (!feedEl) return;
+
+            if (!activeContact || !activeContact.handle) {
+                feedEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12px; margin-top:40px;">No conversation selected.</div>`;
+                return;
+            }
 
             const msgs = loadThreadMessages(activeContact.handle);
             if (!msgs.length) {
@@ -591,6 +725,11 @@
 
         async function sendLiveChatMessage(event) {
             event.preventDefault();
+            if (!activeContact || !activeContact.handle) {
+                showStatusBanner("Please select a conversation first.", "error");
+                return;
+            }
+
             const input = document.getElementById("chatMessageInput");
             const textVal = (input?.value || "").trim();
 
@@ -610,7 +749,7 @@
             }
 
             const nextPts = currentPts - cost;
-            setPointsBalance(nextPts);
+            setPointsBalance(nextPts, 0, cost);
 
             const sender = getCurrentUserProfile();
             const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -657,20 +796,30 @@
                 const balEl = document.getElementById("livePointsBalance");
                 if (balEl) balEl.textContent = getPointsBalance().toLocaleString();
             }
-            if (e.key === getThreadStorageKey(activeContact.handle)) {
+            if (e.key === "jaliq_user" || e.key === "jaliq_saved_avatars" || e.key === "jaliq_chat_contacts") {
+                loadAvailableContacts();
+                if (!activeContact || !activeContact.handle) {
+                    renderEmptyConversationHeader();
+                } else {
+                    renderContacts();
+                }
+            }
+            if (activeContact && e.key === getThreadStorageKey(activeContact.handle)) {
                 renderMessages();
             }
         });
 
         document.addEventListener("DOMContentLoaded", () => {
             setPointsBalance(getPointsBalance());
+            loadAvailableContacts();
+
             const params = new URLSearchParams(window.location.search || "");
-            const requestedUser = params.get("user");
+            const requestedUser = (params.get("user") || "").trim();
             if (requestedUser) {
                 const cleanHandle = requestedUser.startsWith("@") ? requestedUser : "@" + requestedUser;
                 selectContact(cleanHandle);
             } else {
-                if (CHAT_CONTACTS.length) { if (CHAT_CONTACTS.length) { selectContact(CHAT_CONTACTS[0].handle); } }
+                renderEmptyConversationHeader();
             }
             updateSendButtonCostLabel();
         });

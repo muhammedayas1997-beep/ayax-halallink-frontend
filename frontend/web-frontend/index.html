@@ -72,13 +72,11 @@
 <body class="auth-body">
 
 <div class="auth-card">
-    <!-- Top Live Status Bar -->
     <div class="live-status-bar" id="liveStatusBar">
         <span class="status-dot connecting" id="statusDot"></span>
         <span id="statusText" data-i18n="auth.connecting">Connecting to Ayax Live Server...</span>
     </div>
 
-    <!-- Logo Container -->
     <div class="brand-header">
         <div class="logo-frame">
             <img src="logo.png" alt="Ayax HalalLink Logo" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='block';">
@@ -92,7 +90,6 @@
         <p class="brand-tagline" data-i18n="auth.tagline">Shariah-Compliant Marriage &amp; Meaningful Connections</p>
     </div>
 
-    <!-- Language Selector With Custom Language & Re-Confirm Rule -->
     <div class="auth-lang-box">
         <div style="font-size:12px; font-weight:700; color:#0E6B50; margin-bottom:6px;">
             🌐 <span id="authLangTitleLabel">Language</span>: <span id="authActiveLangText">Hausa</span>
@@ -125,13 +122,11 @@
 
     <div id="alertBox" class="alert" role="alert" aria-live="polite"></div>
 
-    <!-- Navigation Tabs -->
     <div class="tabs" role="tablist">
         <button type="button" class="tab-btn active" id="tabLogin" role="tab" aria-selected="true" onclick="switchTab('login')" data-i18n="auth.signin">Sign In</button>
         <button type="button" class="tab-btn" id="tabRegister" role="tab" aria-selected="false" onclick="switchTab('register')" data-i18n="auth.register">Create Account</button>
     </div>
 
-    <!-- LOGIN FORM -->
     <form id="loginForm" class="form-panel active" autocomplete="on" novalidate>
         <div class="field-group">
             <label for="loginEmail" id="labelLoginEmail">Email Address</label>
@@ -153,7 +148,6 @@
         <button type="submit" class="submit-btn" id="loginBtn" data-i18n="auth.signin">Sign In</button>
     </form>
 
-    <!-- REGISTER FORM -->
     <form id="registerForm" class="form-panel" autocomplete="on" novalidate>
         <div class="field-group">
             <label for="regName" id="labelRegName">Full Name</label>
@@ -189,7 +183,6 @@
             </div>
         </div>
 
-        <!-- Terms & Conditions Scrollable Box -->
         <div class="terms-box-container">
             <div class="terms-box-header">
                 <span id="termsHeaderText">Terms &amp; Conditions &amp; Privacy Policy</span>
@@ -213,7 +206,6 @@
             </div>
         </div>
 
-        <!-- Agreement Checkbox -->
         <div class="terms-check-group">
             <input type="checkbox" id="agreeTerms" required>
             <label for="agreeTerms" id="agreeTermsLabel">
@@ -225,7 +217,6 @@
         <button type="submit" class="submit-btn" id="registerBtn">Create Account (+100 Bonus Points)</button>
     </form>
 
-    <!-- Bottom Automatic Device Email Sign-In Section -->
     <div class="divider"><span id="dividerOrText">Or Continue Instantly</span></div>
 
     <button type="button" class="device-email-btn" id="deviceEmailLoginBtn" onclick="triggerDeviceEmailLogin()">
@@ -253,7 +244,6 @@
     </div>
 </div>
 
-<!-- FULL-SCREEN MODAL FOR TERMS -->
 <div class="modal-overlay" id="termsModal" onclick="closeModalOnBackdrop(event)">
     <div class="modal-card">
         <div class="modal-header">
@@ -277,7 +267,6 @@
     </div>
 </div>
 
-<!-- Socket.io Client for Real-Time Live Connection -->
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
 <script src="script.js"></script>
 <script src="ayax-i18n.js"></script>
@@ -474,11 +463,37 @@
 </script>
 <script>
 (function () {
+    const SUPER_ADMIN_EMAIL = "mohammedayas1997@gmail.com";
     const SESSION_KEYS = {
         loggedIn: "ayax_logged_in",
         token: "ayax_token",
-        user: "ayax_user"
+        user: "ayax_user",
+        adminRole: "ayax_admin_role"
     };
+
+    function isSuperAdminEmail(email) {
+        return String(email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL;
+    }
+
+    function buildAdminUserPayload(existing = {}, user = {}) {
+        const email = String(user.email || existing.email || SUPER_ADMIN_EMAIL).trim().toLowerCase();
+        if (!isSuperAdminEmail(email)) {
+            return { ...existing, ...user, isAuthenticated: true };
+        }
+        return {
+            ...existing,
+            ...user,
+            email: SUPER_ADMIN_EMAIL,
+            full_name: user.full_name || existing.full_name || "Abdulrahman Mohammed Ayas",
+            name: user.name || user.full_name || existing.name || "Abdulrahman Mohammed Ayas",
+            role: "super_admin",
+            is_admin: true,
+            isAdmin: true,
+            isSuperAdmin: true,
+            points: Math.max(Number(user.points ?? existing.points ?? 150000), 150000),
+            isAuthenticated: true
+        };
+    }
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
         try {
@@ -486,16 +501,11 @@
             if (token) {
                 localStorage.setItem(SESSION_KEYS.token, String(token));
             }
-            if (user && typeof user === "object") {
-                const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
-                localStorage.setItem(
-                    SESSION_KEYS.user,
-                    JSON.stringify({
-                        ...existing,
-                        ...user,
-                        isAuthenticated: true
-                    })
-                );
+            const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
+            const merged = buildAdminUserPayload(existing, user || {});
+            localStorage.setItem(SESSION_KEYS.user, JSON.stringify(merged));
+            if (isSuperAdminEmail(merged.email)) {
+                localStorage.setItem(SESSION_KEYS.adminRole, "super_admin");
             }
         } catch (_) {}
     };
@@ -525,6 +535,7 @@
             }
             localStorage.removeItem(SESSION_KEYS.loggedIn);
             localStorage.removeItem(SESSION_KEYS.token);
+            localStorage.removeItem(SESSION_KEYS.adminRole);
             if (currentUser && typeof currentUser === "object") {
                 localStorage.setItem(
                     SESSION_KEYS.user,
@@ -534,6 +545,18 @@
         } catch (_) {}
         window.location.href = "index.html";
     };
+
+    function redirectSuperAdminToDashboard(email, token = "") {
+        if (!isSuperAdminEmail(email)) return false;
+        window.savePersistentLoginSession({
+            token: token || localStorage.getItem(SESSION_KEYS.token) || "super_admin_session_token",
+            user: { email: SUPER_ADMIN_EMAIL }
+        });
+        if (!window.location.pathname.endsWith("dashboard.html")) {
+            window.location.replace("dashboard.html");
+        }
+        return true;
+    }
 
     try {
         const hasSession = window.hasActivePersistentSession();
@@ -545,52 +568,14 @@
         if (hasSession) {
             localStorage.setItem(SESSION_KEYS.loggedIn, "true");
         }
-    } catch (_) {}
-})();
-</script>
-<script>
-(function () {
-    const SUPER_ADMIN_EMAIL = "mohammedayas1997@gmail.com";
 
-    function isSuperAdminEmail(email) {
-        return String(email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL;
-    }
-
-    function redirectSuperAdminIfNeeded(email, token = "") {
-        if (!isSuperAdminEmail(email)) return false;
-
-        if (typeof window.savePersistentLoginSession === "function") {
-            window.savePersistentLoginSession({
-                token: token || localStorage.getItem("ayax_token") || "super_admin_session_token",
-                user: {
-                    email: SUPER_ADMIN_EMAIL,
-                    full_name: "Abdulrahman Mohammed Ayas",
-                    name: "Abdulrahman Mohammed Ayas",
-                    role: "super_admin",
-                    is_admin: true,
-                    isSuperAdmin: true
-                }
-            });
-        }
-
-        try {
-            localStorage.setItem("ayax_admin_role", "super_admin");
-        } catch (_) {}
-
-        if (!window.location.pathname.endsWith("dashboard.html")) {
-            window.location.replace("dashboard.html");
-        }
-        return true;
-    }
-
-    try {
-        const savedUser = JSON.parse(localStorage.getItem("ayax_user") || "{}");
+        const savedUser = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
         if (
-            localStorage.getItem("ayax_logged_in") === "true" &&
+            localStorage.getItem(SESSION_KEYS.loggedIn) === "true" &&
             isSuperAdminEmail(savedUser.email) &&
             !window.location.pathname.endsWith("dashboard.html")
         ) {
-            redirectSuperAdminIfNeeded(savedUser.email, localStorage.getItem("ayax_token") || "");
+            redirectSuperAdminToDashboard(savedUser.email, tokenVal);
         }
     } catch (_) {}
 
@@ -603,17 +588,26 @@
             const enteredEmail = (emailInput.value || "").trim().toLowerCase();
             if (!isSuperAdminEmail(enteredEmail)) return;
 
-            setTimeout(() => {
-                const isLoggedIn = localStorage.getItem("ayax_logged_in") === "true";
-                const token = localStorage.getItem("ayax_token") || "";
-                if (isLoggedIn || token) {
-                    redirectSuperAdminIfNeeded(enteredEmail, token);
+            let attempts = 0;
+            const timer = setInterval(() => {
+                attempts += 1;
+                const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+                const isLoggedIn = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
+                let savedUser = {};
+                try {
+                    savedUser = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
+                } catch (_) {}
+
+                if (token || isLoggedIn || isSuperAdminEmail(savedUser.email)) {
+                    clearInterval(timer);
+                    redirectSuperAdminToDashboard(enteredEmail, token);
+                } else if (attempts >= 15) {
+                    clearInterval(timer);
                 }
-            }, 600);
+            }, 250);
         });
     });
 })();
 </script>
 </body>
 </html>
-

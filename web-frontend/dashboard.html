@@ -1654,82 +1654,7 @@
         });
     </script>
 
-    <script>
-    (function () {
-        const SESSION_KEYS = {
-            loggedIn: "ayax_logged_in",
-            token: "ayax_token",
-            user: "ayax_user"
-        };
-
-        window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
-            try {
-                localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-                if (token) {
-                    localStorage.setItem(SESSION_KEYS.token, String(token));
-                }
-                if (user && typeof user === "object") {
-                    const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
-                    localStorage.setItem(
-                        SESSION_KEYS.user,
-                        JSON.stringify({
-                            ...existing,
-                            ...user,
-                            isAuthenticated: true
-                        })
-                    );
-                }
-            } catch (_) {}
-        };
-
-        window.hasActivePersistentSession = function () {
-            try {
-                const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
-                const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-                const rawUser = localStorage.getItem(SESSION_KEYS.user);
-                const parsedUser = rawUser ? JSON.parse(rawUser) : null;
-                return Boolean(
-                    flag ||
-                    token ||
-                    (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
-                );
-            } catch (_) {
-                return false;
-            }
-        };
-
-        window.logoutUser = function () {
-            try {
-                const rawUser = localStorage.getItem(SESSION_KEYS.user);
-                const currentUser = rawUser ? JSON.parse(rawUser) : null;
-                if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
-                    window.saveAvatarForIdentity(currentUser, currentUser.avatar);
-                }
-                localStorage.removeItem(SESSION_KEYS.loggedIn);
-                localStorage.removeItem(SESSION_KEYS.token);
-                if (currentUser && typeof currentUser === "object") {
-                    localStorage.setItem(
-                        SESSION_KEYS.user,
-                        JSON.stringify({ ...currentUser, isAuthenticated: false })
-                    );
-                }
-            } catch (_) {}
-            window.location.href = "index.html";
-        };
-
-        try {
-            const hasSession = window.hasActivePersistentSession();
-            const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-            if (hasSession && !tokenVal) {
-                localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-                localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
-            }
-            if (hasSession) {
-                localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-            }
-        } catch (_) {}
-    })();
-    </script>
+    
 <script>
 (function () {
     try {
@@ -1744,7 +1669,54 @@
     } catch (_) {}
 })();
 </script>
+<script>
+(function () {
+    const AUTH_KEYS = [
+        "ayax_logged_in",
+        "ayax_token",
+        "ayax_user",
+        "ayax_admin_role",
+        "token",
+        "user",
+        "isLoggedIn"
+    ];
+
+    window.performCleanLogout = function () {
+        try {
+            const rawUser = localStorage.getItem("ayax_user");
+            const currentUser = rawUser ? JSON.parse(rawUser) : null;
+            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+            }
+        } catch (_) {}
+
+        AUTH_KEYS.forEach((key) => {
+            try { localStorage.removeItem(key); } catch (_) {}
+            try { sessionStorage.removeItem(key); } catch (_) {}
+        });
+
+        try {
+            sessionStorage.setItem("ayax_just_logged_out", "true");
+        } catch (_) {}
+
+        window.location.replace("index.html");
+    };
+
+    window.logoutUser = window.performCleanLogout;
+    window.logout = window.performCleanLogout;
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll("[data-logout], #logoutBtn, .logout-btn, #adminLogoutBtn, #userAdminLogoutBtn").forEach((el) => {
+            el.addEventListener("click", (e) => {
+                e.preventDefault();
+                window.performCleanLogout();
+            });
+        });
+    });
+})();
+</script>
 </body>
 </html>
+
 
 

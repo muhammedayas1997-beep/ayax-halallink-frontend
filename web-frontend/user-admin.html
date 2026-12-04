@@ -326,18 +326,7 @@
         document.addEventListener("DOMContentLoaded", renderAllUa);
     </script>
 
-    <script>
-    (function () {
-        const SESSION_KEYS = { loggedIn: "ayax_logged_in", token: "ayax_token", user: "ayax_user" };
-        window.logoutUser = function () {
-            try {
-                localStorage.removeItem(SESSION_KEYS.loggedIn);
-                localStorage.removeItem(SESSION_KEYS.token);
-            } catch (_) {}
-            window.location.href = "index.html";
-        };
-    })();
-    </script>
+    
 <script>
 (function () {
     try {
@@ -352,7 +341,54 @@
     } catch (_) {}
 })();
 </script>
+<script>
+(function () {
+    const AUTH_KEYS = [
+        "ayax_logged_in",
+        "ayax_token",
+        "ayax_user",
+        "ayax_admin_role",
+        "token",
+        "user",
+        "isLoggedIn"
+    ];
+
+    window.performCleanLogout = function () {
+        try {
+            const rawUser = localStorage.getItem("ayax_user");
+            const currentUser = rawUser ? JSON.parse(rawUser) : null;
+            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+            }
+        } catch (_) {}
+
+        AUTH_KEYS.forEach((key) => {
+            try { localStorage.removeItem(key); } catch (_) {}
+            try { sessionStorage.removeItem(key); } catch (_) {}
+        });
+
+        try {
+            sessionStorage.setItem("ayax_just_logged_out", "true");
+        } catch (_) {}
+
+        window.location.replace("index.html");
+    };
+
+    window.logoutUser = window.performCleanLogout;
+    window.logout = window.performCleanLogout;
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll("[data-logout], #logoutBtn, .logout-btn, #adminLogoutBtn, #userAdminLogoutBtn").forEach((el) => {
+            el.addEventListener("click", (e) => {
+                e.preventDefault();
+                window.performCleanLogout();
+            });
+        });
+    });
+})();
+</script>
 </body>
 </html>
+
 
 

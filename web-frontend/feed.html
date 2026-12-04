@@ -436,7 +436,7 @@
                     <span class="sidebar-avatar-cam-badge">📷</span>
                 </div>
                 <div class="sidebar-profile-body">
-                    <h2 id="sidebarUserName">Nikah Jaliq Nikah Member</h2>
+                    <h2 id="sidebarUserName">Jaliq Nikah Member</h2>
                     <p class="sidebar-handle" id="sidebarUserHandle">@member</p>
                     <p class="sidebar-sub" id="sidebarUserLocation">🌍 Nigeria • Halal Member</p>
                     <p class="sidebar-sub" id="sidebarUserLangBadge">🌐 Language: Hausa</p>
@@ -545,8 +545,8 @@
                 <div class="section-banner-card">
                     <div>
                         <span class="eyebrow-badge">🌍 Global Directory</span>
-                        <h2 id="peopleSectionTitle">Members Across All Countries</h2>
-                        <p id="peopleSectionSubtitle">Select any country above to view members from that country, follow them, follow back, and grow your network.</p>
+                        <h2 id="peopleSectionTitle">Active Live Members</h2>
+                        <p id="peopleSectionSubtitle">Showing active live members who created accounts. Select any country above to filter.</p>
                     </div>
                     <input type="text" id="userSearchInput" class="search-input-pill" placeholder="Search by name, @username, or country..." data-i18n-placeholder="placeholder.search_user" oninput="renderUsersDirectory()">
                 </div>
@@ -560,9 +560,9 @@
                         <div>
                             <span class="eyebrow-badge">💍 Smart Compatibility</span>
                             <h2 id="matchingSectionHeading">Matches Aligned With Your Profile</h2>
-                            <p id="matchingCriteriaSummary">Comparing your profile, age range, religiosity &amp; preferences with candidates.</p>
+                            <p id="matchingCriteriaSummary">Comparing your profile with active live members who created accounts.</p>
                         </div>
-                        <button type="button" class="btn-emerald-sm" onclick="renderMatches()">↻ Refresh</button>
+                        <button type="button" class="btn-emerald-sm" onclick="syncLiveUsersAndPosts().then(() => renderMatches())">↻ Refresh</button>
                     </div>
                     <div class="user-match-summary-bar">
                         <span><strong>Member:</strong> <span id="matchSummaryName">Jaliq Nikah Member</span> (<span id="matchSummaryHandle">@member</span>)</span>
@@ -751,6 +751,8 @@
         const DEFAULT_MEMBER_AVATAR =
             "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
 
+        const INITIAL_SIGNUP_POINTS = 100;
+
         const WORLD_LANGUAGES = [
             { code: "ha", name: "Hausa", rtl: false },
             { code: "en", name: "English", rtl: false },
@@ -818,22 +820,26 @@
             "Malaysia"
         ];
 
-        const COMMUNITY_USERS = [];
-
-        const DEFAULT_POSTS = [];
-
-        const LIVE_ROOMS = [];
+        /* NO HARDCODED FAKE USERS, POSTS, OR LIVE ROOMS IN CODE — ONLY REAL CREATED / BACKEND RECORDS */
+        let communityUsers = [];
+        let liveRoomsList = [];
+        let feedPosts = [];
 
         let selectedCountry = "All Countries";
-        let followingIds = new Set(JSON.parse(localStorage.getItem("jaliq_following_ids") || '[]'));
-        let followerIds = new Set(JSON.parse(localStorage.getItem("jaliq_follower_ids") || '[]'));
+        let followingIds = new Set(JSON.parse(localStorage.getItem("jaliq_following_ids") || "[]"));
+        let followerIds = new Set(JSON.parse(localStorage.getItem("jaliq_follower_ids") || "[]"));
         let hiddenPostIds = new Set(JSON.parse(localStorage.getItem("jaliq_hidden_post_ids") || "[]"));
         let extraFollowersCount = Number(localStorage.getItem("jaliq_extra_followers") || "0");
         let selectedPostPhotoDataUrl = null;
         let editingPostId = null;
         let reportingPostId = null;
         let activeMatchTierFilter = "all";
-        let feedPosts = [];
+
+        function sanitizePointsValue(val) {
+            const num = Number(val);
+            if (!Number.isFinite(num) || num < 0) return INITIAL_SIGNUP_POINTS;
+            return Math.floor(num);
+        }
 
         function syncFollowersStorage() {
             localStorage.setItem("jaliq_follower_ids", JSON.stringify([...followerIds]));
@@ -909,46 +915,114 @@
             return false;
         }
 
+        function normalizeLiveUserRecord(raw, idx = 0) {
+            if (!raw || typeof raw !== "object") return null;
+            const id = String(raw.id || raw._id || raw.userId || raw.username || raw.email || `live-u-${idx}`).trim();
+            const rawName = String(raw.name || raw.fullName || "").trim();
+            const rawHandle = String(raw.username || "").trim();
+            if (!rawName && !rawHandle) return null;
+
+            const name = rawName || rawHandle.replace(/^@/, "");
+            const handle = rawHandle
+                ? (rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle)
+                : "@" + name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14);
+
+            const g = String(raw.gender || "").toLowerCase();
+            const gender = g === "male" || g === "female" ? g : "";
+
+            return {
+                id,
+                name,
+                username: handle,
+                gender,
+                age: Number(raw.age || 25),
+                country: String(raw.country || "Nigeria").trim() || "Nigeria",
+                city: String(raw.city || "").trim(),
+                roleTitle: String(raw.roleTitle || raw.profession || "Jaliq Member").trim(),
+                followers: Number(raw.followers ?? 0),
+                following: Number(raw.following ?? 0),
+                avatar: (raw.avatar && String(raw.avatar).trim()) || DEFAULT_MEMBER_AVATAR,
+                bio: String(raw.bio || "Active Jaliq member.").trim(),
+                religiosity: String(raw.religiosity || "Practicing Daily Prayers").trim(),
+                tags: Array.isArray(raw.tags) ? raw.tags : []
+            };
+        }
+
         function loadSavedPostsFromStorage() {
             try {
                 const raw = localStorage.getItem("jaliq_feed_posts");
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
+                    if (Array.isArray(parsed)) {
                         return parsed;
                     }
                 }
-                if (localStorage.getItem("jaliq_posts_initialized") === "true") {
-                    return [];
-                }
             } catch (_) {}
-            localStorage.setItem("jaliq_posts_initialized", "true");
-            localStorage.setItem("jaliq_feed_posts", JSON.stringify(DEFAULT_POSTS));
-            return [...DEFAULT_POSTS];
+            return [];
         }
 
         function persistPostsToStorage(postsArr) {
             feedPosts = Array.isArray(postsArr) ? postsArr : [];
-            localStorage.setItem("jaliq_posts_initialized", "true");
             localStorage.setItem("jaliq_feed_posts", JSON.stringify(feedPosts));
         }
 
-        async function syncPostsWithBackend() {
+        async function syncLiveUsersAndPosts() {
             const token = localStorage.getItem("jaliq_token") || "";
+            const headers = {
+                ...(token ? { Authorization: `Bearer ${token}` } : {})
+            };
+
             try {
-                const res = await fetch(`${API_BASE}/api/posts`, {
-                    headers: {
-                        ...(token ? { Authorization: `Bearer ${token}` } : {})
-                    }
-                });
-                if (!res.ok) return;
-                const data = await res.json();
-                const remoteList = Array.isArray(data) ? data : Array.isArray(data?.posts) ? data.posts : null;
-                if (remoteList && remoteList.length > 0) {
-                    persistPostsToStorage(remoteList);
-                    renderFeed();
+                const usersRes = await fetch(`${API_BASE}/api/users`, { headers });
+                if (usersRes.ok) {
+                    const usersData = await usersRes.json();
+                    const list = Array.isArray(usersData)
+                        ? usersData
+                        : Array.isArray(usersData?.users)
+                        ? usersData.users
+                        : Array.isArray(usersData?.data)
+                        ? usersData.data
+                        : [];
+                    communityUsers = list
+                        .map((item, i) => normalizeLiveUserRecord(item, i))
+                        .filter(Boolean);
                 }
             } catch (_) {}
+
+            try {
+                const postsRes = await fetch(`${API_BASE}/api/posts`, { headers });
+                if (postsRes.ok) {
+                    const postsData = await postsRes.json();
+                    const remotePosts = Array.isArray(postsData)
+                        ? postsData
+                        : Array.isArray(postsData?.posts)
+                        ? postsData.posts
+                        : Array.isArray(postsData?.data)
+                        ? postsData.data
+                        : null;
+                    if (remotePosts) {
+                        persistPostsToStorage(remotePosts);
+                    }
+                }
+            } catch (_) {}
+
+            try {
+                const liveRes = await fetch(`${API_BASE}/api/live/rooms`, { headers });
+                if (liveRes.ok) {
+                    const liveData = await liveRes.json();
+                    const rooms = Array.isArray(liveData)
+                        ? liveData
+                        : Array.isArray(liveData?.rooms)
+                        ? liveData.rooms
+                        : [];
+                    liveRoomsList = rooms;
+                }
+            } catch (_) {}
+
+            renderLiveRooms();
+            renderFeed();
+            renderUsersDirectory();
+            renderMatches();
         }
 
         function getSavedAvatarForIdentity(identityKey) {
@@ -962,7 +1036,7 @@
         }
 
         function saveAvatarForIdentity(userObj, dataUrl) {
-            if (!dataUrl) return;
+            if (!dataUrl || !userObj) return;
             try {
                 const map = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
                 if (userObj.email) map[String(userObj.email).toLowerCase()] = dataUrl;
@@ -1149,7 +1223,12 @@
                         "@" + cleanName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
                         "@member";
                     const formattedHandle = cleanHandle.startsWith("@") ? cleanHandle : "@" + cleanHandle;
-                    const livePts = Number(localStorage.getItem("jaliq_live_points") ?? parsed.points ?? 100);
+
+                    const rawPtsStorage = localStorage.getItem("jaliq_live_points");
+                    const livePts =
+                        rawPtsStorage !== null && rawPtsStorage !== ""
+                            ? sanitizePointsValue(rawPtsStorage)
+                            : sanitizePointsValue(parsed.points ?? INITIAL_SIGNUP_POINTS);
 
                     const storedAvatar =
                         (parsed.avatar && String(parsed.avatar).trim()) ||
@@ -1169,13 +1248,17 @@
                         language: parsed.language || activeLanguageName,
                         avatar: storedAvatar,
                         points: livePts,
-                        baseFollowers: parsed.followers ?? 0,
-                        baseFollowing: parsed.following ?? 0
+                        baseFollowers: Number(parsed.followers ?? 0),
+                        baseFollowing: Number(parsed.following ?? 0)
                     };
                 }
             } catch (_) {}
 
-            const fallbackPts = Number(localStorage.getItem("jaliq_live_points") ?? "100");
+            const rawFallback = localStorage.getItem("jaliq_live_points");
+            const fallbackPts =
+                rawFallback !== null && rawFallback !== ""
+                    ? sanitizePointsValue(rawFallback)
+                    : INITIAL_SIGNUP_POINTS;
             const fallbackAvatar =
                 getSavedAvatarForIdentity("last_active_user") || DEFAULT_MEMBER_AVATAR;
 
@@ -1308,7 +1391,7 @@
             setText("sidebarUserLocation", `🌍 ${user.country} • Halal Member`);
             setText("myFollowersCount", String(followersTotal));
             setText("myFollowingCount", String(followingTotal));
-            setText("sidebarUserPoints", Number(user.points ?? 100).toLocaleString());
+            setText("sidebarUserPoints", sanitizePointsValue(user.points).toLocaleString());
 
             const ruleEl = document.getElementById("genderRuleText");
             if (ruleEl) {
@@ -1380,7 +1463,7 @@
         }
 
         function toggleFollowUser(userId) {
-            const person = COMMUNITY_USERS.find((u) => u.id === userId);
+            const person = communityUsers.find((u) => u.id === userId);
             if (!person) return;
 
             if (followerIds.has(userId) && !followingIds.has(userId)) {
@@ -1408,25 +1491,30 @@
             if (!row) return;
 
             const currentUser = getCurrentUser();
-            const genderFilteredRooms = LIVE_ROOMS.filter((r) => isAllowedByGenderRule(r.gender, currentUser));
+            const activeRooms = Array.isArray(liveRoomsList) ? liveRoomsList : [];
+            const genderFilteredRooms = activeRooms.filter((r) => isAllowedByGenderRule(r.gender, currentUser));
             const countryFilteredRooms =
                 selectedCountry === "All Countries"
                     ? genderFilteredRooms
-                    : genderFilteredRooms.filter((r) => r.country.toLowerCase() === selectedCountry.toLowerCase());
+                    : genderFilteredRooms.filter((r) => String(r.country || "").toLowerCase() === selectedCountry.toLowerCase());
 
-            const displayRooms = countryFilteredRooms.length ? countryFilteredRooms : genderFilteredRooms;
-            row.innerHTML = displayRooms
+            if (!countryFilteredRooms.length) {
+                row.innerHTML = `<div class="empty-state-card full-span"><p>No live sessions active right now.</p></div>`;
+                return;
+            }
+
+            row.innerHTML = countryFilteredRooms
                 .map((room) => {
                     const encodedRoom = encodeURIComponent(JSON.stringify(room));
                     return `
                         <div class="live-room-card" onclick="joinRoomFromFeed('${encodedRoom}')">
                             <div class="live-room-top">
-                                <img src="${room.avatar}" alt="${room.hostName}">
+                                <img src="${room.avatar || DEFAULT_MEMBER_AVATAR}" alt="${escapeHtml(room.hostName || "Host")}">
                                 <span class="live-badge">● LIVE</span>
                             </div>
-                            <strong class="live-room-title">${escapeHtml(room.title)}</strong>
-                            <small class="live-room-host">${escapeHtml(room.hostName)} (${escapeHtml(room.handle)}) • ${escapeHtml(room.country)}</small>
-                            <span class="live-room-viewers">👁 ${room.viewers} watching • Tap to join Live</span>
+                            <strong class="live-room-title">${escapeHtml(room.title || "Live Session")}</strong>
+                            <small class="live-room-host">${escapeHtml(room.hostName || "")} (${escapeHtml(room.handle || "")}) • ${escapeHtml(room.country || "")}</small>
+                            <span class="live-room-viewers">👁 ${Number(room.viewers || 1)} watching • Tap to join Live</span>
                         </div>
                     `;
                 })
@@ -1529,7 +1617,7 @@
                       id: "self",
                       name: currentUser.name,
                       username: currentUser.username,
-                      gender: currentUser.gender || "member",
+                      gender: currentUser.gender || "",
                       age: currentUser.age || "",
                       country: currentUser.country || "Nigeria",
                       city: currentUser.city || "",
@@ -1539,7 +1627,7 @@
                       avatar: currentUser.avatar,
                       bio: currentUser.bio || "Active Jaliq member."
                   }
-                : COMMUNITY_USERS.find((u) => u.id === authorId) || {
+                : communityUsers.find((u) => u.id === authorId) || {
                       id: authorId || "member",
                       name: authorHandle || "Jaliq Member",
                       username: authorHandle || "@member",
@@ -1634,16 +1722,16 @@
                 const isSelf = canManagePost(p, currentUser);
                 if (isSelf) return true;
 
-                const authorObj = COMMUNITY_USERS.find((u) => u.id === p.authorId);
+                const authorObj = communityUsers.find((u) => u.id === p.authorId);
                 return isAllowedByGenderRule(authorObj?.gender, currentUser);
             });
 
             if (!filteredPosts.length) {
                 container.innerHTML = `
                     <div class="empty-state-card">
-                        <h3>No posts available yet</h3>
-                        <p>Create a new post or switch country filter.</p>
-                        <button type="button" class="btn-emerald-sm" onclick="openPostModal(false)">+ Create First Post</button>
+                        <h3>No live posts yet</h3>
+                        <p>Create a post to share with the community or check back as new members create posts.</p>
+                        <button type="button" class="btn-emerald-sm" onclick="openPostModal(false)">+ Create Post</button>
                     </div>
                 `;
                 return;
@@ -1661,7 +1749,7 @@
                               followers: getTotalFollowersCount(),
                               avatar: currentUser.avatar
                           }
-                        : COMMUNITY_USERS.find((u) => u.id === post.authorId) || {
+                        : communityUsers.find((u) => u.id === post.authorId) || {
                               id: post.authorId || "member",
                               name: post.authorHandle || "Jaliq Member",
                               username: post.authorHandle || "@member",
@@ -1794,8 +1882,9 @@
             const currentUser = getCurrentUser();
             const query = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
 
-            const list = COMMUNITY_USERS.filter((u) => {
+            const list = communityUsers.filter((u) => {
                 if (u.id === "self") return false;
+                if (currentUser.username && u.username.toLowerCase() === currentUser.username.toLowerCase()) return false;
                 if (!isAllowedByGenderRule(u.gender, currentUser)) return false;
 
                 const countryOk =
@@ -1806,22 +1895,22 @@
                     u.name.toLowerCase().includes(query) ||
                     u.username.toLowerCase().includes(query) ||
                     u.country.toLowerCase().includes(query) ||
-                    u.city.toLowerCase().includes(query);
+                    (u.city || "").toLowerCase().includes(query);
                 return countryOk && searchOk;
             });
 
             if (titleEl) {
                 titleEl.textContent =
                     selectedCountry === "All Countries"
-                        ? `Members Across All Countries (${list.length})`
-                        : `Members in ${selectedCountry} (${list.length})`;
+                        ? `Active Live Members (${list.length})`
+                        : `Active Members in ${selectedCountry} (${list.length})`;
             }
 
             if (!list.length) {
                 grid.innerHTML = `
                     <div class="empty-state-card full-span">
-                        <h3>No members yet</h3>
-                        <p>Live community members will appear here as real users join.</p>
+                        <h3>No active live members yet</h3>
+                        <p>Only newly created live accounts appear here. No pre-seeded fake users exist in code.</p>
                         <button type="button" class="btn-emerald-sm" onclick="handleCountryChange('All Countries')">Reset Country Filter</button>
                     </div>
                 `;
@@ -1839,7 +1928,7 @@
                                 <div class="user-card-info">
                                     <strong>${escapeHtml(person.name)}</strong>
                                     <span class="handle-text">${escapeHtml(person.username)}</span>
-                                    <small>🌍 ${escapeHtml(person.country)} • ${escapeHtml(person.city)}</small>
+                                    <small>🌍 ${escapeHtml(person.country)}${person.city ? ` • ${escapeHtml(person.city)}` : ""}</small>
                                 </div>
                             </div>
                             <p class="user-card-bio">${escapeHtml(person.bio)}</p>
@@ -1996,8 +2085,12 @@
                 ageRangeEl.textContent = `${user.minAge || 18} - ${user.maxAge || 45}`;
             }
 
-            const evaluated = COMMUNITY_USERS
-                .filter((u) => u.id !== "self" && isAllowedByGenderRule(u.gender, user))
+            const evaluated = communityUsers
+                .filter((u) => {
+                    if (u.id === "self") return false;
+                    if (user.username && u.username.toLowerCase() === user.username.toLowerCase()) return false;
+                    return isAllowedByGenderRule(u.gender, user);
+                })
                 .map((person) => ({
                     person,
                     evalResult: evaluateCandidateMatch(user, person)
@@ -2015,7 +2108,7 @@
             if (!showMutual) {
                 mutualGrid.innerHTML = "";
             } else if (!mutualItems.length) {
-                mutualGrid.innerHTML = `<div class="empty-state-card full-span"><p>No full mutual matches yet for your current filters. Update your profile preferences or check Partial Matches below.</p></div>`;
+                mutualGrid.innerHTML = `<div class="empty-state-card full-span"><p>No mutual live matches yet.</p></div>`;
             } else {
                 mutualGrid.innerHTML = mutualItems
                     .map((item) => buildMatchCardHtml(item.person, item.evalResult))
@@ -2025,7 +2118,7 @@
             if (!showPartial) {
                 partialGrid.innerHTML = "";
             } else if (!partialItems.length) {
-                partialGrid.innerHTML = `<div class="empty-state-card full-span"><p>No partial matches in this view.</p></div>`;
+                partialGrid.innerHTML = `<div class="empty-state-card full-span"><p>No partial live matches yet.</p></div>`;
             } else {
                 partialGrid.innerHTML = partialItems
                     .map((item) => buildMatchCardHtml(item.person, item.evalResult))
@@ -2034,7 +2127,7 @@
         }
 
         function openMatchDetails(id, score, canChat = false) {
-            const person = COMMUNITY_USERS.find((u) => u.id === id);
+            const person = communityUsers.find((u) => u.id === id);
             if (!person) return;
             const user = getCurrentUser();
             const evalResult = evaluateCandidateMatch(user, person);
@@ -2050,7 +2143,7 @@
                         <img src="${person.avatar}" alt="${person.name}">
                         <div>
                             <h4>${escapeHtml(person.name)}, ${person.age}</h4>
-                            <p>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)} (${escapeHtml(person.city)})</p>
+                            <p>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)}${person.city ? ` (${escapeHtml(person.city)})` : ""}</p>
                             <span class="match-score-pill">${canChat ? "✓ Mutual Match Unlocked" : "◑ Partial Match"} • ${score}%</span>
                         </div>
                     </div>
@@ -2403,7 +2496,7 @@
             renderUsersDirectory();
             renderMatches();
             switchMainSection(getInitialSectionFromUrlOrStorage(), { fromPopState: true });
-            syncPostsWithBackend();
+            syncLiveUsersAndPosts();
         });
     </script>
     <script src="jaliq-i18n.js"></script>
@@ -2423,13 +2516,17 @@
             }
             if (user && typeof user === "object") {
                 const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
-                const normalizedPoints = Number(user.points ?? existing.points ?? 100);
+                const rawPts = user.points ?? existing.points ?? 100;
+                const normalizedPoints = Number.isFinite(Number(rawPts)) && Number(rawPts) >= 0
+                    ? Math.floor(Number(rawPts))
+                    : 100;
+                localStorage.setItem("jaliq_live_points", String(normalizedPoints));
                 localStorage.setItem(
                     SESSION_KEYS.user,
                     JSON.stringify({
                         ...existing,
                         ...user,
-                        points: Number.isFinite(normalizedPoints) ? normalizedPoints : 100,
+                        points: normalizedPoints,
                         isAuthenticated: true
                     })
                 );
@@ -2493,11 +2590,13 @@
         try {
             const rawPts = localStorage.getItem("jaliq_live_points");
             if (rawPts !== null && rawPts !== "") {
-                return Math.max(0, Number(rawPts) || 0);
+                const n = Number(rawPts);
+                return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 100;
             }
             const rawUser = localStorage.getItem("jaliq_user");
             const u = rawUser ? JSON.parse(rawUser) : {};
-            return Math.max(0, Number(u.points ?? 100) || 0);
+            const uPts = Number(u.points ?? 100);
+            return Number.isFinite(uPts) && uPts >= 0 ? Math.floor(uPts) : 100;
         } catch (_) {
             return 100;
         }

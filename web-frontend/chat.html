@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -323,8 +323,8 @@
                 <div class="chat-partner-info">
                     <img id="activePartnerAvatar" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="Partner">
                     <div>
-                        <strong id="activePartnerName">Amina Yusuf</strong><br>
-                        <small id="activePartnerHandle" style="color:#94a3b8;">@amina_yusuf</small>
+                        <strong id="activePartnerName">No Conversation Selected</strong><br>
+                        <small id="activePartnerHandle" style="color:#94a3b8;">@none</small>
                     </div>
                 </div>
                 <div class="points-tariff-note">
@@ -370,30 +370,9 @@
             video: 50
         };
 
-        const CHAT_CONTACTS = [
-            {
-                handle: "@amina_yusuf",
-                name: "Amina Yusuf",
-                avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80"
-            },
-            {
-                handle: "@ibrahim_amin",
-                name: "Ibrahim Al-Amin",
-                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80"
-            },
-            {
-                handle: "@zeynep_kaya",
-                name: "Zeynep Kaya",
-                avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=120&q=80"
-            },
-            {
-                handle: "@omar_harbi",
-                name: "Omar Al-Harbi",
-                avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80"
-            }
-        ];
+                                const CHAT_CONTACTS = [];
 
-        let activeContact = CHAT_CONTACTS[0];
+        let activeContact = CHAT_CONTACTS[0] || { handle: "", name: "No Conversation Selected", avatar: "" };
         let attachedMedia = null; // { type: 'image' | 'video', dataUrl: string, name: string }
 
         function getCurrentUserProfile() {
@@ -542,7 +521,7 @@
             if (!listEl) return;
 
             listEl.innerHTML = CHAT_CONTACTS.map((c) => {
-                const isActive = c.handle.toLowerCase() === activeContact.handle.toLowerCase();
+                const isActive = String(c.handle || "").toLowerCase() === String((activeContact && activeContact.handle) || "").toLowerCase();
                 return `
                     <button type="button" class="contact-item ${isActive ? "active" : ""}" onclick="selectContact('${escapeText(c.handle)}')">
                         <img src="${c.avatar}" alt="${escapeText(c.name)}">
@@ -691,7 +670,7 @@
                 const cleanHandle = requestedUser.startsWith("@") ? requestedUser : "@" + requestedUser;
                 selectContact(cleanHandle);
             } else {
-                selectContact(CHAT_CONTACTS[0].handle);
+                if (CHAT_CONTACTS.length) { if (CHAT_CONTACTS.length) { selectContact(CHAT_CONTACTS[0].handle); } }
             }
             updateSendButtonCostLabel();
         });

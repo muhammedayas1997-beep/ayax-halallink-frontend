@@ -2802,8 +2802,8 @@
     position: fixed;
     top: 62px;
     right: 16px;
-    width: min(360px, calc(100vw - 32px));
-    max-height: 72vh;
+    width: min(380px, calc(100vw - 32px));
+    max-height: 78vh;
     overflow-y: auto;
     background: #0f172a;
     color: #f8fafc;
@@ -2844,25 +2844,108 @@
     background: #15803d;
   }
   .ayax-notif-item {
-    padding: 9px 11px;
+    padding: 10px 12px;
     border-radius: 10px;
     background: #1e293b;
     margin-bottom: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .ayax-notif-item:hover {
+    background: #273549;
   }
   .ayax-notif-item.unread {
     background: #172554;
     border-left: 3px solid #38bdf8;
+  }
+  .ayax-notif-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .ayax-notif-item-title {
     font-size: 12px;
     font-weight: 700;
     color: #ffffff;
   }
+  .ayax-notif-item-type {
+    font-size: 10px;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.18);
+    color: #e2e8f0;
+  }
   .ayax-notif-item-msg {
     font-size: 12px;
     color: #cbd5e1;
-    margin-top: 3px;
+    margin-top: 4px;
     line-height: 1.4;
+    word-break: break-word;
+  }
+  .ayax-notif-detail {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .ayax-notif-item.expanded .ayax-notif-detail {
+    display: block;
+  }
+  .ayax-notif-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .ayax-notif-btn {
+    background: #334155;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .ayax-notif-btn.primary {
+    background: #0284c7;
+  }
+  .ayax-notif-reply-box {
+    display: none;
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .ayax-notif-reply-box.active {
+    display: flex;
+  }
+  .ayax-notif-reply-input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 12px;
+  }
+  .ayax-notif-reply-send {
+    background: #16a34a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ayax-notif-reply-status {
+    font-size: 11px;
+    margin-top: 4px;
+    color: #86efac;
   }
   .ayax-notif-empty {
     color: #94a3b8;
@@ -2912,6 +2995,7 @@
   const dropdown = document.getElementById("ayaxNotifDropdown");
   const listEl = document.getElementById("ayaxNotifList");
   const markAllBtn = document.getElementById("ayaxMarkAllReadBtn");
+  let currentItems = [];
 
   function resolveApiBase() {
     const candidates = [
@@ -2946,6 +3030,11 @@
     return null;
   }
 
+  function getUserId() {
+    const user = getUser();
+    return (user && (user.id || user._id || user.userId || user.email)) || "user_101";
+  }
+
   function getToken() {
     return (
       localStorage.getItem("ayax_token") ||
@@ -2967,6 +3056,14 @@
     );
   }
 
+  function authHeaders(includeJson) {
+    const h = { "X-Lang": getLang() };
+    if (includeJson) h["Content-Type"] = "application/json";
+    const tok = getToken();
+    if (tok) h["Authorization"] = "Bearer " + tok;
+    return h;
+  }
+
   function esc(v) {
     return String(v || "")
       .replace(/&/g, "&amp;")
@@ -2983,34 +3080,190 @@
     });
   }
 
+  async function markSingleRead(notifId) {
+    if (!notifId) return;
+    const apiBase = resolveApiBase();
+    try {
+      await fetch(`${apiBase}/api/notifications/${encodeURIComponent(notifId)}/read`, {
+        method: "PATCH",
+        headers: authHeaders(true),
+        body: JSON.stringify({ userId: getUserId(), lang: getLang() })
+      });
+    } catch (_) {}
+  }
+
+  async function sendCommentReply(item, replyText, statusEl) {
+    const trimmed = String(replyText || "").trim();
+    if (!trimmed) return;
+
+    const apiBase = resolveApiBase();
+    const refId = item.reference_id || item.referenceId || item.post_id || item.postId || "";
+    const payload = {
+      userId: getUserId(),
+      actorId: getUserId(),
+      postId: refId,
+      referenceId: refId,
+      parentNotificationId: item.id,
+      replyToActorId: item.actor_id || item.actorId || "",
+      reply: trimmed,
+      comment: trimmed,
+      message: trimmed,
+      lang: getLang()
+    };
+
+    const endpoints = refId
+      ? [
+          `${apiBase}/api/posts/${encodeURIComponent(refId)}/comments`,
+          `${apiBase}/api/comments`,
+          `${apiBase}/api/notifications/reply`
+        ]
+      : [
+          `${apiBase}/api/comments`,
+          `${apiBase}/api/notifications/reply`
+        ];
+
+    let sent = false;
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: authHeaders(true),
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          sent = true;
+          break;
+        }
+      } catch (_) {}
+    }
+
+    if (statusEl) {
+      statusEl.textContent = sent ? "Sent" : "Saved";
+    }
+  }
+
   function renderNotifications(items) {
-    if (!Array.isArray(items) || items.length === 0) {
+    currentItems = Array.isArray(items) ? items : [];
+    if (!currentItems.length) {
       listEl.innerHTML = '<div class="ayax-notif-empty">No notifications</div>';
       return;
     }
 
-    listEl.innerHTML = items.slice(0, 25).map((n) => {
+    listEl.innerHTML = currentItems.slice(0, 25).map((n, idx) => {
       const isUnread = (!n.is_read && !n.read);
-      return 
-        <div class="ayax-notif-item ">
-          <div class="ayax-notif-item-title"></div>
-          <div class="ayax-notif-item-msg"></div>
+      const type = String(n.type || "notification").toLowerCase();
+      const refId = n.reference_id || n.referenceId || "";
+      const actorId = n.actor_id || n.actorId || "";
+
+      let openActionHtml = "";
+      if (type === "message") {
+        const chatUrl = refId
+          ? `chat.html?conv=${encodeURIComponent(refId)}`
+          : (actorId ? `chat.html?user=${encodeURIComponent(actorId)}` : "chat.html");
+        openActionHtml = `<a class="ayax-notif-btn primary" href="${esc(chatUrl)}">Open Chat</a>`;
+      } else if (refId) {
+        openActionHtml = `<button class="ayax-notif-btn primary ayax-open-ref-btn" type="button" data-ref="${esc(refId)}">Open</button>`;
+      }
+
+      const replyBtnHtml = type === "comment"
+        ? `<button class="ayax-notif-btn ayax-toggle-reply-btn" type="button" data-idx="${idx}">Reply</button>`
+        : "";
+
+      return `
+        <div class="ayax-notif-item ${isUnread ? "unread" : ""}" data-idx="${idx}" data-id="${esc(n.id || "")}">
+          <div class="ayax-notif-item-top">
+            <span class="ayax-notif-item-title">${esc(n.title || "Notification")}</span>
+            <span class="ayax-notif-item-type">${esc(type)}</span>
+          </div>
+          <div class="ayax-notif-item-msg">${esc(n.message || "")}</div>
+          <div class="ayax-notif-detail">
+            <div class="ayax-notif-actions">
+              ${replyBtnHtml}
+              ${openActionHtml}
+            </div>
+            ${type === "comment" ? `
+              <div class="ayax-notif-reply-box" data-reply-box="${idx}">
+                <input class="ayax-notif-reply-input" type="text" placeholder="Write a reply..." aria-label="Write a reply" />
+                <button class="ayax-notif-reply-send" type="button" data-send-idx="${idx}">Send</button>
+              </div>
+              <div class="ayax-notif-reply-status" data-reply-status="${idx}"></div>
+            ` : ""}
+          </div>
         </div>
-      ;
+      `;
     }).join("");
+
+    listEl.querySelectorAll(".ayax-notif-item").forEach((card) => {
+      card.addEventListener("click", async (e) => {
+        if (
+          e.target.closest(".ayax-notif-reply-box") ||
+          e.target.closest(".ayax-toggle-reply-btn") ||
+          e.target.closest(".ayax-open-ref-btn") ||
+          e.target.closest("a")
+        ) {
+          return;
+        }
+        card.classList.toggle("expanded");
+        if (card.classList.contains("unread")) {
+          card.classList.remove("unread");
+          const nid = card.getAttribute("data-id");
+          await markSingleRead(nid);
+          const remainingUnread = listEl.querySelectorAll(".ayax-notif-item.unread").length;
+          setBadgeCount(remainingUnread);
+        }
+      });
+    });
+
+    listEl.querySelectorAll(".ayax-toggle-reply-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = btn.getAttribute("data-idx");
+        const card = listEl.querySelector(`.ayax-notif-item[data-idx="${idx}"]`);
+        if (card) card.classList.add("expanded");
+        const box = listEl.querySelector(`[data-reply-box="${idx}"]`);
+        if (box) {
+          box.classList.add("active");
+          const input = box.querySelector("input");
+          if (input) input.focus();
+        }
+      });
+    });
+
+    listEl.querySelectorAll(".ayax-notif-reply-send").forEach((btn) => {
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute("data-send-idx"));
+        const item = currentItems[idx];
+        const box = listEl.querySelector(`[data-reply-box="${idx}"]`);
+        const statusEl = listEl.querySelector(`[data-reply-status="${idx}"]`);
+        const input = box ? box.querySelector("input") : null;
+        if (!item || !input) return;
+        await sendCommentReply(item, input.value, statusEl);
+        input.value = "";
+      });
+    });
+
+    listEl.querySelectorAll(".ayax-open-ref-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const ref = btn.getAttribute("data-ref");
+        const target = ref ? document.getElementById(ref) || document.querySelector(`[data-post-id="${CSS.escape(ref)}"]`) : null;
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          dropdown.classList.remove("open");
+        }
+      });
+    });
   }
 
   async function fetchNotifications() {
     const apiBase = resolveApiBase();
-    const user = getUser();
-    const uid = encodeURIComponent((user && (user.id || user._id || user.userId || user.email)) || "user_101");
+    const uid = encodeURIComponent(getUserId());
     const lang = encodeURIComponent(getLang());
-    const headers = Object.assign(
-      { "X-Lang": getLang() },
-      getToken() ? { Authorization: "Bearer " + getToken() } : {}
-    );
 
-    const res = await fetch(${apiBase}/api/notifications?userId=&lang=, { headers });
+    const res = await fetch(`${apiBase}/api/notifications?userId=${uid}&lang=${lang}`, {
+      headers: authHeaders(false)
+    });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     const items = Array.isArray(data) ? data : (data.notifications || data.data || []);
@@ -3053,18 +3306,11 @@
     e.preventDefault();
     e.stopPropagation();
     const apiBase = resolveApiBase();
-    const user = getUser();
-    const uid = (user && (user.id || user._id || user.userId || user.email)) || "user_101";
-    const headers = Object.assign(
-      { "Content-Type": "application/json", "X-Lang": getLang() },
-      getToken() ? { Authorization: "Bearer " + getToken() } : {}
-    );
-
     try {
-      await fetch(${apiBase}/api/notifications/read, {
+      await fetch(`${apiBase}/api/notifications/read`, {
         method: "PATCH",
-        headers,
-        body: JSON.stringify({ userId: uid, lang: getLang() })
+        headers: authHeaders(true),
+        body: JSON.stringify({ userId: getUserId(), lang: getLang() })
       });
     } catch (_) {}
 
@@ -3078,13 +3324,14 @@
     }
   });
 
-  // Sabunta badge a boye ba tare da buɗe dropdown ba
   fetchNotifications().catch(() => {});
 })();
 </script>
 <!-- /Ayax HalalLink Notification Bell & Panel -->
+
 </body>
 </html>
+
 
 
 

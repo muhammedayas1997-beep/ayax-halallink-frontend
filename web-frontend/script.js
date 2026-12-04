@@ -2,7 +2,7 @@ const API_BASE_URL =
   window.JALIQ_API_URL ||
   (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
     ? "http://localhost:5000"
-    : "https://jaliq-backend.onrender.com");
+    : "https://ayax-halallink-backend.onrender.com");
 
 let jaliqSocket = null;
 
@@ -100,48 +100,62 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
 
 async function postToFirstAvailableEndpoint(paths, payload) {
   let lastErrorText = "";
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   for (const path of paths) {
-    try {
-      const res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
 
-      const contentType = res.headers.get("content-type") || "";
-      const data = contentType.includes("application/json")
-        ? await res.json().catch(() => ({}))
-        : { message: await res.text().catch(() => "") };
+        const contentType = res.headers.get("content-type") || "";
+        const data = contentType.includes("application/json")
+          ? await res.json().catch(() => ({}))
+          : { message: await res.text().catch(() => "") };
 
-      if (res.status === 404 && paths.length > 1) {
-        lastErrorText = data.message || `Route ${path} not found`;
-        continue;
-      }
+        if (res.status === 404 && paths.length > 1) {
+          lastErrorText = data.message || `Route ${path} not found`;
+          break;
+        }
 
-      if (!res.ok) {
-        const errMsg =
-          data.message ||
-          data.error ||
-          `Request failed (${res.status}). Please check your details and try again.`;
-        return { ok: false, status: res.status, message: errMsg, data };
-      }
+        if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt === 0) {
+          await sleep(2500);
+          continue;
+        }
 
-      return { ok: true, status: res.status, data };
-    } catch (err) {
-      if (err.name === "AbortError") {
+        if (!res.ok) {
+          const errMsg =
+            data.message ||
+            data.error ||
+            `Request failed (${res.status}). Please check your details and try again.`;
+          return { ok: false, status: res.status, message: errMsg, data };
+        }
+
+        return { ok: true, status: res.status, data };
+      } catch (err) {
+        if (attempt === 0) {
+          await sleep(2500);
+          continue;
+        }
+
+        if (err && err.name === "AbortError") {
+          return {
+            ok: false,
+            status: 408,
+            message:
+              "Server is waking up on Render (cold start). Please wait 15-20 seconds and try again.",
+          };
+        }
+
         return {
           ok: false,
-          status: 408,
+          status: 0,
           message:
-            "Server is waking up on Render (cold start). Please wait 15–20 seconds and tap Create Account again.",
+            "Unable to reach Jaliq Nikah server right now. Please check your connection or try again in a moment.",
         };
       }
-      return {
-        ok: false,
-        status: 0,
-        message:
-          "Server is starting up or offline — please try again in a moment.",
-      };
     }
   }
 
@@ -151,7 +165,6 @@ async function postToFirstAvailableEndpoint(paths, payload) {
     message: lastErrorText || "Authentication endpoint not found on backend.",
   };
 }
-
 function getRedirectTarget(userObj = {}) {
   const role = String(userObj.role || userObj.userRole || "").toLowerCase();
   const isAdmin = role === "admin" || userObj.isAdmin === true;

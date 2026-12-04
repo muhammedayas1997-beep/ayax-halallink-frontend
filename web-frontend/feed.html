@@ -2752,44 +2752,198 @@
 <script src="langHelper.js"></script>
 <script src="notifications.js"></script>
 <!-- Ayax HalalLink Notification Bell & Panel -->
-<div id="ayax-notif-widget" style="position:fixed;top:16px;right:20px;z-index:9998;font-family:system-ui,-apple-system,sans-serif;">
-  <button id="ayaxNotifBellBtn" type="button" aria-label="Notifications"
-    style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:#111827;color:#ffffff;box-shadow:0 8px 20px rgba(0,0,0,0.22);cursor:pointer;font-size:20px;">
+<style>
+  #ayax-notif-widget {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 99999;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  #ayaxNotifBellBtn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    cursor: pointer;
+    font-size: 18px;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+  #ayaxNotifBellBtn:hover {
+    background: #f1f5f9;
+    transform: translateY(-1px);
+  }
+  #ayaxNotifBellBtn #notifBadge {
+    display: none;
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  #ayaxNotifDropdown {
+    display: none;
+    position: fixed;
+    top: 62px;
+    right: 16px;
+    width: min(360px, calc(100vw - 32px));
+    max-height: 72vh;
+    overflow-y: auto;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    padding: 12px;
+    z-index: 100000;
+  }
+  #ayaxNotifDropdown.open {
+    display: block;
+  }
+  .ayax-notif-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .ayax-notif-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  #ayaxMarkAllReadBtn {
+    background: #16a34a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #ayaxMarkAllReadBtn:hover {
+    background: #15803d;
+  }
+  .ayax-notif-item {
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #1e293b;
+    margin-bottom: 8px;
+  }
+  .ayax-notif-item.unread {
+    background: #172554;
+    border-left: 3px solid #38bdf8;
+  }
+  .ayax-notif-item-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .ayax-notif-item-msg {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+  .ayax-notif-empty {
+    color: #94a3b8;
+    font-size: 12px;
+    padding: 12px 6px;
+    text-align: center;
+  }
+  @media (max-width: 640px) {
+    #ayax-notif-widget {
+      top: 10px;
+      right: 10px;
+    }
+    #ayaxNotifBellBtn {
+      width: 36px;
+      height: 36px;
+      font-size: 16px;
+    }
+    #ayaxNotifDropdown {
+      top: 52px;
+      right: 10px;
+      width: calc(100vw - 20px);
+    }
+  }
+</style>
+
+<div id="ayax-notif-widget">
+  <button id="ayaxNotifBellBtn" type="button" aria-label="Notifications">
     <span>&#128276;</span>
-    <span id="notifBadge" data-notif-badge class="notif-badge"
-      style="display:none;position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ef4444;color:#ffffff;font-size:11px;font-weight:700;align-items:center;justify-content:center;line-height:1;">0</span>
+    <span id="notifBadge" data-notif-badge class="notif-badge">0</span>
   </button>
 
-  <div id="ayaxNotifDropdown"
-    style="display:none;position:absolute;top:52px;right:0;width:330px;max-height:420px;overflow-y:auto;background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:14px;box-shadow:0 16px 36px rgba(0,0,0,0.35);padding:12px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #374151;">
-      <strong style="font-size:14px;">Notifications</strong>
-      <button id="ayaxMarkAllReadBtn" type="button"
-        style="background:#16a34a;color:#ffffff;border:none;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:600;cursor:pointer;">
-        Mark all read
-      </button>
+  <div id="ayaxNotifDropdown" role="dialog" aria-label="Notifications panel">
+    <div class="ayax-notif-header">
+      <span class="ayax-notif-title">Notifications</span>
+      <button id="ayaxMarkAllReadBtn" type="button">Mark all read</button>
     </div>
-    <div id="ayaxNotifList" style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
-      <div style="color:#9ca3af;padding:10px 4px;">Loading...</div>
+    <div id="ayaxNotifList">
+      <div class="ayax-notif-empty">Loading...</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
+  const widget = document.getElementById("ayax-notif-widget");
   const bellBtn = document.getElementById("ayaxNotifBellBtn");
   const dropdown = document.getElementById("ayaxNotifDropdown");
   const listEl = document.getElementById("ayaxNotifList");
   const markAllBtn = document.getElementById("ayaxMarkAllReadBtn");
-  const API_BASE = window.AYAX_API_BASE || window.API_BASE_URL || "";
+
+  function resolveApiBase() {
+    const candidates = [
+      window.AYAX_API_BASE,
+      window.API_BASE_URL,
+      window.API_BASE,
+      window.BACKEND_URL,
+      localStorage.getItem("ayax_api_base"),
+      localStorage.getItem("api_base_url")
+    ].filter(Boolean);
+
+    if (candidates.length > 0) {
+      return String(candidates[0]).replace(/\/+$/, "");
+    }
+    if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+      return "http://localhost:5000";
+    }
+    return "https://ayax-halallink-backend.onrender.com";
+  }
 
   function getUser() {
     try {
-      const raw = localStorage.getItem("ayax_user") || sessionStorage.getItem("ayax_user");
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) {
-      return null;
-    }
+      const keys = ["ayax_user", "currentUser", "user", "halallink_user"];
+      for (const k of keys) {
+        const raw = localStorage.getItem(k) || sessionStorage.getItem(k);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
+      }
+    } catch (_) {}
+    return null;
   }
 
   function getToken() {
@@ -2797,6 +2951,7 @@
       localStorage.getItem("ayax_token") ||
       sessionStorage.getItem("ayax_token") ||
       localStorage.getItem("token") ||
+      sessionStorage.getItem("token") ||
       ""
     );
   }
@@ -2805,7 +2960,11 @@
     if (typeof window.getAyaxUserLang === "function") {
       return window.getAyaxUserLang();
     }
-    return document.documentElement.getAttribute("lang") || "en";
+    return (
+      localStorage.getItem("ayax_lang") ||
+      document.documentElement.getAttribute("lang") ||
+      "en"
+    );
   }
 
   function esc(v) {
@@ -2816,89 +2975,117 @@
       .replace(/"/g, "&quot;");
   }
 
-  async function loadFeedNotifications() {
-    const user = getUser();
-    if (!user || !API_BASE) {
-      listEl.innerHTML = '<div style="color:#9ca3af;padding:8px 4px;">No notifications</div>';
+  function setBadgeCount(count) {
+    const num = Math.max(0, Number(count) || 0);
+    document.querySelectorAll("[data-notif-badge], .notif-badge, #notifBadge").forEach((el) => {
+      el.textContent = String(num);
+      el.style.display = num > 0 ? "inline-flex" : "none";
+    });
+  }
+
+  function renderNotifications(items) {
+    if (!Array.isArray(items) || items.length === 0) {
+      listEl.innerHTML = '<div class="ayax-notif-empty">No notifications</div>';
       return;
     }
 
-    const uid = encodeURIComponent(user.id || user.email || "");
+    listEl.innerHTML = items.slice(0, 25).map((n) => {
+      const isUnread = (!n.is_read && !n.read);
+      return 
+        <div class="ayax-notif-item ">
+          <div class="ayax-notif-item-title"></div>
+          <div class="ayax-notif-item-msg"></div>
+        </div>
+      ;
+    }).join("");
+  }
+
+  async function fetchNotifications() {
+    const apiBase = resolveApiBase();
+    const user = getUser();
+    const uid = encodeURIComponent((user && (user.id || user._id || user.userId || user.email)) || "user_101");
     const lang = encodeURIComponent(getLang());
     const headers = Object.assign(
       { "X-Lang": getLang() },
       getToken() ? { Authorization: "Bearer " + getToken() } : {}
     );
 
+    const res = await fetch(${apiBase}/api/notifications?userId=&lang=, { headers });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const items = Array.isArray(data) ? data : (data.notifications || data.data || []);
+
+    const unreadCount = typeof data.unreadCount === "number"
+      ? data.unreadCount
+      : items.filter((n) => !n.is_read && !n.read).length;
+
+    setBadgeCount(unreadCount);
+    renderNotifications(items);
+  }
+
+  async function openAndLoad() {
+    dropdown.classList.add("open");
+    listEl.innerHTML = '<div class="ayax-notif-empty">Loading...</div>';
+
+    if (typeof window.playAyaxNotificationChime === "function") {
+      try { window.playAyaxNotificationChime(); } catch (_) {}
+    }
+
     try {
-      const res = await fetch(${API_BASE}/api/notifications?userId=&lang=, { headers });
-      if (!res.ok) throw new Error("Failed");
-      const data = await res.json();
-      const items = Array.isArray(data) ? data : (data.notifications || []);
-
-      if (!items.length) {
-        listEl.innerHTML = '<div style="color:#9ca3af;padding:8px 4px;">No notifications</div>';
-        return;
-      }
-
-      listEl.innerHTML = items.slice(0, 20).map((n) => {
-        const unreadBg = (!n.is_read && !n.read) ? "background:#1f2937;border-left:3px solid #16a34a;" : "background:#161e2e;";
-        return 
-          <div style="padding:8px 10px;border-radius:10px;">
-            <div style="font-weight:700;font-size:12px;color:#ffffff;"></div>
-            <div style="color:#d1d5db;margin-top:2px;"></div>
-          </div>
-        ;
-      }).join("");
+      await fetchNotifications();
     } catch (_) {
-      listEl.innerHTML = '<div style="color:#9ca3af;padding:8px 4px;">No notifications</div>';
+      renderNotifications([]);
     }
   }
 
   bellBtn.addEventListener("click", async (e) => {
+    e.preventDefault();
     e.stopPropagation();
-    if (typeof window.playAyaxNotificationChime === "function") {
-      window.playAyaxNotificationChime();
-    }
-    const isOpen = dropdown.style.display === "block";
-    dropdown.style.display = isOpen ? "none" : "block";
-    if (!isOpen) {
-      await loadFeedNotifications();
+    const willOpen = !dropdown.classList.contains("open");
+    if (willOpen) {
+      await openAndLoad();
+    } else {
+      dropdown.classList.remove("open");
     }
   });
 
-  markAllBtn.addEventListener("click", async () => {
+  markAllBtn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const apiBase = resolveApiBase();
     const user = getUser();
-    if (user && API_BASE) {
-      try {
-        const headers = Object.assign(
-          { "Content-Type": "application/json", "X-Lang": getLang() },
-          getToken() ? { Authorization: "Bearer " + getToken() } : {}
-        );
-        await fetch(${API_BASE}/api/notifications/read, {
-          method: "PATCH",
-          headers,
-          body: JSON.stringify({ userId: user.id || user.email || "", lang: getLang() })
-        });
-      } catch (_) {}
-    }
-    document.querySelectorAll("[data-notif-badge], .notif-badge, #notifBadge").forEach((el) => {
-      el.textContent = "0";
-      el.style.display = "none";
-    });
-    await loadFeedNotifications();
+    const uid = (user && (user.id || user._id || user.userId || user.email)) || "user_101";
+    const headers = Object.assign(
+      { "Content-Type": "application/json", "X-Lang": getLang() },
+      getToken() ? { Authorization: "Bearer " + getToken() } : {}
+    );
+
+    try {
+      await fetch(${apiBase}/api/notifications/read, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ userId: uid, lang: getLang() })
+      });
+    } catch (_) {}
+
+    setBadgeCount(0);
+    document.querySelectorAll(".ayax-notif-item.unread").forEach((el) => el.classList.remove("unread"));
   });
 
   document.addEventListener("click", (e) => {
-    if (!document.getElementById("ayax-notif-widget")?.contains(e.target)) {
-      dropdown.style.display = "none";
+    if (widget && !widget.contains(e.target)) {
+      dropdown.classList.remove("open");
     }
   });
+
+  // Sabunta badge a boye ba tare da buɗe dropdown ba
+  fetchNotifications().catch(() => {});
 })();
 </script>
 <!-- /Ayax HalalLink Notification Bell & Panel -->
 </body>
 </html>
+
 
 
 

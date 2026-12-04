@@ -1981,3 +1981,18 @@ img[src*="logo.png"],
   border-radius: 0 !important;
   padding: 0 !important;
 }
+/* Cire duk wani kewayewa ko background a kusa da logo */
+img[src*="logo.png"],
+.brand-logo,
+.brand-logo img,
+.logo-box,
+.logo-box img,
+.auth-logo,
+.auth-logo img {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}

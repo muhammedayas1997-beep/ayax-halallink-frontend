@@ -48,7 +48,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   ];
 
   final TextEditingController _fullNameController =
-      TextEditingController(text: 'Jaliq Member');
+      TextEditingController(text: 'Jaliq Nikah Member');
   final TextEditingController _usernameController =
       TextEditingController(text: '@member');
   final TextEditingController _ageController = TextEditingController();
@@ -153,7 +153,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     setState(() {
       _fullNameController.text =
-          (userMap['name'] ?? userMap['fullName'] ?? 'Jaliq Member').toString();
+          (userMap['name'] ?? userMap['fullName'] ?? 'Jaliq Nikah Member').toString();
       final rawHandle =
           (userMap['username'] ?? prefs.getString('user_handle') ?? '@member')
               .toString()

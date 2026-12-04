@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq • Real-Time Chat, Points, Photos &amp; Videos</title>
+    <title>Jaliq Nikah • Real-Time Chat, Points, Photos &amp; Videos</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -401,13 +401,13 @@
                 const raw = localStorage.getItem("jaliq_user");
                 const u = raw ? JSON.parse(raw) : {};
                 return {
-                    name: u.name || u.fullName || "Jaliq Member",
+                    name: u.name || u.fullName || "Jaliq Nikah Member",
                     username: (u.username && String(u.username).startsWith("@"))
                         ? String(u.username)
                         : "@" + String(u.username || "member").replace(/^@/, "")
                 };
             } catch (_) {
-                return { name: "Jaliq Member", username: "@member" };
+                return { name: "Jaliq Nikah Member", username: "@member" };
             }
         }
 

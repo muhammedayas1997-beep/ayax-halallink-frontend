@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq • Global Feed, Live, Countries &amp; Matching</title>
+    <title>Jaliq Nikah • Global Feed, Live, Countries &amp; Matching</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -366,7 +366,7 @@
             <div class="profile-chip" onclick="toggleProfileDropdown()" title="View Profile &amp; Followers">
                 <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="Profile">
                 <div class="profile-chip-meta">
-                    <strong id="headerUserName">Jaliq Member</strong>
+                    <strong id="headerUserName">Jaliq Nikah Member</strong>
                     <small id="headerUserStats">@member • 128 Followers</small>
                 </div>
             </div>
@@ -374,7 +374,7 @@
             <!-- Profile Dropdown Menu -->
             <div class="profile-dropdown" id="profileDropdown">
                 <div class="dropdown-header">
-                    <strong id="dropdownUserName">Jaliq Member</strong>
+                    <strong id="dropdownUserName">Jaliq Nikah Member</strong>
                     <small id="dropdownUserHandle">@member • member@jaliq.com</small>
                 </div>
                 <a href="profile.html" class="dropdown-item">👤 My Profile</a>
@@ -402,7 +402,7 @@
         <div class="drawer-user-card">
             <img id="drawerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="User">
             <div>
-                <strong id="drawerUserName">Jaliq Member</strong>
+                <strong id="drawerUserName">Jaliq Nikah Member</strong>
                 <small id="drawerUserHandle">@member</small>
                 <small id="drawerUserFollowers">128 Followers • 42 Following</small>
             </div>
@@ -436,7 +436,7 @@
                     <span class="sidebar-avatar-cam-badge">📷</span>
                 </div>
                 <div class="sidebar-profile-body">
-                    <h2 id="sidebarUserName">Jaliq Member</h2>
+                    <h2 id="sidebarUserName">Nikah Jaliq Nikah Member</h2>
                     <p class="sidebar-handle" id="sidebarUserHandle">@member</p>
                     <p class="sidebar-sub" id="sidebarUserLocation">🌍 Nigeria • Halal Member</p>
                     <p class="sidebar-sub" id="sidebarUserLangBadge">🌐 Language: Hausa</p>
@@ -565,7 +565,7 @@
                         <button type="button" class="btn-emerald-sm" onclick="renderMatches()">↻ Refresh</button>
                     </div>
                     <div class="user-match-summary-bar">
-                        <span><strong>Member:</strong> <span id="matchSummaryName">Jaliq Member</span> (<span id="matchSummaryHandle">@member</span>)</span>
+                        <span><strong>Member:</strong> <span id="matchSummaryName">Jaliq Nikah Member</span> (<span id="matchSummaryHandle">@member</span>)</span>
                         <span><strong>Gender:</strong> <span id="matchSummaryGender">All</span></span>
                         <span><strong>Target Age:</strong> <span id="matchSummaryAgeRange">18 - 45</span></span>
                         <span><strong>Country Filter:</strong> <span id="matchSummaryCountry">All Countries</span></span>
@@ -1334,7 +1334,7 @@
                 const raw = localStorage.getItem("jaliq_user");
                 const parsed = raw ? JSON.parse(raw) : null;
                 if (parsed && typeof parsed === "object") {
-                    const cleanName = parsed.name || parsed.fullName || "Jaliq Member";
+                    const cleanName = parsed.name || parsed.fullName || "Jaliq Nikah Member";
                     const cleanHandle =
                         parsed.username ||
                         "@" + cleanName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
@@ -1371,7 +1371,7 @@
                 getSavedAvatarForIdentity("last_active_user") || DEFAULT_MEMBER_AVATAR;
 
             return {
-                name: "Jaliq Member",
+                name: "Jaliq Nikah Member",
                 username: "@member",
                 email: "",
                 gender: "",
@@ -1718,7 +1718,7 @@
                       age: currentUser.age || "",
                       country: currentUser.country || "Nigeria",
                       city: currentUser.city || "",
-                      roleTitle: currentUser.profession || "Jaliq Member",
+                      roleTitle: currentUser.profession || "Jaliq Nikah Member",
                       followers: getTotalFollowersCount(),
                       following: getTotalFollowingCount(),
                       avatar: currentUser.avatar,
@@ -1829,7 +1829,7 @@
                               id: "self",
                               name: currentUser.name,
                               username: currentUser.username,
-                              roleTitle: currentUser.profession || "Jaliq Member",
+                              roleTitle: currentUser.profession || "Jaliq Nikah Member",
                               followers: getTotalFollowersCount(),
                               avatar: currentUser.avatar
                           }
@@ -2708,7 +2708,7 @@
 
                 const user = typeof window.getCurrentUser === "function"
                     ? window.getCurrentUser()
-                    : { name: "Jaliq Member", username: "@member" };
+                    : { name: "Jaliq Nikah Member", username: "@member" };
                 const esc = typeof window.escapeHtml === "function"
                     ? window.escapeHtml
                     : (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

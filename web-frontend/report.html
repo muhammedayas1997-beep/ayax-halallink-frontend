@@ -54,7 +54,7 @@
             const reason = document.getElementById("reportReason")?.value || "Inappropriate Behavior";
             const details = (document.getElementById("reportDetails")?.value || "").trim();
 
-            let reporterName = "Jaliq Member";
+            let reporterName = "Jaliq Nikah Member";
             try {
                 const u = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
                 if (u && u.name) reporterName = u.name;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq • My Profile &amp; Partner Preferences</title>
+    <title>Jaliq Nikah • My Profile &amp; Partner Preferences</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -480,7 +480,7 @@
                         <button type="button" class="pro-btn-ghost" onclick="resetProfilePhoto()">Reset</button>
                     </div>
 
-                    <div class="pro-name" id="profileDisplayName">Jaliq Member</div>
+                    <div class="pro-name" id="profileDisplayName">Jaliq Nikah Member</div>
                     <div class="pro-handle" id="profileDisplayHandle">@member</div>
                     <div class="pro-location" id="profileDisplayMeta">🌍 Nigeria</div>
 
@@ -895,7 +895,7 @@
 
         function updateLiveStrengthAndPreview() {
             const existingUser = getUserData();
-            const name = (document.getElementById("profFullName")?.value || "Jaliq Member").trim();
+            const name = (document.getElementById("profFullName")?.value || "Jaliq Nikah Member").trim();
             let rawHandle = (document.getElementById("profUsername")?.value || "@member").trim();
             if (!rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
 
@@ -924,7 +924,7 @@
             const user = getUserData();
             const criteria = getPartnerCriteria();
 
-            const name = user.name || user.fullName || "Jaliq Member";
+            const name = user.name || user.fullName || "Jaliq Nikah Member";
             const handle =
                 user.username ||
                 "@" + name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
@@ -957,7 +957,7 @@
         }
 
         function updatePreviewCard(user, criteria) {
-            const name = user.name || "Jaliq Member";
+            const name = user.name || "Jaliq Nikah Member";
             const rawHandle = user.username || "@member";
             const handle = rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle;
             const country = user.country || "Nigeria";

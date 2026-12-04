@@ -1023,7 +1023,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
         widget.userId.trim().isNotEmpty ? widget.userId.trim() : 'user';
     final safeUserName = widget.userName.trim().isNotEmpty
         ? widget.userName.trim()
-        : 'Jaliq Member';
+        : 'Jaliq Nikah Member';
     final safeLiveId =
         widget.liveId.trim().isNotEmpty ? widget.liveId.trim() : 'jaliq_live';
 

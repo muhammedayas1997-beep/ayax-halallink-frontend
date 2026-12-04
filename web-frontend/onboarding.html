@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq • Setup Profile</title>
+    <title>Jaliq Nikah • Setup Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
@@ -112,7 +112,7 @@
                 existing = {};
             }
 
-            const nameVal = (document.getElementById("fullNameInput")?.value || "").trim() || existing.name || "Jaliq Member";
+            const nameVal = (document.getElementById("fullNameInput")?.value || "").trim() || existing.name || "Jaliq Nikah Member";
             const handleVal =
                 existing.username ||
                 "@" + (nameVal.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) || "member");

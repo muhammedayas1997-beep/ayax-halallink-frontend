@@ -17,7 +17,7 @@ class FeedScreen extends StatefulWidget {
   const FeedScreen({
     super.key,
     this.currentUserId = 'member',
-    this.currentUserName = 'Jaliq Member',
+    this.currentUserName = 'Jaliq Nikah Member',
     this.currentUserGender = '',
     this.currentUserCountry = 'Nigeria',
     this.currentUserAvatar,
@@ -675,7 +675,7 @@ class _FeedScreenState extends State<FeedScreen> {
             'age': '',
             'country': widget.currentUserCountry,
             'city': '',
-            'roleTitle': 'Jaliq Member',
+            'roleTitle': 'Jaliq Nikah Member',
             'followers': _totalFollowers,
             'avatar': _userAvatarUrl,
             'bio': 'Active Jaliq member.',
@@ -1483,7 +1483,7 @@ class _FeedScreenState extends State<FeedScreen> {
         'id': 'self_user',
         'name': widget.currentUserName,
         'username': _userHandle,
-        'roleTitle': 'Jaliq Member',
+        'roleTitle': 'Jaliq Nikah Member',
         'followers': _totalFollowers,
         'avatarProvider': _currentUserAvatarProvider(),
       };

@@ -335,7 +335,7 @@
                 <span></span>
                 <span></span>
             </button>
-            <a href="feed_4.html?section=feed" class="brand-logo-link" onclick="return returnToFeedSection(event)">
+            <a href="feed.html?section=feed" class="brand-logo-link" onclick="return returnToFeedSection(event)">
                 <img src="logo.png" alt="Ayax HalalLink" class="topbar-logo-img" onerror="this.style.display='none'">
                 <span class="topbar-brand-text">Ayax <span>HalalLink</span></span>
             </a>
@@ -1324,7 +1324,7 @@
                 country: room ? room.country : currentUser.country,
                 title: room ? room.title : `${currentUser.name}'s Live Halal Session`,
                 viewers: room ? String(room.viewers) : "1",
-                returnTo: "feed_4.html"
+                returnTo: "feed.html?section=feed"
             });
             window.location.href = `live.html?${params.toString()}`;
         }
@@ -2560,3 +2560,4 @@
     <script src="ayax-i18n.js"></script>
 </body>
 </html>
+

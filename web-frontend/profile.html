@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah • Complete Profile &amp; Gallery</title>
+    <title>Jaliq Nikah • Complete Profile, Preferences &amp; Gallery</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -163,6 +163,45 @@
             color: #94a3b8;
         }
 
+        .ideal-summary-box {
+            margin-top: 16px;
+            text-align: left;
+            background: #11223a;
+            border: 1px solid rgba(234, 179, 8, 0.35);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 12px;
+        }
+
+        .ideal-summary-box h3 {
+            margin: 0 0 6px;
+            font-size: 13px;
+            color: #fde68a;
+        }
+
+        .ideal-summary-box p {
+            margin: 0;
+            color: #cbd5e1;
+            line-height: 1.45;
+            white-space: pre-line;
+        }
+
+        .ideal-meta-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .ideal-chip {
+            background: rgba(14, 107, 80, 0.35);
+            border: 1px solid rgba(234, 179, 8, 0.35);
+            color: #fde68a;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
         .profile-right-stack {
             display: flex;
             flex-direction: column;
@@ -224,11 +263,6 @@
             color: #f8fafc;
             font-size: 13px;
             font-family: inherit;
-        }
-
-        .p-field input[readonly] {
-            opacity: 0.85;
-            background: #0f1b2e;
         }
 
         .save-profile-bar {
@@ -345,10 +379,17 @@
                         <span>Points</span>
                     </div>
                 </div>
+
+                <!-- IDEAL PARTNER / BUSINESS ASSOCIATE SUMMARY -->
+                <div class="ideal-summary-box">
+                    <h3>💍 Ideal Partner / Business Associate Summary</h3>
+                    <p id="idealPartnerSummaryText">No partner or business associate description saved yet. Fill out your preferences on the right.</p>
+                    <div class="ideal-meta-chips" id="idealPartnerChips"></div>
+                </div>
             </div>
         </aside>
 
-        <!-- RIGHT COLUMN: GALLERY & COMPLETE REGISTRATION/PROFILE DETAILS -->
+        <!-- RIGHT COLUMN: GALLERY, COMPLETE REGISTRATION/PROFILE DETAILS & IDEAL PARTNER/BUSINESS ASSOCIATE -->
         <div class="profile-right-stack">
             <!-- PHOTO GALLERY -->
             <section class="profile-card-panel profile-section-pad">
@@ -369,7 +410,7 @@
                 </div>
             </section>
 
-            <!-- COMPLETE PROFILE DETAILS -->
+            <!-- COMPLETE PROFILE DETAILS + IDEAL PARTNER / BUSINESS ASSOCIATE -->
             <section class="profile-card-panel profile-section-pad">
                 <span class="badge-verified">🪪 Personal Identity &amp; Background</span>
                 <h2>Your Complete Profile Details</h2>
@@ -442,13 +483,64 @@
 
                         <div class="p-field full-span">
                             <label for="profBio">About You (Personal Bio)</label>
-                            <textarea id="profBio" rows="4" placeholder="Write about yourself and what you seek..."></textarea>
+                            <textarea id="profBio" rows="3" placeholder="Write about yourself and what you seek..."></textarea>
+                        </div>
+
+                        <!-- IDEAL PARTNER / BUSINESS ASSOCIATE SECTION -->
+                        <div class="p-field full-span" style="margin-top:10px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.12);">
+                            <span class="badge-member">🤝 Ideal Partner / Business Associate (Irin Wanda Ake So)</span>
+                            <h3 style="margin:8px 0 2px; font-size:16px; color:#fde68a;">Who You Are Looking For (Spouse or Business Partner)</h3>
+                            <small style="color:#94a3b8;">Rubuta irin macen da kake so ko irin mijin da take so, ko kuma irin abokin harka da kake so—da shekaru, ɗabi'a, ƙasa, da komai da komai.</small>
+                        </div>
+
+                        <div class="p-field">
+                            <label for="prefConnectionType">Connection / Partnership Goal</label>
+                            <select id="prefConnectionType">
+                                <option value="Marriage Partner (Spouse)">Marriage Partner (Spouse — Miji / Mata)</option>
+                                <option value="Business Partner / Associate">Business Partner / Associate (Abokin Harka)</option>
+                                <option value="Both Marriage & Business Partner">Both Marriage &amp; Business Partner</option>
+                            </select>
+                        </div>
+
+                        <div class="p-field">
+                            <label for="prefPartnerGender">Preferred Gender / Partner Type</label>
+                            <select id="prefPartnerGender">
+                                <option value="Opposite Gender (Halal Spouse)">Opposite Gender (Halal Spouse)</option>
+                                <option value="Female (Sister / Partner)">Female (Sister / Partner)</option>
+                                <option value="Male (Brother / Partner)">Male (Brother / Partner)</option>
+                                <option value="Any Respectful Business Associate">Any Respectful Business Associate</option>
+                            </select>
+                        </div>
+
+                        <div class="p-field">
+                            <label for="prefMinAge">Preferred Minimum Age (Shekaru Daga)</label>
+                            <input type="number" id="prefMinAge" min="18" max="90" placeholder="e.g., 20">
+                        </div>
+
+                        <div class="p-field">
+                            <label for="prefMaxAge">Preferred Maximum Age (Shekaru Zuwa)</label>
+                            <input type="number" id="prefMaxAge" min="18" max="95" placeholder="e.g., 35">
+                        </div>
+
+                        <div class="p-field">
+                            <label for="prefCountry">Preferred Country / Location</label>
+                            <input type="text" id="prefCountry" placeholder="e.g., Nigeria, Egypt, Türkiye, UK, Any">
+                        </div>
+
+                        <div class="p-field">
+                            <label for="prefCharacterTraits">Preferred Character, Faith &amp; Work Ethic</label>
+                            <input type="text" id="prefCharacterTraits" placeholder="e.g., Honest, punctual, prays 5 times, trustworthy in business">
+                        </div>
+
+                        <div class="p-field full-span">
+                            <label for="prefIdealDescription">Full Details of Ideal Spouse / Business Partner (Komai Da Komai)</label>
+                            <textarea id="prefIdealDescription" rows="5" placeholder="Rubuta cikakken bayanin irin macen da kake so ko mijin da take so, ko abokin harka da kake so (shekaru, yanayin aiki/kasuwanci, ɗabi'a, ilimi, gida/iyali, da duk abin da kake buƙata)..."></textarea>
                         </div>
                     </div>
 
                     <div class="save-profile-bar">
                         <span class="profile-save-status" id="profileSaveStatus"></span>
-                        <button type="submit" class="btn-save-profile">💾 Save Profile Details</button>
+                        <button type="submit" class="btn-save-profile">💾 Save Profile &amp; Partner Details</button>
                     </div>
                 </form>
             </section>
@@ -501,6 +593,9 @@
                         ? normalizePoints(rawPts)
                         : normalizePoints(u.points ?? 100);
 
+                const minAge = Number(u.minAge || 18) || 18;
+                const maxAge = Number(u.maxAge || 45) || 45;
+
                 return {
                     ...u,
                     name: fullName,
@@ -516,6 +611,13 @@
                     religiosity: String(u.religiosity || u.religiousFocus || "").trim(),
                     wali: String(u.wali || u.guardian || "").trim(),
                     bio: String(u.bio || u.about || "").trim(),
+                    connectionType: String(u.connectionType || "Marriage Partner (Spouse)").trim(),
+                    partnerGender: String(u.partnerGender || "Opposite Gender (Halal Spouse)").trim(),
+                    minAge,
+                    maxAge,
+                    preferredCountry: String(u.preferredCountry || "").trim(),
+                    partnerTraits: String(u.partnerTraits || "").trim(),
+                    idealPartnerDescription: String(u.idealPartnerDescription || u.idealPartner || "").trim(),
                     avatar: (u.avatar && String(u.avatar).trim()) || DEFAULT_AVATAR,
                     followers: Number(u.followers ?? 0),
                     following: Number(u.following ?? 0),
@@ -536,11 +638,47 @@
                     religiosity: "",
                     wali: "",
                     bio: "",
+                    connectionType: "Marriage Partner (Spouse)",
+                    partnerGender: "Opposite Gender (Halal Spouse)",
+                    minAge: 18,
+                    maxAge: 45,
+                    preferredCountry: "",
+                    partnerTraits: "",
+                    idealPartnerDescription: "",
                     avatar: DEFAULT_AVATAR,
                     followers: 0,
                     following: 0,
                     points: 100
                 };
+            }
+        }
+
+        function renderIdealPartnerSummary(user) {
+            const summaryTextEl = document.getElementById("idealPartnerSummaryText");
+            const chipsEl = document.getElementById("idealPartnerChips");
+
+            if (summaryTextEl) {
+                summaryTextEl.textContent =
+                    user.idealPartnerDescription ||
+                    "No partner or business associate description saved yet. Fill out your preferences on the right.";
+            }
+
+            if (chipsEl) {
+                const chips = [
+                    user.connectionType ? `🎯 ${user.connectionType}` : "",
+                    `🎂 Age: ${user.minAge || 18}–${user.maxAge || 45}`,
+                    user.preferredCountry ? `🌍 ${user.preferredCountry}` : "",
+                    user.partnerTraits ? `✨ ${user.partnerTraits}` : ""
+                ].filter(Boolean);
+
+                chipsEl.innerHTML = chips
+                    .map((c) => {
+                        const div = document.createElement("span");
+                        div.className = "ideal-chip";
+                        div.textContent = c;
+                        return div.outerHTML;
+                    })
+                    .join("");
             }
         }
 
@@ -587,6 +725,16 @@
             setVal("profReligiosity", user.religiosity || "");
             setVal("profWali", user.wali || "");
             setVal("profBio", user.bio || "");
+
+            setVal("prefConnectionType", user.connectionType || "Marriage Partner (Spouse)");
+            setVal("prefPartnerGender", user.partnerGender || "Opposite Gender (Halal Spouse)");
+            setVal("prefMinAge", user.minAge || 18);
+            setVal("prefMaxAge", user.maxAge || 45);
+            setVal("prefCountry", user.preferredCountry || "");
+            setVal("prefCharacterTraits", user.partnerTraits || "");
+            setVal("prefIdealDescription", user.idealPartnerDescription || "");
+
+            renderIdealPartnerSummary(user);
         }
 
         async function fetchDatabaseRegistrationProfile() {
@@ -624,9 +772,18 @@
                             city: String(dbUser.city || dbUser.state || localUser.city || "").trim(),
                             profession: String(dbUser.profession || dbUser.occupation || localUser.profession || "").trim(),
                             maritalStatus: String(dbUser.maritalStatus || localUser.maritalStatus || "Single (Never Married)").trim(),
-                            religiosity: String(dbUser.religiosity || localUser.religiosity || "").trim(),
+                            religiosity: String(dbUser.religiosity || dbUser.religiousFocus || localUser.religiosity || "").trim(),
                             wali: String(dbUser.wali || dbUser.guardian || localUser.wali || "").trim(),
                             bio: String(dbUser.bio || dbUser.about || localUser.bio || "").trim(),
+                            connectionType: String(dbUser.connectionType || localUser.connectionType || "Marriage Partner (Spouse)").trim(),
+                            partnerGender: String(dbUser.partnerGender || localUser.partnerGender || "Opposite Gender (Halal Spouse)").trim(),
+                            minAge: Number(dbUser.minAge || localUser.minAge || 18) || 18,
+                            maxAge: Number(dbUser.maxAge || localUser.maxAge || 45) || 45,
+                            preferredCountry: String(dbUser.preferredCountry || localUser.preferredCountry || "").trim(),
+                            partnerTraits: String(dbUser.partnerTraits || localUser.partnerTraits || "").trim(),
+                            idealPartnerDescription: String(
+                                dbUser.idealPartnerDescription || dbUser.idealPartner || localUser.idealPartnerDescription || ""
+                            ).trim(),
                             avatar: (dbUser.avatar && String(dbUser.avatar).trim()) || localUser.avatar || DEFAULT_AVATAR,
                             points: normalizePoints(dbUser.points ?? localUser.points)
                         };
@@ -694,7 +851,6 @@
 
             container.innerHTML = galleryPhotos
                 .map((item) => {
-                    const div = document.createElement("div");
                     const cap = String(item.caption || "").replace(/</g, "&lt;");
                     return `
                         <div class="gallery-thumb">
@@ -745,6 +901,14 @@
             const wali = (document.getElementById("profWali")?.value || "").trim();
             const bio = (document.getElementById("profBio")?.value || "").trim();
 
+            const connectionType = (document.getElementById("prefConnectionType")?.value || "Marriage Partner (Spouse)").trim();
+            const partnerGender = (document.getElementById("prefPartnerGender")?.value || "Opposite Gender (Halal Spouse)").trim();
+            const minAge = Math.max(18, Number(document.getElementById("prefMinAge")?.value || 18) || 18);
+            const maxAge = Math.max(minAge, Number(document.getElementById("prefMaxAge")?.value || 45) || 45);
+            const preferredCountry = (document.getElementById("prefCountry")?.value || "").trim();
+            const partnerTraits = (document.getElementById("prefCharacterTraits")?.value || "").trim();
+            const idealPartnerDescription = (document.getElementById("prefIdealDescription")?.value || "").trim();
+
             const updatedUser = {
                 ...current,
                 name: fullName,
@@ -760,6 +924,13 @@
                 religiosity,
                 wali,
                 bio,
+                connectionType,
+                partnerGender,
+                minAge,
+                maxAge,
+                preferredCountry,
+                partnerTraits,
+                idealPartnerDescription,
                 points: normalizePoints(current.points)
             };
 
@@ -781,7 +952,7 @@
                 });
                 if (statusEl) {
                     statusEl.textContent = res.ok
-                        ? "✓ Profile details saved to profile & database."
+                        ? "✓ Profile & partner/business preferences saved to profile & database."
                         : "✓ Saved locally (backend endpoint pending).";
                 }
             } catch (_) {

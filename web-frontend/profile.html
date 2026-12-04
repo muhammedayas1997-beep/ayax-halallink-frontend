@@ -1,1486 +1,1042 @@
-﻿.fb-composer-actions {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        flex-wrap: wrap;
-    }
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayax HalalLink • My Profile &amp; Partner Preferences</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .pro-profile-shell {
+            max-width: 1240px;
+            margin: 22px auto 48px;
+            padding: 0 16px;
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
 
-    .fb-photo-btn {
-        background: rgba(14, 107, 80, 0.25);
-        color: #fde68a;
-        border: 1px solid rgba(212, 175, 55, 0.45);
-        border-radius: 999px;
-        padding: 6px 13px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
+        .pro-left-col {
+            position: sticky;
+            top: 84px;
+        }
 
-    .post-photo-preview-box {
-        display: none;
-        position: relative;
-        margin-bottom: 12px;
-        border-radius: 14px;
-        overflow: hidden;
-        border: 1px solid rgba(212, 175, 55, 0.45);
-    }
+        .pro-right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
 
-    .post-photo-preview-box.active {
-        display: block;
-    }
+        .pro-card {
+            background: #111827;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+        }
 
-    .post-photo-preview-box img {
-        width: 100%;
-        max-height: 230px;
-        object-fit: cover;
-        display: block;
-    }
+        .pro-card.gold-border {
+            border-color: rgba(212, 175, 55, 0.55);
+        }
 
-    .remove-post-photo-btn {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        background: rgba(15, 23, 42, 0.85);
-        color: #ffffff;
-        border: none;
-        border-radius: 999px;
-        padding: 4px 10px;
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-    }
+        .pro-card.danger-border {
+            border-color: rgba(239, 68, 68, 0.45);
+        }
 
-    .feed-post-image {
-        width: 100%;
-        max-height: 420px;
-        object-fit: cover;
-        border-radius: 14px;
-        margin: 10px 0 6px;
-        display: block;
-        border: 1px solid rgba(255, 255, 255, 0.09);
-    }
+        .pro-cover-banner {
+            height: 78px;
+            margin: -20px -20px 0;
+            border-radius: 18px 18px 0 0;
+            background: linear-gradient(135deg, #073D2D 0%, #0E6B50 55%, #15805f 100%);
+        }
 
-    .sidebar-avatar-interactive {
-        position: relative;
-        cursor: pointer;
-        display: inline-block;
-    }
+        .pro-avatar-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: -42px;
+            text-align: center;
+        }
 
-    .sidebar-avatar-interactive img {
-        transition: transform 0.2s ease, border-color 0.2s ease;
-    }
+        .pro-avatar-ring {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #D4AF37;
+            background: #0b1219;
+            cursor: pointer;
+        }
 
-    .sidebar-avatar-interactive:hover img {
-        transform: scale(1.03);
-        border-color: #D4AF37;
-    }
+        .pro-avatar-ring img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
 
-    .sidebar-avatar-cam-badge {
-        position: absolute;
-        bottom: 2px;
-        right: 2px;
-        background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
-        color: #073D2D;
-        font-size: 11px;
-        font-weight: 800;
-        padding: 3px 7px;
-        border-radius: 999px;
-        border: 1.5px solid #ffffff;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
-    }
+        .pro-avatar-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
 
-    .lang-pill-btn {
-        background: rgba(255, 255, 255, 0.12);
-        color: #fde68a;
-        border: 1px solid rgba(212, 175, 55, 0.45);
-        border-radius: 999px;
-        padding: 6px 11px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        white-space: nowrap;
-    }
+        .pro-btn-gold {
+            background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
+            color: #073D2D;
+            border: none;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
 
-    .lang-option-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        max-height: 220px;
-        overflow-y: auto;
-        margin: 10px 0 12px;
-    }
+        .pro-btn-ghost {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f1f5f9;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
 
-    .lang-choice-btn {
-        text-align: left;
-        padding: 9px 11px;
-        border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(255, 255, 255, 0.05);
-        color: #f8fafc;
-        cursor: pointer;
-        font-size: 12px;
-    }
+        .pro-name {
+            margin-top: 10px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
+        }
 
-    .lang-choice-btn.selected {
-        border-color: #D4AF37;
-        background: rgba(14, 107, 80, 0.55);
-        color: #fde68a;
-        font-weight: 700;
-    }
+        .pro-handle {
+            font-size: 12px;
+            color: #fde68a;
+            margin-top: 2px;
+        }
 
-    .lang-confirm-banner {
-        background: rgba(212, 175, 55, 0.14);
-        border: 1px solid rgba(212, 175, 55, 0.55);
-        border-radius: 12px;
-        padding: 10px 12px;
-        margin-top: 10px;
-        font-size: 12px;
-        color: #fde68a;
-        display: none;
-    }
+        .pro-location {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
 
-    .lang-confirm-banner.active {
-        display: block;
-    }
+        .pro-badges {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
 
-    .gender-rule-banner {
-        background: rgba(14, 107, 80, 0.22);
-        border: 1px solid rgba(212, 175, 55, 0.45);
-        border-radius: 14px;
-        padding: 10px 14px;
-        margin-bottom: 12px;
-        font-size: 12px;
-        color: #fde68a;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
+        .pro-pill-emerald {
+            background: rgba(14, 107, 80, 0.35);
+            color: #6ee7b7;
+            border: 1px solid rgba(110, 231, 183, 0.35);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
 
-    .clickable-member {
-        cursor: pointer;
-    }
+        .pro-pill-gold {
+            background: rgba(212, 175, 55, 0.16);
+            color: #fde68a;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
 
-    .clickable-member:hover strong,
-    .clickable-member:hover .match-identity strong {
-        text-decoration: underline;
-        color: #fde68a;
-    }
+        .pro-strength-box {
+            margin-top: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
 
-    .post-header-right {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        position: relative;
-    }
+        .pro-strength-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
 
-    .post-options-wrap {
-        position: relative;
-        display: inline-block;
-    }
+        .pro-strength-track {
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
 
-    .post-more-btn {
-        background: rgba(255, 255, 255, 0.08);
-        color: #f8fafc;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 8px;
-        padding: 4px 9px;
-        font-size: 13px;
-        font-weight: 800;
-        cursor: pointer;
-        line-height: 1.1;
-    }
+        .pro-strength-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0E6B50, #D4AF37);
+            transition: width 0.25s ease;
+        }
 
-    .post-more-btn:hover {
-        border-color: #D4AF37;
-        color: #fde68a;
-    }
+        .pro-stats-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
 
-    .post-options-menu {
-        display: none;
-        position: absolute;
-        right: 0;
-        top: 110%;
-        min-width: 175px;
-        background: #0f172a;
-        border: 1px solid rgba(212, 175, 55, 0.45);
-        border-radius: 12px;
-        padding: 6px;
-        z-index: 60;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-    }
+        .pro-stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 6px;
+            text-align: center;
+        }
 
-    .post-options-menu.open {
-        display: block;
-    }
+        .pro-stat-box strong {
+            display: block;
+            font-size: 15px;
+            color: #fde68a;
+        }
 
-    .post-option-item {
-        width: 100%;
-        text-align: left;
-        background: transparent;
-        color: #f8fafc;
-        border: none;
-        border-radius: 8px;
-        padding: 8px 10px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 7px;
-    }
+        .pro-stat-box span {
+            display: block;
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
 
-    .post-option-item:hover {
-        background: rgba(255, 255, 255, 0.08);
-        color: #fde68a;
-    }
+        .pro-spouse-summary {
+            margin-top: 14px;
+            background: rgba(14, 107, 80, 0.18);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 12px;
+            padding: 12px;
+        }
 
-    .post-option-item.danger:hover {
-        background: rgba(239, 68, 68, 0.22);
-        color: #fecaca;
-    }
+        .pro-spouse-summary h4 {
+            font-size: 13px;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
 
-    .edited-tag {
-        font-size: 11px;
-        color: #94a3b8;
-        font-style: italic;
-        margin-left: 6px;
-    }
+        .pro-spouse-summary p {
+            font-size: 12px;
+            color: #e2e8f0;
+            line-height: 1.45;
+        }
 
-    .hidden-posts-bar {
-        display: none;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px dashed rgba(212, 175, 55, 0.4);
-        border-radius: 12px;
-        padding: 8px 12px;
-        margin-bottom: 12px;
-        font-size: 12px;
-        color: #cbd5e1;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
+        .pro-section-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-top: 6px;
+        }
 
-    .hidden-posts-bar.visible {
-        display: flex;
-    }
+        .pro-section-sub {
+            font-size: 13px;
+            color: #94a3b8;
+            margin: 4px 0 16px;
+            line-height: 1.45;
+        }
 
-    .member-profile-post-item {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
-        padding: 10px 12px;
-        margin-top: 10px;
-    }
+        .pro-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
 
-    .member-profile-post-item img {
-        width: 100%;
-        max-height: 220px;
-        object-fit: cover;
-        border-radius: 10px;
-        margin-top: 8px;
-    }
+        .pro-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+            width: 100%;
+        }
 
-    .feed-top-nav-strip {
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid rgba(212, 175, 55, 0.35);
-        border-radius: 14px;
-        padding: 8px 12px;
-        margin-bottom: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
+        .pro-field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
 
-    .feed-top-nav-group {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-    }
+        .pro-input,
+        .pro-select,
+        .pro-textarea {
+            width: 100%;
+            max-width: 100%;
+            background: #0b1219;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 11px 13px;
+            font-size: 13px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
 
-    .feed-back-btn {
-        background: linear-gradient(135deg, #0e6b50 0%, #073D2D 100%);
-        color: #fde68a;
-        border: 1px solid rgba(212, 175, 55, 0.55);
-        border-radius: 999px;
-        padding: 6px 12px;
-        font-size: 12px;
-        font-weight: 800;
-        cursor: pointer;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-    }
+        .pro-textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.5;
+        }
 
-    .feed-jump-btn {
-        background: rgba(255, 255, 255, 0.07);
-        color: #f8fafc;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 999px;
-        padding: 6px 11px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-    }
+        .pro-input:focus,
+        .pro-select:focus,
+        .pro-textarea:focus {
+            outline: none;
+            border-color: #D4AF37;
+        }
 
-    .feed-jump-btn:hover,
-    .feed-jump-btn.active {
-        border-color: #D4AF37;
-        color: #fde68a;
-        background: rgba(212, 175, 55, 0.14);
-    }
-</style>
-<!-- TOP HEADER WITH MENU, LIVE, COUNTRIES & PROFILE -->
-<header class="halallink-topbar">
-    <div class="topbar-left">
-        <button type="button" class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSideMenu()" aria-label="Open Menu">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-        <a href="feed_3.html" class="brand-logo-link" onclick="returnToFeedWorkspace(event)">
-            <img src="logo.png" alt="Ayax HalalLink" class="topbar-logo-img" onerror="this.style.display='none'">
-            <span class="topbar-brand-text">Ayax <span>HalalLink</span></span>
-        </a>
-    </div>
+        /* Photo Gallery */
+        .pro-gallery-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
 
-    <nav class="topbar-nav" aria-label="Main Navigation">
-        <button type="button" class="nav-pill active" id="navFeedTab" onclick="switchMainSection('feed')" data-i18n="nav.feed">
-            📰 Feed
-        </button>
-        <button type="button" class="nav-pill" id="navPeopleTab" onclick="switchMainSection('people')" data-i18n="nav.people">
-            🌍 People &amp; Countries
-        </button>
-        <button type="button" class="nav-pill" id="navMatchTab" onclick="switchMainSection('matching')">
-            💍 <span data-i18n="nav.matching">Matching</span> <span class="nav-badge" id="matchCountBadge">0</span>
-        </button>
-        <a href="live.html?mode=host" class="nav-pill live-nav-pill" id="navLiveTab" data-i18n="nav.live">
-            🔴 Go Live
-        </a>
-    </nav>
+        .pro-gallery-bar input {
+            flex: 1;
+            min-width: 220px;
+        }
 
-    <div class="topbar-right">
-        <button type="button" class="lang-pill-btn" id="headerLangBtn" onclick="openLanguageModal()">
-            🌐 <span id="headerLangLabel">Hausa</span>
-        </button>
-        <a href="live.html?mode=host" class="btn-live-sm">🔴 Live</a>
-        <button type="button" class="btn-gold-sm" onclick="openPostModal()" data-i18n="btn.post">+ Post</button>
+        .pro-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
 
-        <div class="profile-chip" onclick="toggleProfileDropdown()" title="View Profile &amp; Followers">
-            <img id="headerUserAvatar" src="[https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80](https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80)" alt="Profile">
-            <div class="profile-chip-meta">
-                <strong id="headerUserName">Ayax Member</strong>
-                <small id="headerUserStats">@member • 128 Followers</small>
-            </div>
+        .pro-gallery-card {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #0b1219;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .pro-gallery-card img {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+        }
+
+        .pro-gallery-caption {
+            padding: 7px 9px;
+            font-size: 11px;
+            color: #e2e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pro-gallery-del {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(15, 23, 42, 0.88);
+            color: #ffffff;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .pro-gallery-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 20px 14px;
+            border: 1px dashed rgba(212, 175, 55, 0.45);
+            border-radius: 12px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .pro-save-btn {
+            width: 100%;
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 18px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .pro-save-btn:hover {
+            background: #128262;
+        }
+
+        .pro-danger-btn {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Lightbox */
+        .pro-lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(0, 0, 0, 0.88);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .pro-lightbox.open {
+            display: flex;
+        }
+
+        .pro-lightbox-inner {
+            max-width: 680px;
+            width: 100%;
+            background: #111827;
+            border: 1.5px solid #D4AF37;
+            border-radius: 18px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .pro-lightbox-inner img {
+            width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 920px) {
+            .pro-profile-shell {
+                grid-template-columns: 1fr;
+            }
+            .pro-left-col {
+                position: static;
+            }
+            .pro-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="halallink-app-body">
+
+    <header class="halallink-topbar">
+        <div class="topbar-left">
+            <a href="feed_3.html" class="brand-logo-link">
+                <img src="logo.png" alt="Ayax HalalLink" class="topbar-logo-img" onerror="this.style.display='none'">
+                <span class="topbar-brand-text">Ayax <span>HalalLink</span></span>
+            </a>
         </div>
 
-        <!-- Profile Dropdown Menu -->
-        <div class="profile-dropdown" id="profileDropdown">
-            <div class="dropdown-header">
-                <strong id="dropdownUserName">Ayax Member</strong>
-                <small id="dropdownUserHandle">@member • member@ayaxhalallink.com</small>
-            </div>
-            <a href="profile.html" class="dropdown-item">👤 My Profile</a>
-            <button type="button" class="dropdown-item" onclick="openLanguageModal(); toggleProfileDropdown();">🌐 Language (<span id="dropdownLangLabel">Hausa</span>)</button>
-            <button type="button" class="dropdown-item" onclick="switchMainSection('people'); toggleProfileDropdown();">👥 Followers &amp; Following</button>
-            <a href="live.html?mode=host" class="dropdown-item">🔴 Live Studio &amp; Gifts</a>
-            <a href="chat.html" class="dropdown-item">💬 Messages</a>
-            <a href="settings.html" class="dropdown-item">⚙️ Settings &amp; Wali</a>
-            <button type="button" class="dropdown-item danger" onclick="logoutUser()" data-i18n="btn.sign_out">🚪 Sign Out</button>
+        <nav class="topbar-nav" aria-label="Profile Navigation">
+            <a href="feed_3.html" class="nav-link-item">📰 Feed</a>
+            <a href="feed.html#matching" class="nav-link-item">💍 Matching</a>
+            <button type="button" class="nav-pill active">👤 My Profile</button>
+            <a href="chat.html" class="nav-link-item">💬 Chat</a>
+        </nav>
+
+        <div class="topbar-right">
+            <a href="feed_3.html" class="btn-emerald-sm">&larr; Back to Feed</a>
         </div>
-    </div>
-</header>
+    </header>
 
-<!-- SLIDE-OUT MENU DRAWER -->
-<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeSideMenu()"></div>
-<aside class="side-menu-drawer" id="sideMenuDrawer" aria-label="App Menu">
-    <div class="drawer-top">
-        <div class="drawer-brand">
-            <strong>Ayax <span>HalalLink</span></strong>
-            <small>Global Halal Community</small>
-        </div>
-        <button type="button" class="drawer-close-btn" onclick="closeSideMenu()">&times;</button>
-    </div>
+    <div class="pro-profile-shell">
+        <!-- LEFT SIDEBAR -->
+        <aside class="pro-left-col">
+            <div class="pro-card">
+                <div class="pro-cover-banner"></div>
+                <div class="pro-avatar-center">
+                    <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;" onchange="handleProfilePhotoChange(event)">
+                    <div class="pro-avatar-ring" onclick="triggerProfilePhotoPick()" title="Click to change photo">
+                        <img id="profilePreviewAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80" alt="Profile Avatar">
+                    </div>
 
-    <div class="drawer-user-card">
-        <img id="drawerUserAvatar" src="[https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80](https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80)" alt="User">
-        <div>
-            <strong id="drawerUserName">Ayax Member</strong>
-            <small id="drawerUserHandle">@member</small>
-            <small id="drawerUserFollowers">128 Followers • 42 Following</small>
-        </div>
-    </div>
+                    <div class="pro-avatar-btns">
+                        <button type="button" class="pro-btn-gold" onclick="triggerProfilePhotoPick()">📷 Change Photo</button>
+                        <button type="button" class="pro-btn-ghost" onclick="resetProfilePhoto()">Reset</button>
+                    </div>
 
-    <ul class="drawer-menu-list">
-        <li><button type="button" class="drawer-link active" id="drawerFeedLink" onclick="returnToFeedWorkspace(); closeSideMenu();">📰 Global HalalFeed</button></li>
-        <li><button type="button" class="drawer-link" id="drawerPeopleLink" onclick="switchMainSection('people'); closeSideMenu();">🌍 Browse Users &amp; Countries</button></li>
-        <li><button type="button" class="drawer-link" id="drawerMatchLink" onclick="switchMainSection('matching'); closeSideMenu();">💍 Smart Matching</button></li>
-        <li><button type="button" class="drawer-link" onclick="closeSideMenu(); openLanguageModal();">🌐 Change Language (<span id="drawerLangLabel">Hausa</span>)</button></li>
-        <li><a href="live.html?mode=host" class="drawer-link live-drawer-link">🔴 Start / Join Live Room</a></li>
-        <li><a href="chat.html" class="drawer-link">💬 Direct Messages</a></li>
-        <li><a href="profile.html" class="drawer-link">👤 My Profile</a></li>
-        <li><a href="settings.html" class="drawer-link">⚙️ Settings &amp; Privacy</a></li>
-    </ul>
+                    <div class="pro-name" id="profileDisplayName">Ayax Member</div>
+                    <div class="pro-handle" id="profileDisplayHandle">@member</div>
+                    <div class="pro-location" id="profileDisplayMeta">🌍 Nigeria</div>
 
-    <div class="drawer-footer">
-        <button type="button" class="btn-outline-danger full-w" onclick="logoutUser()" data-i18n="btn.sign_out">Sign Out</button>
-    </div>
-</aside>
+                    <div class="pro-badges">
+                        <span class="pro-pill-emerald">✓ Halal Verified</span>
+                        <span class="pro-pill-gold" id="profileProfessionBadge">Member</span>
+                    </div>
+                </div>
 
-<!-- MAIN CONTENT SHELL -->
-<div class="halallink-shell">
-    <!-- LEFT SIDEBAR: PROFILE, FOLLOWERS COUNT & MENU -->
-    <aside class="left-profile-sidebar">
-        <div class="sidebar-profile-card">
-            <div class="sidebar-cover"></div>
-            <input type="file" id="sidebarAvatarFileInput" accept="image/*" style="display:none;" onchange="handleSidebarAvatarChange(event)">
-            <div class="sidebar-avatar-wrap sidebar-avatar-interactive" onclick="triggerSidebarAvatarPick()" title="Taɓa domin canza hoton profile">
-                <img id="sidebarUserAvatar" src="[https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80](https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80)" alt="Your Profile">
-                <span class="sidebar-avatar-cam-badge">📷</span>
-            </div>
-            <div class="sidebar-profile-body">
-                <h2 id="sidebarUserName">Ayax Member</h2>
-                <p class="sidebar-handle" id="sidebarUserHandle">@member</p>
-                <p class="sidebar-sub" id="sidebarUserLocation">🌍 Nigeria • Halal Member</p>
-                <p class="sidebar-sub" id="sidebarUserLangBadge">🌐 Language: Hausa</p>
+                <div class="pro-strength-box">
+                    <div class="pro-strength-top">
+                        <span>Profile Strength</span>
+                        <span id="profileStrengthText">0%</span>
+                    </div>
+                    <div class="pro-strength-track">
+                        <div class="pro-strength-fill" id="profileStrengthBar"></div>
+                    </div>
+                </div>
 
-                <div class="profile-stats-grid three-cols">
-                    <div class="stat-box">
-                        <strong id="myFollowersCount">128</strong>
+                <div class="pro-stats-3">
+                    <div class="pro-stat-box">
+                        <strong id="profileFollowersCount">128</strong>
                         <span>Followers</span>
                     </div>
-                    <div class="stat-box">
-                        <strong id="myFollowingCount">42</strong>
+                    <div class="pro-stat-box">
+                        <strong id="profileFollowingCount">42</strong>
                         <span>Following</span>
                     </div>
-                    <div class="stat-box">
-                        <strong id="sidebarUserPoints">150,000</strong>
+                    <div class="pro-stat-box">
+                        <strong id="profilePointsCount">150,000</strong>
                         <span>Points</span>
                     </div>
                 </div>
 
-                <div class="sidebar-actions-stack">
-                    <button type="button" class="btn-live-sm full-w" onclick="goToLiveStudio('host')" data-i18n="btn.go_live">🔴 Go Live Now</button>
-                    <a href="profile.html" class="btn-primary-soft" data-i18n="btn.view_profile">👤 View My Profile</a>
-                    <button type="button" class="btn-gold-outline" onclick="switchMainSection('matching')" data-i18n="btn.find_match">💍 Find Compatible Match</button>
+                <div class="pro-spouse-summary">
+                    <h4>Ideal Partner Summary</h4>
+                    <p id="previewSpouseSummary">Write the qualities and background of the spouse you are looking for on the right.</p>
                 </div>
             </div>
-        </div>
+        </aside>
 
-        <div class="sidebar-menu-card">
-            <h3 id="sidebarMainMenuTitle">Main Menu</h3>
-            <button type="button" class="quick-menu-btn active" id="quickFeedBtn" onclick="returnToFeedWorkspace()">📰 HalalFeed</button>
-            <button type="button" class="quick-menu-btn" id="quickPeopleBtn" onclick="switchMainSection('people')">🌍 Users by Country</button>
-            <button type="button" class="quick-menu-btn" id="quickMatchBtn" onclick="switchMainSection('matching')">💍 Matching</button>
-            <button type="button" class="quick-menu-btn" onclick="openLanguageModal()">🌐 Language</button>
-            <a href="live.html?mode=host" class="quick-menu-link live-quick-btn">🔴 Live Broadcast</a>
-            <a href="profile.html" class="quick-menu-link">👤 Profile</a>
-            <a href="chat.html" class="quick-menu-link">💬 Chat</a>
-        </div>
-    </aside>
+        <!-- RIGHT MAIN COLUMN -->
+        <main class="pro-right-col">
+            <div id="profileAlert" class="alert" role="alert"></div>
 
-    <!-- CENTER WORKSPACE -->
-    <main class="center-workspace">
-        <!-- Mobile Quick Tabs -->
-        <div class="mobile-mode-bar">
-            <button type="button" class="mode-tab active" id="mobileFeedTab" onclick="returnToFeedWorkspace()">📰 Feed</button>
-            <button type="button" class="mode-tab" id="mobilePeopleTab" onclick="switchMainSection('people')">🌍 Countries</button>
-            <button type="button" class="mode-tab" id="mobileMatchTab" onclick="switchMainSection('matching')">💍 Match</button>
-            <a href="live.html?mode=host" class="mode-tab live-mobile-tab">🔴 Live</a>
-        </div>
+            <!-- GALLERY CARD -->
+            <section class="pro-card" id="photoGallerySection">
+                <span class="pro-pill-emerald">🖼️ Personal Photo Album</span>
+                <div class="pro-section-title">My Photo Gallery (<span id="galleryCountBadge">0</span>)</div>
+                <p class="pro-section-sub">Select and save multiple photos from your device to build your personal album.</p>
 
-        <!-- BACK TO FEED & TOP SECTIONS BAR -->
-        <div class="feed-top-nav-strip" id="feedTopNavStrip">
-            <div class="feed-top-nav-group">
-                <button type="button" class="feed-back-btn" id="backToFeedAnchorBtn" onclick="returnToFeedWorkspace()">
-                    &larr; Back to Feed
-                </button>
-                <button type="button" class="feed-jump-btn" onclick="jumpToUpperFeedBar('countryFilterBar')">
-                    🌍 Countries
-                </button>
-                <button type="button" class="feed-jump-btn" onclick="jumpToUpperFeedBar('liveRoomsStripEl')">
-                    🔴 Live Now
-                </button>
-                <button type="button" class="feed-jump-btn" onclick="switchMainSection('matching')">
-                    💍 Matching
-                </button>
-            </div>
-            <div class="feed-top-nav-group">
-                <a href="profile.html" class="feed-jump-btn">👤 Profile</a>
-                <a href="settings.html" class="feed-jump-btn">⚙️ Settings</a>
-            </div>
-        </div>
-
-        <!-- STRICT OPPOSITE-GENDER VISIBILITY RULE BANNER -->
-        <div class="gender-rule-banner" id="genderVisibilityBanner">
-            <span id="genderRuleText">
-                🛡️ Tsarin Jinsi (Gender Privacy): Idan namiji ne, ba za ka ga maza ba sai mata kacal; idan mace ce, ba za ki ga mata ba sai maza kacal.
-            </span>
-            <span id="genderQuickSwitchWrap" style="display:flex; gap:6px; align-items:center;">
-                <button type="button" class="post-mini-btn" onclick="setSessionGender('male')">♂️ Male View</button>
-                <button type="button" class="post-mini-btn" onclick="setSessionGender('female')">♀️ Female View</button>
-            </span>
-        </div>
-
-        <!-- GLOBAL COUNTRY FILTER BAR (VISIBLE ACROSS FEED & PEOPLE) -->
-        <div class="country-filter-bar" id="countryFilterBar">
-            <div class="country-select-group">
-                <label for="countrySelect">🌍 <span id="countrySelectLabel">Select Country</span>:</label>
-                <select id="countrySelect" onchange="handleCountryChange(this.value)"></select>
-            </div>
-            <div class="country-quick-chips" id="countryQuickChips"></div>
-        </div>
-
-        <!-- LIVE ROOMS STRIP LINKED TO live.html -->
-        <div class="live-rooms-strip" id="liveRoomsStripEl">
-            <div class="live-strip-header">
-                <span><span class="pulse-red"></span> <span id="liveStripHeading">LIVE NOW ON AYAX HALALLINK</span></span>
-                <button type="button" class="link-action-btn" onclick="goToLiveStudio('host')">Start Your Live &rarr;</button>
-            </div>
-            <div class="live-rooms-row" id="liveRoomsRow"></div>
-        </div>
-
-        <!-- SECTION 1: FEED -->
-        <section id="feedSection" class="workspace-section active">
-            <div class="fb-composer-card">
-                <div class="fb-composer-top">
-                    <img id="composerAvatar" src="[https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80](https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80)" alt="Avatar">
-                    <button type="button" class="composer-trigger" id="composerTriggerBtn" onclick="openPostModal()" data-i18n="placeholder.composer">
-                        What's on your mind? Share a post or photo...
+                <input type="file" id="galleryMultiInput" accept="image/*" multiple style="display:none;" onchange="handleGalleryPhotosSelected(event)">
+                <div class="pro-gallery-bar">
+                    <input type="text" id="galleryCaptionInput" class="pro-input" placeholder="Optional caption for selected photos (e.g., Kano trip, Seminar)...">
+                    <button type="button" class="pro-btn-gold" style="padding:11px 16px;" onclick="document.getElementById('galleryMultiInput').click()">
+                        + Add Photos
                     </button>
                 </div>
-                <div class="fb-composer-actions">
-                    <button type="button" class="fb-photo-btn" onclick="openPostModal(true)" data-i18n="btn.photo_video">
-                        🖼️ Photo / Video
-                    </button>
-                    <button type="button" class="btn-emerald-sm" onclick="openPostModal(false)" data-i18n="btn.create_post">Create Post</button>
-                </div>
-            </div>
 
-            <div class="hidden-posts-bar" id="hiddenPostsBar">
-                <span id="hiddenPostsSummary">0 hidden posts</span>
-                <button type="button" class="post-mini-btn" onclick="restoreHiddenPosts()">↺ Unhide All Posts</button>
-            </div>
+                <div id="galleryGridContainer" class="pro-gallery-grid"></div>
+            </section>
 
-            <div id="feedContainer" class="feed-list"></div>
-        </section>
+            <form id="fullProfileForm" onsubmit="saveCompleteProfile(event)" oninput="updateLiveStrengthAndPreview()">
+                <!-- PERSONAL DETAILS -->
+                <div class="pro-card" style="margin-bottom:18px;">
+                    <span class="pro-pill-emerald">👤 Personal Identity &amp; Background</span>
+                    <div class="pro-section-title">Your Complete Profile Details</div>
+                    <p class="pro-section-sub">Fill in your full details so members and matches know who you are clearly and honorably.</p>
 
-        <!-- SECTION 2: USERS DIRECTORY BY COUNTRY + FOLLOW / UNFOLLOW -->
-        <section id="peopleSection" class="workspace-section">
-            <div class="section-banner-card">
-                <div>
-                    <span class="eyebrow-badge">🌍 Global Directory</span>
-                    <h2 id="peopleSectionTitle">Members Across All Countries</h2>
-                    <p id="peopleSectionSubtitle">Select any country above to view members from that country, follow them, and grow your network.</p>
-                </div>
-                <input type="text" id="userSearchInput" class="search-input-pill" placeholder="Search by name, @username, or country..." data-i18n-placeholder="placeholder.search_user" oninput="renderUsersDirectory()">
-            </div>
-            <div id="usersDirectoryGrid" class="users-directory-grid"></div>
-        </section>
+                    <div class="pro-grid-2">
+                        <div class="pro-field">
+                            <label for="profFullName">Full Name</label>
+                            <input type="text" id="profFullName" class="pro-input" placeholder="e.g., Abdulrahman Ayas" required>
+                        </div>
 
-        <!-- SECTION 3: SMART MATCHING -->
-        <section id="matchingSection" class="workspace-section">
-            <div class="section-banner-card">
-                <div class="banner-flex">
-                    <div>
-                        <span class="eyebrow-badge">💍 Smart Compatibility</span>
-                        <h2 id="matchingSectionHeading">Matches Aligned With Your Profile</h2>
-                        <p id="matchingCriteriaSummary">Comparing your profile, age range, religiosity &amp; preferences with candidates.</p>
+                        <div class="pro-field">
+                            <label for="profUsername">Username (@handle)</label>
+                            <input type="text" id="profUsername" class="pro-input" placeholder="@abdul_ayas" required>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profGender">Your Gender</label>
+                            <select id="profGender" class="pro-select" required>
+                                <option value="">Select gender...</option>
+                                <option value="male">Brother (Male)</option>
+                                <option value="female">Sister (Female)</option>
+                            </select>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profAge">Your Age</label>
+                            <input type="number" id="profAge" class="pro-input" min="18" max="85" placeholder="e.g., 27">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profCountry">Your Country</label>
+                            <select id="profCountry" class="pro-select"></select>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profCity">City / State</label>
+                            <input type="text" id="profCity" class="pro-input" placeholder="e.g., Kano / Abuja">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profProfession">Profession / Occupation</label>
+                            <input type="text" id="profProfession" class="pro-input" placeholder="e.g., Software Engineer, Doctor, Entrepreneur">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profMaritalStatus">Marital Status</label>
+                            <select id="profMaritalStatus" class="pro-select">
+                                <option value="Single (Never Married)">Single (Never Married)</option>
+                                <option value="Divorced">Divorced</option>
+                                <option value="Widowed">Widowed</option>
+                            </select>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profDeedFocus">Religious / Character Focus</label>
+                            <input type="text" id="profDeedFocus" class="pro-input" placeholder="e.g., Five daily prayers, Qur'an study, Taqwa & Haya">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="profWaliContact">Wali / Guardian Status or Contact</label>
+                            <input type="text" id="profWaliContact" class="pro-input" placeholder="e.g., Father available as Wali / Family involved">
+                        </div>
                     </div>
-                    <button type="button" class="btn-emerald-sm" onclick="renderMatches()">↻ Refresh</button>
-                </div>
-                <div class="user-match-summary-bar">
-                    <span><strong>Member:</strong> <span id="matchSummaryName">Ayax Member</span> (<span id="matchSummaryHandle">@member</span>)</span>
-                    <span><strong>Gender:</strong> <span id="matchSummaryGender">All</span></span>
-                    <span><strong>Target Age:</strong> <span id="matchSummaryAgeRange">18 - 45</span></span>
-                    <span><strong>Country Filter:</strong> <span id="matchSummaryCountry">All Countries</span></span>
+
+                    <div class="pro-field">
+                        <label for="profBio">About You (Personal Bio)</label>
+                        <textarea id="profBio" class="pro-textarea" rows="4" placeholder="Write clearly about your personality, values, lifestyle, work, and goals for a halal marriage..."></textarea>
+                    </div>
                 </div>
 
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-                    <button type="button" class="country-chip active" id="matchTierAllBtn" onclick="setMatchTierFilter('all')">All Matches</button>
-                    <button type="button" class="country-chip" id="matchTierMutualBtn" onclick="setMatchTierFilter('mutual')">✓ Mutual / Strong Match (Chat Ready)</button>
-                    <button type="button" class="country-chip" id="matchTierPartialBtn" onclick="setMatchTierFilter('partial')">◑ Partial Match</button>
+                <!-- IDEAL SPOUSE -->
+                <div class="pro-card gold-border">
+                    <span class="pro-pill-gold">💍 Ideal Partner / Spouse Requirements</span>
+                    <div class="pro-section-title">Describe The Spouse You Are Looking For</div>
+                    <p class="pro-section-sub">Write in your own words the exact qualities, character, faith level, and background you desire in your life partner.</p>
+
+                    <div class="pro-field">
+                        <label for="partnerDescription">Detailed Description of Ideal Spouse</label>
+                        <textarea id="partnerDescription" class="pro-textarea" rows="5" placeholder="Example: I am looking for a pious, kind, respectful, and family-oriented partner who values Islamic modesty, honesty, good communication, and building a peaceful home together..." required></textarea>
+                    </div>
+
+                    <div class="pro-grid-2">
+                        <div class="pro-field">
+                            <label for="partnerAgeMin">Preferred Partner Age (From)</label>
+                            <input type="number" id="partnerAgeMin" class="pro-input" min="18" max="80" placeholder="e.g., 21">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="partnerAgeMax">Preferred Partner Age (To)</label>
+                            <input type="number" id="partnerAgeMax" class="pro-input" min="18" max="85" placeholder="e.g., 30">
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="partnerCountry">Preferred Partner Country</label>
+                            <select id="partnerCountry" class="pro-select"></select>
+                        </div>
+
+                        <div class="pro-field">
+                            <label for="partnerKeyTraits">Key Must-Have Qualities</label>
+                            <input type="text" id="partnerKeyTraits" class="pro-input" placeholder="e.g., Practicing, Kind, Honest, Family-Oriented">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="pro-save-btn" id="saveProfileBtn">💾 Save Profile &amp; Partner Preferences</button>
                 </div>
+            </form>
+
+            <!-- DANGER ZONE -->
+            <div class="pro-card danger-border">
+                <h3 style="font-size:16px; color:#f87171;">Danger Zone</h3>
+                <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">Permanently remove your local session and account data from this device.</p>
+                <button type="button" class="pro-danger-btn" onclick="deleteAccountAction()">Delete Account Permanently</button>
             </div>
+        </main>
+    </div>
 
-            <h3 style="margin: 14px 0 8px; color: #fde68a; font-size: 15px;" id="mutualMatchesHeading">✓ Mutual &amp; Strong Matches (Chat Ready)</h3>
-            <div id="mutualMatchesGrid" class="matches-grid"></div>
-
-            <h3 style="margin: 20px 0 8px; color: #cbd5e1; font-size: 15px;" id="partialMatchesHeading">◑ Partial Matches</h3>
-            <div id="partialMatchesGrid" class="matches-grid"></div>
-        </section>
-    </main>
-</div>
-
-<!-- LANGUAGE SELECTOR WITH CUSTOM LANGUAGE & DOUBLE-CONFIRM / RE-CHANGE RULE -->
-<div class="modal-backdrop" id="languageModal" onclick="closeBackdrop(event, 'languageModal')">
-    <div class="modal-box">
-        <div class="modal-box-header">
-            <h3 id="langModalTitle">🌐 Set Your Language</h3>
-            <button type="button" class="modal-x-btn" onclick="closeModal('languageModal')">&times;</button>
-        </div>
-        <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">
-            Active language: <strong id="currentSavedLangDisplay">Hausa</strong>. Choose from world languages or enter your own language. After selecting once, re-confirm or change again before applying.
-        </p>
-
-        <input
-            type="text"
-            id="langFilterInput"
-            placeholder="Search or type your own language (e.g. Hausa, Fulfulde, Arabic, French)..."
-            oninput="handleLangSearchOrCustom(this.value)"
-            style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); color:#fff; font-size:13px;"
-        >
-
-        <div class="form-group" style="margin-top:10px;">
-            <label for="customLanguageInput">Or Enter Your Own Custom Language</label>
-            <input
-                type="text"
-                id="customLanguageInput"
-                placeholder="e.g., Kanuri, Nupe, Tiv, Berber, or your preferred dialect..."
-                oninput="handleCustomLanguageTyped(this.value)"
-                style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(212,175,55,0.45); background:rgba(255,255,255,0.06); color:#fde68a; font-size:13px;"
-            >
-        </div>
-
-        <div class="lang-option-grid" id="langOptionGrid"></div>
-
-        <div class="lang-confirm-banner" id="langConfirmBanner">
-            <div>
-                <strong>Step 2 Check:</strong> You selected <strong id="pendingLangName">-</strong>.
-                Change it again if needed, or click <strong>Confirm &amp; Apply</strong> to switch your language now.
-            </div>
-            <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn-ghost" onclick="reselectLanguageStep()">↺ Change Again</button>
-                <button type="button" class="btn-emerald-sm" onclick="confirmAndApplyLanguage()">✓ Confirm &amp; Apply</button>
-            </div>
-        </div>
-
-        <div class="modal-box-footer" id="langInitialFooter">
-            <button type="button" class="btn-ghost" onclick="closeModal('languageModal')">Cancel</button>
-            <button type="button" class="btn-emerald-sm" id="langNextBtn" onclick="stageLanguageForConfirmation()">
-                Select &amp; Re-Confirm →
-            </button>
+    <!-- GALLERY LIGHTBOX -->
+    <div class="pro-lightbox" id="galleryLightbox" onclick="if(event.target.id==='galleryLightbox') closeGalleryLightbox()">
+        <div class="pro-lightbox-inner">
+            <img id="lightboxImage" src="" alt="Gallery preview">
+            <p id="lightboxCaption" style="font-size:13px; color:#fde68a; margin-bottom:10px;"></p>
+            <button type="button" class="pro-btn-gold" onclick="closeGalleryLightbox()">Close</button>
         </div>
     </div>
-</div>
 
-<!-- FACEBOOK-STYLE CREATE / EDIT POST MODAL -->
-<div class="modal-backdrop" id="postModal" onclick="closeBackdrop(event, 'postModal')">
-    <div class="modal-box">
-        <div class="modal-box-header">
-            <h3 id="postModalTitle">Create Post</h3>
-            <button type="button" class="modal-x-btn" onclick="closeModal('postModal')">&times;</button>
-        </div>
-        <form id="createPostForm" onsubmit="submitNewPost(event)">
-            <div class="form-group">
-                <label for="postCategory">Topic</label>
-                <select id="postCategory">
-                    <option value="Community & Adab">Community &amp; Adab</option>
-                    <option value="Islamic Reminder">Islamic Reminder</option>
-                    <option value="Halal Business & Career">Halal Business &amp; Career</option>
-                    <option value="Marriage & Family">Marriage &amp; Family</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="postContentInput">What's on your mind?</label>
-                <textarea id="postContentInput" rows="4" placeholder="Write something helpful and respectful..."></textarea>
-            </div>
+    <script>
+        const API_BASE =
+            window.AYAX_API_URL ||
+            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                ? "http://localhost:5000"
+                : "https://ayax-halallink-backend.onrender.com");
 
-            <input type="file" id="postPhotoFileInput" accept="image/*" style="display:none;" onchange="handlePostPhotoChange(event)">
-            <div class="post-photo-preview-box" id="postPhotoPreviewBox">
-                <img id="postPhotoPreviewImg" src="" alt="Selected post photo">
-                <button type="button" class="remove-post-photo-btn" onclick="clearPostPhoto()">✕ Remove Photo</button>
-            </div>
+        const DEFAULT_AVATAR =
+            "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80";
 
-            <div style="margin-bottom: 12px;">
-                <button type="button" class="fb-photo-btn" onclick="document.getElementById('postPhotoFileInput').click()">
-                    🖼️ Add Photo from Device
-                </button>
-            </div>
+        const COUNTRIES_LIST = [
+            "Any Country", "Nigeria", "Egypt", "Türkiye", "Saudi Arabia",
+            "United Arab Emirates", "Qatar", "United Kingdom", "United States",
+            "Canada", "Malaysia", "Indonesia", "Morocco", "Jordan",
+            "Kuwait", "South Africa", "Ghana", "Kenya", "Senegal",
+            "Germany", "France"
+        ];
 
-            <div class="modal-box-footer">
-                <button type="button" class="btn-ghost" onclick="closeModal('postModal')">Cancel</button>
-                <button type="submit" class="btn-emerald-sm" id="postSubmitBtn">Post</button>
-            </div>
-        </form>
-    </div>
-</div>
+        let currentAvatarUrl = DEFAULT_AVATAR;
+        let galleryPhotos = [];
 
-<!-- REPORT POST / USER MODAL -->
-<div class="modal-backdrop" id="reportModal" onclick="closeBackdrop(event, 'reportModal')">
-    <div class="modal-box">
-        <div class="modal-box-header">
-            <h3>🚩 Report Post or Member</h3>
-            <button type="button" class="modal-x-btn" onclick="closeModal('reportModal')">&times;</button>
-        </div>
-        <form onsubmit="submitPostReport(event)">
-            <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;" id="reportTargetSummary"></p>
-            <div class="form-group">
-                <label for="reportReasonSelect">Reason for Report</label>
-                <select id="reportReasonSelect">
-                    <option value="Inappropriate or immodest content">Inappropriate or immodest content</option>
-                    <option value="Harassment or disrespect">Harassment or disrespect</option>
-                    <option value="Spam or misleading profile">Spam or misleading profile</option>
-                    <option value="Fraud or financial request">Fraud or financial request</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="reportNotesInput">Additional Details (Optional)</label>
-                <textarea id="reportNotesInput" rows="3" placeholder="Describe what happened..."></textarea>
-            </div>
-            <div class="modal-box-footer">
-                <button type="button" class="btn-ghost" onclick="closeModal('reportModal')">Cancel</button>
-                <button type="submit" class="btn-emerald-sm">Submit Report</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- MEMBER PROFILE & ALL THEIR POSTS MODAL (CLICKING NAME OR AVATAR) -->
-<div class="modal-backdrop" id="memberProfileModal" onclick="closeBackdrop(event, 'memberProfileModal')">
-    <div class="modal-box">
-        <div class="modal-box-header">
-            <h3 id="memberProfileModalTitle">Member Profile &amp; Posts</h3>
-            <button type="button" class="modal-x-btn" onclick="closeModal('memberProfileModal')">&times;</button>
-        </div>
-        <div id="memberProfileModalBody" class="match-modal-content"></div>
-        <div class="modal-box-footer">
-            <button type="button" class="btn-ghost" onclick="closeModal('memberProfileModal')">Close</button>
-            <a href="chat.html" class="btn-emerald-sm" id="memberProfileChatBtn">💬 Message</a>
-        </div>
-    </div>
-</div>
-
-<!-- MATCH DETAIL MODAL -->
-<div class="modal-backdrop" id="matchDetailModal" onclick="closeBackdrop(event, 'matchDetailModal')">
-    <div class="modal-box">
-        <div class="modal-box-header">
-            <h3 id="matchModalTitle">Match Profile</h3>
-            <button type="button" class="modal-x-btn" onclick="closeModal('matchDetailModal')">&times;</button>
-        </div>
-        <div id="matchModalBody" class="match-modal-content"></div>
-        <div class="modal-box-footer">
-            <button type="button" class="btn-ghost" onclick="closeModal('matchDetailModal')">Close</button>
-            <a href="chat.html" class="btn-emerald-sm" id="matchChatBtn">💬 Message</a>
-        </div>
-    </div>
-</div>
-
-<script>
-    const API_BASE =
-        window.AYAX_API_URL ||
-        (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-            ? "http://localhost:5000"
-            : "[https://ayax-halallink-backend.onrender.com](https://ayax-halallink-backend.onrender.com)");
-
-    const DEFAULT_MEMBER_AVATAR =
-        "[https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80](https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80)";
-
-    const WORLD_LANGUAGES = [
-        { code: "ha", name: "Hausa", rtl: false },
-        { code: "en", name: "English", rtl: false },
-        { code: "ar", name: "العربية (Arabic)", rtl: true },
-        { code: "fr", name: "Français (French)", rtl: false },
-        { code: "ur", name: "اردو (Urdu)", rtl: true },
-        { code: "tr", name: "Türkçe (Turkish)", rtl: false },
-        { code: "es", name: "Español (Spanish)", rtl: false },
-        { code: "pt", name: "Português (Portuguese)", rtl: false },
-        { code: "sw", name: "Kiswahili (Swahili)", rtl: false },
-        { code: "yo", name: "Yorùbá", rtl: false },
-        { code: "ig", name: "Ìgbò", rtl: false },
-        { code: "ff", name: "Fulfulde", rtl: false },
-        { code: "id", name: "Bahasa Indonesia", rtl: false },
-        { code: "ms", name: "Bahasa Melayu", rtl: false },
-        { code: "bn", name: "বাংলা (Bengali)", rtl: false },
-        { code: "fa", name: "فارسی (Persian)", rtl: true },
-        { code: "ru", name: "Русский (Russian)", rtl: false },
-        { code: "de", name: "Deutsch (German)", rtl: false },
-        { code: "it", name: "Italiano (Italian)", rtl: false },
-        { code: "zh", name: "中文 (Chinese)", rtl: false },
-        { code: "ja", name: "日本語 (Japanese)", rtl: false },
-        { code: "ko", name: "한국어 (Korean)", rtl: false },
-        { code: "hi", name: "हिन्दी (Hindi)", rtl: false },
-        { code: "ta", name: "தமிழ் (Tamil)", rtl: false },
-        { code: "ps", name: "پښتو (Pashto)", rtl: true },
-        { code: "am", name: "አማርኛ (Amharic)", rtl: false },
-        { code: "so", name: "Soomaali (Somali)", rtl: false },
-        { code: "tl", name: "Tagalog / Filipino", rtl: false }
-    ];
-
-    const ALL_COUNTRIES = [
-        "All Countries",
-        "Nigeria",
-        "Egypt",
-        "Türkiye",
-        "Saudi Arabia",
-        "United Arab Emirates",
-        "Qatar",
-        "United Kingdom",
-        "United States",
-        "Canada",
-        "Malaysia",
-        "Indonesia",
-        "Morocco",
-        "Jordan",
-        "Kuwait",
-        "South Africa",
-        "Ghana",
-        "Kenya",
-        "Senegal",
-        "Germany",
-        "France"
-    ];
-
-    const QUICK_CHIPS = [
-        "All Countries",
-        "Nigeria",
-        "Egypt",
-        "Türkiye",
-        "Saudi Arabia",
-        "UAE",
-        "United Kingdom",
-        "United States",
-        "Malaysia"
-    ];
-
-    const COMMUNITY_USERS = [
-        {
-            id: "u-1",
-            name: "Ibrahim Al-Amin",
-            username: "@ibrahim_amin",
-            gender: "male",
-            age: 28,
-            country: "Nigeria",
-            city: "Kano & Abuja",
-            religiosity: "Practicing Daily Prayers",
-            roleTitle: "Community Mentor & Tech Lead",
-            followers: 1420,
-            following: 215,
-            avatar: "[https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80](https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80)",
-            bio: "Sharing reminders on family ethics, halal enterprise, and youth mentorship.",
-            tags: ["Verified", "Mentor", "Halal Tech"]
-        },
-        {
-            id: "u-2",
-            name: "Amina Yusuf",
-            username: "@amina_yusuf",
-            gender: "female",
-            age: 24,
-            country: "Nigeria",
-            city: "Kano",
-            religiosity: "Very Practicing",
-            roleTitle: "Clinical Pharmacist",
-            followers: 980,
-            following: 164,
-            avatar: "[https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80](https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80)",
-            bio: "Pharmacist & educator passionate about modest living, Qur'anic study, and marriage readiness.",
-            tags: ["Kano", "Wali Supported", "Educator"]
-        },
-        {
-            id: "u-3",
-            name: "Mohamed Marzouk",
-            username: "@m_marzouk",
-            gender: "male",
-            age: 31,
-            country: "Egypt",
-            city: "Cairo",
-            religiosity: "Practicing Daily Prayers",
-            roleTitle: "Textile & Apparel Operations",
-            followers: 2310,
-            following: 309,
-            avatar: "[https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80](https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80)",
-            bio: "Building ethical cross-border trade and supporting skilled artisans in Cairo and beyond.",
-            tags: ["Cairo", "Trade", "Verified"]
-        },
-        {
-            id: "u-4",
-            name: "Zeynep Kaya",
-            username: "@zeynep_kaya",
-            gender: "female",
-            age: 26,
-            country: "Türkiye",
-            city: "Istanbul",
-            religiosity: "Practicing Daily Prayers",
-            roleTitle: "Architect & Designer",
-            followers: 1750,
-            following: 240,
-            avatar: "[https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80](https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80)",
-            bio: "Designing serene spaces and connecting with sincere, family-oriented brothers and sisters.",
-            tags: ["Istanbul", "Design", "Family-Focused"]
-        },
-        {
-            id: "u-5",
-            name: "Omar Al-Harbi",
-            username: "@omar_harbi",
-            gender: "male",
-            age: 29,
-            country: "Saudi Arabia",
-            city: "Riyadh",
-            religiosity: "Very Practicing",
-            roleTitle: "Product & Islamic Finance Analyst",
-            followers: 3120,
-            following: 190,
-            avatar: "[https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80](https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80)",
-            bio: "Focused on halal finance, purposeful marriage, and building peaceful households.",
-            tags: ["Riyadh", "Finance", "Sunnah Values"]
-        },
-        {
-            id: "u-6",
-            name: "Aisha Rahman",
-            username: "@aisha_rahman",
-            gender: "female",
-            age: 25,
-            country: "United Kingdom",
-            city: "London",
-            religiosity: "Very Practicing",
-            roleTitle: "Medical Researcher",
-            followers: 1540,
-            following: 275,
-            avatar: "[https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80](https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80)",
-            bio: "Researcher in London valuing knowledge, humility, and sincere companionship.",
-            tags: ["London", "Healthcare", "Practicing"]
-        },
-        {
-            id: "u-7",
-            name: "Tariq Mansoor",
-            username: "@tariq_mansoor",
-            gender: "male",
-            age: 27,
-            country: "United Arab Emirates",
-            city: "Dubai",
-            religiosity: "Practicing Daily Prayers",
-            roleTitle: "Logistics & Mobility Lead",
-            followers: 890,
-            following: 145,
-            avatar: "[https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=200&q=80](https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=200&q=80)",
-            bio: "Working across global mobility and connecting with serious, respectful individuals.",
-            tags: ["Dubai", "Global", "Serious"]
-        },
-        {
-            id: "u-8",
-            name: "Nurul Huda",
-            username: "@nurul_huda",
-            gender: "female",
-            age: 24,
-            country: "Malaysia",
-            city: "Kuala Lumpur",
-            religiosity: "Practicing Daily Prayers",
-            roleTitle: "Software Engineer",
-            followers: 1190,
-            following: 210,
-            avatar: "[https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80](https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80)",
-            bio: "Building helpful digital tools and seeking a respectful, faith-centered partner.",
-            tags: ["Kuala Lumpur", "Tech", "Modest"]
-        }
-    ];
-
-    const DEFAULT_POSTS = [
-        {
-            id: "p-1",
-            authorId: "u-1",
-            authorHandle: "@ibrahim_amin",
-            country: "Nigeria",
-            category: "Marriage & Family",
-            time: "2 hours ago",
-            text: "Alhamdulillah, attended the weekend seminar on marriage and family ethics. Mutual respect, Taqwa, and clear communication build lasting homes.",
-            imageUrl: null,
-            likes: 24,
-            comments: 5,
-            edited: false
-        },
-        {
-            id: "p-2",
-            authorId: "u-2",
-            authorHandle: "@amina_yusuf",
-            country: "Nigeria",
-            category: "Islamic Reminder",
-            time: "3 hours ago",
-            text: "Gratitude and patience in daily life bring tranquility to the heart and strength to every halal relationship.",
-            imageUrl: null,
-            likes: 37,
-            comments: 6,
-            edited: false
-        },
-        {
-            id: "p-3",
-            authorId: "u-3",
-            authorHandle: "@m_marzouk",
-            country: "Egypt",
-            category: "Halal Business & Career",
-            time: "4 hours ago",
-            text: "Honesty in contracts and craftsmanship brings barakah to every business partnership. Greetings from Cairo to all Ayax HalalLink members!",
-            imageUrl: null,
-            likes: 41,
-            comments: 8,
-            edited: false
-        },
-        {
-            id: "p-4",
-            authorId: "u-4",
-            authorHandle: "@zeynep_kaya",
-            country: "Türkiye",
-            category: "Islamic Reminder",
-            time: "6 hours ago",
-            text: "Kindness in everyday speech is an act of charity. May Allah bless our families and grant sincere, righteous companionships.",
-            imageUrl: null,
-            likes: 63,
-            comments: 12,
-            edited: false
-        },
-        {
-            id: "p-5",
-            authorId: "u-5",
-            authorHandle: "@omar_harbi",
-            country: "Saudi Arabia",
-            category: "Community & Adab",
-            time: "9 hours ago",
-            text: "Clarity of intention from day one saves time and honors everyone involved in halal matchmaking.",
-            imageUrl: null,
-            likes: 52,
-            comments: 7,
-            edited: false
-        },
-        {
-            id: "p-6",
-            authorId: "u-6",
-            authorHandle: "@aisha_rahman",
-            country: "United Kingdom",
-            category: "Marriage & Family",
-            time: "11 hours ago",
-            text: "Shared values, sincerity, and family respect are the true foundation of a blessed marriage.",
-            imageUrl: null,
-            likes: 48,
-            comments: 9,
-            edited: false
-        }
-    ];
-
-    const LIVE_ROOMS = [
-        {
-            id: "live-1",
-            hostName: "Ibrahim Al-Amin",
-            handle: "@ibrahim_amin",
-            gender: "male",
-            country: "Nigeria",
-            title: "Halal Marriage Readiness & Adab Q&A",
-            viewers: 184,
-            avatar: "[https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80](https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80)"
-        },
-        {
-            id: "live-2",
-            hostName: "Zeynep Kaya",
-            handle: "@zeynep_kaya",
-            gender: "female",
-            country: "Türkiye",
-            title: "Peaceful Homes & Daily Gratitude",
-            viewers: 96,
-            avatar: "[https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=160&q=80](https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=160&q=80)"
-        }
-    ];
-
-    let selectedCountry = "All Countries";
-    let followingIds = new Set(JSON.parse(localStorage.getItem("ayax_following_ids") || '[]'));
-    let hiddenPostIds = new Set(JSON.parse(localStorage.getItem("ayax_hidden_post_ids") || "[]"));
-    let extraFollowersCount = Number(localStorage.getItem("ayax_extra_followers") || "0");
-    let selectedPostPhotoDataUrl = null;
-    let editingPostId = null;
-    let reportingPostId = null;
-    let activeMatchTierFilter = "all";
-    let feedPosts = [];
-
-    let activeLanguageName =
-        localStorage.getItem("ayax_language") ||
-        (() => {
+        function loadGalleryPhotos() {
             try {
-                const u = JSON.parse(localStorage.getItem("ayax_user") || "{}");
-                return u && u.language ? String(u.language) : "Hausa";
+                const raw = localStorage.getItem("ayax_profile_gallery");
+                const parsed = raw ? JSON.parse(raw) : [];
+                galleryPhotos = Array.isArray(parsed) ? parsed : [];
             } catch (_) {
-                return "Hausa";
+                galleryPhotos = [];
             }
-        })();
-
-    let draftLanguageName = activeLanguageName;
-    let pendingConfirmLanguageName = null;
-
-    function returnToFeedWorkspace(event) {
-        if (event) event.preventDefault();
-        switchMainSection("feed");
-        const feedSec = document.getElementById("feedSection");
-        if (feedSec) {
-            feedSec.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            renderGalleryGrid();
         }
-        return false;
-    }
 
-    function jumpToUpperFeedBar(elementId) {
-        switchMainSection("feed");
-        const el = document.getElementById(elementId);
-        if (el) {
-            el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-    }
-
-    function loadSavedPostsFromStorage() {
-        try {
-            const raw = localStorage.getItem("ayax_feed_posts");
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    return parsed;
-                }
+        function persistGalleryPhotos() {
+            try {
+                localStorage.setItem("ayax_profile_gallery", JSON.stringify(galleryPhotos));
+            } catch (_) {
+                showProfileAlert("error", "Storage limit reached for large photos. Try smaller or fewer images.");
             }
-            if (localStorage.getItem("ayax_posts_initialized") === "true") {
-                return [];
-            }
-        } catch (_) {}
-        localStorage.setItem("ayax_posts_initialized", "true");
-        localStorage.setItem("ayax_feed_posts", JSON.stringify(DEFAULT_POSTS));
-        return [...DEFAULT_POSTS];
-    }
-
-    function persistPostsToStorage(postsArr) {
-        feedPosts = Array.isArray(postsArr) ? postsArr : [];
-        localStorage.setItem("ayax_posts_initialized", "true");
-        localStorage.setItem("ayax_feed_posts", JSON.stringify(feedPosts));
-    }
-
-    async function syncPostsWithBackend() {
-        const token = localStorage.getItem("ayax_token") || "";
-        try {
-            const res = await fetch(`${API_BASE}/api/posts`, {
-                headers: {
-                    ...(token ? { Authorization: `Bearer ${token}` } : {})
-                }
-            });
-            if (!res.ok) return;
-            const data = await res.json();
-            const remoteList = Array.isArray(data) ? data : Array.isArray(data?.posts) ? data.posts : null;
-            if (remoteList && remoteList.length > 0) {
-                persistPostsToStorage(remoteList);
-                renderFeed();
-            }
-        } catch (_) {}
-    }
-
-    function getSavedAvatarForIdentity(identityKey) {
-        if (!identityKey) return null;
-        try {
-            const map = JSON.parse(localStorage.getItem("ayax_saved_avatars") || "{}");
-            return map[identityKey.toLowerCase()] || null;
-        } catch (_) {
-            return null;
-        }
-    }
-
-    function saveAvatarForIdentity(userObj, dataUrl) {
-        if (!dataUrl) return;
-        try {
-            const map = JSON.parse(localStorage.getItem("ayax_saved_avatars") || "{}");
-            if (userObj.email) map[String(userObj.email).toLowerCase()] = dataUrl;
-            if (userObj.username) map[String(userObj.username).toLowerCase()] = dataUrl;
-            map["last_active_user"] = dataUrl;
-            localStorage.setItem("ayax_saved_avatars", JSON.stringify(map));
-        } catch (_) {}
-    }
-
-    function isRtlLanguage(langLabel) {
-        const lower = String(langLabel || "").toLowerCase();
-        return (
-            lower.includes("arabic") ||
-            lower.includes("عرب") ||
-            lower.includes("urdu") ||
-            lower.includes("اردو") ||
-            lower.includes("persian") ||
-            lower.includes("فارسی") ||
-            lower.includes("pashto") ||
-            lower.includes("پښتو")
-        );
-    }
-
-    function applyLanguageToPage(langLabel) {
-        const clean = String(langLabel || "Hausa").trim() || "Hausa";
-        document.documentElement.dir = isRtlLanguage(clean) ? "rtl" : "ltr";
-
-        ["headerLangLabel", "dropdownLangLabel", "drawerLangLabel", "currentSavedLangDisplay"].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.textContent = clean;
-        });
-
-        const badge = document.getElementById("sidebarUserLangBadge");
-        if (badge) {
-            badge.textContent =
-                clean.toLowerCase() === "hausa"
-                    ? "🌐 Harshe: Hausa"
-                    : `🌐 Language: ${clean}`;
         }
 
-        if (window.AyaxI18n && typeof window.AyaxI18n.apply === "function") {
-            window.AyaxI18n.apply(clean);
-        }
-    }
+        function renderGalleryGrid() {
+            const container = document.getElementById("galleryGridContainer");
+            const badge = document.getElementById("galleryCountBadge");
+            if (badge) badge.textContent = String(galleryPhotos.length);
+            if (!container) return;
 
-    function renderLanguageChoices(filterText = "") {
-        const grid = document.getElementById("langOptionGrid");
-        if (!grid) return;
-        const q = String(filterText || "").trim().toLowerCase();
-
-        const list = WORLD_LANGUAGES.filter(
-            (item) => !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q)
-        );
-
-        grid.innerHTML = list
-            .map((item) => {
-                const isSel = draftLanguageName.toLowerCase() === item.name.toLowerCase();
-                return `
-                    <button type="button" class="lang-choice-btn ${isSel ? "selected" : ""}" onclick="pickPresetLanguage('${escapeHtml(item.name)}')">
-                        ${escapeHtml(item.name)}
-                    </button>
+            if (!galleryPhotos.length) {
+                container.innerHTML = `
+                    <div class="pro-gallery-empty">
+                        No photos in your gallery yet. Click <strong>+ Add Photos</strong> to save multiple photos.
+                    </div>
                 `;
-            })
-            .join("");
-    }
-
-    function openLanguageModal() {
-        draftLanguageName = activeLanguageName;
-        pendingConfirmLanguageName = null;
-        const customInput = document.getElementById("customLanguageInput");
-        if (customInput) customInput.value = "";
-        const searchInput = document.getElementById("langFilterInput");
-        if (searchInput) searchInput.value = "";
-        document.getElementById("langConfirmBanner")?.classList.remove("active");
-        const footer = document.getElementById("langInitialFooter");
-        if (footer) footer.style.display = "flex";
-        applyLanguageToPage(activeLanguageName);
-        renderLanguageChoices("");
-        document.getElementById("languageModal")?.classList.add("open");
-    }
-
-    function pickPresetLanguage(langName) {
-        draftLanguageName = langName;
-        const customInput = document.getElementById("customLanguageInput");
-        if (customInput) customInput.value = "";
-        if (pendingConfirmLanguageName !== null) {
-            pendingConfirmLanguageName = draftLanguageName;
-            const pendingEl = document.getElementById("pendingLangName");
-            if (pendingEl) pendingEl.textContent = draftLanguageName;
-        }
-        renderLanguageChoices(document.getElementById("langFilterInput")?.value || "");
-    }
-
-    function handleLangSearchOrCustom(val) {
-        renderLanguageChoices(val);
-    }
-
-    function handleCustomLanguageTyped(val) {
-        const trimmed = String(val || "").trim();
-        if (trimmed) {
-            draftLanguageName = trimmed;
-            if (pendingConfirmLanguageName !== null) {
-                pendingConfirmLanguageName = draftLanguageName;
-                const pendingEl = document.getElementById("pendingLangName");
-                if (pendingEl) pendingEl.textContent = draftLanguageName;
+                return;
             }
-            renderLanguageChoices(document.getElementById("langFilterInput")?.value || "");
+
+            container.innerHTML = galleryPhotos
+                .map((item) => {
+                    const safeCaption = escapeHtml(item.caption || "Saved Photo");
+                    return `
+                        <div class="pro-gallery-card">
+                            <button type="button" class="pro-gallery-del" onclick="deleteGalleryPhoto('${escapeHtml(item.id)}')" title="Delete photo">&times;</button>
+                            <img src="${item.url}" alt="${safeCaption}" onclick="openGalleryLightbox('${escapeHtml(item.id)}')">
+                            <div class="pro-gallery-caption">${safeCaption}</div>
+                        </div>
+                    `;
+                })
+                .join("");
         }
-    }
 
-    function stageLanguageForConfirmation() {
-        const customVal = (document.getElementById("customLanguageInput")?.value || "").trim();
-        const chosen = customVal || draftLanguageName || activeLanguageName;
-        draftLanguageName = chosen;
-        pendingConfirmLanguageName = chosen;
+        function handleGalleryPhotosSelected(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
 
-        const pendingEl = document.getElementById("pendingLangName");
-        if (pendingEl) pendingEl.textContent = chosen;
+            const captionInput = document.getElementById("galleryCaptionInput");
+            const baseCaption = (captionInput?.value || "").trim();
 
-        document.getElementById("langConfirmBanner")?.classList.add("active");
-        const footer = document.getElementById("langInitialFooter");
-        if (footer) footer.style.display = "none";
-    }
+            files.forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const dataUrl = String(reader.result || "").trim();
+                    if (!dataUrl) return;
+                    const label = baseCaption
+                        ? (files.length > 1 ? `${baseCaption} (${idx + 1})` : baseCaption)
+                        : file.name;
 
-    function reselectLanguageStep() {
-        pendingConfirmLanguageName = null;
-        document.getElementById("langConfirmBanner")?.classList.remove("active");
-        const footer = document.getElementById("langInitialFooter");
-        if (footer) footer.style.display = "flex";
-    }
-
-    async function confirmAndApplyLanguage() {
-        const finalLang = (pendingConfirmLanguageName || draftLanguageName || activeLanguageName).trim();
-        if (!finalLang) return;
-
-        activeLanguageName = finalLang;
-        pendingConfirmLanguageName = null;
-        localStorage.setItem("ayax_language", finalLang);
-
-        try {
-            const rawUser = localStorage.getItem("ayax_user");
-            const u = rawUser ? JSON.parse(rawUser) : {};
-            localStorage.setItem("ayax_user", JSON.stringify({ ...u, language: finalLang }));
-        } catch (_) {}
-
-        applyLanguageToPage(finalLang);
-        closeModal("languageModal");
-
-        const token = localStorage.getItem("ayax_token") || "";
-        try {
-            await fetch(`${API_BASE}/api/profile/update`, {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    ...(token ? { Authorization: `Bearer ${token}` } : {})
-                },
-                body: JSON.stringify({ language: finalLang })
-            });
-        } catch (_) {}
-    }
-
-    function goToLiveStudio(mode = "host", room = null) {
-        const currentUser = getCurrentUser();
-        const params = new URLSearchParams({
-            mode,
-            host: room ? room.hostName : currentUser.name,
-            handle: room ? room.handle : currentUser.username,
-            country: room ? room.country : currentUser.country,
-            title: room ? room.title : `${currentUser.name}'s Live Halal Session`,
-            viewers: room ? String(room.viewers) : "1"
-        });
-        window.location.href = `live.html?${params.toString()}`;
-    }
-
-    function getCurrentUser() {
-        try {
-            const raw = localStorage.getItem("ayax_user");
-            const parsed = raw ? JSON.parse(raw) : null;
-            if (parsed && typeof parsed === "object") {
-                const cleanName = parsed.name || parsed.fullName || "Ayax Member";
-                const cleanHandle =
-                    parsed.username ||
-                    "@" + cleanName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
-                    "@member";
-                const formattedHandle = cleanHandle.startsWith("@") ? cleanHandle : "@" + cleanHandle;
-                const livePts = Number(localStorage.getItem("ayax_live_points") || parsed.points || 150000);
-
-                const storedAvatar =
-                    (parsed.avatar && String(parsed.avatar).trim()) ||
-                    getSavedAvatarForIdentity(parsed.email) ||
-                    getSavedAvatarForIdentity(formattedHandle) ||
-                    getSavedAvatarForIdentity("last_active_user") ||
-                    DEFAULT_MEMBER_AVATAR;
-
-                const normalizedGender = String(parsed.gender || "").toLowerCase();
-
-                return {
-                    ...parsed,
-                    name: cleanName,
-                    username: formattedHandle,
-                    gender: normalizedGender === "male" || normalizedGender === "female" ? normalizedGender : "",
-                    country: parsed.country || "Nigeria",
-                    language: parsed.language || activeLanguageName,
-                    avatar: storedAvatar,
-                    points: livePts,
-                    baseFollowers: parsed.followers ?? 128,
-                    baseFollowing: parsed.following ?? 42
+                    galleryPhotos.unshift({
+                        id: `gal-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                        url: dataUrl,
+                        caption: label
+                    });
+                    persistGalleryPhotos();
+                    renderGalleryGrid();
+                    updateLiveStrengthAndPreview();
                 };
+                reader.readAsDataURL(file);
+            });
+
+            if (captionInput) captionInput.value = "";
+            event.target.value = "";
+            showProfileAlert("success", `${files.length} photo(s) added to your gallery!`);
+        }
+
+        function deleteGalleryPhoto(photoId) {
+            galleryPhotos = galleryPhotos.filter((p) => p.id !== photoId);
+            persistGalleryPhotos();
+            renderGalleryGrid();
+            updateLiveStrengthAndPreview();
+        }
+
+        function openGalleryLightbox(photoId) {
+            const item = galleryPhotos.find((p) => p.id === photoId);
+            if (!item) return;
+            document.getElementById("lightboxImage").src = item.url;
+            document.getElementById("lightboxCaption").textContent = item.caption || "Gallery Photo";
+            document.getElementById("galleryLightbox")?.classList.add("open");
+        }
+
+        function closeGalleryLightbox() {
+            document.getElementById("galleryLightbox")?.classList.remove("open");
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function populateCountrySelects() {
+            const profCountry = document.getElementById("profCountry");
+            const partnerCountry = document.getElementById("partnerCountry");
+
+            if (profCountry) {
+                const personalCountries = COUNTRIES_LIST.filter((c) => c !== "Any Country");
+                profCountry.innerHTML = personalCountries
+                    .map((c) => `<option value="${c}">${c}</option>`)
+                    .join("");
             }
-        } catch (_) {}
 
-        const fallbackPts = Number(localStorage.getItem("ayax_live_points") || "150000");
-        const fallbackAvatar =
-            getSavedAvatarForIdentity("last_active_user") || DEFAULT_MEMBER_AVATAR;
+            if (partnerCountry) {
+                partnerCountry.innerHTML = COUNTRIES_LIST
+                    .map((c) => `<option value="${c}">${c}</option>`)
+                    .join("");
+            }
+        }
 
-        return {
-            name: "Ayax Member",
-            username: "@member",
-            email: "",
-            gender: "",
-            country: "Nigeria",
-            language: activeLanguageName,
-            avatar: fallbackAvatar,
-            points: fallbackPts,
-            baseFollowers: 128,
-            baseFollowing: 42
-        };
-    }
+        function getUserData() {
+            try {
+                const raw = localStorage.getItem("ayax_user");
+                return raw ? JSON.parse(raw) : {};
+            } catch (_) {
+                return {};
+            }
+        }
 
-    function setSessionGender(genderValue) {
-        const g = genderValue === "female" ? "female" : "male";
-        const currentUser = getCurrentUser();
-        const updatedUser = { ...currentUser, gender: g };
-        try {
-            localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
-        } catch (_) {}
-        hydrateUserUI();
-        renderLiveRooms();
-        renderFeed();
-        renderUsersDirectory();
-        renderMatches();
-    }
+        function getPartnerCriteria() {
+            try {
+                const raw = localStorage.getItem("ayax_spouse_criteria");
+                return raw ? JSON.parse(raw) : {};
+            } catch (_) {
+                return {};
+            }
+        }
 
-    function isAllowedByGenderRule(targetGender, currentUser) {
-        const myGender = String(currentUser.gender || "").toLowerCase();
-        const theirGender = String(targetGender || "").toLowerCase();
-        if (!theirGender) return true;
-        if (myGender === "male") return theirGender === "female";
-        if (myGender === "female") return theirGender === "male";
-        return true;
-    }
+        function showProfileAlert(type, msg) {
+            const box = document.getElementById("profileAlert");
+            if (!box) return;
+            box.className = `alert show alert-${type}`;
+            box.textContent = msg;
+            box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
 
-    function applyAllUserAvatars(avatarUrl) {
-        const finalSrc =
-            avatarUrl && String(avatarUrl).trim() ? String(avatarUrl).trim() : DEFAULT_MEMBER_AVATAR;
+        function triggerProfilePhotoPick() {
+            document.getElementById("profileAvatarInput")?.click();
+        }
 
-        ["headerUserAvatar", "drawerUserAvatar", "sidebarUserAvatar", "composerAvatar"].forEach((id) => {
-            const img = document.getElementById(id);
-            if (img) img.src = finalSrc;
-        });
-    }
+        function handleProfilePhotoChange(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
 
-    function triggerSidebarAvatarPick() {
-        document.getElementById("sidebarAvatarFileInput")?.click();
-    }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || "").trim();
+                if (!dataUrl) return;
+                currentAvatarUrl = dataUrl;
+                document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
 
-    async function handleSidebarAvatarChange(event) {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
+                const existingUser = getUserData();
+                localStorage.setItem("ayax_user", JSON.stringify({ ...existingUser, avatar: currentAvatarUrl }));
+                updateLiveStrengthAndPreview();
+                showProfileAlert("success", "Profile photo updated! Click Save Profile to sync.");
+            };
+            reader.readAsDataURL(file);
+        }
 
-        const reader = new FileReader();
-        reader.onload = async () => {
-            const dataUrl = String(reader.result || "").trim();
-            if (!dataUrl) return;
+        function resetProfilePhoto() {
+            currentAvatarUrl = DEFAULT_AVATAR;
+            const input = document.getElementById("profileAvatarInput");
+            if (input) input.value = "";
+            document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
 
-            const currentUser = getCurrentUser();
-            const updatedUser = {
-                ...currentUser,
-                avatar: dataUrl
+            const existingUser = getUserData();
+            localStorage.setItem("ayax_user", JSON.stringify({ ...existingUser, avatar: currentAvatarUrl }));
+            updateLiveStrengthAndPreview();
+        }
+
+        function calculateProfileStrength(user, criteria) {
+            const checks = [
+                Boolean((user.name || "").trim()),
+                Boolean((user.username || "").trim()),
+                Boolean((user.gender || "").trim()),
+                Boolean((user.age || "").toString().trim()),
+                Boolean((user.country || "").trim()),
+                Boolean((user.city || "").trim()),
+                Boolean((user.profession || "").trim()),
+                Boolean((user.bio || "").trim()),
+                Boolean((criteria.description || "").trim()),
+                Boolean(user.avatar && user.avatar !== DEFAULT_AVATAR),
+                Boolean(galleryPhotos.length > 0)
+            ];
+            return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+        }
+
+        function updateLiveStrengthAndPreview() {
+            const existingUser = getUserData();
+            const name = (document.getElementById("profFullName")?.value || "Ayax Member").trim();
+            let rawHandle = (document.getElementById("profUsername")?.value || "@member").trim();
+            if (!rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
+
+            const country = document.getElementById("profCountry")?.value || "Nigeria";
+            const city = (document.getElementById("profCity")?.value || "").trim();
+            const profession = (document.getElementById("profProfession")?.value || "").trim();
+            const gender = document.getElementById("profGender")?.value || "";
+            const age = document.getElementById("profAge")?.value || "";
+            const bio = (document.getElementById("profBio")?.value || "").trim();
+
+            const criteria = {
+                description: (document.getElementById("partnerDescription")?.value || "").trim(),
+                ageMin: document.getElementById("partnerAgeMin")?.value || "",
+                ageMax: document.getElementById("partnerAgeMax")?.value || "",
+                country: document.getElementById("partnerCountry")?.value || "Any Country",
+                keyTraits: (document.getElementById("partnerKeyTraits")?.value || "").trim()
             };
 
-            try {
-                localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
-            } catch (_) {}
-            saveAvatarForIdentity(updatedUser, dataUrl);
+            updatePreviewCard(
+                { ...existingUser, name, username: rawHandle, country, city, profession, gender, age, bio, avatar: currentAvatarUrl },
+                criteria
+            );
+        }
 
-            applyAllUserAvatars(dataUrl);
-            hydrateUserUI();
-            renderFeed();
+        function loadFormValues() {
+            const user = getUserData();
+            const criteria = getPartnerCriteria();
+
+            const name = user.name || user.fullName || "Ayax Member";
+            const handle =
+                user.username ||
+                "@" + name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
+                "@member";
+            const country = user.country || "Nigeria";
+
+            currentAvatarUrl = user.avatar || DEFAULT_AVATAR;
+            document.getElementById("profilePreviewAvatar").src = currentAvatarUrl;
+
+            document.getElementById("profFullName").value = name;
+            document.getElementById("profUsername").value = handle.startsWith("@") ? handle : "@" + handle;
+            document.getElementById("profGender").value = (user.gender || "").toLowerCase();
+            document.getElementById("profAge").value = user.age || "";
+            document.getElementById("profCountry").value = COUNTRIES_LIST.includes(country) ? country : "Nigeria";
+            document.getElementById("profCity").value = user.city || "";
+            document.getElementById("profProfession").value = user.profession || "";
+            document.getElementById("profMaritalStatus").value = user.maritalStatus || "Single (Never Married)";
+            document.getElementById("profDeedFocus").value = user.deedFocus || "";
+            document.getElementById("profWaliContact").value = user.waliContact || "";
+            document.getElementById("profBio").value =
+                user.bio || "Seeking a righteous spouse for a blessed Halal marriage.";
+
+            document.getElementById("partnerDescription").value = criteria.description || "";
+            document.getElementById("partnerAgeMin").value = criteria.ageMin || "";
+            document.getElementById("partnerAgeMax").value = criteria.ageMax || "";
+            document.getElementById("partnerCountry").value = criteria.country || "Any Country";
+            document.getElementById("partnerKeyTraits").value = criteria.keyTraits || "";
+
+            updatePreviewCard({ ...user, name, username: handle, avatar: currentAvatarUrl }, criteria);
+        }
+
+        function updatePreviewCard(user, criteria) {
+            const name = user.name || "Ayax Member";
+            const rawHandle = user.username || "@member";
+            const handle = rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle;
+            const country = user.country || "Nigeria";
+            const city = user.city ? `, ${user.city}` : "";
+
+            const followingSaved = JSON.parse(localStorage.getItem("ayax_following_ids") || '["u-1"]');
+            const extraFollowers = Number(localStorage.getItem("ayax_extra_followers") || "0");
+            const livePts = Number(localStorage.getItem("ayax_live_points") || user.points || 150000);
+
+            document.getElementById("profilePreviewAvatar").src = user.avatar || DEFAULT_AVATAR;
+            document.getElementById("profileDisplayName").textContent = name;
+            document.getElementById("profileDisplayHandle").textContent = handle;
+            document.getElementById("profileDisplayMeta").textContent = `🌍 ${country}${city}`;
+            document.getElementById("profileProfessionBadge").textContent =
+                (user.profession || "").trim() || "Halal Member";
+
+            document.getElementById("profileFollowersCount").textContent = String((user.followers ?? 128) + extraFollowers);
+            document.getElementById("profileFollowingCount").textContent = String((user.following ?? 42) + followingSaved.length);
+            document.getElementById("profilePointsCount").textContent = livePts.toLocaleString();
+
+            const pct = calculateProfileStrength(user, criteria);
+            document.getElementById("profileStrengthText").textContent = `${pct}%`;
+            document.getElementById("profileStrengthBar").style.width = `${pct}%`;
+
+            const summaryEl = document.getElementById("previewSpouseSummary");
+            if (summaryEl) {
+                if (criteria.description) {
+                    const agePart = criteria.ageMin || criteria.ageMax
+                        ? ` (Age: ${criteria.ageMin || "18"}–${criteria.ageMax || "Any"})`
+                        : "";
+                    const countryPart = criteria.country && criteria.country !== "Any Country"
+                        ? ` • 🌍 ${criteria.country}`
+                        : "";
+                    summaryEl.textContent = `${criteria.description}${agePart}${countryPart}`;
+                } else {
+                    summaryEl.textContent =
+                        "No partner description saved yet. Describe the spouse you want on the right.";
+                }
+            }
+        }
+
+        async function saveCompleteProfile(event) {
+            event.preventDefault();
+
+            const existingUser = getUserData();
+            const fullName = document.getElementById("profFullName").value.trim();
+            let username = document.getElementById("profUsername").value.trim();
+            if (!username.startsWith("@")) username = "@" + username;
+
+            const updatedUser = {
+                ...existingUser,
+                name: fullName,
+                fullName,
+                username,
+                avatar: currentAvatarUrl || existingUser.avatar || DEFAULT_AVATAR,
+                gender: document.getElementById("profGender").value,
+                age: document.getElementById("profAge").value,
+                country: document.getElementById("profCountry").value,
+                city: document.getElementById("profCity").value.trim(),
+                profession: document.getElementById("profProfession").value.trim(),
+                maritalStatus: document.getElementById("profMaritalStatus").value,
+                deedFocus: document.getElementById("profDeedFocus").value.trim(),
+                waliContact: document.getElementById("profWaliContact").value.trim(),
+                bio: document.getElementById("profBio").value.trim(),
+            };
+
+            const spouseCriteria = {
+                description: document.getElementById("partnerDescription").value.trim(),
+                ageMin: document.getElementById("partnerAgeMin").value,
+                ageMax: document.getElementById("partnerAgeMax").value,
+                country: document.getElementById("partnerCountry").value,
+                keyTraits: document.getElementById("partnerKeyTraits").value.trim(),
+                updatedAt: new Date().toISOString(),
+            };
+
+            localStorage.setItem("ayax_user", JSON.stringify(updatedUser));
+            localStorage.setItem("ayax_spouse_criteria", JSON.stringify(spouseCriteria));
+            persistGalleryPhotos();
+            updatePreviewCard(updatedUser, spouseCriteria);
 
             const token = localStorage.getItem("ayax_token") || "";
             try {
@@ -1488,1091 +1044,41 @@
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json",
-                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
                     },
-                    body: JSON.stringify({ profile: updatedUser, avatar: dataUrl })
+                    body: JSON.stringify({
+                        profile: updatedUser,
+                        idealPartner: spouseCriteria,
+                        gallery: galleryPhotos,
+                    }),
                 });
             } catch (_) {}
-        };
-        reader.readAsDataURL(file);
-        event.target.value = "";
-    }
 
-    function getTotalFollowersCount() {
-        const user = getCurrentUser();
-        return Number(user.baseFollowers || 128) + extraFollowersCount;
-    }
+            showProfileAlert(
+                "success",
+                "Your complete profile, photo, gallery, and ideal spouse requirements have been saved!"
+            );
+        }
 
-    function getTotalFollowingCount() {
-        const user = getCurrentUser();
-        return Number(user.baseFollowing || 42) + followingIds.size;
-    }
-
-    function hydrateUserUI() {
-        const user = getCurrentUser();
-        activeLanguageName = user.language || activeLanguageName;
-        applyLanguageToPage(activeLanguageName);
-
-        const followersTotal = getTotalFollowersCount();
-        const followingTotal = getTotalFollowingCount();
-
-        applyAllUserAvatars(user.avatar);
-
-        const setText = (id, val) => {
-            const el = document.getElementById(id);
-            if (el) el.textContent = val;
-        };
-
-        setText("headerUserName", user.name);
-        setText("headerUserStats", `${user.username} • ${followersTotal} Followers`);
-        setText("dropdownUserName", user.name);
-        setText("dropdownUserHandle", `${user.username}${user.email ? " • " + user.email : ""}`);
-        setText("drawerUserName", user.name);
-        setText("drawerUserHandle", user.username);
-        setText("drawerUserFollowers", `${followersTotal} Followers • ${followingTotal} Following`);
-        setText("sidebarUserName", user.name);
-        setText("sidebarUserHandle", user.username);
-        setText("sidebarUserLocation", `🌍 ${user.country} • Halal Member`);
-        setText("myFollowersCount", String(followersTotal));
-        setText("myFollowingCount", String(followingTotal));
-        setText("sidebarUserPoints", Number(user.points || 0).toLocaleString());
-
-        const ruleEl = document.getElementById("genderRuleText");
-        if (ruleEl) {
-            if (user.gender === "male") {
-                ruleEl.textContent =
-                    "♂️ Tsarin Namiji (Male): Ana nuna mata kacal (`female`)—ba za ka ga hotuna ko bayanan maza ba.";
-            } else if (user.gender === "female") {
-                ruleEl.textContent =
-                    "♀️ Tsarin Mace (Female): Ana nuna maza kacal (`male`)—ba za ki ga hotuna ko bayanan mata ba.";
-            } else {
-                ruleEl.textContent =
-                    "🛡️ Tsarin Jinsi (Gender Rule): Idan namiji ne ba zai ga maza ba sai mata; idan mace ce ba za ta ga mata ba sai maza.";
+        function deleteAccountAction() {
+            if (!confirm("Are you sure you want to permanently delete your account data from this device?")) {
+                return;
             }
+            localStorage.removeItem("ayax_token");
+            localStorage.removeItem("ayax_user");
+            localStorage.removeItem("ayax_spouse_criteria");
+            localStorage.removeItem("ayax_following_ids");
+            localStorage.removeItem("ayax_profile_gallery");
+            window.location.href = "index.html";
         }
 
-        setText("matchSummaryName", user.name);
-        setText("matchSummaryHandle", user.username);
-        setText(
-            "matchSummaryGender",
-            user.gender === "male"
-                ? "Brother (Male) → Showing Sisters Only"
-                : user.gender === "female"
-                ? "Sister (Female) → Showing Brothers Only"
-                : "All Compatible"
-        );
-        setText("matchSummaryAgeRange", `${user.minAge || 18} - ${user.maxAge || 45}`);
-        setText("matchSummaryCountry", selectedCountry);
-    }
-
-    function initCountryControls() {
-        const select = document.getElementById("countrySelect");
-        const chipsWrap = document.getElementById("countryQuickChips");
-
-        if (select) {
-            select.innerHTML = ALL_COUNTRIES.map(
-                (c) => `<option value="${escapeHtml(c)}">${c === "All Countries" ? "🌍 All Countries (Global)" : "🌍 " + escapeHtml(c)}</option>`
-            ).join("");
-            select.value = selectedCountry;
-        }
-
-        if (chipsWrap) {
-            chipsWrap.innerHTML = QUICK_CHIPS.map(
-                (chip) => `
-                    <button type="button" class="country-chip ${selectedCountry === chip ? "active" : ""}" onclick="handleCountryChange('${escapeHtml(chip)}')">
-                        ${escapeHtml(chip)}
-                    </button>
-                `
-            ).join("");
-        }
-    }
-
-    function normalizeCountryFilter(country) {
-        if (country === "UAE") return "United Arab Emirates";
-        return country;
-    }
-
-    function handleCountryChange(country) {
-        selectedCountry = normalizeCountryFilter(country);
-        const select = document.getElementById("countrySelect");
-        if (select && ALL_COUNTRIES.includes(selectedCountry)) {
-            select.value = selectedCountry;
-        }
-        initCountryControls();
-        hydrateUserUI();
-        renderLiveRooms();
-        renderFeed();
-        renderUsersDirectory();
-        renderMatches();
-    }
-
-    function toggleFollowUser(userId) {
-        const person = COMMUNITY_USERS.find((u) => u.id === userId);
-        if (!person) return;
-
-        if (followingIds.has(userId)) {
-            followingIds.delete(userId);
-            person.followers = Math.max(0, person.followers - 1);
-        } else {
-            followingIds.add(userId);
-            person.followers += 1;
-        }
-
-        localStorage.setItem("ayax_following_ids", JSON.stringify([...followingIds]));
-        hydrateUserUI();
-        renderFeed();
-        renderUsersDirectory();
-        renderMatches();
-    }
-
-    function renderLiveRooms() {
-        const row = document.getElementById("liveRoomsRow");
-        if (!row) return;
-
-        const currentUser = getCurrentUser();
-        const genderFilteredRooms = LIVE_ROOMS.filter((r) => isAllowedByGenderRule(r.gender, currentUser));
-        const countryFilteredRooms =
-            selectedCountry === "All Countries"
-                ? genderFilteredRooms
-                : genderFilteredRooms.filter((r) => r.country.toLowerCase() === selectedCountry.toLowerCase());
-
-        const displayRooms = countryFilteredRooms.length ? countryFilteredRooms : genderFilteredRooms;
-        row.innerHTML = displayRooms
-            .map((room) => {
-                const encodedRoom = encodeURIComponent(JSON.stringify(room));
-                return `
-                    <div class="live-room-card" onclick="joinRoomFromFeed('${encodedRoom}')">
-                        <div class="live-room-top">
-                            <img src="${room.avatar}" alt="${room.hostName}">
-                            <span class="live-badge">● LIVE</span>
-                        </div>
-                        <strong class="live-room-title">${escapeHtml(room.title)}</strong>
-                        <small class="live-room-host">${escapeHtml(room.hostName)} (${escapeHtml(room.handle)}) • ${escapeHtml(room.country)}</small>
-                        <span class="live-room-viewers">👁 ${room.viewers} watching • Tap to join Live</span>
-                    </div>
-                `;
-            })
-            .join("");
-    }
-
-    function joinRoomFromFeed(encodedRoom) {
-        try {
-            const room = JSON.parse(decodeURIComponent(encodedRoom));
-            goToLiveStudio("watch", room);
-        } catch (_) {
-            goToLiveStudio("host");
-        }
-    }
-
-    function canManagePost(post, currentUser) {
-        if (!post) return false;
-        if (post.authorId === "self") return true;
-        if (post.authorHandle && currentUser.username && post.authorHandle.toLowerCase() === currentUser.username.toLowerCase()) {
-            return true;
-        }
-        return false;
-    }
-
-    function togglePostOptionsMenu(postId, event) {
-        if (event) event.stopPropagation();
-        const menu = document.getElementById(`postOptionsMenu-${postId}`);
-        const wasOpen = menu?.classList.contains("open");
-        document.querySelectorAll(".post-options-menu.open").forEach((el) => el.classList.remove("open"));
-        if (menu && !wasOpen) {
-            menu.classList.add("open");
-        }
-    }
-
-    document.addEventListener("click", () => {
-        document.querySelectorAll(".post-options-menu.open").forEach((el) => el.classList.remove("open"));
-    });
-
-    function hidePostById(postId) {
-        hiddenPostIds.add(postId);
-        localStorage.setItem("ayax_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
-        renderFeed();
-    }
-
-    function restoreHiddenPosts() {
-        hiddenPostIds.clear();
-        localStorage.setItem("ayax_hidden_post_ids", JSON.stringify([]));
-        renderFeed();
-    }
-
-    function openReportModal(postId) {
-        const target = feedPosts.find((p) => p.id === postId);
-        if (!target) return;
-        reportingPostId = postId;
-        const summary = document.getElementById("reportTargetSummary");
-        if (summary) {
-            summary.textContent = `Reporting post (${target.category}) by ${target.authorHandle || "member"}.`;
-        }
-        const notes = document.getElementById("reportNotesInput");
-        if (notes) notes.value = "";
-        document.getElementById("reportModal")?.classList.add("open");
-    }
-
-    async function submitPostReport(e) {
-        e.preventDefault();
-        if (!reportingPostId) return;
-        const reason = document.getElementById("reportReasonSelect")?.value || "Inappropriate content";
-        const details = (document.getElementById("reportNotesInput")?.value || "").trim();
-        const user = getCurrentUser();
-
-        try {
-            const reports = JSON.parse(localStorage.getItem("ayax_submitted_reports") || "[]");
-            reports.push({
-                id: "rep-" + Date.now(),
-                postId: reportingPostId,
-                reportedBy: user.username,
-                reason,
-                details,
-                createdAt: new Date().toISOString()
-            });
-            localStorage.setItem("ayax_submitted_reports", JSON.stringify(reports));
-        } catch (_) {}
-
-        hiddenPostIds.add(reportingPostId);
-        localStorage.setItem("ayax_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
-
-        reportingPostId = null;
-        closeModal("reportModal");
-        renderFeed();
-    }
-
-    function openMemberProfileModal(authorId, authorHandle) {
-        const currentUser = getCurrentUser();
-        const isSelf =
-            authorId === "self" ||
-            (authorHandle && currentUser.username && authorHandle.toLowerCase() === currentUser.username.toLowerCase());
-
-        const person = isSelf
-            ? {
-                  id: "self",
-                  name: currentUser.name,
-                  username: currentUser.username,
-                  gender: currentUser.gender || "member",
-                  age: currentUser.age || "",
-                  country: currentUser.country || "Nigeria",
-                  city: currentUser.city || "",
-                  roleTitle: currentUser.profession || "Ayax HalalLink Member",
-                  followers: getTotalFollowersCount(),
-                  following: getTotalFollowingCount(),
-                  avatar: currentUser.avatar,
-                  bio: currentUser.bio || "Active Ayax HalalLink member."
-              }
-            : COMMUNITY_USERS.find((u) => u.id === authorId) || COMMUNITY_USERS[0];
-
-        const userPosts = feedPosts.filter((p) => {
-            if (hiddenPostIds.has(p.id)) return false;
-            if (isSelf) return canManagePost(p, currentUser);
-            return p.authorId === person.id || (p.authorHandle && p.authorHandle.toLowerCase() === person.username.toLowerCase());
+        document.addEventListener("DOMContentLoaded", () => {
+            populateCountrySelects();
+            loadGalleryPhotos();
+            loadFormValues();
         });
+    </script>
+    <script src="ayax-i18n.js"></script>
+</body>
+</html>
 
-        const titleEl = document.getElementById("memberProfileModalTitle");
-        const bodyEl = document.getElementById("memberProfileModalBody");
-        const chatBtn = document.getElementById("memberProfileChatBtn");
-
-        if (titleEl) titleEl.textContent = `${person.name} (${person.username})`;
-
-        if (bodyEl) {
-            const postsHtml = userPosts.length
-                ? userPosts
-                      .map(
-                          (post) => `
-                              <div class="member-profile-post-item">
-                                  <div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8;">
-                                      <span>${escapeHtml(post.category || "Post")}</span>
-                                      <span>${escapeHtml(post.time || "")}</span>
-                                  </div>
-                                  ${post.text ? `<p style="margin-top:6px; font-size:13px;">${escapeHtml(post.text)}</p>` : ""}
-                                  ${post.imageUrl ? `<img src="${post.imageUrl}" alt="Post photo">` : ""}
-                              </div>
-                          `
-                      )
-                      .join("")
-                : `<p style="font-size:12px; color:#94a3b8; margin-top:10px;">No visible posts from this member yet.</p>`;
-
-            bodyEl.innerHTML = `
-                <div class="modal-match-header">
-                    <img src="${person.avatar}" alt="${person.name}">
-                    <div>
-                        <h4>${escapeHtml(person.name)}${person.age ? `, ${person.age}` : ""}</h4>
-                        <p>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)}${person.city ? ` (${escapeHtml(person.city)})` : ""}</p>
-                        <small style="color:#fde68a;">${escapeHtml(person.roleTitle)} • ${Number(person.followers || 0).toLocaleString()} Followers</small>
-                    </div>
-                </div>
-                <p class="modal-match-bio">${escapeHtml(person.bio)}</p>
-                <h4 style="margin-top:14px; font-size:14px; color:#fde68a;">Posts by ${escapeHtml(person.name)} (${userPosts.length})</h4>
-                ${postsHtml}
-            `;
-        }
-
-        if (chatBtn) {
-            chatBtn.href = `chat.html?user=${encodeURIComponent(person.username)}`;
-        }
-
-        document.getElementById("memberProfileModal")?.classList.add("open");
-    }
-
-    function renderFeed() {
-        const container = document.getElementById("feedContainer");
-        const hiddenBar = document.getElementById("hiddenPostsBar");
-        const hiddenSummary = document.getElementById("hiddenPostsSummary");
-        if (!container) return;
-
-        const currentUser = getCurrentUser();
-
-        if (hiddenBar && hiddenSummary) {
-            if (hiddenPostIds.size > 0) {
-                hiddenBar.classList.add("visible");
-                hiddenSummary.textContent = `${hiddenPostIds.size} post(s) hidden by you`;
-            } else {
-                hiddenBar.classList.remove("visible");
-            }
-        }
-
-        const filteredPosts = feedPosts.filter((p) => {
-            if (hiddenPostIds.has(p.id)) return false;
-
-            const countryOk =
-                selectedCountry === "All Countries" ||
-                (p.country || "Nigeria").toLowerCase() === selectedCountry.toLowerCase();
-            if (!countryOk) return false;
-
-            const isSelf = canManagePost(p, currentUser);
-            if (isSelf) return true;
-
-            const authorObj = COMMUNITY_USERS.find((u) => u.id === p.authorId);
-            return isAllowedByGenderRule(authorObj?.gender, currentUser);
-        });
-
-        if (!filteredPosts.length) {
-            container.innerHTML = `
-                <div class="empty-state-card">
-                    <h3>No posts available for your current filter</h3>
-                    <p>Try switching country or un-hiding posts.</p>
-                    <button type="button" class="btn-emerald-sm" onclick="handleCountryChange('All Countries')">Show All Countries</button>
-                </div>
-            `;
-            return;
-        }
-
-        container.innerHTML = filteredPosts
-            .map((post) => {
-                const isSelf = canManagePost(post, currentUser);
-                const author = isSelf
-                    ? {
-                          id: "self",
-                          name: currentUser.name,
-                          username: currentUser.username,
-                          roleTitle: currentUser.profession || "Ayax Member",
-                          followers: getTotalFollowersCount(),
-                          avatar: currentUser.avatar
-                      }
-                    : COMMUNITY_USERS.find((u) => u.id === post.authorId) || COMMUNITY_USERS[0];
-
-                const isFollowed = !isSelf && followingIds.has(author.id);
-                const photoHtml = post.imageUrl
-                    ? `<img src="${post.imageUrl}" alt="Post photo" class="feed-post-image clickable-member" onclick="openMemberProfileModal('${escapeHtml(author.id)}', '${escapeHtml(author.username)}')">`
-                    : "";
-                const textHtml = post.text
-                    ? `<p class="post-text">${escapeHtml(post.text)}</p>`
-                    : "";
-                const editedBadge = post.edited ? `<span class="edited-tag">(Edited)</span>` : "";
-
-                const followBtnHtml = isSelf
-                    ? ""
-                    : `<button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${author.id}')">
-                           ${isFollowed ? "✓ Following" : "+ Follow"}
-                       </button>`;
-
-                const ownerMenuItems = isSelf
-                    ? `<button type="button" class="post-option-item" onclick="openEditPostModal('${escapeHtml(post.id)}')">✏️ Edit Post</button>
-                       <button type="button" class="post-option-item danger" onclick="deletePostById('${escapeHtml(post.id)}')">🗑️ Delete Post</button>`
-                    : "";
-
-                const menuHtml = `
-                    <div class="post-options-wrap">
-                        <button type="button" class="post-more-btn" aria-label="Post Options" onclick="togglePostOptionsMenu('${escapeHtml(post.id)}', event)">•••</button>
-                        <div class="post-options-menu" id="postOptionsMenu-${escapeHtml(post.id)}">
-                            ${ownerMenuItems}
-                            <button type="button" class="post-option-item" onclick="hidePostById('${escapeHtml(post.id)}')">🙈 Hide Post</button>
-                            ${
-                                !isSelf
-                                    ? `<button type="button" class="post-option-item danger" onclick="openReportModal('${escapeHtml(post.id)}')">🚩 Report Post</button>`
-                                    : ""
-                            }
-                        </div>
-                    </div>
-                `;
-
-                return `
-                    <article class="post-card" data-post-id="${escapeHtml(post.id)}">
-                        <div class="post-header">
-                            <div class="post-author">
-                                <img src="${author.avatar}" alt="${author.name}" class="clickable-member" onclick="openMemberProfileModal('${escapeHtml(author.id)}', '${escapeHtml(author.username)}')">
-                                <div>
-                                    <div class="author-name-line clickable-member" onclick="openMemberProfileModal('${escapeHtml(author.id)}', '${escapeHtml(author.username)}')">
-                                        <strong>${escapeHtml(author.name)}</strong>
-                                        <span class="handle-text">${escapeHtml(author.username)}</span>
-                                        ${editedBadge}
-                                    </div>
-                                    <small>${escapeHtml(author.roleTitle)} • ${author.followers.toLocaleString()} followers • ${escapeHtml(post.time || "Just now")}</small>
-                                </div>
-                            </div>
-                            <div class="post-header-right">
-                                ${followBtnHtml}
-                                <span class="tag-pill">${escapeHtml(post.category)}</span>
-                                ${menuHtml}
-                            </div>
-                        </div>
-                        ${textHtml}
-                        ${photoHtml}
-                        <div class="post-footer">
-                            <button type="button" class="action-btn" onclick="likePostById('${escapeHtml(post.id)}')">❤️ <span>${Number(post.likes || 0)}</span> Likes</button>
-                            <button type="button" class="action-btn" onclick="toggleCommentBox(this, '${escapeHtml(post.id)}')">💬 <span>${Number(post.comments || 0)}</span> Comments</button>
-                            <button type="button" class="action-btn match-inline-btn" onclick="switchMainSection('matching')">💍 Find Match</button>
-                        </div>
-                    </article>
-                `;
-            })
-            .join("");
-    }
-
-    function openEditPostModal(postId) {
-        const target = feedPosts.find((p) => p.id === postId);
-        if (!target) return;
-
-        editingPostId = postId;
-        const titleEl = document.getElementById("postModalTitle");
-        const submitBtn = document.getElementById("postSubmitBtn");
-        const catEl = document.getElementById("postCategory");
-        const textEl = document.getElementById("postContentInput");
-
-        if (titleEl) titleEl.textContent = "Edit Post";
-        if (submitBtn) submitBtn.textContent = "Save Changes";
-        if (catEl) catEl.value = target.category || "Community & Adab";
-        if (textEl) textEl.value = target.text || "";
-
-        if (target.imageUrl) {
-            selectedPostPhotoDataUrl = target.imageUrl;
-            const previewBox = document.getElementById("postPhotoPreviewBox");
-            const previewImg = document.getElementById("postPhotoPreviewImg");
-            if (previewImg) previewImg.src = target.imageUrl;
-            if (previewBox) previewBox.classList.add("active");
-        } else {
-            clearPostPhoto();
-        }
-
-        document.getElementById("postModal")?.classList.add("open");
-        textEl?.focus();
-    }
-
-    async function deletePostById(postId) {
-        if (!confirm("Are you sure you want to delete this post permanently?")) return;
-
-        const updated = feedPosts.filter((p) => p.id !== postId);
-        persistPostsToStorage(updated);
-        renderFeed();
-
-        const token = localStorage.getItem("ayax_token") || "";
-        try {
-            await fetch(`${API_BASE}/api/posts/${encodeURIComponent(postId)}`, {
-                method: "DELETE",
-                headers: {
-                    ...(token ? { Authorization: `Bearer ${token}` } : {})
-                }
-            });
-        } catch (_) {}
-    }
-
-    function renderUsersDirectory() {
-        const grid = document.getElementById("usersDirectoryGrid");
-        const titleEl = document.getElementById("peopleSectionTitle");
-        if (!grid) return;
-
-        const currentUser = getCurrentUser();
-        const query = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
-
-        const list = COMMUNITY_USERS.filter((u) => {
-            if (u.id === "self") return false;
-            if (!isAllowedByGenderRule(u.gender, currentUser)) return false;
-
-            const countryOk =
-                selectedCountry === "All Countries" ||
-                u.country.toLowerCase() === selectedCountry.toLowerCase();
-            const searchOk =
-                !query ||
-                u.name.toLowerCase().includes(query) ||
-                u.username.toLowerCase().includes(query) ||
-                u.country.toLowerCase().includes(query) ||
-                u.city.toLowerCase().includes(query);
-            return countryOk && searchOk;
-        });
-
-        if (titleEl) {
-            titleEl.textContent =
-                selectedCountry === "All Countries"
-                    ? `Members Across All Countries (${list.length})`
-                    : `Members in ${selectedCountry} (${list.length})`;
-        }
-
-        if (!list.length) {
-            grid.innerHTML = `
-                <div class="empty-state-card full-span">
-                    <h3>No members found for this filter</h3>
-                    <p>Try another country or clear your search term.</p>
-                    <button type="button" class="btn-emerald-sm" onclick="handleCountryChange('All Countries')">Reset Country Filter</button>
-                </div>
-            `;
-            return;
-        }
-
-        grid.innerHTML = list
-            .map((person) => {
-                const isFollowed = followingIds.has(person.id);
-                return `
-                    <div class="user-directory-card">
-                        <div class="user-card-top clickable-member" onclick="openMemberProfileModal('${person.id}', '${escapeHtml(person.username)}')">
-                            <img src="${person.avatar}" alt="${person.name}">
-                            <div class="user-card-info">
-                                <strong>${escapeHtml(person.name)}</strong>
-                                <span class="handle-text">${escapeHtml(person.username)}</span>
-                                <small>🌍 ${escapeHtml(person.country)} • ${escapeHtml(person.city)}</small>
-                            </div>
-                        </div>
-                        <p class="user-card-bio">${escapeHtml(person.bio)}</p>
-                        <div class="user-card-metrics">
-                            <span><strong>${person.followers.toLocaleString()}</strong> Followers</span>
-                            <span><strong>${person.following.toLocaleString()}</strong> Following</span>
-                        </div>
-                        <div class="user-card-actions">
-                            <button type="button" class="follow-pill-btn full-w ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${person.id}')">
-                                ${isFollowed ? "✓ Following" : "+ Follow User"}
-                            </button>
-                            <a href="chat.html?user=${encodeURIComponent(person.username)}" class="btn-primary-soft">💬 Chat</a>
-                        </div>
-                    </div>
-                `;
-            })
-            .join("");
-    }
-
-    function setMatchTierFilter(tier) {
-        activeMatchTierFilter = tier;
-        ["all", "mutual", "partial"].forEach((t) => {
-            const btnId =
-                t === "all"
-                    ? "matchTierAllBtn"
-                    : t === "mutual"
-                    ? "matchTierMutualBtn"
-                    : "matchTierPartialBtn";
-            document.getElementById(btnId)?.classList.toggle("active", t === tier);
-        });
-        renderMatches();
-    }
-
-    function evaluateCandidateMatch(user, candidate) {
-        let score = 0;
-        const reasons = [];
-
-        const uGender = String(user.gender || "").toLowerCase();
-        const cGender = String(candidate.gender || "").toLowerCase();
-        const genderOpposite =
-            (!uGender && !cGender) ||
-            (uGender === "male" && cGender === "female") ||
-            (uGender === "female" && cGender === "male");
-
-        if (genderOpposite) {
-            score += 30;
-            reasons.push("Compatible gender preference");
-        }
-
-        const minAge = Number(user.minAge || 18);
-        const maxAge = Number(user.maxAge || 45);
-        const cAge = Number(candidate.age || 25);
-        if (cAge >= minAge && cAge <= maxAge) {
-            score += 25;
-            reasons.push(`Age ${cAge} fits your ${minAge}–${maxAge} range`);
-        } else {
-            reasons.push(`Age ${cAge} outside ${minAge}–${maxAge} preference`);
-        }
-
-        const uCountry = String(user.country || "").trim().toLowerCase();
-        const cCountry = String(candidate.country || "").trim().toLowerCase();
-        if (selectedCountry !== "All Countries" && cCountry === selectedCountry.toLowerCase()) {
-            score += 20;
-            reasons.push(`Matches selected country (${candidate.country})`);
-        } else if (uCountry && cCountry === uCountry) {
-            score += 15;
-            reasons.push(`Same country (${candidate.country})`);
-        }
-
-        const uReligiosity = String(user.religiosity || "").toLowerCase();
-        const cReligiosity = String(candidate.religiosity || "Practicing Daily Prayers").toLowerCase();
-        if (
-            uReligiosity &&
-            cReligiosity &&
-            (uReligiosity.includes(cReligiosity.split(" ")[0]) || cReligiosity.includes(uReligiosity.split(" ")[0]))
-        ) {
-            score += 15;
-            reasons.push("Aligned religiosity level");
-        } else {
-            score += 8;
-        }
-
-        const userHobbiesText = `${user.hobbies || ""} ${user.bio || ""}`.toLowerCase();
-        const candText = `${candidate.bio || ""} ${(candidate.tags || []).join(" ")} ${candidate.roleTitle || ""}`.toLowerCase();
-        const sharedKeywords = ["quran", "family", "halal", "marriage", "read", "prayer", "deen", "respect", "tech", "business"].filter(
-            (kw) => userHobbiesText.includes(kw) && candText.includes(kw)
-        );
-        if (sharedKeywords.length > 0) {
-            score += Math.min(10, sharedKeywords.length * 5);
-            reasons.push(`Shared interests: ${sharedKeywords.join(", ")}`);
-        }
-
-        const finalScore = Math.min(99, Math.max(35, score));
-        const isMutualMatch = Boolean(genderOpposite && finalScore >= 70);
-
-        return {
-            score: finalScore,
-            isMutualMatch,
-            tier: isMutualMatch ? "mutual" : "partial",
-            reasons
-        };
-    }
-
-    function buildMatchCardHtml(person, evalResult) {
-        const isFollowed = followingIds.has(person.id);
-        const canChat = evalResult.isMutualMatch;
-
-        const chatActionHtml = canChat
-            ? `<button type="button" class="btn-emerald-sm flex-1" onclick="openMatchDetails('${person.id}', ${evalResult.score}, true)">
-                   💬 Match &amp; Chat (${evalResult.score}%)
-               </button>`
-            : `<button type="button" class="btn-ghost flex-1" onclick="openMatchDetails('${person.id}', ${evalResult.score}, false)">
-                   🔒 Partial (${evalResult.score}%) • View Fit
-               </button>`;
-
-        const statusBadge = canChat
-            ? `<span class="match-score-pill">✓ Mutual Match • ${evalResult.score}%</span>`
-            : `<span class="match-tag soft">◑ Partial Match • ${evalResult.score}%</span>`;
-
-        return `
-            <div class="match-card">
-                <div class="match-card-top clickable-member" onclick="openMemberProfileModal('${person.id}', '${escapeHtml(person.username)}')">
-                    <img src="${person.avatar}" alt="${person.name}">
-                    <div class="match-identity">
-                        <strong>${escapeHtml(person.name)}, ${person.age}</strong>
-                        <small>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)}</small>
-                    </div>
-                    ${statusBadge}
-                </div>
-                <p class="match-bio">${escapeHtml(person.bio)}</p>
-                <div class="match-tags">
-                    ${evalResult.reasons.slice(0, 3).map((r) => `<span class="match-tag soft">${escapeHtml(r)}</span>`).join("")}
-                </div>
-                <div class="match-card-actions-row">
-                    <button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${person.id}')">
-                        ${isFollowed ? "✓ Following" : "+ Follow"}
-                    </button>
-                    ${chatActionHtml}
-                </div>
-            </div>
-        `;
-    }
-
-    function renderMatches() {
-        const mutualGrid = document.getElementById("mutualMatchesGrid");
-        const partialGrid = document.getElementById("partialMatchesGrid");
-        const badge = document.getElementById("matchCountBadge");
-        if (!mutualGrid || !partialGrid) return;
-
-        const user = getCurrentUser();
-        const ageRangeEl = document.getElementById("matchSummaryAgeRange");
-        if (ageRangeEl) {
-            ageRangeEl.textContent = `${user.minAge || 18} - ${user.maxAge || 45}`;
-        }
-
-        const evaluated = COMMUNITY_USERS
-            .filter((u) => u.id !== "self" && isAllowedByGenderRule(u.gender, user))
-            .map((person) => ({
-                person,
-                evalResult: evaluateCandidateMatch(user, person)
-            }))
-            .sort((a, b) => b.evalResult.score - a.evalResult.score);
-
-        const mutualItems = evaluated.filter((item) => item.evalResult.isMutualMatch);
-        const partialItems = evaluated.filter((item) => !item.evalResult.isMutualMatch);
-
-        if (badge) badge.textContent = String(mutualItems.length);
-
-        const showMutual = activeMatchTierFilter === "all" || activeMatchTierFilter === "mutual";
-        const showPartial = activeMatchTierFilter === "all" || activeMatchTierFilter === "partial";
-
-        if (!showMutual) {
-            mutualGrid.innerHTML = "";
-        } else if (!mutualItems.length) {
-            mutualGrid.innerHTML = `<div class="empty-state-card full-span"><p>No full mutual matches yet for your current filters. Update your profile preferences or check Partial Matches below.</p></div>`;
-        } else {
-            mutualGrid.innerHTML = mutualItems
-                .map((item) => buildMatchCardHtml(item.person, item.evalResult))
-                .join("");
-        }
-
-        if (!showPartial) {
-            partialGrid.innerHTML = "";
-        } else if (!partialItems.length) {
-            partialGrid.innerHTML = `<div class="empty-state-card full-span"><p>No partial matches in this view.</p></div>`;
-        } else {
-            partialGrid.innerHTML = partialItems
-                .map((item) => buildMatchCardHtml(item.person, item.evalResult))
-                .join("");
-        }
-    }
-
-    function openMatchDetails(id, score, canChat = false) {
-        const person = COMMUNITY_USERS.find((u) => u.id === id);
-        if (!person) return;
-        const user = getCurrentUser();
-        const evalResult = evaluateCandidateMatch(user, person);
-
-        const title = document.getElementById("matchModalTitle");
-        const body = document.getElementById("matchModalBody");
-        const chatBtn = document.getElementById("matchChatBtn");
-
-        if (title) title.textContent = `${person.name} (${person.username}) • ${score}% Match`;
-        if (body) {
-            body.innerHTML = `
-                <div class="modal-match-header">
-                    <img src="${person.avatar}" alt="${person.name}">
-                    <div>
-                        <h4>${escapeHtml(person.name)}, ${person.age}</h4>
-                        <p>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)} (${escapeHtml(person.city)})</p>
-                        <span class="match-score-pill">${canChat ? "✓ Mutual Match Unlocked" : "◑ Partial Match"} • ${score}%</span>
-                    </div>
-                </div>
-                <p class="modal-match-bio">${escapeHtml(person.bio)}</p>
-                <div style="margin-top:10px; font-size:13px;">
-                    <strong>Matching Breakdown:</strong>
-                    <ul style="margin:6px 0 0 18px;">
-                        ${evalResult.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
-                    </ul>
-                </div>
-            `;
-        }
-
-        if (chatBtn) {
-            if (canChat) {
-                chatBtn.href = `chat.html?user=${encodeURIComponent(person.username)}`;
-                chatBtn.style.pointerEvents = "auto";
-                chatBtn.style.opacity = "1";
-                chatBtn.textContent = "💬 Message Match";
-            } else {
-                chatBtn.href = "#";
-                chatBtn.style.pointerEvents = "none";
-                chatBtn.style.opacity = "0.5";
-                chatBtn.textContent = "🔒 Mutual Match Required to Chat";
-            }
-        }
-
-        document.getElementById("matchDetailModal")?.classList.add("open");
-    }
-
-    /* NAVIGATION, POSTS & COMMENTS */
-    function switchMainSection(section) {
-        const sections = {
-            feed: document.getElementById("feedSection"),
-            people: document.getElementById("peopleSection"),
-            matching: document.getElementById("matchingSection")
-        };
-        Object.entries(sections).forEach(([key, el]) => {
-            if (el) el.classList.toggle("active", key === section);
-        });
-
-        const activeMap = {
-            feed: ["navFeedTab", "mobileFeedTab", "quickFeedBtn", "drawerFeedLink"],
-            people: ["navPeopleTab", "mobilePeopleTab", "quickPeopleBtn", "drawerPeopleLink"],
-            matching: ["navMatchTab", "mobileMatchTab", "quickMatchBtn", "drawerMatchLink"]
-        };
-
-        ["navFeedTab", "navPeopleTab", "navMatchTab", "mobileFeedTab", "mobilePeopleTab", "mobileMatchTab", "quickFeedBtn", "quickPeopleBtn", "quickMatchBtn", "drawerFeedLink", "drawerPeopleLink", "drawerMatchLink"].forEach((id) => {
-            document.getElementById(id)?.classList.remove("active");
-        });
-
-        (activeMap[section] || []).forEach((id) => {
-            document.getElementById(id)?.classList.add("active");
-        });
-
-        if (section === "people") renderUsersDirectory();
-        if (section === "matching") renderMatches();
-    }
-
-    function toggleSideMenu() {
-        document.getElementById("sideMenuDrawer")?.classList.toggle("open");
-        document.getElementById("drawerBackdrop")?.classList.toggle("open");
-    }
-
-    function closeSideMenu() {
-        document.getElementById("sideMenuDrawer")?.classList.remove("open");
-        document.getElementById("drawerBackdrop")?.classList.remove("open");
-    }
-
-    function toggleProfileDropdown() {
-        document.getElementById("profileDropdown")?.classList.toggle("open");
-    }
-
-    document.addEventListener("click", (e) => {
-        const dropdown = document.getElementById("profileDropdown");
-        const chip = document.querySelector(".profile-chip");
-        if (dropdown && dropdown.classList.contains("open")) {
-            if (!dropdown.contains(e.target) && (!chip || !chip.contains(e.target))) {
-                dropdown.classList.remove("open");
-            }
-        }
-    });
-
-    function openPostModal(triggerPhotoPicker = false) {
-        editingPostId = null;
-        const titleEl = document.getElementById("postModalTitle");
-        const submitBtn = document.getElementById("postSubmitBtn");
-        const input = document.getElementById("postContentInput");
-        if (titleEl) titleEl.textContent = "Create Post";
-        if (submitBtn) submitBtn.textContent = "Post";
-        if (input) input.value = "";
-        clearPostPhoto();
-
-        document.getElementById("postModal")?.classList.add("open");
-        if (triggerPhotoPicker) {
-            document.getElementById("postPhotoFileInput")?.click();
-        } else {
-            input?.focus();
-        }
-    }
-
-    function handlePostPhotoChange(event) {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-            selectedPostPhotoDataUrl = String(reader.result || "");
-            const previewBox = document.getElementById("postPhotoPreviewBox");
-            const previewImg = document.getElementById("postPhotoPreviewImg");
-            if (previewImg) previewImg.src = selectedPostPhotoDataUrl;
-            if (previewBox) previewBox.classList.add("active");
-        };
-        reader.readAsDataURL(file);
-    }
-
-    function clearPostPhoto() {
-        selectedPostPhotoDataUrl = null;
-        const fileInput = document.getElementById("postPhotoFileInput");
-        if (fileInput) fileInput.value = "";
-        document.getElementById("postPhotoPreviewBox")?.classList.remove("active");
-    }
-
-    function closeModal(id) {
-        if (id === "postModal") editingPostId = null;
-        if (id === "reportModal") reportingPostId = null;
-        document.getElementById(id)?.classList.remove("open");
-    }
-
-    function closeBackdrop(e, id) {
-        if (e.target && e.target.id === id) closeModal(id);
-    }
-
-    function escapeHtml(text) {
-        const div = document.createElement("div");
-        div.textContent = String(text || "");
-        return div.innerHTML;
-    }
-
-    async function submitNewPost(e) {
-        e.preventDefault();
-        const input = document.getElementById("postContentInput");
-        const category = document.getElementById("postCategory")?.value || "Community & Adab";
-        const content = (input?.value || "").trim();
-
-        if (!content && !selectedPostPhotoDataUrl) return;
-
-        const user = getCurrentUser();
-        const token = localStorage.getItem("ayax_token") || "";
-
-        if (editingPostId) {
-            const targetIndex = feedPosts.findIndex((p) => p.id === editingPostId);
-            if (targetIndex !== -1) {
-                const updatedPost = {
-                    ...feedPosts[targetIndex],
-                    text: content,
-                    category,
-                    imageUrl: selectedPostPhotoDataUrl || null,
-                    edited: true
-                };
-                const nextPosts = [...feedPosts];
-                nextPosts[targetIndex] = updatedPost;
-                persistPostsToStorage(nextPosts);
-                renderFeed();
-
-                try {
-                    await fetch(`${API_BASE}/api/posts/${encodeURIComponent(updatedPost.id)}`, {
-                        method: "PUT",
-                        headers: {
-                            "Content-Type": "application/json",
-                            ...(token ? { Authorization: `Bearer ${token}` } : {})
-                        },
-                        body: JSON.stringify(updatedPost)
-                    });
-                } catch (_) {}
-            }
-
-            editingPostId = null;
-            input.value = "";
-            clearPostPhoto();
-            closeModal("postModal");
-            return;
-        }
-
-        const newPost = {
-            id: "p-" + Date.now(),
-            authorId: "self",
-            authorHandle: user.username,
-            country: user.country || "Nigeria",
-            category,
-            time: "Just now",
-            text: content,
-            imageUrl: selectedPostPhotoDataUrl,
-            likes: 0,
-            comments: 0,
-            edited: false
-        };
-
-        const nextPosts = [newPost, ...feedPosts];
-        persistPostsToStorage(nextPosts);
-        renderFeed();
-
-        try {
-            await fetch(`${API_BASE}/api/posts`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    ...(token ? { Authorization: `Bearer ${token}` } : {})
-                },
-                body: JSON.stringify(newPost)
-            });
-        } catch (_) {}
-
-        input.value = "";
-        clearPostPhoto();
-        closeModal("postModal");
-        switchMainSection("feed");
-    }
-
-    function likePostById(postId) {
-        const idx = feedPosts.findIndex((p) => p.id === postId);
-        if (idx === -1) return;
-        const nextPosts = [...feedPosts];
-        nextPosts[idx] = {
-            ...nextPosts[idx],
-            likes: Number(nextPosts[idx].likes || 0) + 1
-        };
-        persistPostsToStorage(nextPosts);
-        renderFeed();
-    }
-
-    function toggleCommentBox(btn, postId) {
-        const card = btn.closest(".post-card");
-        if (!card) return;
-        let box = card.querySelector(".comment-box-wrap");
-        if (!box) {
-            box = document.createElement("div");
-            box.className = "comment-box-wrap open";
-            box.innerHTML = `
-                <div class="comment-list"></div>
-                <div class="comment-input-row">
-                    <input type="text" placeholder="Write a respectful comment..." />
-                    <button type="button" class="btn-emerald-sm">Send</button>
-                </div>
-            `;
-            const input = box.querySelector("input");
-            const sendBtn = box.querySelector("button");
-            const list = box.querySelector(".comment-list");
-
-            sendBtn.addEventListener("click", () => {
-                const val = (input.value || "").trim();
-                if (!val) return;
-                const user = getCurrentUser();
-                const row = document.createElement("div");
-                row.className = "comment-item";
-                row.innerHTML = `<strong>${escapeHtml(user.name)} (${escapeHtml(user.username)}):</strong> ${escapeHtml(val)}`;
-                list.appendChild(row);
-                input.value = "";
-
-                const idx = feedPosts.findIndex((p) => p.id === postId);
-                if (idx !== -1) {
-                    const nextPosts = [...feedPosts];
-                    nextPosts[idx] = {
-                        ...nextPosts[idx],
-                        comments: Number(nextPosts[idx].comments || 0) + 1
-                    };
-                    persistPostsToStorage(nextPosts);
-                }
-                const countSpan = btn.querySelector("span");
-                if (countSpan) countSpan.textContent = String(parseInt(countSpan.textContent || "0", 10) + 1);
-            });
-
-            card.appendChild(box);
-        } else {
-            box.classList.toggle("open");
-        }
-    }
-
-    function logoutUser() {
-        const currentUser = getCurrentUser();
-        if (currentUser && currentUser.avatar && currentUser.avatar !== DEFAULT_MEMBER_AVATAR) {
-            saveAvatarForIdentity(currentUser, currentUser.avatar);
-        }
-        localStorage.removeItem("ayax_token");
-        window.location.href = "index.html";
-    }
-
-    function refreshAllWorkspaceViews() {
-        followingIds = new Set(JSON.parse(localStorage.getItem("ayax_following_ids") || "[]"));
-        hiddenPostIds = new Set(JSON.parse(localStorage.getItem("ayax_hidden_post_ids") || "[]"));
-        extraFollowersCount = Number(localStorage.getItem("ayax_extra_followers") || "0");
-        feedPosts = loadSavedPostsFromStorage();
-        initCountryControls();
-        hydrateUserUI();
-        renderLiveRooms();
-        renderFeed();
-        renderUsersDirectory();
-        renderMatches();
-    }
-
-    window.addEventListener("pageshow", () => {
-        refreshAllWorkspaceViews();
-        switchMainSection("feed");
-    });
-
-    window.addEventListener("storage", (e) => {
-        if (
-            e.key === "ayax_user" ||
-            e.key === "ayax_live_points" ||
-            e.key === "ayax_following_ids" ||
-            e.key === "ayax_language" ||
-            e.key === "ayax_feed_posts" ||
-            e.key === "ayax_hidden_post_ids"
-        ) {
-            if (e.key === "ayax_language" && e.newValue) {
-                activeLanguageName = e.newValue;
-            }
-            refreshAllWorkspaceViews();
-        }
-    });
-
-    document.addEventListener("DOMContentLoaded", () => {
-        refreshAllWorkspaceViews();
-        syncPostsWithBackend();
-    });
-</script>
-<script src="ayax-i18n.js"></script>

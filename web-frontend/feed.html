@@ -335,7 +335,7 @@
                 <span></span>
                 <span></span>
             </button>
-            <a href="feed_3.html" class="brand-logo-link">
+            <a href="feed_4.html?section=feed" class="brand-logo-link" onclick="return returnToFeedSection(event)">
                 <img src="logo.png" alt="Ayax HalalLink" class="topbar-logo-img" onerror="this.style.display='none'">
                 <span class="topbar-brand-text">Ayax <span>HalalLink</span></span>
             </a>
@@ -1077,6 +1077,29 @@
         let draftLanguageName = activeLanguageName;
         let pendingConfirmLanguageName = null;
 
+        function getInitialSectionFromUrlOrStorage() {
+            try {
+                const params = new URLSearchParams(window.location.search || "");
+                const fromQuery = (params.get("section") || "").toLowerCase();
+                if (fromQuery === "feed" || fromQuery === "people" || fromQuery === "matching") {
+                    localStorage.setItem("ayax_active_feed_section", fromQuery);
+                    return fromQuery;
+                }
+                const saved = (localStorage.getItem("ayax_active_feed_section") || "").toLowerCase();
+                if (saved === "feed" || saved === "people" || saved === "matching") {
+                    return saved;
+                }
+            } catch (_) {}
+            return "feed";
+        }
+
+        function returnToFeedSection(event) {
+            if (event) event.preventDefault();
+            switchMainSection("feed");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return false;
+        }
+
         function loadSavedPostsFromStorage() {
             try {
                 const raw = localStorage.getItem("ayax_feed_posts");
@@ -1300,7 +1323,8 @@
                 handle: room ? room.handle : currentUser.username,
                 country: room ? room.country : currentUser.country,
                 title: room ? room.title : `${currentUser.name}'s Live Halal Session`,
-                viewers: room ? String(room.viewers) : "1"
+                viewers: room ? String(room.viewers) : "1",
+                returnTo: "feed_4.html"
             });
             window.location.href = `live.html?${params.toString()}`;
         }
@@ -2220,14 +2244,17 @@
         }
 
         /* NAVIGATION, POSTS & COMMENTS */
-        function switchMainSection(section) {
+        function switchMainSection(section, options = {}) {
+            const normalized =
+                section === "people" || section === "matching" ? section : "feed";
+
             const sections = {
                 feed: document.getElementById("feedSection"),
                 people: document.getElementById("peopleSection"),
                 matching: document.getElementById("matchingSection")
             };
             Object.entries(sections).forEach(([key, el]) => {
-                if (el) el.classList.toggle("active", key === section);
+                if (el) el.classList.toggle("active", key === normalized);
             });
 
             const activeMap = {
@@ -2240,13 +2267,30 @@
                 document.getElementById(id)?.classList.remove("active");
             });
 
-            (activeMap[section] || []).forEach((id) => {
+            (activeMap[normalized] || []).forEach((id) => {
                 document.getElementById(id)?.classList.add("active");
             });
 
-            if (section === "people") renderUsersDirectory();
-            if (section === "matching") renderMatches();
+            try {
+                localStorage.setItem("ayax_active_feed_section", normalized);
+                if (!options.fromPopState && window.history && typeof window.history.replaceState === "function") {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set("section", normalized);
+                    window.history.replaceState({ section: normalized }, "", url.toString());
+                }
+            } catch (_) {}
+
+            if (normalized === "people") renderUsersDirectory();
+            if (normalized === "matching") renderMatches();
         }
+
+        window.addEventListener("popstate", (event) => {
+            const sec =
+                (event.state && event.state.section) ||
+                new URLSearchParams(window.location.search || "").get("section") ||
+                "feed";
+            switchMainSection(sec, { fromPopState: true });
+        });
 
         function toggleSideMenu() {
             document.getElementById("sideMenuDrawer")?.classList.toggle("open");
@@ -2509,6 +2553,7 @@
             renderFeed();
             renderUsersDirectory();
             renderMatches();
+            switchMainSection(getInitialSectionFromUrlOrStorage(), { fromPopState: true });
             syncPostsWithBackend();
         });
     </script>

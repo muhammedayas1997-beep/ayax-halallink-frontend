@@ -336,7 +336,7 @@
                 <span></span>
             </button>
             <a href="feed.html?section=feed" class="brand-logo-link" onclick="return returnToFeedSection(event)">
-                <img src="logo.png" alt="Jaliq" class="topbar-logo-img" onerror="this.style.display='none'" "border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important;; border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important; border-radius:0 !important;">
+                <img src="logo.png" alt="Jaliq" class="topbar-logo-img" onerror="this.style.display='none'">
                 <span class="topbar-brand-text">Jaliq <span>Nikah</span></span>
             </a>
         </div>
@@ -367,7 +367,7 @@
                 <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="Profile">
                 <div class="profile-chip-meta">
                     <strong id="headerUserName">Jaliq Nikah Member</strong>
-                    <small id="headerUserStats">@member • 128 Followers</small>
+                    <small id="headerUserStats">@member • 0 Followers</small>
                 </div>
             </div>
 
@@ -404,7 +404,7 @@
             <div>
                 <strong id="drawerUserName">Jaliq Nikah Member</strong>
                 <small id="drawerUserHandle">@member</small>
-                <small id="drawerUserFollowers">128 Followers • 42 Following</small>
+                <small id="drawerUserFollowers">0 Followers • 0 Following</small>
             </div>
         </div>
 
@@ -443,15 +443,15 @@
 
                     <div class="profile-stats-grid three-cols">
                         <div class="stat-box">
-                            <strong id="myFollowersCount">128</strong>
+                            <strong id="myFollowersCount">0</strong>
                             <span>Followers</span>
                         </div>
                         <div class="stat-box">
-                            <strong id="myFollowingCount">42</strong>
+                            <strong id="myFollowingCount">0</strong>
                             <span>Following</span>
                         </div>
                         <div class="stat-box">
-                            <strong id="sidebarUserPoints">150,000</strong>
+                            <strong id="sidebarUserPoints">100</strong>
                             <span>Points</span>
                         </div>
                     </div>
@@ -540,13 +540,13 @@
                 <div id="feedContainer" class="feed-list"></div>
             </section>
 
-            <!-- SECTION 2: USERS DIRECTORY BY COUNTRY + FOLLOW / UNFOLLOW -->
+            <!-- SECTION 2: USERS DIRECTORY BY COUNTRY + FOLLOW / FOLLOW BACK / UNFOLLOW -->
             <section id="peopleSection" class="workspace-section">
                 <div class="section-banner-card">
                     <div>
                         <span class="eyebrow-badge">🌍 Global Directory</span>
                         <h2 id="peopleSectionTitle">Members Across All Countries</h2>
-                        <p id="peopleSectionSubtitle">Select any country above to view members from that country, follow them, and grow your network.</p>
+                        <p id="peopleSectionSubtitle">Select any country above to view members from that country, follow them, follow back, and grow your network.</p>
                     </div>
                     <input type="text" id="userSearchInput" class="search-input-pill" placeholder="Search by name, @username, or country..." data-i18n-placeholder="placeholder.search_user" oninput="renderUsersDirectory()">
                 </div>
@@ -826,6 +826,7 @@
 
         let selectedCountry = "All Countries";
         let followingIds = new Set(JSON.parse(localStorage.getItem("jaliq_following_ids") || '[]'));
+        let followerIds = new Set(JSON.parse(localStorage.getItem("jaliq_follower_ids") || '[]'));
         let hiddenPostIds = new Set(JSON.parse(localStorage.getItem("jaliq_hidden_post_ids") || "[]"));
         let extraFollowersCount = Number(localStorage.getItem("jaliq_extra_followers") || "0");
         let selectedPostPhotoDataUrl = null;
@@ -833,6 +834,43 @@
         let reportingPostId = null;
         let activeMatchTierFilter = "all";
         let feedPosts = [];
+
+        function syncFollowersStorage() {
+            localStorage.setItem("jaliq_follower_ids", JSON.stringify([...followerIds]));
+            extraFollowersCount = followerIds.size;
+            localStorage.setItem("jaliq_extra_followers", String(extraFollowersCount));
+        }
+
+        function recordIncomingFollower(userId) {
+            const id = String(userId || "").trim();
+            if (!id || id === "self") return;
+            followerIds.add(id);
+            syncFollowersStorage();
+            hydrateUserUI();
+        }
+
+        function getFollowButtonLabel(userId) {
+            const id = String(userId || "").trim();
+            const iFollow = followingIds.has(id);
+            const followsMe = followerIds.has(id);
+            if (iFollow && followsMe) return "✓ Friends";
+            if (iFollow) return "✓ Following";
+            if (followsMe) return "↩ Follow Back";
+            return "+ Follow";
+        }
+
+        function followBackUser(userId) {
+            const id = String(userId || "").trim();
+            if (!id || id === "self") return;
+            followerIds.add(id);
+            syncFollowersStorage();
+            followingIds.add(id);
+            localStorage.setItem("jaliq_following_ids", JSON.stringify([...followingIds]));
+            hydrateUserUI();
+            renderFeed();
+            renderUsersDirectory();
+            renderMatches();
+        }
 
         let activeLanguageName =
             localStorage.getItem("jaliq_language") ||
@@ -1111,7 +1149,7 @@
                         "@" + cleanName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
                         "@member";
                     const formattedHandle = cleanHandle.startsWith("@") ? cleanHandle : "@" + cleanHandle;
-                    const livePts = Number(localStorage.getItem("jaliq_live_points") || parsed.points || 150000);
+                    const livePts = Number(localStorage.getItem("jaliq_live_points") ?? parsed.points ?? 100);
 
                     const storedAvatar =
                         (parsed.avatar && String(parsed.avatar).trim()) ||
@@ -1131,13 +1169,13 @@
                         language: parsed.language || activeLanguageName,
                         avatar: storedAvatar,
                         points: livePts,
-                        baseFollowers: parsed.followers ?? 128,
-                        baseFollowing: parsed.following ?? 42
+                        baseFollowers: parsed.followers ?? 0,
+                        baseFollowing: parsed.following ?? 0
                     };
                 }
             } catch (_) {}
 
-            const fallbackPts = Number(localStorage.getItem("jaliq_live_points") || "150000");
+            const fallbackPts = Number(localStorage.getItem("jaliq_live_points") ?? "100");
             const fallbackAvatar =
                 getSavedAvatarForIdentity("last_active_user") || DEFAULT_MEMBER_AVATAR;
 
@@ -1150,8 +1188,8 @@
                 language: activeLanguageName,
                 avatar: fallbackAvatar,
                 points: fallbackPts,
-                baseFollowers: 128,
-                baseFollowing: 42
+                baseFollowers: 0,
+                baseFollowing: 0
             };
         }
 
@@ -1234,12 +1272,13 @@
 
         function getTotalFollowersCount() {
             const user = getCurrentUser();
-            return Number(user.baseFollowers || 128) + extraFollowersCount;
+            const incomingCount = Math.max(Number(extraFollowersCount || 0), followerIds.size);
+            return Number(user.baseFollowers || 0) + incomingCount;
         }
 
         function getTotalFollowingCount() {
             const user = getCurrentUser();
-            return Number(user.baseFollowing || 42) + followingIds.size;
+            return Number(user.baseFollowing || 0) + followingIds.size;
         }
 
         function hydrateUserUI() {
@@ -1269,7 +1308,7 @@
             setText("sidebarUserLocation", `🌍 ${user.country} • Halal Member`);
             setText("myFollowersCount", String(followersTotal));
             setText("myFollowingCount", String(followingTotal));
-            setText("sidebarUserPoints", Number(user.points || 0).toLocaleString());
+            setText("sidebarUserPoints", Number(user.points ?? 100).toLocaleString());
 
             const ruleEl = document.getElementById("genderRuleText");
             if (ruleEl) {
@@ -1344,12 +1383,17 @@
             const person = COMMUNITY_USERS.find((u) => u.id === userId);
             if (!person) return;
 
+            if (followerIds.has(userId) && !followingIds.has(userId)) {
+                followBackUser(userId);
+                return;
+            }
+
             if (followingIds.has(userId)) {
                 followingIds.delete(userId);
-                person.followers = Math.max(0, person.followers - 1);
+                person.followers = Math.max(0, Number(person.followers || 0) - 1);
             } else {
                 followingIds.add(userId);
-                person.followers += 1;
+                person.followers = Number(person.followers || 0) + 1;
             }
 
             localStorage.setItem("jaliq_following_ids", JSON.stringify([...followingIds]));
@@ -1495,7 +1539,20 @@
                       avatar: currentUser.avatar,
                       bio: currentUser.bio || "Active Jaliq member."
                   }
-                : COMMUNITY_USERS.find((u) => u.id === authorId) || COMMUNITY_USERS[0];
+                : COMMUNITY_USERS.find((u) => u.id === authorId) || {
+                      id: authorId || "member",
+                      name: authorHandle || "Jaliq Member",
+                      username: authorHandle || "@member",
+                      gender: "",
+                      age: "",
+                      country: "Nigeria",
+                      city: "",
+                      roleTitle: "Jaliq Nikah Member",
+                      followers: 0,
+                      following: 0,
+                      avatar: DEFAULT_MEMBER_AVATAR,
+                      bio: "Active Jaliq member."
+                  };
 
             const userPosts = feedPosts.filter((p) => {
                 if (hiddenPostIds.has(p.id)) return false;
@@ -1584,9 +1641,9 @@
             if (!filteredPosts.length) {
                 container.innerHTML = `
                     <div class="empty-state-card">
-                        <h3>No posts available for your current filter</h3>
-                        <p>Try switching country or un-hiding posts.</p>
-                        <button type="button" class="btn-emerald-sm" onclick="handleCountryChange('All Countries')">Show All Countries</button>
+                        <h3>No posts available yet</h3>
+                        <p>Create a new post or switch country filter.</p>
+                        <button type="button" class="btn-emerald-sm" onclick="openPostModal(false)">+ Create First Post</button>
                     </div>
                 `;
                 return;
@@ -1604,9 +1661,17 @@
                               followers: getTotalFollowersCount(),
                               avatar: currentUser.avatar
                           }
-                        : COMMUNITY_USERS.find((u) => u.id === post.authorId) || COMMUNITY_USERS[0];
+                        : COMMUNITY_USERS.find((u) => u.id === post.authorId) || {
+                              id: post.authorId || "member",
+                              name: post.authorHandle || "Jaliq Member",
+                              username: post.authorHandle || "@member",
+                              roleTitle: "Jaliq Nikah Member",
+                              followers: 0,
+                              avatar: DEFAULT_MEMBER_AVATAR
+                          };
 
                     const isFollowed = !isSelf && followingIds.has(author.id);
+                    const followLabel = getFollowButtonLabel(author.id);
                     const photoHtml = post.imageUrl
                         ? `<img src="${post.imageUrl}" alt="Post photo" class="feed-post-image clickable-member" onclick="openMemberProfileModal('${escapeHtml(author.id)}', '${escapeHtml(author.username)}')">`
                         : "";
@@ -1617,8 +1682,8 @@
 
                     const followBtnHtml = isSelf
                         ? ""
-                        : `<button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${author.id}')">
-                               ${isFollowed ? "✓ Following" : "+ Follow"}
+                        : `<button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${escapeHtml(author.id)}')">
+                               ${followLabel}
                            </button>`;
 
                     const ownerMenuItems = isSelf
@@ -1652,7 +1717,7 @@
                                             <span class="handle-text">${escapeHtml(author.username)}</span>
                                             ${editedBadge}
                                         </div>
-                                        <small>${escapeHtml(author.roleTitle)} • ${author.followers.toLocaleString()} followers • ${escapeHtml(post.time || "Just now")}</small>
+                                        <small>${escapeHtml(author.roleTitle)} • ${Number(author.followers || 0).toLocaleString()} followers • ${escapeHtml(post.time || "Just now")}</small>
                                     </div>
                                 </div>
                                 <div class="post-header-right">
@@ -1755,8 +1820,8 @@
             if (!list.length) {
                 grid.innerHTML = `
                     <div class="empty-state-card full-span">
-                        <h3>No members found for this filter</h3>
-                        <p>Try another country or clear your search term.</p>
+                        <h3>No members yet</h3>
+                        <p>Live community members will appear here as real users join.</p>
                         <button type="button" class="btn-emerald-sm" onclick="handleCountryChange('All Countries')">Reset Country Filter</button>
                     </div>
                 `;
@@ -1766,6 +1831,7 @@
             grid.innerHTML = list
                 .map((person) => {
                     const isFollowed = followingIds.has(person.id);
+                    const followLabel = getFollowButtonLabel(person.id);
                     return `
                         <div class="user-directory-card">
                             <div class="user-card-top clickable-member" onclick="openMemberProfileModal('${person.id}', '${escapeHtml(person.username)}')">
@@ -1778,12 +1844,12 @@
                             </div>
                             <p class="user-card-bio">${escapeHtml(person.bio)}</p>
                             <div class="user-card-metrics">
-                                <span><strong>${person.followers.toLocaleString()}</strong> Followers</span>
-                                <span><strong>${person.following.toLocaleString()}</strong> Following</span>
+                                <span><strong>${Number(person.followers || 0).toLocaleString()}</strong> Followers</span>
+                                <span><strong>${Number(person.following || 0).toLocaleString()}</strong> Following</span>
                             </div>
                             <div class="user-card-actions">
                                 <button type="button" class="follow-pill-btn full-w ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${person.id}')">
-                                    ${isFollowed ? "✓ Following" : "+ Follow User"}
+                                    ${followLabel}
                                 </button>
                                 <a href="chat.html?user=${encodeURIComponent(person.username)}" class="btn-primary-soft">💬 Chat</a>
                             </div>
@@ -1879,6 +1945,7 @@
 
         function buildMatchCardHtml(person, evalResult) {
             const isFollowed = followingIds.has(person.id);
+            const followLabel = getFollowButtonLabel(person.id);
             const canChat = evalResult.isMutualMatch;
 
             const chatActionHtml = canChat
@@ -1909,7 +1976,7 @@
                     </div>
                     <div class="match-card-actions-row">
                         <button type="button" class="follow-pill-btn ${isFollowed ? "following" : ""}" onclick="toggleFollowUser('${person.id}')">
-                            ${isFollowed ? "✓ Following" : "+ Follow"}
+                            ${followLabel}
                         </button>
                         ${chatActionHtml}
                     </div>
@@ -2295,6 +2362,8 @@
                 e.key === "jaliq_user" ||
                 e.key === "jaliq_live_points" ||
                 e.key === "jaliq_following_ids" ||
+                e.key === "jaliq_follower_ids" ||
+                e.key === "jaliq_extra_followers" ||
                 e.key === "jaliq_language" ||
                 e.key === "jaliq_feed_posts" ||
                 e.key === "jaliq_hidden_post_ids"
@@ -2304,6 +2373,15 @@
                 }
                 if (e.key === "jaliq_feed_posts") {
                     feedPosts = loadSavedPostsFromStorage();
+                }
+                if (e.key === "jaliq_following_ids") {
+                    followingIds = new Set(JSON.parse(e.newValue || "[]"));
+                }
+                if (e.key === "jaliq_follower_ids") {
+                    followerIds = new Set(JSON.parse(e.newValue || "[]"));
+                }
+                if (e.key === "jaliq_extra_followers") {
+                    extraFollowersCount = Number(e.newValue || "0");
                 }
                 if (e.key === "jaliq_hidden_post_ids") {
                     hiddenPostIds = new Set(JSON.parse(e.newValue || "[]"));
@@ -2345,11 +2423,13 @@
             }
             if (user && typeof user === "object") {
                 const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
+                const normalizedPoints = Number(user.points ?? existing.points ?? 100);
                 localStorage.setItem(
                     SESSION_KEYS.user,
                     JSON.stringify({
                         ...existing,
                         ...user,
+                        points: Number.isFinite(normalizedPoints) ? normalizedPoints : 100,
                         isAuthenticated: true
                     })
                 );
@@ -2417,9 +2497,9 @@
             }
             const rawUser = localStorage.getItem("jaliq_user");
             const u = rawUser ? JSON.parse(rawUser) : {};
-            return Math.max(0, Number(u.points ?? 150000) || 0);
+            return Math.max(0, Number(u.points ?? 100) || 0);
         } catch (_) {
-            return 150000;
+            return 100;
         }
     }
 
@@ -3102,10 +3182,3 @@
 
 </body>
 </html>
-
-
-
-
-
-
-

@@ -1,4 +1,7 @@
-﻿<!DOCTYPE html>
+﻿### 2. Cikakken `index.html` (An Gyara Komai)
+
+```html
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -514,6 +517,32 @@
         return Array.from(emails);
     }
 
+    function getSavedAvatarForEmail(email, username = "") {
+        try {
+            const map = JSON.parse(localStorage.getItem("halalmate_saved_avatars") || "{}");
+            const em = String(email || "").trim().toLowerCase();
+            const un = String(username || "").trim().toLowerCase();
+            const withAt = un ? (un.startsWith("@") ? un : "@" + un) : "";
+            return (em && map[em]) || (withAt && map[withAt]) || (un && map[un]) || map["last_active_user"] || "";
+        } catch (_) {
+            return "";
+        }
+    }
+
+    function saveAvatarForIdentity(userObj, dataUrl) {
+        if (!dataUrl || !userObj) return;
+        try {
+            const map = JSON.parse(localStorage.getItem("halalmate_saved_avatars") || "{}");
+            if (userObj.email) map[String(userObj.email).toLowerCase()] = dataUrl;
+            if (userObj.username) {
+                const un = String(userObj.username).toLowerCase();
+                map[un.startsWith("@") ? un : "@" + un] = dataUrl;
+            }
+            map["last_active_user"] = dataUrl;
+            localStorage.setItem("halalmate_saved_avatars", JSON.stringify(map));
+        } catch (_) {}
+    }
+
     function rememberDeviceEmail(email, name = "") {
         const clean = String(email || "").trim().toLowerCase();
         if (!clean) return;
@@ -523,12 +552,14 @@
             const updated = [clean, ...list.filter((x) => x !== clean)].slice(0, 5);
             localStorage.setItem("halalmate_recent_emails", JSON.stringify(updated));
             const existing = JSON.parse(localStorage.getItem("halalmate_user") || "{}");
+            const existingAvatar = existing.avatar || getSavedAvatarForEmail(clean, existing.username);
             localStorage.setItem(
                 "halalmate_user",
                 JSON.stringify({
                     ...existing,
                     email: clean,
-                    ...(name ? { name, full_name: name } : {})
+                    ...(name ? { name, fullName: name, full_name: name } : {}),
+                    ...(existingAvatar ? { avatar: existingAvatar } : {})
                 })
             );
         } catch (_) {}
@@ -563,7 +594,7 @@
         let savedName = "";
         try {
             const u = JSON.parse(localStorage.getItem("halalmate_user") || "{}");
-            savedName = String(u.full_name || u.name || "").trim();
+            savedName = String(u.fullName || u.full_name || u.name || "").trim();
         } catch (_) {}
 
         if (activeProviderMode === "apple") {
@@ -636,7 +667,15 @@
         const feedback = document.getElementById("providerAuthFeedback");
 
         const email = (emailInput?.value || "").trim().toLowerCase();
-        const fullName = (nameInput?.value || "").trim() || email.split("@")[0];
+        const existingUser = (() => {
+            try {
+                return JSON.parse(localStorage.getItem("halalmate_user") || "{}");
+            } catch (_) {
+                return {};
+            }
+        })();
+        const fullName = (nameInput?.value || "").trim() || existingUser.fullName || existingUser.name || email.split("@")[0];
+        const preservedAvatar = existingUser.avatar || getSavedAvatarForEmail(email, existingUser.username);
 
         const setFeedback = (msg, isSuccess) => {
             if (!feedback) return;
@@ -680,10 +719,19 @@
                 });
                 if (res.ok) {
                     const data = await res.json().catch(() => ({}));
+                    const serverUser = data.user || {};
+                    const mergedUser = {
+                        ...existingUser,
+                        ...serverUser,
+                        email: serverUser.email || email,
+                        fullName: serverUser.fullName || serverUser.name || fullName,
+                        name: serverUser.name || serverUser.fullName || fullName,
+                        avatar: serverUser.avatar || preservedAvatar || ""
+                    };
                     if (typeof window.savePersistentLoginSession === "function") {
                         window.savePersistentLoginSession({
                             token: data.token || `${activeProviderMode}_token`,
-                            user: data.user || { email, full_name: fullName, name: fullName }
+                            user: mergedUser
                         });
                     }
                     if (data.token) localStorage.setItem("halalmate_token", data.token);
@@ -694,16 +742,23 @@
         }
 
         if (!loggedInFromServer) {
+            const fallbackUser = {
+                ...existingUser,
+                email,
+                fullName,
+                name: fullName,
+                ...(preservedAvatar ? { avatar: preservedAvatar } : {})
+            };
             if (typeof window.savePersistentLoginSession === "function") {
                 window.savePersistentLoginSession({
                     token: `${activeProviderMode}_session_${Date.now()}`,
-                    user: { email, full_name: fullName, name: fullName }
+                    user: fallbackUser
                 });
             } else {
                 localStorage.setItem("halalmate_logged_in", "true");
                 localStorage.setItem(
                     "halalmate_user",
-                    JSON.stringify({ email, full_name: fullName, name: fullName, isAuthenticated: true })
+                    JSON.stringify({ ...fallbackUser, isAuthenticated: true })
                 );
             }
         }
@@ -716,7 +771,6 @@
         }, 650);
     }
 
-    // Override device email button behavior to open device email modal with detected email
     window.triggerDeviceEmailLogin = function () {
         openProviderAuthModal("device_email");
     };
@@ -1145,28 +1199,83 @@
         return String(email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL;
     }
 
+    function preserveProfileFields(existing = {}, incoming = {}) {
+        const preserved = { ...existing };
+        const profileKeys = [
+            "avatar",
+            "bio",
+            "about",
+            "gender",
+            "age",
+            "country",
+            "city",
+            "state",
+            "profession",
+            "occupation",
+            "roleTitle",
+            "maritalStatus",
+            "religiosity",
+            "religiousFocus",
+            "wali",
+            "guardian",
+            "partnerGender",
+            "minAge",
+            "maxAge",
+            "preferredCountry",
+            "partnerTraits",
+            "idealPartnerDescription",
+            "idealPartner",
+            "language"
+        ];
+
+        const merged = { ...existing };
+        Object.keys(incoming || {}).forEach((k) => {
+            const val = incoming[k];
+            if (profileKeys.includes(k)) {
+                if (val !== undefined && val !== null && String(val).trim() !== "") {
+                    merged[k] = val;
+                } else if (preserved[k] !== undefined && preserved[k] !== null && String(preserved[k]).trim() !== "") {
+                    merged[k] = preserved[k];
+                }
+            } else if (val !== undefined) {
+                merged[k] = val;
+            }
+        });
+
+        if (!merged.avatar) {
+            const savedAv = getSavedAvatarForEmail(merged.email || existing.email, merged.username || existing.username);
+            if (savedAv) merged.avatar = savedAv;
+        }
+
+        return merged;
+    }
+
     function buildAdminUserPayload(existing = {}, user = {}) {
-        const email = String(user.email || existing.email || SUPER_ADMIN_EMAIL).trim().toLowerCase();
+        const baseMerged = preserveProfileFields(existing, user || {});
+        const email = String(baseMerged.email || existing.email || SUPER_ADMIN_EMAIL).trim().toLowerCase();
         if (!isSuperAdminEmail(email)) {
-            return { ...existing, ...user, isAuthenticated: true };
+            return { ...baseMerged, isAuthenticated: true, loggedIn: true };
         }
         return {
-            ...existing,
-            ...user,
+            ...baseMerged,
             email: SUPER_ADMIN_EMAIL,
-            full_name: user.full_name || existing.full_name || "Abdulrahman Mohammed Ayas",
-            name: user.name || user.full_name || existing.name || "Abdulrahman Mohammed Ayas",
+            full_name: baseMerged.full_name || baseMerged.fullName || existing.full_name || "Abdulrahman Mohammed Ayas",
+            fullName: baseMerged.fullName || baseMerged.full_name || existing.fullName || "Abdulrahman Mohammed Ayas",
+            name: baseMerged.name || baseMerged.full_name || baseMerged.fullName || existing.name || "Abdulrahman Mohammed Ayas",
             role: "super_admin",
             is_admin: true,
             isAdmin: true,
             isSuperAdmin: true,
-            points: Math.max(Number(user.points ?? existing.points ?? 150000), 150000),
-            isAuthenticated: true
+            points: Math.max(Number(baseMerged.points ?? existing.points ?? 150000), 150000),
+            isAuthenticated: true,
+            loggedIn: true
         };
     }
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
         try {
+            localStorage.removeItem("halalmate_logged_out_explicitly");
+            sessionStorage.removeItem("halalmate_logged_out_explicitly");
             localStorage.setItem(SESSION_KEYS.loggedIn, "true");
             if (token) {
                 localStorage.setItem(SESSION_KEYS.token, String(token));
@@ -1174,6 +1283,9 @@
             const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
             const merged = buildAdminUserPayload(existing, user || {});
             localStorage.setItem(SESSION_KEYS.user, JSON.stringify(merged));
+            if (merged.avatar) {
+                saveAvatarForIdentity(merged, merged.avatar);
+            }
             if (isSuperAdminEmail(merged.email)) {
                 localStorage.setItem(SESSION_KEYS.adminRole, "super_admin");
             }
@@ -1182,6 +1294,12 @@
 
     window.hasActivePersistentSession = function () {
         try {
+            if (
+                localStorage.getItem("halalmate_logged_out_explicitly") === "true" ||
+                sessionStorage.getItem("halalmate_logged_out_explicitly") === "true"
+            ) {
+                return false;
+            }
             const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
             const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
             const rawUser = localStorage.getItem(SESSION_KEYS.user);
@@ -1209,7 +1327,7 @@
             if (currentUser && typeof currentUser === "object") {
                 localStorage.setItem(
                     SESSION_KEYS.user,
-                    JSON.stringify({ ...currentUser, isAuthenticated: false })
+                    JSON.stringify({ ...currentUser, isAuthenticated: false, loggedIn: false })
                 );
             }
         } catch (_) {}

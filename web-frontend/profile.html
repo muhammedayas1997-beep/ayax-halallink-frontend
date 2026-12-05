@@ -644,9 +644,96 @@
             return Math.floor(num);
         }
 
+        function getSavedAvatarMap() {
+            try {
+                const raw = localStorage.getItem("halalmate_saved_avatars");
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === "object" ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function resolveSavedAvatar(email, username) {
+            const map = getSavedAvatarMap();
+            const em = String(email || "").trim().toLowerCase();
+            const un = String(username || "").trim().toLowerCase();
+            const withAt = un ? (un.startsWith("@") ? un : "@" + un) : "";
+            const candidate =
+                (em && map[em]) ||
+                (withAt && map[withAt]) ||
+                (un && map[un]) ||
+                map["last_active_user"] ||
+                "";
+            return isSafeImageSrc(candidate) ? candidate : "";
+        }
+
+        function persistAvatarForUser(userObj, avatarSrc) {
+            const safeSrc = isSafeImageSrc(avatarSrc) ? avatarSrc : DEFAULT_AVATAR;
+            try {
+                const map = getSavedAvatarMap();
+                const em = String(userObj?.email || "").trim().toLowerCase();
+                const un = String(userObj?.username || "").trim().toLowerCase();
+                const withAt = un ? (un.startsWith("@") ? un : "@" + un) : "";
+                if (em) map[em] = safeSrc;
+                if (withAt) map[withAt] = safeSrc;
+                map["last_active_user"] = safeSrc;
+                localStorage.setItem("halalmate_saved_avatars", JSON.stringify(map));
+            } catch (_) {}
+            return safeSrc;
+        }
+
+        function getGalleryStorageKey(userObj) {
+            const em = String(userObj?.email || "").trim().toLowerCase();
+            const un = String(userObj?.username || "").trim().toLowerCase();
+            const idKey = em || un || "default";
+            return `halalmate_profile_gallery_${idKey}`;
+        }
+
+        function loadGalleryForUser(userObj) {
+            try {
+                const scopedKey = getGalleryStorageKey(userObj);
+                const rawScoped = localStorage.getItem(scopedKey);
+                if (rawScoped !== null) {
+                    const parsed = JSON.parse(rawScoped);
+                    return Array.isArray(parsed)
+                        ? parsed.filter((p) => p && isSafeImageSrc(p.url))
+                        : [];
+                }
+                const rawLegacy = localStorage.getItem("halalmate_profile_gallery");
+                const parsedLegacy = rawLegacy ? JSON.parse(rawLegacy) : [];
+                const cleanLegacy = Array.isArray(parsedLegacy)
+                    ? parsedLegacy.filter((p) => p && isSafeImageSrc(p.url))
+                    : [];
+                if (cleanLegacy.length) {
+                    localStorage.setItem(scopedKey, JSON.stringify(cleanLegacy));
+                }
+                return cleanLegacy;
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveGalleryForUser(userObj, items) {
+            const cleanItems = Array.isArray(items)
+                ? items.filter((p) => p && isSafeImageSrc(p.url))
+                : [];
+            try {
+                localStorage.setItem(getGalleryStorageKey(userObj), JSON.stringify(cleanItems));
+                localStorage.setItem("halalmate_profile_gallery", JSON.stringify(cleanItems));
+            } catch (_) {}
+        }
+
         function lockAndSignOutSession() {
             try {
+                const current = loadStoredUser();
+                if (current && isSafeImageSrc(current.avatar)) {
+                    persistAvatarForUser(current, current.avatar);
+                }
+                saveGalleryForUser(current, galleryPhotos);
                 localStorage.removeItem("halalmate_token");
+                localStorage.removeItem("halalmate_logged_in");
+                localStorage.setItem("halalmate_logged_out_explicitly", "true");
                 sessionStorage.clear();
             } catch (_) {}
             window.location.href = "index.html";
@@ -654,10 +741,17 @@
 
         function persistUserAndNotifyFeed(userObj, options = {}) {
             const cleanGender = normalizeGenderStrict(userObj?.gender);
+            const safeAvatar = isSafeImageSrc(userObj?.avatar)
+                ? userObj.avatar
+                : (resolveSavedAvatar(userObj?.email, userObj?.username) || DEFAULT_AVATAR);
+
             const normalizedUser = {
                 ...userObj,
-                gender: cleanGender
+                gender: cleanGender,
+                avatar: safeAvatar
             };
+
+            persistAvatarForUser(normalizedUser, safeAvatar);
 
             try {
                 localStorage.setItem("halalmate_user", JSON.stringify(normalizedUser));
@@ -708,6 +802,10 @@
                 const minAge = Math.min(90, Math.max(18, Number(u.minAge || 18) || 18));
                 const maxAge = Math.min(95, Math.max(minAge, Number(u.maxAge || 45) || 45));
                 const rawAvatar = sanitizePlainText(u.avatar || "", 2000000);
+                const fallbackSavedAvatar = resolveSavedAvatar(email, username);
+                const resolvedAvatar = isSafeImageSrc(rawAvatar)
+                    ? rawAvatar
+                    : (fallbackSavedAvatar || DEFAULT_AVATAR);
                 const gender = normalizeGenderStrict(u.gender || localStorage.getItem("halalmate_gender") || "");
 
                 return {
@@ -731,12 +829,13 @@
                     preferredCountry: sanitizePlainText(u.preferredCountry || "", 100),
                     partnerTraits: sanitizePlainText(u.partnerTraits || "", 200),
                     idealPartnerDescription: sanitizePlainText(u.idealPartnerDescription || u.idealPartner || "", 2500),
-                    avatar: isSafeImageSrc(rawAvatar) ? rawAvatar : DEFAULT_AVATAR,
+                    avatar: resolvedAvatar,
                     followers: Math.max(0, Number(u.followers ?? 0)),
                     following: Math.max(0, Number(u.following ?? 0)),
                     points
                 };
             } catch (_) {
+                const fallbackAvatar = resolveSavedAvatar("", "") || DEFAULT_AVATAR;
                 return {
                     name: "",
                     fullName: "",
@@ -757,7 +856,7 @@
                     preferredCountry: "",
                     partnerTraits: "",
                     idealPartnerDescription: "",
-                    avatar: DEFAULT_AVATAR,
+                    avatar: fallbackAvatar,
                     followers: 0,
                     following: 0,
                     points: 100
@@ -815,7 +914,9 @@
 
             const cardAvatar = document.getElementById("profileCardAvatar");
             if (cardAvatar) {
-                cardAvatar.src = isSafeImageSrc(user.avatar) ? user.avatar : DEFAULT_AVATAR;
+                cardAvatar.src = isSafeImageSrc(user.avatar)
+                    ? user.avatar
+                    : (resolveSavedAvatar(emailText, handle) || DEFAULT_AVATAR);
             }
 
             const followerIds = JSON.parse(localStorage.getItem("halalmate_follower_ids") || "[]");
@@ -877,7 +978,16 @@
 
                     if (dbUser && (dbUser.email || dbUser.name || dbUser.fullName || dbUser.username)) {
                         const dbName = sanitizePlainText(dbUser.fullName || dbUser.name || localUser.name || "", 100);
+                        const dbEmail = sanitizePlainText(dbUser.email || dbUser.emailAddress || localUser.email || "", 140);
+                        const dbUsername = normalizeHandle(dbUser.username || localUser.username, dbName);
                         const dbAvatar = sanitizePlainText(dbUser.avatar || "", 2000000);
+                        const savedFallbackAvatar = resolveSavedAvatar(dbEmail, dbUsername);
+                        const resolvedAvatar = isSafeImageSrc(dbAvatar)
+                            ? dbAvatar
+                            : (isSafeImageSrc(localUser.avatar) && localUser.avatar !== DEFAULT_AVATAR
+                                ? localUser.avatar
+                                : (savedFallbackAvatar || localUser.avatar || DEFAULT_AVATAR));
+
                         const resolvedGender =
                             normalizeGenderStrict(localUser.gender) ||
                             normalizeGenderStrict(dbUser.gender);
@@ -887,8 +997,8 @@
                             ...dbUser,
                             name: dbName,
                             fullName: dbName,
-                            username: normalizeHandle(dbUser.username || localUser.username, dbName),
-                            email: sanitizePlainText(dbUser.email || dbUser.emailAddress || localUser.email || "", 140),
+                            username: dbUsername,
+                            email: dbEmail,
                             gender: resolvedGender,
                             age: dbUser.age !== undefined && dbUser.age !== null && dbUser.age !== "" ? sanitizePlainText(dbUser.age, 3) : localUser.age,
                             country: sanitizePlainText(dbUser.country || localUser.country || "", 80),
@@ -907,12 +1017,14 @@
                                 dbUser.idealPartnerDescription || dbUser.idealPartner || localUser.idealPartnerDescription || "",
                                 2500
                             ),
-                            avatar: isSafeImageSrc(dbAvatar) ? dbAvatar : localUser.avatar || DEFAULT_AVATAR,
+                            avatar: resolvedAvatar,
                             points: normalizePoints(dbUser.points ?? localUser.points)
                         };
 
                         persistUserAndNotifyFeed(merged);
                         populateProfileFormAndCard(merged);
+                        galleryPhotos = loadGalleryForUser(merged);
+                        renderGallery();
                         if (badge) badge.textContent = "Synced with profile & database";
                         return;
                     }
@@ -941,23 +1053,47 @@
             }
 
             const reader = new FileReader();
-            reader.onload = () => {
+            reader.onload = async () => {
                 const dataUrl = String(reader.result || "").trim();
                 if (!isSafeImageSrc(dataUrl)) return;
                 const current = loadStoredUser();
                 const updated = { ...current, avatar: dataUrl };
-                try {
-                    const saved = JSON.parse(localStorage.getItem("halalmate_saved_avatars") || "{}");
-                    if (updated.email) saved[updated.email.toLowerCase()] = dataUrl;
-                    if (updated.username) saved[updated.username.toLowerCase()] = dataUrl;
-                    saved["last_active_user"] = dataUrl;
-                    localStorage.setItem("halalmate_saved_avatars", JSON.stringify(saved));
-                } catch (_) {}
+                persistAvatarForUser(updated, dataUrl);
                 persistUserAndNotifyFeed(updated);
                 populateProfileFormAndCard(updated);
+
                 if (statusEl) {
                     statusEl.style.color = "#6ee7b7";
-                    statusEl.textContent = "Profile photo updated.";
+                    statusEl.textContent = "Profile photo updated. Saving to account...";
+                }
+
+                const token = localStorage.getItem("halalmate_token") || "";
+                const headers = {
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    ...(updated.email ? { "X-User-Email": updated.email } : {})
+                };
+
+                for (const url of [`${API_BASE}/api/profile`, `${API_BASE}/api/profile/update`]) {
+                    try {
+                        const res = await fetch(url, {
+                            method: "PUT",
+                            headers,
+                            body: JSON.stringify({ ...updated, avatar: dataUrl, profile: updated })
+                        });
+                        if (res.ok) {
+                            if (statusEl) {
+                                statusEl.style.color = "#6ee7b7";
+                                statusEl.textContent = "Profile photo saved permanently.";
+                            }
+                            return;
+                        }
+                    } catch (_) {}
+                }
+
+                if (statusEl) {
+                    statusEl.style.color = "#6ee7b7";
+                    statusEl.textContent = "Profile photo updated and saved locally.";
                 }
             };
             reader.readAsDataURL(file);
@@ -966,6 +1102,7 @@
         function resetProfileAvatar() {
             const current = loadStoredUser();
             const updated = { ...current, avatar: DEFAULT_AVATAR };
+            persistAvatarForUser(updated, DEFAULT_AVATAR);
             persistUserAndNotifyFeed(updated);
             populateProfileFormAndCard(updated);
         }
@@ -1014,6 +1151,8 @@
             event.target.value = "";
             if (!files.length) return;
 
+            const currentUser = loadStoredUser();
+
             files.forEach((file) => {
                 if (!ALLOWED_IMAGE_TYPES.has(file.type) || file.size > MAX_GALLERY_BYTES) {
                     if (statusEl) {
@@ -1032,7 +1171,7 @@
                         url: dataUrl,
                         caption
                     });
-                    localStorage.setItem("halalmate_profile_gallery", JSON.stringify(galleryPhotos));
+                    saveGalleryForUser(currentUser, galleryPhotos);
                     renderGallery();
                 };
                 reader.readAsDataURL(file);
@@ -1064,6 +1203,10 @@
             const partnerTraits = sanitizePlainText(document.getElementById("prefCharacterTraits")?.value || "", 200);
             const idealPartnerDescription = sanitizePlainText(document.getElementById("prefIdealDescription")?.value || "", 2500);
 
+            const safeAvatar = isSafeImageSrc(current.avatar)
+                ? current.avatar
+                : (resolveSavedAvatar(email, username) || DEFAULT_AVATAR);
+
             const updatedUser = {
                 ...current,
                 name: fullName,
@@ -1085,9 +1228,12 @@
                 preferredCountry,
                 partnerTraits,
                 idealPartnerDescription,
+                avatar: safeAvatar,
                 points: normalizePoints(current.points)
             };
 
+            persistAvatarForUser(updatedUser, safeAvatar);
+            saveGalleryForUser(updatedUser, galleryPhotos);
             persistUserAndNotifyFeed(updatedUser);
             populateProfileFormAndCard(updatedUser);
 
@@ -1097,26 +1243,32 @@
             }
 
             const token = localStorage.getItem("halalmate_token") || "";
-            try {
-                const res = await fetch(`${API_BASE}/api/profile`, {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                        ...(token ? { Authorization: `Bearer ${token}` } : {})
-                    },
-                    body: JSON.stringify(updatedUser)
-                });
-                if (statusEl) {
-                    statusEl.style.color = "#6ee7b7";
-                    statusEl.textContent = res.ok
-                        ? "Profile & spouse preferences saved securely."
-                        : "Saved locally & synced to Feed (backend endpoint pending).";
-                }
-            } catch (_) {
-                if (statusEl) {
-                    statusEl.style.color = "#6ee7b7";
-                    statusEl.textContent = "Saved locally & synced to Feed.";
-                }
+            const headers = {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                ...(updatedUser.email ? { "X-User-Email": updatedUser.email } : {})
+            };
+
+            let synced = false;
+            for (const url of [`${API_BASE}/api/profile`, `${API_BASE}/api/profile/update`]) {
+                try {
+                    const res = await fetch(url, {
+                        method: "PUT",
+                        headers,
+                        body: JSON.stringify({ ...updatedUser, profile: updatedUser })
+                    });
+                    if (res.ok) {
+                        synced = true;
+                        break;
+                    }
+                } catch (_) {}
+            }
+
+            if (statusEl) {
+                statusEl.style.color = "#6ee7b7";
+                statusEl.textContent = synced
+                    ? "Profile & spouse preferences saved securely."
+                    : "Saved locally & synced to Feed (backend endpoint pending).";
             }
         }
 
@@ -1129,17 +1281,9 @@
         });
 
         document.addEventListener("DOMContentLoaded", () => {
-            try {
-                const parsed = JSON.parse(localStorage.getItem("halalmate_profile_gallery") || "[]");
-                galleryPhotos = Array.isArray(parsed)
-                    ? parsed.filter((p) => p && isSafeImageSrc(p.url))
-                    : [];
-            } catch (_) {
-                galleryPhotos = [];
-            }
-            renderGallery();
-
             const initialUser = loadStoredUser();
+            galleryPhotos = loadGalleryForUser(initialUser);
+            renderGallery();
             populateProfileFormAndCard(initialUser);
             fetchDatabaseRegistrationProfile();
         });

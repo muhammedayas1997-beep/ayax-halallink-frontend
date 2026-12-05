@@ -36,7 +36,6 @@
             display: flex;
         }
 
-        /* Sidebar */
         .admin-sidebar {
             width: 270px;
             min-width: 270px;
@@ -133,7 +132,6 @@
             color: #fca5a5 !important;
         }
 
-        /* Main Area */
         .admin-main {
             flex: 1;
             padding: 24px 28px 60px;
@@ -203,7 +201,6 @@
             box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
         }
 
-        /* KPI Grid */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
@@ -237,7 +234,6 @@
             margin-top: 4px;
         }
 
-        /* Sections */
         .admin-section {
             display: none;
         }
@@ -384,7 +380,6 @@
             color: #a7f3d0;
         }
 
-        /* Two-column / Grid Layouts */
         .split-grid {
             display: grid;
             grid-template-columns: 360px 1fr;
@@ -418,6 +413,38 @@
             font-size: 15px;
             font-weight: 800;
             color: var(--admin-gold);
+        }
+
+        .dossier-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .dossier-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .dossier-box small {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 3px;
+        }
+
+        .dossier-json-pre {
+            margin-top: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 11.5px;
+            color: #a7f3d0;
+            overflow-x: auto;
+            max-height: 220px;
         }
 
         .thread-list-item {
@@ -550,7 +577,6 @@
 </head>
 <body class="dashboard-body">
 
-    <!-- Sidebar Navigation -->
     <aside class="admin-sidebar">
         <div>
             <div class="sidebar-brand">
@@ -574,12 +600,11 @@
         </div>
     </aside>
 
-    <!-- Main Content Area -->
     <main class="admin-main">
         <header class="admin-header">
             <div>
                 <h1>Super Admin Control Center (Abdulrahman Mohammed Ayas)</h1>
-                <p>Full visibility &amp; total authority over users, suspensions, payouts, notifications, chats, and comments.</p>
+                <p>Full visibility &amp; total authority over users, full profiles, bank payouts, paid alerts, notifications, chats, and comments.</p>
             </div>
             <div class="header-right-controls">
                 <span class="live-pulse"><span class="live-dot"></span> Real-Time Sync Active</span>
@@ -587,7 +612,6 @@
             </div>
         </header>
 
-        <!-- Live KPI Bar -->
         <section class="kpi-grid">
             <div class="kpi-card">
                 <div class="kpi-label">Total Registered Users</div>
@@ -614,12 +638,12 @@
         <!-- 1. MANAGE USERS & FULL PROFILE / DATA VISIBILITY -->
         <section id="usersSection" class="admin-section active">
             <div class="section-header">
-                <h2>Registered Users Database (Full Control)</h2>
+                <h2>Registered Users Database (Full Details &amp; Control)</h2>
                 <span id="totalUsersBadge" class="badge">Total Users: 0</span>
             </div>
 
             <div class="toolbar-row">
-                <input type="text" id="userSearchInput" class="admin-input" placeholder="Search name, email, handle, country, phone..." oninput="renderUsersTable()" style="min-width:260px;">
+                <input type="text" id="userSearchInput" class="admin-input" placeholder="Search name, email, handle, country, phone, bank..." oninput="renderUsersTable()" style="min-width:260px;">
                 <select id="userStatusFilter" class="admin-select" onchange="renderUsersTable()">
                     <option value="all">All Statuses</option>
                     <option value="Active">Active Only</option>
@@ -635,7 +659,7 @@
                         <tr>
                             <th>User &amp; Handle</th>
                             <th>Contact &amp; Country</th>
-                            <th>Full Bio &amp; Account Data</th>
+                            <th>Bank &amp; Full Bio</th>
                             <th>Points</th>
                             <th>Status</th>
                             <th>Supreme Actions</th>
@@ -646,7 +670,10 @@
             </div>
 
             <div class="panel-card" id="userDetailInspector" style="margin-top:16px; display:none;">
-                <h3>🔍 Full User Dossier Inspector</h3>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                    <h3 style="margin:0;">🔍 Full User Dossier Inspector</h3>
+                    <button type="button" class="btn-sm" onclick="document.getElementById('userDetailInspector').style.display='none'">Close Dossier</button>
+                </div>
                 <div id="userDetailInspectorContent" style="font-size:13px; line-height:1.6;"></div>
             </div>
         </section>
@@ -654,12 +681,12 @@
         <!-- 2. WITHDRAWAL REQUESTS, ACCOUNT NUMBERS & PAYOUT CONFIRMATION -->
         <section id="withdrawalsSection" class="admin-section">
             <div class="section-header">
-                <h2>Withdrawal Requests, Bank Accounts &amp; Payout Confirmation</h2>
+                <h2>Withdrawal Requests, Bank Accounts &amp; Paid Bank Alerts</h2>
                 <span class="badge" id="withdrawalsSummaryBadge">0 Requests</span>
             </div>
 
             <div class="toolbar-row">
-                <button type="button" class="btn-sm primary" onclick="simulateIncomingWithdrawalRequest()">+ Request / Pull Pending Withdrawals</button>
+                <button type="button" class="btn-sm primary" onclick="simulateIncomingWithdrawalRequest()">+ Add / Log Withdrawal Request</button>
                 <select id="withdrawalFilter" class="admin-select" onchange="renderWithdrawalsTable()">
                     <option value="all">All Withdrawal Requests</option>
                     <option value="Pending">Pending Payout</option>
@@ -677,7 +704,7 @@
                             <th>Bank / Account Number Details</th>
                             <th>Requested Date</th>
                             <th>Status</th>
-                            <th>Payout &amp; Notification Action</th>
+                            <th>Payout &amp; Bank Paid Alert</th>
                         </tr>
                     </thead>
                     <tbody id="withdrawalsTableBody"></tbody>
@@ -685,7 +712,7 @@
             </div>
         </section>
 
-        <!-- 3. SEND NOTIFICATIONS TO USERS (INDIVIDUAL OR ALL) -->
+        <!-- 3. SEND NOTIFICATIONS TO USERS -->
         <section id="notificationsSection" class="admin-section">
             <div class="section-header">
                 <h2>Master Notification Dispatch Center</h2>
@@ -700,7 +727,7 @@
                         <select id="notifyRecipientSelect" class="admin-select"></select>
 
                         <label style="font-size:12px; color:#cbd5e1;">Notification Title</label>
-                        <input type="text" id="notifyTitleInput" class="admin-input" placeholder="e.g. Payment Sent / Account Notice" required>
+                        <input type="text" id="notifyTitleInput" class="admin-input" placeholder="e.g. Payment Sent to Bank Account" required>
 
                         <label style="font-size:12px; color:#cbd5e1;">Notification Type</label>
                         <select id="notifyTypeInput" class="admin-select">
@@ -724,7 +751,7 @@
             </div>
         </section>
 
-        <!-- 4. INSPECT ALL USER CHATS (TEXT, PHOTOS, VIDEOS) -->
+        <!-- 4. INSPECT ALL USER CHATS -->
         <section id="chatsSection" class="admin-section">
             <div class="section-header">
                 <h2>All Users Chat Inspector (Complete Visibility)</h2>
@@ -765,7 +792,6 @@
 
     <div class="toast-banner" id="adminToast"></div>
 
-    <script src="jaliq-i18n.js"></script>
     <script>
         const STORAGE_KEYS = {
             users: "jaliq_admin_users_db",
@@ -774,13 +800,12 @@
             reports: "jaliq_admin_reports_db",
             posts: "jaliq_feed_posts",
             livePoints: "jaliq_live_points",
-            currentUser: "jaliq_user"
+            currentUser: "jaliq_user",
+            paymentAlerts: "jaliq_user_payment_alerts"
         };
 
         const DEFAULT_USERS = [];
-
         const DEFAULT_WITHDRAWALS = [];
-
         const DEFAULT_REPORTS = [
             {
                 id: "rep-1",
@@ -788,7 +813,7 @@
                 reportedHandle: "@tariq_m",
                 category: "Inappropriate Behavior",
                 reportedBy: "Amina Bello",
-                date: "Nov 13, 2026",
+                date: "Dec 04, 2026",
                 reason: "Sent disrespectful messages ignoring Halal boundaries.",
                 status: "Pending"
             }
@@ -802,7 +827,7 @@
             clearTimeout(window.__adminToastTimer);
             window.__adminToastTimer = setTimeout(() => {
                 el.classList.remove("show");
-            }, 3600);
+            }, 3800);
         }
 
         function safeParseJson(raw, fallback) {
@@ -814,40 +839,52 @@
             }
         }
 
+        function escapeHtml(value) {
+            const div = document.createElement("div");
+            div.textContent = String(value ?? "");
+            return div.innerHTML;
+        }
+
+        function normalizeHandle(raw) {
+            const clean = String(raw || "").trim();
+            if (!clean) return "@member";
+            return clean.startsWith("@") ? clean : "@" + clean;
+        }
+
         function loadUsers() {
             const existing = safeParseJson(localStorage.getItem(STORAGE_KEYS.users), null);
-            let users = Array.isArray(existing) && existing.length ? existing : [...DEFAULT_USERS];
+            let users = Array.isArray(existing) ? [...existing] : [...DEFAULT_USERS];
 
-            // Sync active logged-in user from localStorage if present
             const activeUser = safeParseJson(localStorage.getItem(STORAGE_KEYS.currentUser), null);
             const livePtsRaw = localStorage.getItem(STORAGE_KEYS.livePoints);
-            if (activeUser && (activeUser.email || activeUser.name)) {
-                const handle = activeUser.username
-                    ? (String(activeUser.username).startsWith("@") ? String(activeUser.username) : "@" + String(activeUser.username))
-                    : "@current_user";
+
+            if (activeUser && (activeUser.email || activeUser.name || activeUser.username)) {
+                const handle = normalizeHandle(activeUser.username || activeUser.handle || "current_user");
                 const pts = livePtsRaw !== null && livePtsRaw !== ""
                     ? Math.max(0, Number(livePtsRaw) || 0)
-                    : Math.max(0, Number(activeUser.points ?? 150000) || 0);
+                    : Math.max(0, Number(activeUser.points ?? 0) || 0);
 
                 const idx = users.findIndex(
                     (u) =>
-                        (activeUser.email && u.email && u.email.toLowerCase() === String(activeUser.email).toLowerCase()) ||
-                        u.username.toLowerCase() === handle.toLowerCase()
+                        (activeUser.email && u.email && String(u.email).toLowerCase() === String(activeUser.email).toLowerCase()) ||
+                        normalizeHandle(u.username).toLowerCase() === handle.toLowerCase()
                 );
 
                 const syncedRecord = {
                     id: idx >= 0 ? users[idx].id : "usr-session",
                     name: activeUser.name || activeUser.fullName || (idx >= 0 ? users[idx].name : "Active Member"),
                     username: handle,
-                    email: activeUser.email || (idx >= 0 ? users[idx].email : "member@jaliq.com"),
-                    phone: activeUser.phone || (idx >= 0 ? users[idx].phone : "Not provided"),
+                    email: activeUser.email || (idx >= 0 ? users[idx].email : "N/A"),
+                    phone: activeUser.phone || (idx >= 0 ? users[idx].phone : "N/A"),
                     country: activeUser.country || (idx >= 0 ? users[idx].country : "Nigeria"),
-                    bio: activeUser.bio || (idx >= 0 ? users[idx].bio : "Authenticated Jaliq user."),
+                    bio: activeUser.bio || (idx >= 0 ? users[idx].bio : "Registered Jaliq user."),
                     points: pts,
                     status: activeUser.isSuspended ? "Suspended" : (idx >= 0 ? users[idx].status : "Active"),
-                    joined: idx >= 0 ? users[idx].joined : "2026-12-04",
-                    bankName: activeUser.bankName || (idx >= 0 ? users[idx].bankName : "Access Bank"),
-                    accountNumber: activeUser.accountNumber || (idx >= 0 ? users[idx].accountNumber : "0098123456")
+                    joined: idx >= 0 ? users[idx].joined : "2026-12-05",
+                    bankName: activeUser.bankName || (idx >= 0 ? users[idx].bankName : "N/A"),
+                    accountNumber: activeUser.accountNumber || (idx >= 0 ? users[idx].accountNumber : "N/A"),
+                    accountHolder: activeUser.accountHolder || activeUser.name || (idx >= 0 ? users[idx].accountHolder : "N/A"),
+                    rawProfile: activeUser
                 };
 
                 if (idx >= 0) {
@@ -865,10 +902,11 @@
             localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
             const activeUser = safeParseJson(localStorage.getItem(STORAGE_KEYS.currentUser), null);
             if (activeUser) {
+                const activeHandle = normalizeHandle(activeUser.username || activeUser.handle || "");
                 const match = users.find(
                     (u) =>
-                        (activeUser.email && u.email && u.email.toLowerCase() === String(activeUser.email).toLowerCase()) ||
-                        (activeUser.username && u.username.replace(/^@/, "").toLowerCase() === String(activeUser.username).replace(/^@/, "").toLowerCase())
+                        (activeUser.email && u.email && String(u.email).toLowerCase() === String(activeUser.email).toLowerCase()) ||
+                        (activeHandle !== "@member" && normalizeHandle(u.username).toLowerCase() === activeHandle.toLowerCase())
                 );
                 if (match) {
                     localStorage.setItem(STORAGE_KEYS.livePoints, String(match.points));
@@ -877,6 +915,9 @@
                         JSON.stringify({
                             ...activeUser,
                             points: match.points,
+                            bankName: match.bankName,
+                            accountNumber: match.accountNumber,
+                            accountHolder: match.accountHolder,
                             isSuspended: match.status === "Suspended"
                         })
                     );
@@ -918,12 +959,6 @@
             localStorage.setItem(STORAGE_KEYS.reports, JSON.stringify(list));
         }
 
-        function escapeHtml(value) {
-            const div = document.createElement("div");
-            div.textContent = String(value ?? "");
-            return div.innerHTML;
-        }
-
         function switchSection(sectionId, event) {
             if (event) event.preventDefault();
             document.querySelectorAll(".admin-section").forEach((sec) => sec.classList.remove("active"));
@@ -947,13 +982,31 @@
                     if (Array.isArray(msgs)) {
                         threads.push({
                             key,
-                            partnerHandle: partnerHandle.startsWith("@") ? partnerHandle : "@" + partnerHandle,
+                            partnerHandle: normalizeHandle(partnerHandle),
                             messages: msgs
                         });
                     }
                 }
             }
             return threads;
+        }
+
+        function appendMessageToUserChatThread(handle, senderName, text) {
+            const cleanTag = normalizeHandle(handle).replace(/^@/, "");
+            const threadKey = `jaliq_chat_thread_${cleanTag}`;
+            const existing = safeParseJson(localStorage.getItem(threadKey), []);
+            const msgs = Array.isArray(existing) ? existing : [];
+            msgs.push({
+                id: "msg-admin-" + Date.now(),
+                senderHandle: "@admin_payout",
+                recipientHandle: normalizeHandle(handle),
+                senderName: senderName || "Master Admin",
+                text,
+                pointsDeducted: 0,
+                timeLabel: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            });
+            localStorage.setItem(threadKey, JSON.stringify(msgs));
+            window.dispatchEvent(new CustomEvent("jaliq:chat-updated", { detail: { threadKey, messages: msgs } }));
         }
 
         function collectAllPostsAndComments() {
@@ -1000,7 +1053,7 @@
 
             const filtered = users.filter((u) => {
                 const matchesStatus = statusFilter === "all" || u.status === statusFilter;
-                const hay = `${u.name} ${u.email} ${u.username} ${u.country} ${u.phone} ${u.bio}`.toLowerCase();
+                const hay = `${u.name} ${u.email} ${u.username} ${u.country} ${u.phone} ${u.bio} ${u.bankName} ${u.accountNumber}`.toLowerCase();
                 const matchesQuery = !q || hay.includes(q);
                 return matchesStatus && matchesQuery;
             });
@@ -1014,21 +1067,21 @@
                     <tr>
                         <td>
                             <strong>${escapeHtml(u.name)}</strong><br>
-                            <small style="color:#94a3b8;">${escapeHtml(u.username)}</small>
+                            <small style="color:#94a3b8;">${escapeHtml(normalizeHandle(u.username))}</small>
                         </td>
                         <td>
                             <div>${escapeHtml(u.email)}</div>
                             <small style="color:#94a3b8;">${escapeHtml(u.country)} • ${escapeHtml(u.phone || "N/A")}</small>
                         </td>
-                        <td style="max-width:240px;">
-                            <div style="font-size:12px;">${escapeHtml(u.bio || "No bio")}</div>
-                            <small style="color:#fcd34d;">Bank: ${escapeHtml(u.bankName || "N/A")} (${escapeHtml(u.accountNumber || "N/A")})</small>
+                        <td style="max-width:260px;">
+                            <div style="font-size:12px; color:#fde68a;"><strong>Bank:</strong> ${escapeHtml(u.bankName || "N/A")} • <span style="font-family:monospace;">${escapeHtml(u.accountNumber || "N/A")}</span></div>
+                            <small style="color:#cbd5e1;">${escapeHtml(u.bio || "No bio")}</small>
                         </td>
                         <td><strong>${Number(u.points || 0).toLocaleString()} Pts</strong></td>
                         <td><span class="status ${isSuspended ? "suspended" : "active"}">${escapeHtml(u.status)}</span></td>
                         <td>
                             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                <button type="button" class="btn-sm" onclick="inspectUserDossier('${escapeHtml(u.id)}')">View All Data</button>
+                                <button type="button" class="btn-sm" onclick="inspectUserDossier('${escapeHtml(u.id)}')">Full Details</button>
                                 <button type="button" class="btn-sm gold" onclick="grantPointsToUser('${escapeHtml(u.id)}')">Grant Pts</button>
                                 <button type="button" class="btn-sm ${isSuspended ? "success" : "danger"}" onclick="toggleUserSuspendById('${escapeHtml(u.id)}')">
                                     ${isSuspended ? "Unsuspend" : "Suspend"}
@@ -1052,21 +1105,31 @@
             const content = document.getElementById("userDetailInspectorContent");
             if (!panel || !content) return;
 
+            const userWithdrawals = loadWithdrawals().filter(
+                (w) => w.userId === u.id || normalizeHandle(w.userHandle).toLowerCase() === normalizeHandle(u.username).toLowerCase()
+            );
+
             panel.style.display = "block";
             content.innerHTML = `
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
-                    <div><strong>Full Name:</strong> ${escapeHtml(u.name)}</div>
-                    <div><strong>Handle:</strong> ${escapeHtml(u.username)}</div>
-                    <div><strong>Email:</strong> ${escapeHtml(u.email)}</div>
-                    <div><strong>Phone:</strong> ${escapeHtml(u.phone || "N/A")}</div>
-                    <div><strong>Country:</strong> ${escapeHtml(u.country)}</div>
-                    <div><strong>Points Balance:</strong> ${Number(u.points || 0).toLocaleString()} Pts</div>
-                    <div><strong>Account Status:</strong> ${escapeHtml(u.status)}</div>
-                    <div><strong>Joined Date:</strong> ${escapeHtml(u.joined || "2026-10-01")}</div>
-                    <div><strong>Bank Name:</strong> ${escapeHtml(u.bankName || "N/A")}</div>
-                    <div><strong>Account Number:</strong> ${escapeHtml(u.accountNumber || "N/A")}</div>
+                <div class="dossier-grid">
+                    <div class="dossier-box"><small>Full Name</small><strong>${escapeHtml(u.name)}</strong></div>
+                    <div class="dossier-box"><small>Username / Handle</small><strong>${escapeHtml(normalizeHandle(u.username))}</strong></div>
+                    <div class="dossier-box"><small>Email Address</small><strong>${escapeHtml(u.email || "N/A")}</strong></div>
+                    <div class="dossier-box"><small>Phone Number</small><strong>${escapeHtml(u.phone || "N/A")}</strong></div>
+                    <div class="dossier-box"><small>Country</small><strong>${escapeHtml(u.country || "N/A")}</strong></div>
+                    <div class="dossier-box"><small>Points Balance</small><strong style="color:#6ee7b7;">${Number(u.points || 0).toLocaleString()} Pts</strong></div>
+                    <div class="dossier-box"><small>Account Status</small><strong>${escapeHtml(u.status || "Active")}</strong></div>
+                    <div class="dossier-box"><small>Joined Date</small><strong>${escapeHtml(u.joined || "N/A")}</strong></div>
+                    <div class="dossier-box"><small>Bank Name</small><strong style="color:#fde68a;">${escapeHtml(u.bankName || "N/A")}</strong></div>
+                    <div class="dossier-box"><small>Bank Account Number</small><strong style="color:#fde68a; font-family:monospace;">${escapeHtml(u.accountNumber || "N/A")}</strong></div>
+                    <div class="dossier-box"><small>Account Holder</small><strong>${escapeHtml(u.accountHolder || u.name || "N/A")}</strong></div>
+                    <div class="dossier-box"><small>Withdrawal History</small><strong>${userWithdrawals.length} request(s)</strong></div>
                 </div>
-                <div style="margin-top:10px;"><strong>Profile Bio:</strong> ${escapeHtml(u.bio || "—")}</div>
+                <div style="margin-top:12px; padding:10px 12px; background:rgba(255,255,255,0.03); border-radius:10px;">
+                    <small style="color:#94a3b8; display:block;">Profile Bio</small>
+                    <div>${escapeHtml(u.bio || "—")}</div>
+                </div>
+                <pre class="dossier-json-pre">${escapeHtml(JSON.stringify(u, null, 2))}</pre>
             `;
             panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
@@ -1089,7 +1152,8 @@
 
             pushNotificationRecord({
                 targetUserId: users[idx].id,
-                targetLabel: `${users[idx].name} (${users[idx].username})`,
+                targetHandle: normalizeHandle(users[idx].username),
+                targetLabel: `${users[idx].name} (${normalizeHandle(users[idx].username)})`,
                 title: "Points Balance Updated by Master Admin",
                 type: "points",
                 message: `Master Admin updated your points by ${delta > 0 ? "+" + delta.toLocaleString() : delta.toLocaleString()} pts. New balance: ${users[idx].points.toLocaleString()} pts.`
@@ -1116,6 +1180,7 @@
 
             pushNotificationRecord({
                 targetUserId: "ALL_USERS",
+                targetHandle: "ALL_USERS",
                 targetLabel: "All Users",
                 title: `Community Bonus: +${bonus.toLocaleString()} Points`,
                 type: "points",
@@ -1137,7 +1202,8 @@
 
             pushNotificationRecord({
                 targetUserId: users[idx].id,
-                targetLabel: `${users[idx].name} (${users[idx].username})`,
+                targetHandle: normalizeHandle(users[idx].username),
+                targetLabel: `${users[idx].name} (${normalizeHandle(users[idx].username)})`,
                 title: nextStatus === "Suspended" ? "Account Suspended by Admin" : "Account Suspension Lifted",
                 type: "warning",
                 message: nextStatus === "Suspended"
@@ -1153,7 +1219,9 @@
             const name = prompt("Enter full name for new user:");
             if (!name || !name.trim()) return;
             const email = prompt("Enter user email:", `${name.trim().toLowerCase().replace(/\s+/g, ".")}@gmail.com`) || "user@gmail.com";
+            const phone = prompt("Enter phone number:", "+234 800 000 0000") || "+234 800 000 0000";
             const country = prompt("Enter country:", "Nigeria") || "Nigeria";
+            const bankName = prompt("Enter bank name:", "Access Bank") || "Access Bank";
             const accountNumber = prompt("Enter bank account number:", "0192837465") || "0192837465";
 
             const users = loadUsers();
@@ -1163,14 +1231,15 @@
                 name: name.trim(),
                 username: handle,
                 email: email.trim(),
-                phone: "+234 800 000 0000",
+                phone: phone.trim(),
                 country: country.trim(),
                 bio: "Added directly by Master Admin.",
                 points: 1000,
                 status: "Active",
-                joined: "2026-12-04",
-                bankName: "Jaliq Settlement Bank",
-                accountNumber: accountNumber.trim()
+                joined: "2026-12-05",
+                bankName: bankName.trim(),
+                accountNumber: accountNumber.trim(),
+                accountHolder: name.trim()
             });
             saveUsers(users);
             renderAllAdminViews();
@@ -1179,11 +1248,15 @@
 
         function simulateIncomingWithdrawalRequest() {
             const users = loadUsers();
-            const sampleUser = users[0]; if (!sampleUser) { showToast("No member account available yet.", "warn"); return; }
-            const amountStr = prompt(`Request/log withdrawal amount (USD) for ${sampleUser.name}:`, "150");
+            const sampleUser = users[0];
+            if (!sampleUser) {
+                showToast("No member account available yet.");
+                return;
+            }
+            const amountStr = prompt(`Enter withdrawal amount (USD) for ${sampleUser.name}:`, "150");
             if (amountStr === null) return;
-            const amountUsd = Math.max(10, Number(amountStr) || 150);
-            const acct = prompt("Recipient Account Number:", sampleUser.accountNumber || "") || "";
+            const amountUsd = Math.max(1, Number(amountStr) || 150);
+            const acct = prompt("Recipient Bank Account Number:", sampleUser.accountNumber || "") || "";
             const bank = prompt("Recipient Bank Name:", sampleUser.bankName || "") || "";
 
             const list = loadWithdrawals();
@@ -1191,20 +1264,60 @@
                 id: "wd-" + Date.now(),
                 userId: sampleUser.id,
                 userName: sampleUser.name,
-                userHandle: sampleUser.username,
+                userHandle: normalizeHandle(sampleUser.username),
                 amountUsd,
                 pointsRedeemed: amountUsd * 100,
                 bankName: bank,
-                accountHolder: sampleUser.name,
+                accountHolder: sampleUser.accountHolder || sampleUser.name,
                 accountNumber: acct,
-                routingOrSwift: "SWIFT-JALIQ",
                 requestedAt: new Date().toLocaleString(),
                 status: "Pending",
-                paidAt: null
+                paidAt: null,
+                txRef: null
             });
             saveWithdrawals(list);
             renderAllAdminViews();
             showToast(`Logged withdrawal request ($${amountUsd}) for account ${acct}.`);
+        }
+
+        function sendBankPaidAlertForWithdrawal(withdrawalId, customRef) {
+            const list = loadWithdrawals();
+            const w = list.find((item) => item.id === withdrawalId);
+            if (!w) return;
+
+            const refCode = (customRef || w.txRef || `TX-${Date.now().toString().slice(-6)}`).trim();
+            const paidTime = w.paidAt || new Date().toLocaleString();
+            const bankPaidMsg = `An biya ku kuɗi $${Number(w.amountUsd || 0).toLocaleString()} (Paid) a asusun bankinku (${w.bankName || "Bank"} • ${w.accountNumber || "Account"}). Ref: ${refCode}.`;
+
+            const paidAlerts = safeParseJson(localStorage.getItem(STORAGE_KEYS.paymentAlerts), []);
+            paidAlerts.unshift({
+                id: "pay-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                withdrawalId: w.id,
+                userId: w.userId,
+                userHandle: normalizeHandle(w.userHandle),
+                amountUsd: w.amountUsd,
+                accountNumber: w.accountNumber,
+                bankName: w.bankName,
+                txRef: refCode,
+                paidAt: paidTime,
+                status: "Paid",
+                message: bankPaidMsg
+            });
+            localStorage.setItem(STORAGE_KEYS.paymentAlerts, JSON.stringify(paidAlerts));
+            window.dispatchEvent(new CustomEvent("jaliq:payment-sent", { detail: paidAlerts[0] }));
+
+            pushNotificationRecord({
+                targetUserId: w.userId,
+                targetHandle: normalizeHandle(w.userHandle),
+                targetLabel: `${w.userName} (${normalizeHandle(w.userHandle)})`,
+                title: `✅ An Biya Ku A Banki: $${Number(w.amountUsd).toLocaleString()} Paid`,
+                type: "payment",
+                message: bankPaidMsg
+            });
+
+            appendMessageToUserChatThread(w.userHandle, "Master Admin • Payout Desk", bankPaidMsg);
+            renderAllAdminViews();
+            showToast(`An tura saƙon biya (Paid) ga ${w.userName} (${w.bankName} • ${w.accountNumber})!`);
         }
 
         function renderWithdrawalsTable() {
@@ -1221,27 +1334,27 @@
                     <tr>
                         <td>
                             <strong>${escapeHtml(w.userName)}</strong><br>
-                            <small style="color:#94a3b8;">${escapeHtml(w.userHandle)}</small>
+                            <small style="color:#94a3b8;">${escapeHtml(normalizeHandle(w.userHandle))}</small>
                         </td>
                         <td>
                             <strong style="color:#6ee7b7;">$${Number(w.amountUsd || 0).toLocaleString()}</strong><br>
                             <small style="color:#fcd34d;">${Number(w.pointsRedeemed || 0).toLocaleString()} Pts</small>
                         </td>
                         <td>
-                            <div><strong>Acct #:</strong> <span style="color:#fde68a; font-family:monospace;">${escapeHtml(w.accountNumber)}</span></div>
-                            <small style="color:#cbd5e1;">${escapeHtml(w.bankName)} • Holder: ${escapeHtml(w.accountHolder || w.userName)}</small>
+                            <div><strong>Acct #:</strong> <span style="color:#fde68a; font-family:monospace;">${escapeHtml(w.accountNumber || "N/A")}</span></div>
+                            <small style="color:#cbd5e1;">${escapeHtml(w.bankName || "N/A")} • Holder: ${escapeHtml(w.accountHolder || w.userName)}</small>
                         </td>
                         <td>
-                            <div>${escapeHtml(w.requestedAt)}</div>
-                            ${w.paidAt ? `<small style="color:#6ee7b7;">Paid: ${escapeHtml(w.paidAt)}</small>` : ""}
+                            <div>${escapeHtml(w.requestedAt || "")}</div>
+                            ${w.paidAt ? `<small style="color:#6ee7b7;">Paid: ${escapeHtml(w.paidAt)}${w.txRef ? " • " + escapeHtml(w.txRef) : ""}</small>` : ""}
                         </td>
                         <td><span class="status ${statusClass}">${escapeHtml(w.status)}</span></td>
                         <td>
                             <div style="display:flex; gap:6px; flex-wrap:wrap;">
                                 ${isPending
-                                    ? `<button type="button" class="btn-sm primary" onclick="confirmUserPayout('${escapeHtml(w.id)}')">✅ Paid User Money</button>
+                                    ? `<button type="button" class="btn-sm primary" onclick="confirmUserPayout('${escapeHtml(w.id)}')">✅ Paid &amp; Notify Bank</button>
                                        <button type="button" class="btn-sm danger" onclick="rejectWithdrawal('${escapeHtml(w.id)}')">Reject</button>`
-                                    : `<button type="button" class="btn-sm" onclick="resendPaymentNotice('${escapeHtml(w.id)}')">🔔 Re-send Paid Alert</button>`
+                                    : `<button type="button" class="btn-sm gold" onclick="sendBankPaidAlertForWithdrawal('${escapeHtml(w.id)}')">📩 Send Paid Alert to User</button>`
                                 }
                             </div>
                         </td>
@@ -1255,40 +1368,20 @@
             const idx = list.findIndex((w) => w.id === withdrawalId);
             if (idx === -1) return;
 
-            const txRef = prompt(`Confirm payment of $${list[idx].amountUsd} to account ${list[idx].accountNumber}. Enter transfer reference (optional):`, `TX-${Date.now().toString().slice(-6)}`);
+            const txRef = prompt(
+                `Confirm payment of $${list[idx].amountUsd} to ${list[idx].bankName} (${list[idx].accountNumber}). Enter transfer reference:`,
+                `TX-${Date.now().toString().slice(-6)}`
+            );
             if (txRef === null) return;
 
             const paidTime = new Date().toLocaleString();
+            const cleanRef = txRef.trim() || "ADMIN-PAID";
             list[idx].status = "Paid";
             list[idx].paidAt = paidTime;
-            list[idx].txRef = txRef.trim() || "ADMIN-PAID";
+            list[idx].txRef = cleanRef;
             saveWithdrawals(list);
 
-            // Also record a payment confirmation flag so user sees "Paid" clearly in their dashboard & notifications
-            const paidAlerts = safeParseJson(localStorage.getItem("jaliq_user_payment_alerts"), []);
-            paidAlerts.unshift({
-                id: "pay-" + Date.now(),
-                userId: list[idx].userId,
-                userHandle: list[idx].userHandle,
-                amountUsd: list[idx].amountUsd,
-                accountNumber: list[idx].accountNumber,
-                bankName: list[idx].bankName,
-                txRef: list[idx].txRef,
-                paidAt: paidTime,
-                message: `Admin has paid $${Number(list[idx].amountUsd).toLocaleString()} to your account (${list[idx].bankName} • ${list[idx].accountNumber}) [Ref: ${list[idx].txRef}].`
-            });
-            localStorage.setItem("jaliq_user_payment_alerts", JSON.stringify(paidAlerts));
-
-            pushNotificationRecord({
-                targetUserId: list[idx].userId,
-                targetLabel: `${list[idx].userName} (${list[idx].userHandle})`,
-                title: `💸 Payment Sent: $${Number(list[idx].amountUsd).toLocaleString()} Paid`,
-                type: "payment",
-                message: `Your withdrawal of $${Number(list[idx].amountUsd).toLocaleString()} has been PAID to account ${list[idx].accountNumber} (${list[idx].bankName}) on ${paidTime}. Ref: ${list[idx].txRef}.`
-            });
-
-            renderAllAdminViews();
-            showToast(`Marked $${list[idx].amountUsd} as PAID to ${list[idx].userName} & notified user!`);
+            sendBankPaidAlertForWithdrawal(withdrawalId, cleanRef);
         }
 
         function rejectWithdrawal(withdrawalId) {
@@ -1301,7 +1394,8 @@
 
             pushNotificationRecord({
                 targetUserId: list[idx].userId,
-                targetLabel: `${list[idx].userName} (${list[idx].userHandle})`,
+                targetHandle: normalizeHandle(list[idx].userHandle),
+                targetLabel: `${list[idx].userName} (${normalizeHandle(list[idx].userHandle)})`,
                 title: "Withdrawal Request Update",
                 type: "warning",
                 message: `Your withdrawal request of $${Number(list[idx].amountUsd).toLocaleString()} for account ${list[idx].accountNumber} was marked Rejected by Master Admin.`
@@ -1311,27 +1405,12 @@
             showToast(`Withdrawal request rejected and user notified.`);
         }
 
-        function resendPaymentNotice(withdrawalId) {
-            const list = loadWithdrawals();
-            const w = list.find((item) => item.id === withdrawalId);
-            if (!w) return;
-            pushNotificationRecord({
-                targetUserId: w.userId,
-                targetLabel: `${w.userName} (${w.userHandle})`,
-                title: `💸 Payment Confirmed: $${Number(w.amountUsd).toLocaleString()}`,
-                type: "payment",
-                message: `Confirmed: $${Number(w.amountUsd).toLocaleString()} was sent to ${w.bankName} (${w.accountNumber}).`
-            });
-            renderAllAdminViews();
-            showToast(`Re-sent payment confirmation notification to ${w.userName}.`);
-        }
-
         function populateNotificationRecipients(users) {
             const select = document.getElementById("notifyRecipientSelect");
             if (!select) return;
             const currentVal = select.value;
             select.innerHTML = `<option value="ALL_USERS">🌐 All Registered Users (Broadcast)</option>` + users.map((u) =>
-                `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} (${escapeHtml(u.username)}) • ${escapeHtml(u.email)}</option>`
+                `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} (${escapeHtml(normalizeHandle(u.username))}) • ${escapeHtml(u.email || "N/A")}</option>`
             ).join("");
             if (currentVal) select.value = currentVal;
         }
@@ -1343,11 +1422,12 @@
             document.getElementById("notifyTitleInput")?.focus();
         }
 
-        function pushNotificationRecord({ targetUserId, targetLabel, title, type, message }) {
+        function pushNotificationRecord({ targetUserId, targetHandle, targetLabel, title, type, message }) {
             const list = loadNotifications();
             const record = {
                 id: "notif-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
                 targetUserId,
+                targetHandle: targetHandle || "",
                 targetLabel,
                 title,
                 type: type || "system",
@@ -1371,11 +1451,12 @@
 
             const users = loadUsers();
             const matchedUser = users.find((u) => u.id === targetUserId);
+            const targetHandle = targetUserId === "ALL_USERS" ? "ALL_USERS" : normalizeHandle(matchedUser?.username || "");
             const targetLabel = targetUserId === "ALL_USERS"
                 ? "All Users"
-                : `${matchedUser?.name || "User"} (${matchedUser?.username || targetUserId})`;
+                : `${matchedUser?.name || "User"} (${targetHandle})`;
 
-            pushNotificationRecord({ targetUserId, targetLabel, title, type, message });
+            pushNotificationRecord({ targetUserId, targetHandle, targetLabel, title, type, message });
 
             document.getElementById("notifyTitleInput").value = "";
             document.getElementById("notifyMessageInput").value = "";
@@ -1395,7 +1476,7 @@
                         <span class="badge">${escapeHtml(n.targetLabel)}</span>
                     </div>
                     <p style="margin:6px 0;">${escapeHtml(n.message)}</p>
-                    <small style="color:#94a3b8;">${escapeHtml(n.type.toUpperCase())} • ${escapeHtml(n.createdAt)}</small>
+                    <small style="color:#94a3b8;">${escapeHtml(String(n.type || "system").toUpperCase())} • ${escapeHtml(n.createdAt)}</small>
                 </div>
             `).join("") || `<div style="color:#94a3b8; font-size:13px;">No notifications dispatched yet. Use the form on the left to notify any user or all users live.</div>`;
         }
@@ -1417,12 +1498,18 @@
                         <small style="color:#94a3b8;">${t.messages.length} message(s)</small>
                     </button>
                 `;
-            }).join("");
+            }).join("") || `<div style="color:#94a3b8; font-size:13px;">No chat threads stored yet.</div>`;
 
             const activeThread = threads.find((t) => t.key === window.__selectedAdminThreadKey) || threads[0];
             const titleEl = document.getElementById("adminActiveThreadTitle");
             const msgBox = document.getElementById("adminChatMessagesContainer");
-            if (!activeThread || !msgBox) return;
+            if (!msgBox) return;
+
+            if (!activeThread) {
+                if (titleEl) titleEl.textContent = "Select a Conversation Thread";
+                msgBox.innerHTML = `<div style="color:#94a3b8;">No messages available to inspect.</div>`;
+                return;
+            }
 
             if (titleEl) titleEl.textContent = `Inspecting Thread: ${activeThread.partnerHandle} (${activeThread.messages.length} messages)`;
 
@@ -1443,7 +1530,7 @@
                         ${mediaHtml}
                     </div>
                 `;
-            }).join("") || `<div style="color:#94a3b8;">No messages in this thread.</div>`;
+            }).join("");
         }
 
         function selectAdminChatThread(threadKey) {
@@ -1523,7 +1610,7 @@
 
             const users = loadUsers();
             const targetIdx = users.findIndex(
-                (u) => u.name.toLowerCase() === String(rep.reportedUser || "").toLowerCase() || u.username.toLowerCase() === String(rep.reportedHandle || "").toLowerCase()
+                (u) => u.name.toLowerCase() === String(rep.reportedUser || "").toLowerCase() || normalizeHandle(u.username).toLowerCase() === normalizeHandle(rep.reportedHandle).toLowerCase()
             );
             if (targetIdx !== -1) {
                 users[targetIdx].status = "Suspended";
@@ -1563,72 +1650,67 @@
         });
     </script>
 
-    
-<script>
-(function () {
-    try {
-        const superAdminProfile = {
-            name: "Abdulrahman Mohammed Ayas",
-            email: "mohammedayas1997@gmail.com",
-            role: "super_admin",
-            isSuperAdmin: true,
-            isAuthenticated: true
+    <script>
+    (function () {
+        try {
+            const superAdminProfile = {
+                name: "Abdulrahman Mohammed Ayas",
+                email: "mohammedayas1997@gmail.com",
+                role: "super_admin",
+                isSuperAdmin: true,
+                isAuthenticated: true
+            };
+            localStorage.setItem("jaliq_super_admin_profile", JSON.stringify(superAdminProfile));
+        } catch (_) {}
+    })();
+    </script>
+    <script>
+    (function () {
+        const AUTH_KEYS = [
+            "jaliq_logged_in",
+            "jaliq_token",
+            "jaliq_user",
+            "jaliq_admin_role",
+            "token",
+            "user",
+            "isLoggedIn"
+        ];
+
+        window.performCleanLogout = function () {
+            try {
+                const rawUser = localStorage.getItem("jaliq_user");
+                const currentUser = rawUser ? JSON.parse(rawUser) : null;
+                if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                    window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+                }
+            } catch (_) {}
+
+            AUTH_KEYS.forEach((key) => {
+                try { localStorage.removeItem(key); } catch (_) {}
+                try { sessionStorage.removeItem(key); } catch (_) {}
+            });
+
+            try {
+                sessionStorage.setItem("jaliq_just_logged_out", "true");
+            } catch (_) {}
+
+            window.location.replace("index.html");
         };
-        localStorage.setItem("jaliq_super_admin_profile", JSON.stringify(superAdminProfile));
-    } catch (_) {}
-})();
-</script>
-<script>
-(function () {
-    const AUTH_KEYS = [
-        "jaliq_logged_in",
-        "jaliq_token",
-        "jaliq_user",
-        "jaliq_admin_role",
-        "token",
-        "user",
-        "isLoggedIn"
-    ];
 
-    window.performCleanLogout = function () {
-        try {
-            const rawUser = localStorage.getItem("jaliq_user");
-            const currentUser = rawUser ? JSON.parse(rawUser) : null;
-            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
-                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
-            }
-        } catch (_) {}
+        window.logoutUser = window.performCleanLogout;
+        window.logout = window.performCleanLogout;
 
-        AUTH_KEYS.forEach((key) => {
-            try { localStorage.removeItem(key); } catch (_) {}
-            try { sessionStorage.removeItem(key); } catch (_) {}
-        });
-
-        try {
-            sessionStorage.setItem("jaliq_just_logged_out", "true");
-        } catch (_) {}
-
-        window.location.replace("index.html");
-    };
-
-    window.logoutUser = window.performCleanLogout;
-    window.logout = window.performCleanLogout;
-
-    document.addEventListener("DOMContentLoaded", () => {
-        document.querySelectorAll("[data-logout], #logoutBtn, .logout-btn, #adminLogoutBtn, #userAdminLogoutBtn").forEach((el) => {
-            el.addEventListener("click", (e) => {
-                e.preventDefault();
-                window.performCleanLogout();
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll("[data-logout], #logoutBtn, .logout-btn, #adminLogoutBtn, #userAdminLogoutBtn").forEach((el) => {
+                el.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    window.performCleanLogout();
+                });
             });
         });
-    });
-})();
-</script>
-<script src="langHelper.js"></script>
-<script src="notifications.js"></script>
+    })();
+    </script>
+    <script src="langHelper.js"></script>
+    <script src="notifications.js"></script>
 </body>
 </html>
-
-
-
-

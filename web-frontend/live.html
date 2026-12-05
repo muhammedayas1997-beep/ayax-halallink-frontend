@@ -27,6 +27,8 @@
         .camera-stage-bg {
             position: fixed;
             inset: 0;
+            width: 100vw;
+            height: 100vh;
             z-index: 0;
             background: #070c10;
             display: flex;
@@ -36,19 +38,38 @@
         }
 
         #liveCameraVideo {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center 20%;
+            object-position: center center;
             display: none;
-            filter: var(--halalmate-cam-filter, brightness(1.24) contrast(1.12) saturate(1.18));
-            transition: filter 0.2s ease;
+            --halalmate-cam-mirror: scaleX(-1);
+            --halalmate-cam-filter: brightness(1.08) contrast(1.12) saturate(1.18);
+            filter: var(--halalmate-cam-filter);
+            transform: var(--halalmate-cam-mirror);
+            transition: filter 0.2s ease, transform 0.2s ease;
+        }
+
+        #liveCameraVideo.no-mirror {
+            --halalmate-cam-mirror: scaleX(1);
+        }
+
+        body.camera-active #liveCameraVideo {
+            display: block;
+        }
+
+        body.camera-active .camera-placeholder-fallback {
+            display: none;
         }
 
         .camera-placeholder-fallback {
+            position: relative;
+            z-index: 2;
             width: 100%;
             height: 100%;
-            background: radial-gradient(circle at top, #0E6B50 0%, #071310 50%, #030507 100%);
+            background: radial-gradient(circle at center, #0E6B50 0%, #071310 55%, #030507 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -66,11 +87,11 @@
             pointer-events: none;
         }
 
-        .filter-normal { --halalmate-cam-filter: brightness(1.24) contrast(1.12) saturate(1.18); }
-        .filter-bright { --halalmate-cam-filter: brightness(1.48) contrast(1.16) saturate(1.25); }
-        .filter-warm { --halalmate-cam-filter: brightness(1.36) contrast(1.14) saturate(1.34) sepia(0.24); }
-        .filter-crisp { --halalmate-cam-filter: brightness(1.32) contrast(1.26) saturate(1.22); }
-        .filter-soft { --halalmate-cam-filter: brightness(1.42) contrast(1.06) saturate(1.26); }
+        .filter-normal { --halalmate-cam-filter: brightness(1.08) contrast(1.12) saturate(1.18); }
+        .filter-bright { --halalmate-cam-filter: brightness(1.24) contrast(1.16) saturate(1.24); }
+        .filter-warm { --halalmate-cam-filter: brightness(1.14) contrast(1.14) saturate(1.30) sepia(0.18); }
+        .filter-crisp { --halalmate-cam-filter: brightness(1.12) contrast(1.24) saturate(1.22); }
+        .filter-soft { --halalmate-cam-filter: brightness(1.18) contrast(1.06) saturate(1.24); }
 
         .live-wrapper {
             position: relative;
@@ -239,6 +260,13 @@
             cursor: pointer;
         }
 
+        .always-visible-stage-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
         .live-hud-collapsible {
             display: flex;
             flex-direction: column;
@@ -272,14 +300,34 @@
         .standalone-pill-btn {
             border: none;
             border-radius: 999px;
-            padding: 6px 12px;
-            font-size: 11px;
+            padding: 7px 14px;
+            font-size: 11.5px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            transition: transform 0.12s ease, opacity 0.15s ease;
         }
 
-        .pill-cam-btn { background: #2563eb; color: #ffffff; }
+        .standalone-pill-btn:active {
+            transform: scale(0.97);
+        }
+
+        .pill-cam-btn {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .pill-cam-btn.is-cam-on {
+            background: #d97706;
+            color: #ffffff;
+        }
+
+        .pill-flip-btn {
+            background: rgba(15, 23, 42, 0.88);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+        }
+
         .pill-start-btn { background: #dc2626; color: #ffffff; }
         .pill-end-btn { background: #475569; color: #ffffff; }
         .pill-cohost-btn {
@@ -802,7 +850,7 @@
         <div class="camera-placeholder-fallback" id="cameraFallbackBox">
             <h2>HalalMate Live Studio</h2>
             <p style="max-width:480px; font-size:13px; color:#cbd5e1;">
-                Tap <strong>Controls</strong> and <strong>Open Camera</strong> to turn on your camera, pick a filter, and tap <strong>Start Live</strong>.
+                Opening your camera automatically... If prompted by your browser, allow camera permission, or tap <strong>Open Camera</strong> / <strong>Close Camera</strong> anytime.
             </p>
         </div>
     </div>
@@ -854,21 +902,28 @@
                 </div>
             </div>
 
+            <!-- Maɓallan Camera da Live a waje a fili koyaushe -->
+            <div class="always-visible-stage-bar" id="alwaysVisibleStageBar">
+                <button type="button" class="standalone-pill-btn pill-cam-btn" id="toggleCameraBtn" onclick="toggleDeviceCamera()">
+                    📷 Open Camera
+                </button>
+                <button type="button" class="standalone-pill-btn pill-flip-btn" id="flipCameraBtn" onclick="flipDeviceCamera()">
+                    🔄 Flip Camera
+                </button>
+                <button type="button" class="standalone-pill-btn pill-start-btn" id="startLiveBtn" onclick="startRealLiveSession()">
+                    🔴 Start Live
+                </button>
+                <button type="button" class="standalone-pill-btn pill-end-btn" id="endLiveBtn" onclick="endRealLiveSession()" style="display:none;">
+                    ⏹ End Live
+                </button>
+                <button type="button" class="standalone-pill-btn pill-cohost-btn" onclick="openCoHostModal()">
+                    🎙️ Join / Invite (<span id="pendingRequestsCount">2</span>)
+                </button>
+            </div>
+
             <div class="live-hud-collapsible hidden-during-live" id="liveHudCollapsible">
                 <div class="standalone-pills-row">
                     <input type="text" id="liveStreamTitleInput" class="live-title-pill-input" placeholder="Enter your live stream title...">
-                    <button type="button" class="standalone-pill-btn pill-cam-btn" id="toggleCameraBtn" onclick="toggleDeviceCamera()">
-                        📷 Open Camera
-                    </button>
-                    <button type="button" class="standalone-pill-btn pill-start-btn" id="startLiveBtn" onclick="startRealLiveSession()">
-                        🔴 Start Live
-                    </button>
-                    <button type="button" class="standalone-pill-btn pill-end-btn" id="endLiveBtn" onclick="endRealLiveSession()" style="display:none;">
-                        ⏹ End Live
-                    </button>
-                    <button type="button" class="standalone-pill-btn pill-cohost-btn" onclick="openCoHostModal()">
-                        🎙️ Join / Invite (<span id="pendingRequestsCount">2</span>)
-                    </button>
                 </div>
 
                 <div class="standalone-pills-row">
@@ -909,7 +964,7 @@
         <div class="live-bottom-area">
             <div class="live-feed-box">
                 <div class="live-feed-log" id="liveFeedLog">
-                    <div class="live-log-item"><strong>System:</strong> Live ready. Save your payout account once (60% payout share) and request payouts from any country.</div>
+                    <div class="live-log-item"><strong>System:</strong> Live ready. Camera opens automatically; use Open/Close Camera anytime.</div>
                 </div>
                 <form class="live-msg-form" onsubmit="sendLiveComment(event)">
                     <input type="text" id="liveCommentInput" placeholder="Write a message in live..." required>
@@ -1065,6 +1120,7 @@
         let likesCount = 0;
         let selectedRecipientIndex = 0;
         let cameraStream = null;
+        let currentFacingMode = "user";
         let isLiveActive = false;
         let hudVisible = false;
         let battleTimerInterval = null;
@@ -1146,32 +1202,106 @@
             btn.textContent = hudVisible ? "🎛️ Hide Controls" : "🎛️ Show Controls";
         }
 
-        async function toggleDeviceCamera() {
+        function syncCameraMirrorClass() {
+            const video = document.getElementById("liveCameraVideo");
+            if (!video) return;
+            video.classList.toggle("no-mirror", currentFacingMode !== "user");
+        }
+
+        function setCameraUiState(isOpen) {
             const video = document.getElementById("liveCameraVideo");
             const fallback = document.getElementById("cameraFallbackBox");
             const btn = document.getElementById("toggleCameraBtn");
+            document.body.classList.toggle("camera-active", isOpen);
+            if (video) {
+                video.style.display = isOpen ? "block" : "none";
+                syncCameraMirrorClass();
+            }
+            if (fallback) fallback.style.display = isOpen ? "none" : "flex";
+            if (btn) {
+                btn.textContent = isOpen ? "🚫 Close Camera" : "📷 Open Camera";
+                btn.classList.toggle("is-cam-on", isOpen);
+            }
+        }
 
-            if (cameraStream) {
-                cameraStream.getTracks().forEach((t) => t.stop());
-                cameraStream = null;
-                video.srcObject = null;
-                video.style.display = "none";
-                fallback.style.display = "flex";
-                btn.textContent = "📷 Open Camera";
-                appendLog("System", "Camera closed.");
+        async function openDeviceCamera(isAuto = false, facing = currentFacingMode) {
+            const video = document.getElementById("liveCameraVideo");
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                setCameraUiState(false);
+                if (!isAuto) appendLog("System", "Camera API is not supported on this browser.");
                 return;
             }
 
+            const highQualityConstraints = {
+                video: {
+                    facingMode: { ideal: facing },
+                    width: { ideal: 1920, min: 1280 },
+                    height: { ideal: 1080, min: 720 },
+                    frameRate: { ideal: 30, min: 24 }
+                },
+                audio: true
+            };
+
+            const standardConstraints = {
+                video: {
+                    facingMode: facing,
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                },
+                audio: true
+            };
+
             try {
-                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
-                video.srcObject = cameraStream;
-                video.style.display = "block";
-                fallback.style.display = "none";
-                btn.textContent = "📷 Close Camera";
-                appendLog("System", "Camera opened.");
+                if (cameraStream) {
+                    cameraStream.getTracks().forEach((t) => t.stop());
+                    cameraStream = null;
+                }
+
+                let stream;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia(highQualityConstraints);
+                } catch (_) {
+                    stream = await navigator.mediaDevices.getUserMedia(standardConstraints);
+                }
+
+                cameraStream = stream;
+                if (video) {
+                    video.srcObject = cameraStream;
+                    syncCameraMirrorClass();
+                    await video.play().catch(() => {});
+                }
+                setCameraUiState(true);
+                appendLog("System", `Camera opened (${facing === "user" ? "Front Pro" : "Rear Pro"}).`);
             } catch (err) {
-                appendLog("System", "Camera permission unavailable or blocked; stage preview active.");
+                setCameraUiState(false);
+                appendLog("System", isAuto
+                    ? "Tap Open Camera to allow camera access."
+                    : "Camera permission unavailable or blocked; stage preview active.");
             }
+        }
+
+        function closeDeviceCamera() {
+            const video = document.getElementById("liveCameraVideo");
+            if (cameraStream) {
+                cameraStream.getTracks().forEach((t) => t.stop());
+                cameraStream = null;
+            }
+            if (video) video.srcObject = null;
+            setCameraUiState(false);
+            appendLog("System", "Camera closed.");
+        }
+
+        async function toggleDeviceCamera() {
+            if (cameraStream) {
+                closeDeviceCamera();
+            } else {
+                await openDeviceCamera(false, currentFacingMode);
+            }
+        }
+
+        async function flipDeviceCamera() {
+            currentFacingMode = currentFacingMode === "user" ? "environment" : "user";
+            await openDeviceCamera(false, currentFacingMode);
         }
 
         function startRealLiveSession() {
@@ -1587,7 +1717,16 @@
             renderTimer();
         }
 
-        document.addEventListener("DOMContentLoaded", renderAll);
+        document.addEventListener("DOMContentLoaded", () => {
+            renderAll();
+            openDeviceCamera(true, currentFacingMode);
+        });
+
+        window.addEventListener("beforeunload", () => {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach((t) => t.stop());
+            }
+        });
     </script>
 </body>
 </html>

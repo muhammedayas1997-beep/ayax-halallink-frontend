@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah • Live Studio</title>
+    <title>HalalMate • Live Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@
             object-fit: cover;
             object-position: center 20%;
             display: none;
-            filter: var(--jaliq-cam-filter, brightness(1.24) contrast(1.12) saturate(1.18));
+            filter: var(--halalmate-cam-filter, brightness(1.24) contrast(1.12) saturate(1.18));
             transition: filter 0.2s ease;
         }
 
@@ -66,11 +66,11 @@
             pointer-events: none;
         }
 
-        .filter-normal { --jaliq-cam-filter: brightness(1.24) contrast(1.12) saturate(1.18); }
-        .filter-bright { --jaliq-cam-filter: brightness(1.48) contrast(1.16) saturate(1.25); }
-        .filter-warm { --jaliq-cam-filter: brightness(1.36) contrast(1.14) saturate(1.34) sepia(0.24); }
-        .filter-crisp { --jaliq-cam-filter: brightness(1.32) contrast(1.26) saturate(1.22); }
-        .filter-soft { --jaliq-cam-filter: brightness(1.42) contrast(1.06) saturate(1.26); }
+        .filter-normal { --halalmate-cam-filter: brightness(1.24) contrast(1.12) saturate(1.18); }
+        .filter-bright { --halalmate-cam-filter: brightness(1.48) contrast(1.16) saturate(1.25); }
+        .filter-warm { --halalmate-cam-filter: brightness(1.36) contrast(1.14) saturate(1.34) sepia(0.24); }
+        .filter-crisp { --halalmate-cam-filter: brightness(1.32) contrast(1.26) saturate(1.22); }
+        .filter-soft { --halalmate-cam-filter: brightness(1.42) contrast(1.06) saturate(1.26); }
 
         .live-wrapper {
             position: relative;
@@ -800,7 +800,7 @@
     <div class="camera-stage-bg">
         <video id="liveCameraVideo" autoplay playsinline muted class="filter-normal"></video>
         <div class="camera-placeholder-fallback" id="cameraFallbackBox">
-            <h2>Jaliq Nikah Live Studio</h2>
+            <h2>HalalMate Live Studio</h2>
             <p style="max-width:480px; font-size:13px; color:#cbd5e1;">
                 Tap <strong>Controls</strong> and <strong>Open Camera</strong> to turn on your camera, pick a filter, and tap <strong>Start Live</strong>.
             </p>
@@ -1093,12 +1093,12 @@
         }
 
         function getCurr() {
-            const code = (localStorage.getItem("jaliq_currency") || "NGN").toUpperCase();
+            const code = (localStorage.getItem("halalmate_currency") || "NGN").toUpperCase();
             return CURRENCIES[code] || CURRENCIES.NGN;
         }
 
         function changeCurrency(code) {
-            localStorage.setItem("jaliq_currency", code);
+            localStorage.setItem("halalmate_currency", code);
             renderAll();
         }
 
@@ -1120,11 +1120,11 @@
         }
 
         function getUserPts() {
-            return Math.max(0, Math.floor(Number(localStorage.getItem("jaliq_live_points") || "250000")));
+            return Math.max(0, Math.floor(Number(localStorage.getItem("halalmate_live_points") || "250000")));
         }
 
         function setUserPts(val) {
-            localStorage.setItem("jaliq_live_points", String(Math.max(0, Math.floor(val))));
+            localStorage.setItem("halalmate_live_points", String(Math.max(0, Math.floor(val))));
         }
 
         function appendLog(sender, msg) {
@@ -1176,7 +1176,7 @@
 
         function startRealLiveSession() {
             isLiveActive = true;
-            const title = (document.getElementById("liveStreamTitleInput").value || "").trim() || "Jaliq Nikah Live Session";
+            const title = (document.getElementById("liveStreamTitleInput").value || "").trim() || "HalalMate Live Session";
             const badge = document.getElementById("liveRoomStatusBadge");
             badge.textContent = "● LIVE";
             badge.classList.add("is-live");
@@ -1443,7 +1443,7 @@
         function openWithdrawModal() {
             const c = getCurr();
             let acc = null;
-            try { acc = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null"); } catch (_) {}
+            try { acc = JSON.parse(localStorage.getItem("halalmate_payout_account") || "null"); } catch (_) {}
 
             document.getElementById("withdrawCurrCode").textContent = c.code;
             document.getElementById("withdrawMinLabel").textContent = fmtMoney(c.minLocalWithdraw);
@@ -1489,7 +1489,7 @@
                 return;
             }
 
-            localStorage.setItem("jaliq_payout_account", JSON.stringify({
+            localStorage.setItem("halalmate_payout_account", JSON.stringify({
                 accountNumber,
                 bankName,
                 holderName,
@@ -1501,7 +1501,7 @@
             const amountSummary = `${fmtMoney(amt)} (60% paid: ${fmtMoney(payable)})`;
 
             let list = [];
-            try { list = JSON.parse(localStorage.getItem("jaliq_monthly_payouts") || "[]"); } catch (_) {}
+            try { list = JSON.parse(localStorage.getItem("halalmate_monthly_payouts") || "[]"); } catch (_) {}
             list.unshift({
                 id: "po-" + Date.now(),
                 amountText: amountSummary,
@@ -1510,7 +1510,7 @@
                 status: "Scheduled",
                 createdAt: new Date().toLocaleString()
             });
-            localStorage.setItem("jaliq_monthly_payouts", JSON.stringify(list));
+            localStorage.setItem("halalmate_monthly_payouts", JSON.stringify(list));
 
             closeSheet("withdrawModal");
             renderAll();

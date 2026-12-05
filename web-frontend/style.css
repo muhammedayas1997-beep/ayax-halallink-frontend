@@ -1,5 +1,5 @@
 /* =========================================================
-   JALIQ — GLOBAL & PRODUCTION STYLESHEET
+   HALALMATE — GLOBAL & PRODUCTION STYLESHEET
    ========================================================= */
 
 * {
@@ -453,14 +453,14 @@ body.auth-body {
 /* =========================================================
    HALALFEED, MENU, PROFILE & MATCHING — FULL WIDTH LAYOUT
    ========================================================= */
-body.jaliq-app-body {
+body.halalmate-app-body {
     display: block;
     width: 100%;
     min-height: 100vh;
     background: #f1f5f9;
 }
 
-.jaliq-topbar {
+.halalmate-topbar {
     position: sticky;
     top: 0;
     left: 0;
@@ -824,7 +824,7 @@ body.jaliq-app-body {
 }
 
 /* Main Content Shell */
-.jaliq-shell {
+.halalmate-shell {
     width: 100%;
     max-width: 1280px;
     margin: 28px auto;
@@ -1462,7 +1462,7 @@ body.jaliq-app-body {
     .topbar-nav {
         display: none;
     }
-    .jaliq-shell {
+    .halalmate-shell {
         grid-template-columns: 1fr;
         padding: 0 16px 36px;
     }
@@ -1472,7 +1472,7 @@ body.jaliq-app-body {
     .mobile-mode-bar {
         display: flex;
     }
-    .jaliq-topbar {
+    .halalmate-topbar {
         padding: 0 14px;
     }
 }

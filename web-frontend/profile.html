@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>Jaliq Nikah • Complete Profile, Preferences &amp; Gallery</title>
+    <title>HalalMate • Complete Profile, Preferences &amp; Gallery</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        body.jaliq-profile-body {
+        body.halalmate-profile-body {
             margin: 0;
             font-family: 'Plus Jakarta Sans', sans-serif;
             background: #061326;
@@ -369,7 +369,7 @@
         }
     </style>
 </head>
-<body class="jaliq-profile-body">
+<body class="halalmate-profile-body">
     <div class="profile-topbar">
         <a href="feed.html?section=feed" class="profile-back-btn">&larr; Back to Feed</a>
         <div class="profile-topbar-right">
@@ -578,7 +578,7 @@
 
     <script>
         const API_BASE =
-            window.JALIQ_API_URL ||
+            window.HALALMATE_API_URL ||
             (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
                 ? "http://localhost:5000"
                 : "https://ayax-halallink-backend.onrender.com");
@@ -591,10 +591,10 @@
         const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
         let galleryPhotos = [];
-        let jaliqSyncChannel = null;
+        let halalmateSyncChannel = null;
         try {
             if ("BroadcastChannel" in window) {
-                jaliqSyncChannel = new BroadcastChannel("jaliq_sync_channel");
+                halalmateSyncChannel = new BroadcastChannel("halalmate_sync_channel");
             }
         } catch (_) {}
 
@@ -646,7 +646,7 @@
 
         function lockAndSignOutSession() {
             try {
-                localStorage.removeItem("jaliq_token");
+                localStorage.removeItem("halalmate_token");
                 sessionStorage.clear();
             } catch (_) {}
             window.location.href = "index.html";
@@ -660,27 +660,27 @@
             };
 
             try {
-                localStorage.setItem("jaliq_user", JSON.stringify(normalizedUser));
+                localStorage.setItem("halalmate_user", JSON.stringify(normalizedUser));
                 if (cleanGender) {
-                    localStorage.setItem("jaliq_gender", cleanGender);
+                    localStorage.setItem("halalmate_gender", cleanGender);
                 } else {
-                    localStorage.removeItem("jaliq_gender");
+                    localStorage.removeItem("halalmate_gender");
                 }
-                localStorage.setItem("jaliq_live_points", String(normalizePoints(normalizedUser.points)));
+                localStorage.setItem("halalmate_live_points", String(normalizePoints(normalizedUser.points)));
             } catch (_) {}
 
             try {
                 window.dispatchEvent(
-                    new CustomEvent("jaliq:user-updated", {
+                    new CustomEvent("halalmate:user-updated", {
                         detail: { user: normalizedUser, gender: cleanGender }
                     })
                 );
             } catch (_) {}
 
             try {
-                if (jaliqSyncChannel) {
-                    jaliqSyncChannel.postMessage({
-                        type: "jaliq:user-updated",
+                if (halalmateSyncChannel) {
+                    halalmateSyncChannel.postMessage({
+                        type: "halalmate:user-updated",
                         gender: cleanGender,
                         user: normalizedUser
                     });
@@ -694,12 +694,12 @@
 
         function loadStoredUser() {
             try {
-                const raw = localStorage.getItem("jaliq_user");
+                const raw = localStorage.getItem("halalmate_user");
                 const u = raw ? JSON.parse(raw) : {};
                 const fullName = sanitizePlainText(u.fullName || u.name || "", 100);
                 const username = normalizeHandle(u.username || u.handle, fullName);
                 const email = sanitizePlainText(u.email || u.emailAddress || "", 140);
-                const rawPts = localStorage.getItem("jaliq_live_points");
+                const rawPts = localStorage.getItem("halalmate_live_points");
                 const points =
                     rawPts !== null && rawPts !== ""
                         ? normalizePoints(rawPts)
@@ -708,7 +708,7 @@
                 const minAge = Math.min(90, Math.max(18, Number(u.minAge || 18) || 18));
                 const maxAge = Math.min(95, Math.max(minAge, Number(u.maxAge || 45) || 45));
                 const rawAvatar = sanitizePlainText(u.avatar || "", 2000000);
-                const gender = normalizeGenderStrict(u.gender || localStorage.getItem("jaliq_gender") || "");
+                const gender = normalizeGenderStrict(u.gender || localStorage.getItem("halalmate_gender") || "");
 
                 return {
                     ...u,
@@ -818,9 +818,9 @@
                 cardAvatar.src = isSafeImageSrc(user.avatar) ? user.avatar : DEFAULT_AVATAR;
             }
 
-            const followerIds = JSON.parse(localStorage.getItem("jaliq_follower_ids") || "[]");
-            const followingIds = JSON.parse(localStorage.getItem("jaliq_following_ids") || "[]");
-            const extraFollowers = Number(localStorage.getItem("jaliq_extra_followers") || "0");
+            const followerIds = JSON.parse(localStorage.getItem("halalmate_follower_ids") || "[]");
+            const followingIds = JSON.parse(localStorage.getItem("halalmate_following_ids") || "[]");
+            const extraFollowers = Number(localStorage.getItem("halalmate_extra_followers") || "0");
 
             setText("profileFollowersVal", String(Number(user.followers || 0) + Math.max(extraFollowers, followerIds.length)));
             setText("profileFollowingVal", String(Number(user.following || 0) + followingIds.length));
@@ -851,7 +851,7 @@
 
         async function fetchDatabaseRegistrationProfile() {
             const badge = document.getElementById("profileSyncBadge");
-            const token = localStorage.getItem("jaliq_token") || "";
+            const token = localStorage.getItem("halalmate_token") || "";
             const localUser = loadStoredUser();
 
             if (!token && !localUser.email) {
@@ -947,11 +947,11 @@
                 const current = loadStoredUser();
                 const updated = { ...current, avatar: dataUrl };
                 try {
-                    const saved = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
+                    const saved = JSON.parse(localStorage.getItem("halalmate_saved_avatars") || "{}");
                     if (updated.email) saved[updated.email.toLowerCase()] = dataUrl;
                     if (updated.username) saved[updated.username.toLowerCase()] = dataUrl;
                     saved["last_active_user"] = dataUrl;
-                    localStorage.setItem("jaliq_saved_avatars", JSON.stringify(saved));
+                    localStorage.setItem("halalmate_saved_avatars", JSON.stringify(saved));
                 } catch (_) {}
                 persistUserAndNotifyFeed(updated);
                 populateProfileFormAndCard(updated);
@@ -1032,7 +1032,7 @@
                         url: dataUrl,
                         caption
                     });
-                    localStorage.setItem("jaliq_profile_gallery", JSON.stringify(galleryPhotos));
+                    localStorage.setItem("halalmate_profile_gallery", JSON.stringify(galleryPhotos));
                     renderGallery();
                 };
                 reader.readAsDataURL(file);
@@ -1096,7 +1096,7 @@
                 statusEl.textContent = "Saved locally & synced to Feed. Updating database...";
             }
 
-            const token = localStorage.getItem("jaliq_token") || "";
+            const token = localStorage.getItem("halalmate_token") || "";
             try {
                 const res = await fetch(`${API_BASE}/api/profile`, {
                     method: "PUT",
@@ -1130,7 +1130,7 @@
 
         document.addEventListener("DOMContentLoaded", () => {
             try {
-                const parsed = JSON.parse(localStorage.getItem("jaliq_profile_gallery") || "[]");
+                const parsed = JSON.parse(localStorage.getItem("halalmate_profile_gallery") || "[]");
                 galleryPhotos = Array.isArray(parsed)
                     ? parsed.filter((p) => p && isSafeImageSrc(p.url))
                     : [];

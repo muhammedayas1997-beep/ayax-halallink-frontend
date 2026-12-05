@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "jaliq-nikah-v1";
+﻿const CACHE_NAME = "halalmate-nikah-v1";
 const CORE_ASSETS = [
   "/",
   "/index.html",

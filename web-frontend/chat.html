@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>Jaliq Nikah • Real-Time Chat, Points, Photos &amp; Videos</title>
+    <title>HalalMate • Real-Time Chat, Points, Photos &amp; Videos</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        body.jaliq-chat-body {
+        body.halalmate-chat-body {
             margin: 0;
             font-family: 'Plus Jakarta Sans', sans-serif;
             background: #061b15;
@@ -314,11 +314,11 @@
         }
     </style>
 </head>
-<body class="jaliq-chat-body">
+<body class="halalmate-chat-body">
     <header class="chat-topbar">
         <div class="chat-topbar-left">
             <a href="feed.html?section=feed" class="back-feed-link">&larr; Back to Feed</a>
-            <strong>Jaliq Real-Time Chat</strong>
+            <strong>HalalMate Real-Time Chat</strong>
         </div>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <span class="points-wallet-pill">Points: <span id="livePointsBalance">100</span></span>
@@ -377,7 +377,7 @@
 
     <script>
         const API_BASE =
-            window.JALIQ_API_URL ||
+            window.HALALMATE_API_URL ||
             (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
                 ? "http://localhost:5000"
                 : "https://ayax-halallink-backend.onrender.com");
@@ -427,7 +427,7 @@
 
         function getCurrentUserProfile() {
             try {
-                const raw = localStorage.getItem("jaliq_user");
+                const raw = localStorage.getItem("halalmate_user");
                 const u = raw ? JSON.parse(raw) : {};
                 const cleanName = sanitizePlainText(u.name || u.fullName || "Member", 100);
                 const username = normalizeHandle(u.username || cleanName);
@@ -435,7 +435,7 @@
 
                 let avatar = sanitizePlainText(u.avatar || "", 2000000);
                 if (!isSafeMediaUrl(avatar, "image")) {
-                    const savedAvatars = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
+                    const savedAvatars = JSON.parse(localStorage.getItem("halalmate_saved_avatars") || "{}");
                     const candidate =
                         (u.email && savedAvatars[String(u.email).toLowerCase()]) ||
                         savedAvatars[username.toLowerCase()] ||
@@ -474,11 +474,11 @@
 
         function getPointsBalance() {
             try {
-                const rawPts = localStorage.getItem("jaliq_live_points");
+                const rawPts = localStorage.getItem("halalmate_live_points");
                 if (rawPts !== null && rawPts !== "") {
                     return sanitizePointsValue(rawPts);
                 }
-                const rawUser = localStorage.getItem("jaliq_user");
+                const rawUser = localStorage.getItem("halalmate_user");
                 const u = rawUser ? JSON.parse(rawUser) : {};
                 return sanitizePointsValue(u.points ?? INITIAL_SIGNUP_POINTS);
             } catch (_) {
@@ -489,24 +489,24 @@
         function setPointsBalance(newPoints, topupDelta = 0, spentDelta = 0) {
             const safePts = Math.max(0, Math.floor(Number(newPoints) || 0));
             if (topupDelta > 0) {
-                const prevTop = Math.max(0, Number(localStorage.getItem("jaliq_points_topups") || "0"));
-                localStorage.setItem("jaliq_points_topups", String(prevTop + topupDelta));
+                const prevTop = Math.max(0, Number(localStorage.getItem("halalmate_points_topups") || "0"));
+                localStorage.setItem("halalmate_points_topups", String(prevTop + topupDelta));
             }
             if (spentDelta > 0) {
-                const prevSpent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
-                localStorage.setItem("jaliq_points_spent", String(prevSpent + spentDelta));
+                const prevSpent = Math.max(0, Number(localStorage.getItem("halalmate_points_spent") || "0"));
+                localStorage.setItem("halalmate_points_spent", String(prevSpent + spentDelta));
             }
-            localStorage.setItem("jaliq_live_points", String(safePts));
+            localStorage.setItem("halalmate_live_points", String(safePts));
             try {
-                const rawUser = localStorage.getItem("jaliq_user");
+                const rawUser = localStorage.getItem("halalmate_user");
                 const u = rawUser ? JSON.parse(rawUser) : {};
-                localStorage.setItem("jaliq_user", JSON.stringify({ ...u, points: safePts }));
+                localStorage.setItem("halalmate_user", JSON.stringify({ ...u, points: safePts }));
             } catch (_) {}
 
             const balEl = document.getElementById("livePointsBalance");
             if (balEl) balEl.textContent = safePts.toLocaleString();
 
-            window.dispatchEvent(new CustomEvent("jaliq:points-updated", { detail: { points: safePts } }));
+            window.dispatchEvent(new CustomEvent("halalmate:points-updated", { detail: { points: safePts } }));
         }
 
         function topUpDemoPoints(amount) {
@@ -537,7 +537,7 @@
             const map = new Map();
 
             try {
-                const savedContacts = JSON.parse(localStorage.getItem("jaliq_chat_contacts") || "[]");
+                const savedContacts = JSON.parse(localStorage.getItem("halalmate_chat_contacts") || "[]");
                 if (Array.isArray(savedContacts)) {
                     savedContacts.forEach((c) => {
                         if (!c) return;
@@ -582,7 +582,7 @@
         }
 
         function getThreadStorageKey(handle) {
-            return `jaliq_chat_thread_${normalizeHandle(handle).toLowerCase()}`;
+            return `halalmate_chat_thread_${normalizeHandle(handle).toLowerCase()}`;
         }
 
         function loadThreadMessages(handle) {
@@ -876,7 +876,7 @@
             renderMessages();
             showStatusBanner(`Sent! -${cost} pts deducted. Remaining balance: ${nextPts.toLocaleString()} pts.`, "info");
 
-            const token = localStorage.getItem("jaliq_token") || "";
+            const token = localStorage.getItem("halalmate_token") || "";
             try {
                 await fetch(`${API_BASE}/api/chat/send`, {
                     method: "POST",
@@ -893,11 +893,11 @@
         }
 
         window.addEventListener("storage", (e) => {
-            if (e.key === "jaliq_live_points") {
+            if (e.key === "halalmate_live_points") {
                 const balEl = document.getElementById("livePointsBalance");
                 if (balEl) balEl.textContent = getPointsBalance().toLocaleString();
             }
-            if (e.key === "jaliq_user" || e.key === "jaliq_saved_avatars" || e.key === "jaliq_chat_contacts") {
+            if (e.key === "halalmate_user" || e.key === "halalmate_saved_avatars" || e.key === "halalmate_chat_contacts") {
                 loadAvailableContacts();
                 if (!activeContact || !activeContact.handle || activeContact.handle === "@none") {
                     renderEmptyConversationHeader();

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Jaliq Nikah • Global Feed, Live, Countries &amp; Matching</title>
+    <title>HalalMate • Global Feed, Live, Countries &amp; Matching</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -371,7 +371,7 @@
         }
 
         /* Bottom Navigation Bar (App Style) */
-        .jaliq-bottom-nav {
+        .halalmate-bottom-nav {
             position: fixed;
             bottom: 0;
             left: 0;
@@ -438,7 +438,7 @@
         }
 
         /* Bottom Notifications Sheet */
-        #jaliqNotifDropdown {
+        #halalmateNotifDropdown {
             display: none;
             position: fixed;
             bottom: 72px;
@@ -454,10 +454,10 @@
             padding: 12px;
             z-index: 100000;
         }
-        #jaliqNotifDropdown.open {
+        #halalmateNotifDropdown.open {
             display: block;
         }
-        .jaliq-notif-header {
+        .halalmate-notif-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -466,12 +466,12 @@
             margin-bottom: 10px;
             border-bottom: 1px solid #1e293b;
         }
-        .jaliq-notif-title {
+        .halalmate-notif-title {
             font-size: 14px;
             font-weight: 700;
             color: #f8fafc;
         }
-        #jaliqMarkAllReadBtn {
+        #halalmateMarkAllReadBtn {
             background: #16a34a;
             color: #ffffff;
             border: none;
@@ -481,29 +481,29 @@
             font-weight: 600;
             cursor: pointer;
         }
-        .jaliq-notif-item {
+        .halalmate-notif-item {
             padding: 10px 12px;
             border-radius: 10px;
             background: #1e293b;
             margin-bottom: 8px;
             cursor: pointer;
         }
-        .jaliq-notif-item.unread {
+        .halalmate-notif-item.unread {
             background: #172554;
             border-left: 3px solid #38bdf8;
         }
-        .jaliq-notif-item-top {
+        .halalmate-notif-item-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
         }
-        .jaliq-notif-item-title {
+        .halalmate-notif-item-title {
             font-size: 12px;
             font-weight: 700;
             color: #ffffff;
         }
-        .jaliq-notif-item-type {
+        .halalmate-notif-item-type {
             font-size: 10px;
             text-transform: uppercase;
             padding: 2px 6px;
@@ -511,30 +511,30 @@
             background: rgba(148, 163, 184, 0.18);
             color: #e2e8f0;
         }
-        .jaliq-notif-item-msg {
+        .halalmate-notif-item-msg {
             font-size: 12px;
             color: #cbd5e1;
             margin-top: 4px;
             line-height: 1.4;
             word-break: break-word;
         }
-        .jaliq-notif-detail {
+        .halalmate-notif-detail {
             display: none;
             margin-top: 8px;
             padding-top: 8px;
             border-top: 1px solid rgba(148, 163, 184, 0.2);
         }
-        .jaliq-notif-item.expanded .jaliq-notif-detail {
+        .halalmate-notif-item.expanded .halalmate-notif-detail {
             display: block;
         }
-        .jaliq-notif-actions {
+        .halalmate-notif-actions {
             display: flex;
             align-items: center;
             gap: 6px;
             margin-top: 6px;
             flex-wrap: wrap;
         }
-        .jaliq-notif-btn {
+        .halalmate-notif-btn {
             background: #334155;
             color: #ffffff;
             border: none;
@@ -545,18 +545,18 @@
             cursor: pointer;
             text-decoration: none;
         }
-        .jaliq-notif-btn.primary {
+        .halalmate-notif-btn.primary {
             background: #0284c7;
         }
-        .jaliq-notif-reply-box {
+        .halalmate-notif-reply-box {
             display: none;
             margin-top: 8px;
             gap: 6px;
         }
-        .jaliq-notif-reply-box.active {
+        .halalmate-notif-reply-box.active {
             display: flex;
         }
-        .jaliq-notif-reply-input {
+        .halalmate-notif-reply-input {
             flex: 1;
             min-width: 0;
             padding: 6px 8px;
@@ -566,7 +566,7 @@
             color: #ffffff;
             font-size: 12px;
         }
-        .jaliq-notif-reply-send {
+        .halalmate-notif-reply-send {
             background: #16a34a;
             color: #ffffff;
             border: none;
@@ -576,12 +576,12 @@
             font-weight: 700;
             cursor: pointer;
         }
-        .jaliq-notif-reply-status {
+        .halalmate-notif-reply-status {
             font-size: 11px;
             margin-top: 4px;
             color: #86efac;
         }
-        .jaliq-notif-empty {
+        .halalmate-notif-empty {
             color: #94a3b8;
             font-size: 12px;
             padding: 12px 6px;
@@ -590,7 +590,7 @@
     </style>
 
     <!-- Universal Responsive Layout Lock (Mobile, Tablet & PC) -->
-    <style id="jaliq-universal-responsive-feed">
+    <style id="halalmate-universal-responsive-feed">
         *, *::before, *::after {
             box-sizing: border-box;
         }
@@ -605,7 +605,7 @@
             max-width: 100%;
             height: auto;
         }
-        .jaliq-shell {
+        .halalmate-shell {
             width: 100%;
             max-width: 1380px;
             margin: 0 auto;
@@ -638,7 +638,7 @@
             overflow-y: auto;
         }
         @media (max-width: 960px) {
-            .jaliq-shell {
+            .halalmate-shell {
                 grid-template-columns: minmax(0, 1fr);
                 padding: 12px;
                 gap: 14px;
@@ -651,7 +651,7 @@
             }
         }
         @media (max-width: 600px) {
-            .jaliq-topbar {
+            .halalmate-topbar {
                 padding: 10px 10px;
                 gap: 6px;
                 flex-wrap: wrap;
@@ -686,10 +686,10 @@
         }
     </style>
 </head>
-<body class="jaliq-app-body">
+<body class="halalmate-app-body">
 
     <!-- TOP HEADER (CLEAN: BRAND, LANGUAGE & PROFILE ONLY) -->
-    <header class="jaliq-topbar">
+    <header class="halalmate-topbar">
         <div class="topbar-left">
             <button type="button" class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSideMenu()" aria-label="Open Menu">
                 <span></span>
@@ -697,8 +697,8 @@
                 <span></span>
             </button>
             <a href="feed.html?section=feed" class="brand-logo-link" onclick="return returnToFeedSection(event)">
-                <img src="logo.png" alt="Jaliq" class="topbar-logo-img" onerror="this.style.display='none'">
-                <span class="topbar-brand-text">Jaliq <span>Nikah</span></span>
+                <img src="logo.png" alt="HalalMate" class="topbar-logo-img" onerror="this.style.display='none'">
+                <span class="topbar-brand-text">HalalMate <span>Nikah</span></span>
             </a>
         </div>
 
@@ -722,7 +722,7 @@
             <div class="profile-chip" onclick="toggleProfileDropdown()" title="View Profile &amp; Followers">
                 <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="Profile">
                 <div class="profile-chip-meta">
-                    <strong id="headerUserName">Jaliq Nikah Member</strong>
+                    <strong id="headerUserName">HalalMate Member</strong>
                     <small id="headerUserStats">@member • 0 Followers</small>
                 </div>
             </div>
@@ -730,8 +730,8 @@
             <!-- Profile Dropdown Menu -->
             <div class="profile-dropdown" id="profileDropdown">
                 <div class="dropdown-header">
-                    <strong id="dropdownUserName">Jaliq Nikah Member</strong>
-                    <small id="dropdownUserHandle">@member • member@jaliq.com</small>
+                    <strong id="dropdownUserName">HalalMate Member</strong>
+                    <small id="dropdownUserHandle">@member • member@halalmate.com</small>
                 </div>
                 <a href="profile.html" class="dropdown-item">👤 My Profile</a>
                 <a href="payout-guide.html">Payouts (60% Payout), Points &amp; Rules</a>
@@ -750,7 +750,7 @@
     <aside class="side-menu-drawer" id="sideMenuDrawer" aria-label="App Menu">
         <div class="drawer-top">
             <div class="drawer-brand">
-                <strong>Jaliq <span>Nikah</span></strong>
+                <strong>HalalMate <span>Nikah</span></strong>
                 <small>Global Halal Community</small>
             </div>
             <button type="button" class="drawer-close-btn" onclick="closeSideMenu()">&times;</button>
@@ -759,7 +759,7 @@
         <div class="drawer-user-card">
             <img id="drawerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="User">
             <div>
-                <strong id="drawerUserName">Jaliq Nikah Member</strong>
+                <strong id="drawerUserName">HalalMate Member</strong>
                 <small id="drawerUserHandle">@member</small>
                 <small id="drawerUserFollowers">0 Followers • 0 Following</small>
             </div>
@@ -783,7 +783,7 @@
     </aside>
 
     <!-- MAIN CONTENT SHELL -->
-    <div class="jaliq-shell">
+    <div class="halalmate-shell">
         <!-- LEFT SIDEBAR: PROFILE, FOLLOWERS COUNT & MENU -->
         <aside class="left-profile-sidebar">
             <div class="sidebar-profile-card">
@@ -794,7 +794,7 @@
                     <span class="sidebar-avatar-cam-badge">📷</span>
                 </div>
                 <div class="sidebar-profile-body">
-                    <h2 id="sidebarUserName">Jaliq Nikah Member</h2>
+                    <h2 id="sidebarUserName">HalalMate Member</h2>
                     <p class="sidebar-handle" id="sidebarUserHandle">@member</p>
                     <p class="sidebar-sub" id="sidebarUserLocation">🌍 Nigeria • Halal Member</p>
                     <p class="sidebar-sub" id="sidebarUserLangBadge">🌐 Language: English</p>
@@ -850,7 +850,7 @@
             <!-- LIVE ROOMS STRIP LINKED TO live.html -->
             <div class="live-rooms-strip">
                 <div class="live-strip-header">
-                    <span><span class="pulse-red"></span> <span id="liveStripHeading">LIVE NOW ON JALIQ</span></span>
+                    <span><span class="pulse-red"></span> <span id="liveStripHeading">LIVE NOW ON HALALMATE</span></span>
                     <button type="button" class="link-action-btn" onclick="goToLiveStudio('host')">Start Your Live &rarr;</button>
                 </div>
                 <div class="live-rooms-row" id="liveRoomsRow"></div>
@@ -906,7 +906,7 @@
                         <button type="button" class="btn-emerald-sm" onclick="syncLiveUsersAndPosts().then(() => renderMatches())">↻ Refresh</button>
                     </div>
                     <div class="user-match-summary-bar">
-                        <span><strong>Member:</strong> <span id="matchSummaryName">Jaliq Nikah Member</span> (<span id="matchSummaryHandle">@member</span>)</span>
+                        <span><strong>Member:</strong> <span id="matchSummaryName">HalalMate Member</span> (<span id="matchSummaryHandle">@member</span>)</span>
                         <span><strong>Gender:</strong> <span id="matchSummaryGender">All</span></span>
                         <span><strong>Target Age:</strong> <span id="matchSummaryAgeRange">18 - 45</span></span>
                         <span><strong>Country Filter:</strong> <span id="matchSummaryCountry">All Countries</span></span>
@@ -929,7 +929,7 @@
     </div>
 
     <!-- BOTTOM NAVIGATION BAR (FEED, COUNTRIES, MATCH, LIVE, POST, ALERTS) -->
-    <nav class="jaliq-bottom-nav" id="jaliqBottomNav" aria-label="Bottom Navigation">
+    <nav class="halalmate-bottom-nav" id="halalmateBottomNav" aria-label="Bottom Navigation">
         <button type="button" class="bottom-nav-item active" id="bottomNavFeed" onclick="switchMainSection('feed')">
             <span class="bnav-icon">📰</span>
             <span>Feed</span>
@@ -950,7 +950,7 @@
             <span class="bnav-icon">➕</span>
             <span>Post</span>
         </button>
-        <button type="button" class="bottom-nav-item" id="jaliqNotifBellBtn" aria-label="Notifications">
+        <button type="button" class="bottom-nav-item" id="halalmateNotifBellBtn" aria-label="Notifications">
             <span class="bnav-icon">🔔</span>
             <span>Alerts</span>
             <span id="notifBadge" data-notif-badge class="bottom-nav-badge">0</span>
@@ -958,13 +958,13 @@
     </nav>
 
     <!-- BOTTOM NOTIFICATIONS PANEL -->
-    <div id="jaliqNotifDropdown" role="dialog" aria-label="Notifications panel">
-        <div class="jaliq-notif-header">
-            <span class="jaliq-notif-title">Notifications</span>
-            <button id="jaliqMarkAllReadBtn" type="button">Mark all read</button>
+    <div id="halalmateNotifDropdown" role="dialog" aria-label="Notifications panel">
+        <div class="halalmate-notif-header">
+            <span class="halalmate-notif-title">Notifications</span>
+            <button id="halalmateMarkAllReadBtn" type="button">Mark all read</button>
         </div>
-        <div id="jaliqNotifList">
-            <div class="jaliq-notif-empty">Loading...</div>
+        <div id="halalmateNotifList">
+            <div class="halalmate-notif-empty">Loading...</div>
         </div>
     </div>
 
@@ -1124,7 +1124,7 @@
 
     <script>
         const API_BASE =
-            window.JALIQ_API_URL ||
+            window.HALALMATE_API_URL ||
             (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
                 ? "http://localhost:5000"
                 : "https://ayax-halallink-backend.onrender.com");
@@ -1215,10 +1215,10 @@
         let feedPosts = [];
 
         let selectedCountry = "All Countries";
-        let followingIds = new Set(JSON.parse(localStorage.getItem("jaliq_following_ids") || "[]"));
-        let followerIds = new Set(JSON.parse(localStorage.getItem("jaliq_follower_ids") || "[]"));
-        let hiddenPostIds = new Set(JSON.parse(localStorage.getItem("jaliq_hidden_post_ids") || "[]"));
-        let extraFollowersCount = Number(localStorage.getItem("jaliq_extra_followers") || "0");
+        let followingIds = new Set(JSON.parse(localStorage.getItem("halalmate_following_ids") || "[]"));
+        let followerIds = new Set(JSON.parse(localStorage.getItem("halalmate_follower_ids") || "[]"));
+        let hiddenPostIds = new Set(JSON.parse(localStorage.getItem("halalmate_hidden_post_ids") || "[]"));
+        let extraFollowersCount = Number(localStorage.getItem("halalmate_extra_followers") || "0");
         let selectedPostPhotoDataUrl = null;
         let editingPostId = null;
         let reportingPostId = null;
@@ -1232,26 +1232,26 @@
 
         function enforceInitialPointsRule() {
             try {
-                const rawPts = localStorage.getItem("jaliq_live_points");
-                const rawUser = localStorage.getItem("jaliq_user");
+                const rawPts = localStorage.getItem("halalmate_live_points");
+                const rawUser = localStorage.getItem("halalmate_user");
                 const parsedUser = rawUser ? JSON.parse(rawUser) : {};
 
                 if (rawPts === null || rawPts === "") {
                     const base = sanitizePointsValue(parsedUser.points ?? INITIAL_SIGNUP_POINTS);
-                    localStorage.setItem("jaliq_live_points", String(base));
-                    localStorage.setItem("jaliq_user", JSON.stringify({ ...parsedUser, points: base }));
+                    localStorage.setItem("halalmate_live_points", String(base));
+                    localStorage.setItem("halalmate_user", JSON.stringify({ ...parsedUser, points: base }));
                 } else {
                     const cleaned = sanitizePointsValue(rawPts);
-                    localStorage.setItem("jaliq_live_points", String(cleaned));
-                    localStorage.setItem("jaliq_user", JSON.stringify({ ...parsedUser, points: cleaned }));
+                    localStorage.setItem("halalmate_live_points", String(cleaned));
+                    localStorage.setItem("halalmate_user", JSON.stringify({ ...parsedUser, points: cleaned }));
                 }
             } catch (_) {}
         }
 
         function syncFollowersStorage() {
-            localStorage.setItem("jaliq_follower_ids", JSON.stringify([...followerIds]));
+            localStorage.setItem("halalmate_follower_ids", JSON.stringify([...followerIds]));
             extraFollowersCount = followerIds.size;
-            localStorage.setItem("jaliq_extra_followers", String(extraFollowersCount));
+            localStorage.setItem("halalmate_extra_followers", String(extraFollowersCount));
         }
 
         function followBackUser(userId) {
@@ -1260,7 +1260,7 @@
             followerIds.add(id);
             syncFollowersStorage();
             followingIds.add(id);
-            localStorage.setItem("jaliq_following_ids", JSON.stringify([...followingIds]));
+            localStorage.setItem("halalmate_following_ids", JSON.stringify([...followingIds]));
             hydrateUserUI();
             renderFeed();
             renderUsersDirectory();
@@ -1278,10 +1278,10 @@
         }
 
         let activeLanguageName =
-            localStorage.getItem("jaliq_language") ||
+            localStorage.getItem("halalmate_language") ||
             (() => {
                 try {
-                    const u = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
+                    const u = JSON.parse(localStorage.getItem("halalmate_user") || "{}");
                     return u && u.language ? String(u.language) : "English";
                 } catch (_) {
                     return "English";
@@ -1296,10 +1296,10 @@
                 const params = new URLSearchParams(window.location.search || "");
                 const fromQuery = (params.get("section") || "").toLowerCase();
                 if (fromQuery === "feed" || fromQuery === "people" || fromQuery === "matching") {
-                    localStorage.setItem("jaliq_active_feed_section", fromQuery);
+                    localStorage.setItem("halalmate_active_feed_section", fromQuery);
                     return fromQuery;
                 }
-                const saved = (localStorage.getItem("jaliq_active_feed_section") || "").toLowerCase();
+                const saved = (localStorage.getItem("halalmate_active_feed_section") || "").toLowerCase();
                 if (saved === "feed" || saved === "people" || saved === "matching") {
                     return saved;
                 }
@@ -1349,11 +1349,11 @@
                 age: Number(raw.age || 25),
                 country: String(raw.country || "Nigeria").trim() || "Nigeria",
                 city: String(raw.city || "").trim(),
-                roleTitle: String(raw.roleTitle || raw.profession || "Jaliq Member").trim(),
+                roleTitle: String(raw.roleTitle || raw.profession || "HalalMate Member").trim(),
                 followers: Number(raw.followers ?? 0),
                 following: Number(raw.following ?? 0),
                 avatar: (raw.avatar && String(raw.avatar).trim()) || DEFAULT_MEMBER_AVATAR,
-                bio: String(raw.bio || "Active Jaliq member.").trim(),
+                bio: String(raw.bio || "Active HalalMate member.").trim(),
                 religiosity: String(raw.religiosity || "Practicing Daily Prayers").trim(),
                 tags: Array.isArray(raw.tags) ? raw.tags : []
             };
@@ -1370,11 +1370,11 @@
 
         function loadSavedPostsFromStorage() {
             try {
-                const raw = localStorage.getItem("jaliq_feed_posts");
+                const raw = localStorage.getItem("halalmate_feed_posts");
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     const cleaned = filterLivePostsOnly(parsed);
-                    localStorage.setItem("jaliq_feed_posts", JSON.stringify(cleaned));
+                    localStorage.setItem("halalmate_feed_posts", JSON.stringify(cleaned));
                     return cleaned;
                 }
             } catch (_) {}
@@ -1384,12 +1384,12 @@
         function persistPostsToStorage(postsArr) {
             const cleaned = filterLivePostsOnly(postsArr);
             feedPosts = cleaned;
-            localStorage.setItem("jaliq_feed_posts", JSON.stringify(cleaned));
+            localStorage.setItem("halalmate_feed_posts", JSON.stringify(cleaned));
         }
 
         async function syncLiveUsersAndPosts() {
             enforceInitialPointsRule();
-            const token = localStorage.getItem("jaliq_token") || "";
+            const token = localStorage.getItem("halalmate_token") || "";
             const headers = {
                 ...(token ? { Authorization: `Bearer ${token}` } : {})
             };
@@ -1451,7 +1451,7 @@
         function getSavedAvatarForIdentity(identityKey) {
             if (!identityKey) return null;
             try {
-                const map = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
+                const map = JSON.parse(localStorage.getItem("halalmate_saved_avatars") || "{}");
                 return map[identityKey.toLowerCase()] || null;
             } catch (_) {
                 return null;
@@ -1461,11 +1461,11 @@
         function saveAvatarForIdentity(userObj, dataUrl) {
             if (!dataUrl || !userObj) return;
             try {
-                const map = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
+                const map = JSON.parse(localStorage.getItem("halalmate_saved_avatars") || "{}");
                 if (userObj.email) map[String(userObj.email).toLowerCase()] = dataUrl;
                 if (userObj.username) map[String(userObj.username).toLowerCase()] = dataUrl;
                 map["last_active_user"] = dataUrl;
-                localStorage.setItem("jaliq_saved_avatars", JSON.stringify(map));
+                localStorage.setItem("halalmate_saved_avatars", JSON.stringify(map));
             } catch (_) {}
         }
 
@@ -1497,8 +1497,8 @@
                 badge.textContent = `🌐 Language: ${clean}`;
             }
 
-            if (window.JaliqI18n && typeof window.JaliqI18n.apply === "function") {
-                window.JaliqI18n.apply(clean);
+            if (window.HalalMateI18n && typeof window.HalalMateI18n.apply === "function") {
+                window.HalalMateI18n.apply(clean);
             }
         }
 
@@ -1594,18 +1594,18 @@
 
             activeLanguageName = finalLang;
             pendingConfirmLanguageName = null;
-            localStorage.setItem("jaliq_language", finalLang);
+            localStorage.setItem("halalmate_language", finalLang);
 
             try {
-                const rawUser = localStorage.getItem("jaliq_user");
+                const rawUser = localStorage.getItem("halalmate_user");
                 const u = rawUser ? JSON.parse(rawUser) : {};
-                localStorage.setItem("jaliq_user", JSON.stringify({ ...u, language: finalLang }));
+                localStorage.setItem("halalmate_user", JSON.stringify({ ...u, language: finalLang }));
             } catch (_) {}
 
             applyLanguageToPage(finalLang);
             closeModal("languageModal");
 
-            const token = localStorage.getItem("jaliq_token") || "";
+            const token = localStorage.getItem("halalmate_token") || "";
             try {
                 await fetch(`${API_BASE}/api/profile/update`, {
                     method: "PUT",
@@ -1634,17 +1634,17 @@
 
         function getCurrentUser() {
             try {
-                const raw = localStorage.getItem("jaliq_user");
+                const raw = localStorage.getItem("halalmate_user");
                 const parsed = raw ? JSON.parse(raw) : null;
                 if (parsed && typeof parsed === "object") {
-                    const cleanName = parsed.name || parsed.fullName || "Jaliq Nikah Member";
+                    const cleanName = parsed.name || parsed.fullName || "HalalMate Member";
                     const cleanHandle =
                         parsed.username ||
                         "@" + cleanName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) ||
                         "@member";
                     const formattedHandle = cleanHandle.startsWith("@") ? cleanHandle : "@" + cleanHandle;
 
-                    const rawPtsStorage = localStorage.getItem("jaliq_live_points");
+                    const rawPtsStorage = localStorage.getItem("halalmate_live_points");
                     const livePts =
                         rawPtsStorage !== null && rawPtsStorage !== ""
                             ? sanitizePointsValue(rawPtsStorage)
@@ -1674,7 +1674,7 @@
                 }
             } catch (_) {}
 
-            const rawFallback = localStorage.getItem("jaliq_live_points");
+            const rawFallback = localStorage.getItem("halalmate_live_points");
             const fallbackPts =
                 rawFallback !== null && rawFallback !== ""
                     ? sanitizePointsValue(rawFallback)
@@ -1683,7 +1683,7 @@
                 getSavedAvatarForIdentity("last_active_user") || DEFAULT_MEMBER_AVATAR;
 
             return {
-                name: "Jaliq Nikah Member",
+                name: "HalalMate Member",
                 username: "@member",
                 email: "",
                 gender: "",
@@ -1735,7 +1735,7 @@
                 };
 
                 try {
-                    localStorage.setItem("jaliq_user", JSON.stringify(updatedUser));
+                    localStorage.setItem("halalmate_user", JSON.stringify(updatedUser));
                 } catch (_) {}
                 saveAvatarForIdentity(updatedUser, dataUrl);
 
@@ -1743,7 +1743,7 @@
                 hydrateUserUI();
                 renderFeed();
 
-                const token = localStorage.getItem("jaliq_token") || "";
+                const token = localStorage.getItem("halalmate_token") || "";
                 try {
                     await fetch(`${API_BASE}/api/profile`, {
                         method: "PUT",
@@ -1872,7 +1872,7 @@
                 person.followers = Number(person.followers || 0) + 1;
             }
 
-            localStorage.setItem("jaliq_following_ids", JSON.stringify([...followingIds]));
+            localStorage.setItem("halalmate_following_ids", JSON.stringify([...followingIds]));
             hydrateUserUI();
             renderFeed();
             renderUsersDirectory();
@@ -1950,13 +1950,13 @@
 
         function hidePostById(postId) {
             hiddenPostIds.add(postId);
-            localStorage.setItem("jaliq_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
+            localStorage.setItem("halalmate_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
             renderFeed();
         }
 
         function restoreHiddenPosts() {
             hiddenPostIds.clear();
-            localStorage.setItem("jaliq_hidden_post_ids", JSON.stringify([]));
+            localStorage.setItem("halalmate_hidden_post_ids", JSON.stringify([]));
             renderFeed();
         }
 
@@ -1981,7 +1981,7 @@
             const user = getCurrentUser();
 
             try {
-                const reports = JSON.parse(localStorage.getItem("jaliq_submitted_reports") || "[]");
+                const reports = JSON.parse(localStorage.getItem("halalmate_submitted_reports") || "[]");
                 reports.push({
                     id: "rep-" + Date.now(),
                     postId: reportingPostId,
@@ -1990,11 +1990,11 @@
                     details,
                     createdAt: new Date().toISOString()
                 });
-                localStorage.setItem("jaliq_submitted_reports", JSON.stringify(reports));
+                localStorage.setItem("halalmate_submitted_reports", JSON.stringify(reports));
             } catch (_) {}
 
             hiddenPostIds.add(reportingPostId);
-            localStorage.setItem("jaliq_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
+            localStorage.setItem("halalmate_hidden_post_ids", JSON.stringify([...hiddenPostIds]));
 
             reportingPostId = null;
             closeModal("reportModal");
@@ -2016,25 +2016,25 @@
                       age: currentUser.age || "",
                       country: currentUser.country || "Nigeria",
                       city: currentUser.city || "",
-                      roleTitle: currentUser.profession || "Jaliq Nikah Member",
+                      roleTitle: currentUser.profession || "HalalMate Member",
                       followers: getTotalFollowersCount(),
                       following: getTotalFollowingCount(),
                       avatar: currentUser.avatar,
-                      bio: currentUser.bio || "Active Jaliq member."
+                      bio: currentUser.bio || "Active HalalMate member."
                   }
                 : communityUsers.find((u) => u.id === authorId) || {
                       id: authorId || "member",
-                      name: authorHandle || "Jaliq Member",
+                      name: authorHandle || "HalalMate Member",
                       username: authorHandle || "@member",
                       gender: "",
                       age: "",
                       country: "Nigeria",
                       city: "",
-                      roleTitle: "Jaliq Nikah Member",
+                      roleTitle: "HalalMate Member",
                       followers: 0,
                       following: 0,
                       avatar: DEFAULT_MEMBER_AVATAR,
-                      bio: "Active Jaliq member."
+                      bio: "Active HalalMate member."
                   };
 
             const userPosts = feedPosts.filter((p) => {
@@ -2141,15 +2141,15 @@
                               id: "self",
                               name: currentUser.name,
                               username: currentUser.username,
-                              roleTitle: currentUser.profession || "Jaliq Nikah Member",
+                              roleTitle: currentUser.profession || "HalalMate Member",
                               followers: getTotalFollowersCount(),
                               avatar: currentUser.avatar
                           }
                         : communityUsers.find((u) => u.id === post.authorId) || {
                               id: post.authorId || "member",
-                              name: post.authorHandle || "Jaliq Member",
+                              name: post.authorHandle || "HalalMate Member",
                               username: post.authorHandle || "@member",
-                              roleTitle: "Jaliq Nikah Member",
+                              roleTitle: "HalalMate Member",
                               followers: 0,
                               avatar: DEFAULT_MEMBER_AVATAR
                           };
@@ -2259,7 +2259,7 @@
             persistPostsToStorage(updated);
             renderFeed();
 
-            const token = localStorage.getItem("jaliq_token") || "";
+            const token = localStorage.getItem("halalmate_token") || "";
             try {
                 await fetch(`${API_BASE}/api/posts/${encodeURIComponent(postId)}`, {
                     method: "DELETE",
@@ -2600,7 +2600,7 @@
             });
 
             try {
-                localStorage.setItem("jaliq_active_feed_section", normalized);
+                localStorage.setItem("halalmate_active_feed_section", normalized);
                 if (!options.fromPopState && window.history && typeof window.history.replaceState === "function") {
                     const url = new URL(window.location.href);
                     url.searchParams.set("section", normalized);
@@ -2708,7 +2708,7 @@
             if (!content && !selectedPostPhotoDataUrl) return;
 
             const user = getCurrentUser();
-            const token = localStorage.getItem("jaliq_token") || "";
+            const token = localStorage.getItem("halalmate_token") || "";
 
             if (editingPostId) {
                 const targetIndex = feedPosts.findIndex((p) => p.id === editingPostId);
@@ -2804,7 +2804,7 @@
             } catch (_) {}
 
             try {
-                const rawUser = localStorage.getItem("jaliq_user") || sessionStorage.getItem("jaliq_user");
+                const rawUser = localStorage.getItem("halalmate_user") || sessionStorage.getItem("halalmate_user");
                 const currentUser = rawUser ? JSON.parse(rawUser) : null;
                 if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
                     window.saveAvatarForIdentity(currentUser, currentUser.avatar);
@@ -2812,13 +2812,13 @@
             } catch (_) {}
 
             const authKeys = [
-                "jaliq_logged_in",
-                "jaliq_token",
+                "halalmate_logged_in",
+                "halalmate_token",
                 "token",
                 "authToken",
                 "auth_token",
-                "jaliq_auth_token",
-                "jaliq_session",
+                "halalmate_auth_token",
+                "halalmate_session",
                 "currentUser",
                 "user"
             ];
@@ -2829,20 +2829,20 @@
             });
 
             try {
-                localStorage.setItem("jaliq_logged_in", "false");
-                localStorage.setItem("jaliq_logged_out_explicitly", "true");
-                sessionStorage.setItem("jaliq_logged_out_explicitly", "true");
+                localStorage.setItem("halalmate_logged_in", "false");
+                localStorage.setItem("halalmate_logged_out_explicitly", "true");
+                sessionStorage.setItem("halalmate_logged_out_explicitly", "true");
             } catch (_) {}
 
             try {
-                const rawUser = localStorage.getItem("jaliq_user");
+                const rawUser = localStorage.getItem("halalmate_user");
                 if (rawUser) {
                     const parsed = JSON.parse(rawUser);
                     if (parsed && typeof parsed === "object") {
                         parsed.isAuthenticated = false;
                         parsed.loggedIn = false;
                         delete parsed.token;
-                        localStorage.setItem("jaliq_user", JSON.stringify(parsed));
+                        localStorage.setItem("halalmate_user", JSON.stringify(parsed));
                     }
                 }
             } catch (_) {}
@@ -2850,7 +2850,7 @@
             try {
                 document.cookie.split(";").forEach((c) => {
                     const name = c.split("=")[0].trim();
-                    if (name && (name.toLowerCase().includes("token") || name.toLowerCase().includes("auth") || name.toLowerCase().includes("jaliq"))) {
+                    if (name && (name.toLowerCase().includes("token") || name.toLowerCase().includes("auth") || name.toLowerCase().includes("halalmate"))) {
                         document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
                     }
                 });
@@ -2867,31 +2867,31 @@
 
         window.addEventListener("storage", (e) => {
             if (
-                e.key === "jaliq_user" ||
-                e.key === "jaliq_live_points" ||
-                e.key === "jaliq_following_ids" ||
-                e.key === "jaliq_follower_ids" ||
-                e.key === "jaliq_extra_followers" ||
-                e.key === "jaliq_language" ||
-                e.key === "jaliq_feed_posts" ||
-                e.key === "jaliq_hidden_post_ids"
+                e.key === "halalmate_user" ||
+                e.key === "halalmate_live_points" ||
+                e.key === "halalmate_following_ids" ||
+                e.key === "halalmate_follower_ids" ||
+                e.key === "halalmate_extra_followers" ||
+                e.key === "halalmate_language" ||
+                e.key === "halalmate_feed_posts" ||
+                e.key === "halalmate_hidden_post_ids"
             ) {
-                if (e.key === "jaliq_language" && e.newValue) {
+                if (e.key === "halalmate_language" && e.newValue) {
                     activeLanguageName = e.newValue;
                 }
-                if (e.key === "jaliq_feed_posts") {
+                if (e.key === "halalmate_feed_posts") {
                     feedPosts = loadSavedPostsFromStorage();
                 }
-                if (e.key === "jaliq_following_ids") {
+                if (e.key === "halalmate_following_ids") {
                     followingIds = new Set(JSON.parse(e.newValue || "[]"));
                 }
-                if (e.key === "jaliq_follower_ids") {
+                if (e.key === "halalmate_follower_ids") {
                     followerIds = new Set(JSON.parse(e.newValue || "[]"));
                 }
-                if (e.key === "jaliq_extra_followers") {
+                if (e.key === "halalmate_extra_followers") {
                     extraFollowersCount = Number(e.newValue || "0");
                 }
-                if (e.key === "jaliq_hidden_post_ids") {
+                if (e.key === "halalmate_hidden_post_ids") {
                     hiddenPostIds = new Set(JSON.parse(e.newValue || "[]"));
                 }
                 hydrateUserUI();
@@ -2915,19 +2915,19 @@
             syncLiveUsersAndPosts();
         });
     </script>
-    <script src="jaliq-i18n.js"></script>
+    <script src="halalmate-i18n.js"></script>
 <script>
 (function () {
     const SESSION_KEYS = {
-        loggedIn: "jaliq_logged_in",
-        token: "jaliq_token",
-        user: "jaliq_user"
+        loggedIn: "halalmate_logged_in",
+        token: "halalmate_token",
+        user: "halalmate_user"
     };
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
         try {
-            localStorage.removeItem("jaliq_logged_out_explicitly");
-            sessionStorage.removeItem("jaliq_logged_out_explicitly");
+            localStorage.removeItem("halalmate_logged_out_explicitly");
+            sessionStorage.removeItem("halalmate_logged_out_explicitly");
             localStorage.setItem(SESSION_KEYS.loggedIn, "true");
             if (token) {
                 localStorage.setItem(SESSION_KEYS.token, String(token));
@@ -2937,7 +2937,7 @@
                 const rawPts = Number(user.points ?? existing.points ?? 100);
                 const normalizedPoints =
                     Number.isFinite(rawPts) && rawPts >= 0 ? Math.floor(rawPts) : 100;
-                localStorage.setItem("jaliq_live_points", String(normalizedPoints));
+                localStorage.setItem("halalmate_live_points", String(normalizedPoints));
                 localStorage.setItem(
                     SESSION_KEYS.user,
                     JSON.stringify({
@@ -2955,8 +2955,8 @@
     window.hasActivePersistentSession = function () {
         try {
             if (
-                localStorage.getItem("jaliq_logged_out_explicitly") === "true" ||
-                sessionStorage.getItem("jaliq_logged_out_explicitly") === "true"
+                localStorage.getItem("halalmate_logged_out_explicitly") === "true" ||
+                sessionStorage.getItem("halalmate_logged_out_explicitly") === "true"
             ) {
                 return false;
             }
@@ -2982,14 +2982,14 @@
 
     function readPointsSafe() {
         try {
-            const rawPts = localStorage.getItem("jaliq_live_points");
+            const rawPts = localStorage.getItem("halalmate_live_points");
             if (rawPts !== null && rawPts !== "") {
                 const n = Number(rawPts);
                 if (Number.isFinite(n) && n >= 0) {
                     return Math.floor(n);
                 }
             }
-            const rawUser = localStorage.getItem("jaliq_user");
+            const rawUser = localStorage.getItem("halalmate_user");
             const u = rawUser ? JSON.parse(rawUser) : {};
             const uPts = Number(u.points ?? 100);
             if (Number.isFinite(uPts) && uPts >= 0) {
@@ -3002,14 +3002,14 @@
     function writePointsSafe(nextPts, spentDelta = 0) {
         const safePts = Math.max(0, Math.floor(Number(nextPts) || 0));
         if (spentDelta > 0) {
-            const prevSpent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
-            localStorage.setItem("jaliq_points_spent", String(prevSpent + spentDelta));
+            const prevSpent = Math.max(0, Number(localStorage.getItem("halalmate_points_spent") || "0"));
+            localStorage.setItem("halalmate_points_spent", String(prevSpent + spentDelta));
         }
-        localStorage.setItem("jaliq_live_points", String(safePts));
+        localStorage.setItem("halalmate_live_points", String(safePts));
         try {
-            const rawUser = localStorage.getItem("jaliq_user");
+            const rawUser = localStorage.getItem("halalmate_user");
             const u = rawUser ? JSON.parse(rawUser) : {};
-            localStorage.setItem("jaliq_user", JSON.stringify({ ...u, points: safePts }));
+            localStorage.setItem("halalmate_user", JSON.stringify({ ...u, points: safePts }));
         } catch (_) {}
 
         const sidebarPts = document.getElementById("sidebarUserPoints");
@@ -3018,7 +3018,7 @@
         if (typeof window.hydrateUserUI === "function") {
             window.hydrateUserUI();
         }
-        window.dispatchEvent(new CustomEvent("jaliq:points-updated", { detail: { points: safePts } }));
+        window.dispatchEvent(new CustomEvent("halalmate:points-updated", { detail: { points: safePts } }));
     }
 
     window.toggleCommentBox = function (btn, postId) {
@@ -3059,7 +3059,7 @@
 
                 const user = typeof window.getCurrentUser === "function"
                     ? window.getCurrentUser()
-                    : { name: "Jaliq Nikah Member", username: "@member" };
+                    : { name: "HalalMate Member", username: "@member" };
                 const esc = typeof window.escapeHtml === "function"
                     ? window.escapeHtml
                     : (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -3105,20 +3105,20 @@
 
 <script>
 (function () {
-  const bottomNav = document.getElementById("jaliqBottomNav");
-  const bellBtn = document.getElementById("jaliqNotifBellBtn");
-  const dropdown = document.getElementById("jaliqNotifDropdown");
-  const listEl = document.getElementById("jaliqNotifList");
-  const markAllBtn = document.getElementById("jaliqMarkAllReadBtn");
+  const bottomNav = document.getElementById("halalmateBottomNav");
+  const bellBtn = document.getElementById("halalmateNotifBellBtn");
+  const dropdown = document.getElementById("halalmateNotifDropdown");
+  const listEl = document.getElementById("halalmateNotifList");
+  const markAllBtn = document.getElementById("halalmateMarkAllReadBtn");
   let currentItems = [];
 
   function resolveApiBase() {
     const candidates = [
-      window.JALIQ_API_BASE,
+      window.HALALMATE_API_BASE,
       window.API_BASE_URL,
       window.API_BASE,
       window.BACKEND_URL,
-      localStorage.getItem("jaliq_api_base"),
+      localStorage.getItem("halalmate_api_base"),
       localStorage.getItem("api_base_url")
     ].filter(Boolean);
 
@@ -3133,7 +3133,7 @@
 
   function getUser() {
     try {
-      const keys = ["jaliq_user", "currentUser", "user"];
+      const keys = ["halalmate_user", "currentUser", "user"];
       for (const k of keys) {
         const raw = localStorage.getItem(k) || sessionStorage.getItem(k);
         if (raw) {
@@ -3152,8 +3152,8 @@
 
   function getToken() {
     return (
-      localStorage.getItem("jaliq_token") ||
-      sessionStorage.getItem("jaliq_token") ||
+      localStorage.getItem("halalmate_token") ||
+      sessionStorage.getItem("halalmate_token") ||
       localStorage.getItem("token") ||
       sessionStorage.getItem("token") ||
       ""
@@ -3161,11 +3161,11 @@
   }
 
   function getLang() {
-    if (typeof window.getJaliqUserLang === "function") {
-      return window.getJaliqUserLang();
+    if (typeof window.getHalalMateUserLang === "function") {
+      return window.getHalalMateUserLang();
     }
     return (
-      localStorage.getItem("jaliq_lang") ||
+      localStorage.getItem("halalmate_lang") ||
       document.documentElement.getAttribute("lang") ||
       "en"
     );
@@ -3260,7 +3260,7 @@
   function renderNotifications(items) {
     currentItems = Array.isArray(items) ? items : [];
     if (!currentItems.length) {
-      listEl.innerHTML = '<div class="jaliq-notif-empty">No notifications</div>';
+      listEl.innerHTML = '<div class="halalmate-notif-empty">No notifications</div>';
       return;
     }
 
@@ -3275,45 +3275,45 @@
         const chatUrl = refId
           ? `chat.html?conv=${encodeURIComponent(refId)}`
           : (actorId ? `chat.html?user=${encodeURIComponent(actorId)}` : "chat.html");
-        openActionHtml = `<a class="jaliq-notif-btn primary" href="${esc(chatUrl)}">Open Chat</a>`;
+        openActionHtml = `<a class="halalmate-notif-btn primary" href="${esc(chatUrl)}">Open Chat</a>`;
       } else if (refId) {
-        openActionHtml = `<button class="jaliq-notif-btn primary jaliq-open-ref-btn" type="button" data-ref="${esc(refId)}">Open</button>`;
+        openActionHtml = `<button class="halalmate-notif-btn primary halalmate-open-ref-btn" type="button" data-ref="${esc(refId)}">Open</button>`;
       }
 
       const replyBtnHtml = type === "comment"
-        ? `<button class="jaliq-notif-btn jaliq-toggle-reply-btn" type="button" data-idx="${idx}">Reply</button>`
+        ? `<button class="halalmate-notif-btn halalmate-toggle-reply-btn" type="button" data-idx="${idx}">Reply</button>`
         : "";
 
       return `
-        <div class="jaliq-notif-item ${isUnread ? "unread" : ""}" data-idx="${idx}" data-id="${esc(n.id || "")}">
-          <div class="jaliq-notif-item-top">
-            <span class="jaliq-notif-item-title">${esc(n.title || "Notification")}</span>
-            <span class="jaliq-notif-item-type">${esc(type)}</span>
+        <div class="halalmate-notif-item ${isUnread ? "unread" : ""}" data-idx="${idx}" data-id="${esc(n.id || "")}">
+          <div class="halalmate-notif-item-top">
+            <span class="halalmate-notif-item-title">${esc(n.title || "Notification")}</span>
+            <span class="halalmate-notif-item-type">${esc(type)}</span>
           </div>
-          <div class="jaliq-notif-item-msg">${esc(n.message || "")}</div>
-          <div class="jaliq-notif-detail">
-            <div class="jaliq-notif-actions">
+          <div class="halalmate-notif-item-msg">${esc(n.message || "")}</div>
+          <div class="halalmate-notif-detail">
+            <div class="halalmate-notif-actions">
               ${replyBtnHtml}
               ${openActionHtml}
             </div>
             ${type === "comment" ? `
-              <div class="jaliq-notif-reply-box" data-reply-box="${idx}">
-                <input class="jaliq-notif-reply-input" type="text" placeholder="Write a reply..." aria-label="Write a reply" />
-                <button class="jaliq-notif-reply-send" type="button" data-send-idx="${idx}">Send</button>
+              <div class="halalmate-notif-reply-box" data-reply-box="${idx}">
+                <input class="halalmate-notif-reply-input" type="text" placeholder="Write a reply..." aria-label="Write a reply" />
+                <button class="halalmate-notif-reply-send" type="button" data-send-idx="${idx}">Send</button>
               </div>
-              <div class="jaliq-notif-reply-status" data-reply-status="${idx}"></div>
+              <div class="halalmate-notif-reply-status" data-reply-status="${idx}"></div>
             ` : ""}
           </div>
         </div>
       `;
     }).join("");
 
-    listEl.querySelectorAll(".jaliq-notif-item").forEach((card) => {
+    listEl.querySelectorAll(".halalmate-notif-item").forEach((card) => {
       card.addEventListener("click", async (e) => {
         if (
-          e.target.closest(".jaliq-notif-reply-box") ||
-          e.target.closest(".jaliq-toggle-reply-btn") ||
-          e.target.closest(".jaliq-open-ref-btn") ||
+          e.target.closest(".halalmate-notif-reply-box") ||
+          e.target.closest(".halalmate-toggle-reply-btn") ||
+          e.target.closest(".halalmate-open-ref-btn") ||
           e.target.closest("a")
         ) {
           return;
@@ -3323,17 +3323,17 @@
           card.classList.remove("unread");
           const nid = card.getAttribute("data-id");
           await markSingleRead(nid);
-          const remainingUnread = listEl.querySelectorAll(".jaliq-notif-item.unread").length;
+          const remainingUnread = listEl.querySelectorAll(".halalmate-notif-item.unread").length;
           setBadgeCount(remainingUnread);
         }
       });
     });
 
-    listEl.querySelectorAll(".jaliq-toggle-reply-btn").forEach((btn) => {
+    listEl.querySelectorAll(".halalmate-toggle-reply-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const idx = btn.getAttribute("data-idx");
-        const card = listEl.querySelector(`.jaliq-notif-item[data-idx="${idx}"]`);
+        const card = listEl.querySelector(`.halalmate-notif-item[data-idx="${idx}"]`);
         if (card) card.classList.add("expanded");
         const box = listEl.querySelector(`[data-reply-box="${idx}"]`);
         if (box) {
@@ -3344,7 +3344,7 @@
       });
     });
 
-    listEl.querySelectorAll(".jaliq-notif-reply-send").forEach((btn) => {
+    listEl.querySelectorAll(".halalmate-notif-reply-send").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
         const idx = Number(btn.getAttribute("data-send-idx"));
@@ -3358,7 +3358,7 @@
       });
     });
 
-    listEl.querySelectorAll(".jaliq-open-ref-btn").forEach((btn) => {
+    listEl.querySelectorAll(".halalmate-open-ref-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const ref = btn.getAttribute("data-ref");
@@ -3393,10 +3393,10 @@
 
   async function openAndLoad() {
     dropdown.classList.add("open");
-    listEl.innerHTML = '<div class="jaliq-notif-empty">Loading...</div>';
+    listEl.innerHTML = '<div class="halalmate-notif-empty">Loading...</div>';
 
-    if (typeof window.playJaliqNotificationChime === "function") {
-      try { window.playJaliqNotificationChime(); } catch (_) {}
+    if (typeof window.playHalalMateNotificationChime === "function") {
+      try { window.playHalalMateNotificationChime(); } catch (_) {}
     }
 
     try {
@@ -3430,7 +3430,7 @@
     } catch (_) {}
 
     setBadgeCount(0);
-    document.querySelectorAll(".jaliq-notif-item.unread").forEach((el) => el.classList.remove("unread"));
+    document.querySelectorAll(".halalmate-notif-item.unread").forEach((el) => el.classList.remove("unread"));
   });
 
   document.addEventListener("click", (e) => {
@@ -3443,17 +3443,17 @@
 })();
 </script>
 
-<!-- Jaliq Feed Security Hardening -->
+<!-- HalalMate Feed Security Hardening -->
 <script>
 (function () {
-  if (window.__jaliqFeedSecurityLoaded) return;
-  window.__jaliqFeedSecurityLoaded = true;
+  if (window.__halalmateFeedSecurityLoaded) return;
+  window.__halalmateFeedSecurityLoaded = true;
 
   const INITIAL_POINTS = 100;
   const ALLOWED_IMG = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
   const ALLOWED_VID = new Set(["video/mp4", "video/webm", "video/quicktime"]);
 
-  window.jaliqSanitizeText = function (val, maxLen = 1500) {
+  window.halalmateSanitizeText = function (val, maxLen = 1500) {
     return String(val ?? "")
       .replace(/<[^>]*>/g, "")
       .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
@@ -3461,7 +3461,7 @@
       .slice(0, maxLen);
   };
 
-  window.jaliqIsSafeMedia = function (url, kind = "image") {
+  window.halalmateIsSafeMedia = function (url, kind = "image") {
     const s = String(url || "").trim();
     if (!s) return false;
     if (kind === "image" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(s)) {
@@ -3478,7 +3478,7 @@
     }
   };
 
-  window.jaliqValidateUploadFile = function (file, kind = "image") {
+  window.halalmateValidateUploadFile = function (file, kind = "image") {
     if (!file) return { ok: false, reason: "No file selected." };
     if (kind === "video") {
       if (!ALLOWED_VID.has(file.type) || file.size > 25 * 1024 * 1024) {
@@ -3492,7 +3492,7 @@
     return { ok: true };
   };
 
-  window.jaliqLockSafePoints = function (rawVal) {
+  window.halalmateLockSafePoints = function (rawVal) {
     const num = Number(rawVal);
     if (!Number.isFinite(num) || num < 0) return INITIAL_POINTS;
     return Math.floor(num);
@@ -3500,13 +3500,13 @@
 
   function enforceFeedPointsLock() {
     try {
-      const rawLive = localStorage.getItem("jaliq_live_points");
-      const rawUser = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
+      const rawLive = localStorage.getItem("halalmate_live_points");
+      const rawUser = JSON.parse(localStorage.getItem("halalmate_user") || "{}");
       const base = rawLive !== null && rawLive !== "" ? rawLive : (rawUser.points ?? INITIAL_POINTS);
-      const locked = window.jaliqLockSafePoints(base);
-      localStorage.setItem("jaliq_live_points", String(locked));
+      const locked = window.halalmateLockSafePoints(base);
+      localStorage.setItem("halalmate_live_points", String(locked));
       if (rawUser && typeof rawUser === "object") {
-        localStorage.setItem("jaliq_user", JSON.stringify({ ...rawUser, points: locked }));
+        localStorage.setItem("halalmate_user", JSON.stringify({ ...rawUser, points: locked }));
       }
       document.querySelectorAll("[data-points-balance], #livePointsBalance, #pointsBalance").forEach((el) => {
         el.textContent = locked.toLocaleString();
@@ -3516,7 +3516,7 @@
 
   document.addEventListener("DOMContentLoaded", enforceFeedPointsLock);
   window.addEventListener("storage", (e) => {
-    if (e.key === "jaliq_live_points" || e.key === "jaliq_user") {
+    if (e.key === "halalmate_live_points" || e.key === "halalmate_user") {
       enforceFeedPointsLock();
     }
   });

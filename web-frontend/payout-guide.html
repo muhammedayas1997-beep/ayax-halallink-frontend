@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah • Payouts, Points &amp; Rules</title>
+    <title>HalalMate • Payouts, Points &amp; Rules</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -335,7 +335,7 @@
         };
 
         function getCurr() {
-            const code = (localStorage.getItem("jaliq_currency") || "NGN").toUpperCase();
+            const code = (localStorage.getItem("halalmate_currency") || "NGN").toUpperCase();
             return CURRENCIES[code] || CURRENCIES.NGN;
         }
 
@@ -379,13 +379,13 @@
 
         function renderGuideUI() {
             const c = getCurr();
-            const pts = Math.max(0, Math.floor(Number(localStorage.getItem("jaliq_live_points") || "250000")));
+            const pts = Math.max(0, Math.floor(Number(localStorage.getItem("halalmate_live_points") || "250000")));
             const minStr = fmtMoney(c.minLocalWithdraw);
 
             let acc = null;
             let list = [];
-            try { acc = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null"); } catch (_) {}
-            try { list = JSON.parse(localStorage.getItem("jaliq_monthly_payouts") || "[]"); } catch (_) {}
+            try { acc = JSON.parse(localStorage.getItem("halalmate_payout_account") || "null"); } catch (_) {}
+            try { list = JSON.parse(localStorage.getItem("halalmate_monthly_payouts") || "[]"); } catch (_) {}
 
             document.getElementById("guidePtsBalance").textContent = pts.toLocaleString();
             document.getElementById("guideFiatBalance").textContent = fmtMoney(ptsToLocal(pts));
@@ -431,7 +431,7 @@
             const holderName = document.getElementById("guideHolderName").value.trim();
             if (!accountNumber || !bankName || !holderName) return;
 
-            localStorage.setItem("jaliq_payout_account", JSON.stringify({
+            localStorage.setItem("halalmate_payout_account", JSON.stringify({
                 accountNumber,
                 bankName,
                 holderName,
@@ -444,7 +444,7 @@
         function scheduleGuideMonthlyPayout(e) {
             e.preventDefault();
             let acc = null;
-            try { acc = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null"); } catch (_) {}
+            try { acc = JSON.parse(localStorage.getItem("halalmate_payout_account") || "null"); } catch (_) {}
             if (!acc || !acc.accountNumber) {
                 alert("Please save your payout account number first.");
                 document.getElementById("guideAccountNumber").focus();
@@ -459,7 +459,7 @@
             }
 
             const ptsNeeded = localToPts(amt);
-            const currentPts = Math.max(0, Math.floor(Number(localStorage.getItem("jaliq_live_points") || "250000")));
+            const currentPts = Math.max(0, Math.floor(Number(localStorage.getItem("halalmate_live_points") || "250000")));
             if (currentPts < ptsNeeded) {
                 alert(`Not enough points. Required: ${ptsNeeded.toLocaleString()} Pts.`);
                 return;
@@ -468,10 +468,10 @@
             const monthEnd = getMonthEndStr();
             const payable = amt * 0.6;
             const amountSummary = `${fmtMoney(amt)} (60% paid: ${fmtMoney(payable)})`;
-            localStorage.setItem("jaliq_live_points", String(currentPts - ptsNeeded));
+            localStorage.setItem("halalmate_live_points", String(currentPts - ptsNeeded));
 
             let list = [];
-            try { list = JSON.parse(localStorage.getItem("jaliq_monthly_payouts") || "[]"); } catch (_) {}
+            try { list = JSON.parse(localStorage.getItem("halalmate_monthly_payouts") || "[]"); } catch (_) {}
             list.unshift({
                 id: "po-" + Date.now(),
                 amountText: amountSummary,
@@ -480,7 +480,7 @@
                 status: "Scheduled",
                 createdAt: new Date().toLocaleString()
             });
-            localStorage.setItem("jaliq_monthly_payouts", JSON.stringify(list));
+            localStorage.setItem("halalmate_monthly_payouts", JSON.stringify(list));
             renderGuideUI();
             alert(`Scheduled ${amountSummary} for payout after month ends (${monthEnd}).`);
         }

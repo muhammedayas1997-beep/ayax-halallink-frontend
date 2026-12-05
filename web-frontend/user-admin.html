@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah • User Admin Portal</title>
+    <title>HalalMate • User Admin Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -103,7 +103,7 @@
 <body class="ua-body">
     <header class="ua-topbar">
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <strong>🛡️ Jaliq • User Admin Desk</strong>
+            <strong>🛡️ HalalMate • User Admin Desk</strong>
             <span id="uaActiveIdentity" style="color:#fde68a; font-size:12.5px;">Loading User Admin...</span>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -173,10 +173,10 @@
     </main>
 
     <script>
-        const UA_KEY = "jaliq_user_admins_db";
-        const USERS_KEY = "jaliq_admin_users_db";
-        const WD_KEY = "jaliq_admin_withdrawals_db";
-        const NOTIF_KEY = "jaliq_admin_notifications_db";
+        const UA_KEY = "halalmate_user_admins_db";
+        const USERS_KEY = "halalmate_admin_users_db";
+        const WD_KEY = "halalmate_admin_withdrawals_db";
+        const NOTIF_KEY = "halalmate_admin_notifications_db";
 
         function parseList(key, fallback = []) {
             try {
@@ -212,7 +212,7 @@
 
         function saveUserAdmins(list) {
             localStorage.setItem(UA_KEY, JSON.stringify(list));
-            window.dispatchEvent(new CustomEvent("jaliq:user-admins-updated", { detail: { admins: list } }));
+            window.dispatchEvent(new CustomEvent("halalmate:user-admins-updated", { detail: { admins: list } }));
         }
 
         function quickCreateUserAdmin() {
@@ -299,7 +299,7 @@
             document.getElementById("uaUsersCount").textContent = String(users.length);
             document.getElementById("uaPendingWithdrawals").textContent = String(wds.filter((w) => w.status === "Pending").length);
 
-            const currentUser = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
+            const currentUser = JSON.parse(localStorage.getItem("halalmate_user") || "{}");
             const activeAdmin = admins.find((a) => a.status === "Active") || { name: "User Admin", email: currentUser.email || "usermohammedayas1997@gmail.com" };
             document.getElementById("uaActiveIdentity").textContent = `${activeAdmin.name} (${activeAdmin.email})`;
 
@@ -337,17 +337,17 @@
             isSuperAdmin: true,
             isAuthenticated: true
         };
-        localStorage.setItem("jaliq_super_admin_profile", JSON.stringify(superAdminProfile));
+        localStorage.setItem("halalmate_super_admin_profile", JSON.stringify(superAdminProfile));
     } catch (_) {}
 })();
 </script>
 <script>
 (function () {
     const AUTH_KEYS = [
-        "jaliq_logged_in",
-        "jaliq_token",
-        "jaliq_user",
-        "jaliq_admin_role",
+        "halalmate_logged_in",
+        "halalmate_token",
+        "halalmate_user",
+        "halalmate_admin_role",
         "token",
         "user",
         "isLoggedIn"
@@ -355,7 +355,7 @@
 
     window.performCleanLogout = function () {
         try {
-            const rawUser = localStorage.getItem("jaliq_user");
+            const rawUser = localStorage.getItem("halalmate_user");
             const currentUser = rawUser ? JSON.parse(rawUser) : null;
             if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
                 window.saveAvatarForIdentity(currentUser, currentUser.avatar);
@@ -368,7 +368,7 @@
         });
 
         try {
-            sessionStorage.setItem("jaliq_just_logged_out", "true");
+            sessionStorage.setItem("halalmate_just_logged_out", "true");
         } catch (_) {}
 
         window.location.replace("index.html");

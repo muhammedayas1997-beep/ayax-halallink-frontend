@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah • Admin Moderation</title>
+    <title>HalalMate • Admin Moderation</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -12,7 +12,7 @@
     <div style="max-width: 800px; margin: 0 auto;">
         <header style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
             <div>
-                <h1 style="color: #0E6B50; font-size: 24px;">Jaliq Nikah • Admin Moderation</h1>
+                <h1 style="color: #0E6B50; font-size: 24px;">HalalMate • Admin Moderation</h1>
                 <p style="color: #64748B; font-size: 14px;">Review and manage community safety reports.</p>
             </div>
             <a href="feed.html?section=feed" style="text-decoration: none; background: #0E6B50; color: white; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13px;">← Back to Feed</a>
@@ -60,25 +60,25 @@
         function loadReports() {
             let saved = [];
             try {
-                const raw = localStorage.getItem("jaliq_reports");
+                const raw = localStorage.getItem("halalmate_reports");
                 saved = raw ? JSON.parse(raw) : [];
             } catch (_) {
                 saved = [];
             }
 
             if (!Array.isArray(saved) || saved.length === 0) {
-                const initialized = localStorage.getItem("jaliq_reports_initialized");
+                const initialized = localStorage.getItem("halalmate_reports_initialized");
                 if (!initialized) {
                     saved = [...DEFAULT_REPORTS];
-                    localStorage.setItem("jaliq_reports", JSON.stringify(saved));
-                    localStorage.setItem("jaliq_reports_initialized", "true");
+                    localStorage.setItem("halalmate_reports", JSON.stringify(saved));
+                    localStorage.setItem("halalmate_reports_initialized", "true");
                 }
             }
             return Array.isArray(saved) ? saved : [];
         }
 
         function saveReports(list) {
-            localStorage.setItem("jaliq_reports", JSON.stringify(list));
+            localStorage.setItem("halalmate_reports", JSON.stringify(list));
         }
 
         function escapeHtml(text) {
@@ -140,13 +140,13 @@
 
         document.addEventListener("DOMContentLoaded", renderReports);
     </script>
-    <script src="jaliq-i18n.js"></script>
+    <script src="halalmate-i18n.js"></script>
 <script>
 (function () {
     const SESSION_KEYS = {
-        loggedIn: "jaliq_logged_in",
-        token: "jaliq_token",
-        user: "jaliq_user"
+        loggedIn: "halalmate_logged_in",
+        token: "halalmate_token",
+        user: "halalmate_user"
     };
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {

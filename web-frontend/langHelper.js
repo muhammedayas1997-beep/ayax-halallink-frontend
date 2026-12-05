@@ -8,16 +8,16 @@
     return "ha";
   }
 
-  window.getJaliqUserLang = function () {
+  window.getHalalMateUserLang = function () {
     try {
       const direct =
-        localStorage.getItem("jaliq_lang") ||
-        sessionStorage.getItem("jaliq_lang") ||
+        localStorage.getItem("halalmate_lang") ||
+        sessionStorage.getItem("halalmate_lang") ||
         localStorage.getItem("lang") ||
         localStorage.getItem("language");
       if (direct) return normalizeLang(direct);
 
-      const rawUser = localStorage.getItem("jaliq_user") || sessionStorage.getItem("jaliq_user");
+      const rawUser = localStorage.getItem("halalmate_user") || sessionStorage.getItem("halalmate_user");
       if (rawUser) {
         const parsed = JSON.parse(rawUser);
         if (parsed && (parsed.language || parsed.lang)) {
@@ -30,19 +30,19 @@
     return normalizeLang(htmlLang || "ha");
   };
 
-  window.setJaliqUserLang = function (langCode) {
+  window.setHalalMateUserLang = function (langCode) {
     const normalized = normalizeLang(langCode);
     try {
-      localStorage.setItem("jaliq_lang", normalized);
+      localStorage.setItem("halalmate_lang", normalized);
       localStorage.setItem("lang", normalized);
-      sessionStorage.setItem("jaliq_lang", normalized);
+      sessionStorage.setItem("halalmate_lang", normalized);
 
-      const rawUser = localStorage.getItem("jaliq_user");
+      const rawUser = localStorage.getItem("halalmate_user");
       if (rawUser) {
         const userObj = JSON.parse(rawUser);
         userObj.lang = normalized;
         userObj.language = normalized;
-        localStorage.setItem("jaliq_user", JSON.stringify(userObj));
+        localStorage.setItem("halalmate_user", JSON.stringify(userObj));
       }
     } catch (_) {}
 
@@ -54,11 +54,11 @@
   };
 
   // Helper don aikawa da request (login, post, comment, message) tare da X-Lang da lang a body
-  window.sendWithJaliqLang = async function (url, options = {}) {
-    const lang = window.getJaliqUserLang();
+  window.sendWithHalalMateLang = async function (url, options = {}) {
+    const lang = window.getHalalMateUserLang();
     const token =
-      localStorage.getItem("jaliq_token") ||
-      sessionStorage.getItem("jaliq_token") ||
+      localStorage.getItem("halalmate_token") ||
+      sessionStorage.getItem("halalmate_token") ||
       localStorage.getItem("token") ||
       "";
 

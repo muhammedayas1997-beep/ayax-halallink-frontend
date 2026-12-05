@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah • Master Admin Control Center</title>
+    <title>HalalMate • Master Admin Control Center</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -647,7 +647,7 @@
     <aside class="admin-sidebar">
         <div>
             <div class="sidebar-brand">
-                <h2>Jaliq Nikah <span>Jaliq</span></h2>
+                <h2>HalalMate <span>HalalMate</span></h2>
                 <small>Super Admin • Abdulrahman Mohammed Ayas</small>
             </div>
             <ul class="sidebar-menu">
@@ -910,15 +910,15 @@
 
     <script>
         const STORAGE_KEYS = {
-            users: "jaliq_admin_users_db",
-            withdrawals: "jaliq_admin_withdrawals_db",
-            notifications: "jaliq_admin_notifications_db",
-            reports: "jaliq_admin_reports_db",
-            posts: "jaliq_feed_posts",
-            livePoints: "jaliq_live_points",
-            currentUser: "jaliq_user",
-            paymentAlerts: "jaliq_user_payment_alerts",
-            activityHistory: "jaliq_admin_activity_history_db"
+            users: "halalmate_admin_users_db",
+            withdrawals: "halalmate_admin_withdrawals_db",
+            notifications: "halalmate_admin_notifications_db",
+            reports: "halalmate_admin_reports_db",
+            posts: "halalmate_feed_posts",
+            livePoints: "halalmate_live_points",
+            currentUser: "halalmate_user",
+            paymentAlerts: "halalmate_user_payment_alerts",
+            activityHistory: "halalmate_admin_activity_history_db"
         };
 
         const DEFAULT_USERS = [];
@@ -1036,7 +1036,7 @@
                     email: activeUser.email || (idx >= 0 ? users[idx].email : "N/A"),
                     phone: activeUser.phone || (idx >= 0 ? users[idx].phone : "N/A"),
                     country: activeUser.country || (idx >= 0 ? users[idx].country : "Nigeria"),
-                    bio: activeUser.bio || (idx >= 0 ? users[idx].bio : "Registered Jaliq user."),
+                    bio: activeUser.bio || (idx >= 0 ? users[idx].bio : "Registered HalalMate user."),
                     points: pts,
                     status: activeUser.isSuspended ? "Suspended" : (idx >= 0 ? users[idx].status : "Active"),
                     joined: idx >= 0 ? users[idx].joined : "2026-12-05",
@@ -1082,7 +1082,7 @@
                     );
                 }
             }
-            window.dispatchEvent(new CustomEvent("jaliq:admin-users-updated", { detail: { users } }));
+            window.dispatchEvent(new CustomEvent("halalmate:admin-users-updated", { detail: { users } }));
         }
 
         function loadWithdrawals() {
@@ -1094,7 +1094,7 @@
 
         function saveWithdrawals(list) {
             localStorage.setItem(STORAGE_KEYS.withdrawals, JSON.stringify(list));
-            window.dispatchEvent(new CustomEvent("jaliq:withdrawals-updated", { detail: { withdrawals: list } }));
+            window.dispatchEvent(new CustomEvent("halalmate:withdrawals-updated", { detail: { withdrawals: list } }));
         }
 
         function loadNotifications() {
@@ -1104,7 +1104,7 @@
 
         function saveNotifications(list) {
             localStorage.setItem(STORAGE_KEYS.notifications, JSON.stringify(list));
-            window.dispatchEvent(new CustomEvent("jaliq:notifications-updated", { detail: { notifications: list } }));
+            window.dispatchEvent(new CustomEvent("halalmate:notifications-updated", { detail: { notifications: list } }));
         }
 
         function loadReports() {
@@ -1135,8 +1135,8 @@
             const threads = [];
             for (let i = 0; i < localStorage.length; i++) {
                 const key = localStorage.key(i);
-                if (key && key.startsWith("jaliq_chat_thread_")) {
-                    const partnerHandle = key.replace("jaliq_chat_thread_", "");
+                if (key && key.startsWith("halalmate_chat_thread_")) {
+                    const partnerHandle = key.replace("halalmate_chat_thread_", "");
                     const msgs = safeParseJson(localStorage.getItem(key), []);
                     if (Array.isArray(msgs)) {
                         threads.push({
@@ -1152,7 +1152,7 @@
 
         function appendMessageToUserChatThread(handle, senderName, text) {
             const cleanTag = normalizeHandle(handle).replace(/^@/, "");
-            const threadKey = `jaliq_chat_thread_${cleanTag}`;
+            const threadKey = `halalmate_chat_thread_${cleanTag}`;
             const existing = safeParseJson(localStorage.getItem(threadKey), []);
             const msgs = Array.isArray(existing) ? existing : [];
             msgs.push({
@@ -1165,7 +1165,7 @@
                 timeLabel: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             });
             localStorage.setItem(threadKey, JSON.stringify(msgs));
-            window.dispatchEvent(new CustomEvent("jaliq:chat-updated", { detail: { threadKey, messages: msgs } }));
+            window.dispatchEvent(new CustomEvent("halalmate:chat-updated", { detail: { threadKey, messages: msgs } }));
         }
 
         function collectAllPostsAndComments() {
@@ -1175,7 +1175,7 @@
 
         function saveAllPostsAndComments(posts) {
             localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(posts));
-            window.dispatchEvent(new CustomEvent("jaliq:posts-updated", { detail: { posts } }));
+            window.dispatchEvent(new CustomEvent("halalmate:posts-updated", { detail: { posts } }));
         }
 
         function updateKpis(users, withdrawals, notifications, reports) {
@@ -1282,7 +1282,7 @@
             `).join("") || `<tr><td colspan="5">No users to print.</td></tr>`;
 
             triggerPrintSheet(
-                "Jaliq Nikah • Registered Users Directory",
+                "HalalMate • Registered Users Directory",
                 `Total Users Printed: ${list.length}`,
                 `<table><thead><tr><th>Name &amp; Handle</th><th>Contact</th><th>Bank Account</th><th>Points</th><th>Status</th></tr></thead><tbody>${rowsHtml}</tbody></table>`,
                 "Users Directory"
@@ -1515,7 +1515,7 @@
                 message: bankPaidMsg
             });
             localStorage.setItem(STORAGE_KEYS.paymentAlerts, JSON.stringify(paidAlerts));
-            window.dispatchEvent(new CustomEvent("jaliq:payment-sent", { detail: paidAlerts[0] }));
+            window.dispatchEvent(new CustomEvent("halalmate:payment-sent", { detail: paidAlerts[0] }));
 
             pushNotificationRecord({
                 targetUserId: w.userId,
@@ -1588,7 +1588,7 @@
             `).join("") || `<tr><td colspan="5">No withdrawal records.</td></tr>`;
 
             triggerPrintSheet(
-                "Jaliq Nikah • Withdrawals & Payouts Sheet",
+                "HalalMate • Withdrawals & Payouts Sheet",
                 `Total Requests: ${list.length}`,
                 `<table><thead><tr><th>User</th><th>Amount</th><th>Bank Account</th><th>Status</th><th>Date</th></tr></thead><tbody>${rowsHtml}</tbody></table>`,
                 "Withdrawals Sheet"
@@ -1828,7 +1828,7 @@
             ).join("") || `<tr><td colspan="4">No chat messages recorded.</td></tr>`;
 
             triggerPrintSheet(
-                "Jaliq Nikah • Complete Chat History",
+                "HalalMate • Complete Chat History",
                 `Total Threads: ${threads.length}`,
                 `<table><thead><tr><th>Thread</th><th>Sender</th><th>Message</th><th>Time</th></tr></thead><tbody>${allRows}</tbody></table>`,
                 "All Chat History"
@@ -1932,7 +1932,7 @@
             }).join("") || `<tr><td colspan="4">No posts recorded.</td></tr>`;
 
             triggerPrintSheet(
-                "Jaliq Nikah • Posts & Comments History",
+                "HalalMate • Posts & Comments History",
                 `Total Posts: ${posts.length}`,
                 `<table><thead><tr><th>Author</th><th>Post Content</th><th>Comments / History</th><th>Time</th></tr></thead><tbody>${rowsHtml}</tbody></table>`,
                 "Posts & Comments History"
@@ -2029,7 +2029,7 @@
             `).join("") || `<tr><td colspan="4">No history records.</td></tr>`;
 
             triggerPrintSheet(
-                "Jaliq Nikah • Admin & Print Activity History",
+                "HalalMate • Admin & Print Activity History",
                 `Total History Records: ${list.length}`,
                 `<table><thead><tr><th>Time</th><th>Category</th><th>Summary</th><th>Details</th></tr></thead><tbody>${rowsHtml}</tbody></table>`,
                 null
@@ -2056,7 +2056,7 @@
             renderAllAdminViews();
         });
 
-        window.addEventListener("jaliq:points-updated", () => {
+        window.addEventListener("halalmate:points-updated", () => {
             renderAllAdminViews();
         });
 
@@ -2075,17 +2075,17 @@
                 isSuperAdmin: true,
                 isAuthenticated: true
             };
-            localStorage.setItem("jaliq_super_admin_profile", JSON.stringify(superAdminProfile));
+            localStorage.setItem("halalmate_super_admin_profile", JSON.stringify(superAdminProfile));
         } catch (_) {}
     })();
     </script>
     <script>
     (function () {
         const AUTH_KEYS = [
-            "jaliq_logged_in",
-            "jaliq_token",
-            "jaliq_user",
-            "jaliq_admin_role",
+            "halalmate_logged_in",
+            "halalmate_token",
+            "halalmate_user",
+            "halalmate_admin_role",
             "token",
             "user",
             "isLoggedIn"
@@ -2093,7 +2093,7 @@
 
         window.performCleanLogout = function () {
             try {
-                const rawUser = localStorage.getItem("jaliq_user");
+                const rawUser = localStorage.getItem("halalmate_user");
                 const currentUser = rawUser ? JSON.parse(rawUser) : null;
                 if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
                     window.saveAvatarForIdentity(currentUser, currentUser.avatar);
@@ -2106,7 +2106,7 @@
             });
 
             try {
-                sessionStorage.setItem("jaliq_just_logged_out", "true");
+                sessionStorage.setItem("halalmate_just_logged_out", "true");
             } catch (_) {}
 
             window.location.replace("index.html");

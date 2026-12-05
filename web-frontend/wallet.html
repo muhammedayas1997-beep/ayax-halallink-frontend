@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah • Wallet &amp; Cash Out</title>
+    <title>HalalMate • Wallet &amp; Cash Out</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
@@ -249,14 +249,14 @@
         function getAvailablePoints() {
             let userPts = null;
             try {
-                const rawUser = localStorage.getItem("jaliq_user");
+                const rawUser = localStorage.getItem("halalmate_user");
                 const u = rawUser ? JSON.parse(rawUser) : null;
                 if (u && typeof u.points !== "undefined") {
                     userPts = Number(u.points);
                 }
             } catch (_) {}
 
-            const liveRaw = localStorage.getItem("jaliq_live_points");
+            const liveRaw = localStorage.getItem("halalmate_live_points");
             if (liveRaw !== null && liveRaw !== "") {
                 const parsedLive = Number(liveRaw);
                 if (!Number.isNaN(parsedLive) && parsedLive >= 0) return parsedLive;
@@ -269,11 +269,11 @@
 
         function saveAvailablePoints(newPts) {
             const safePts = Math.max(0, Math.floor(Number(newPts) || 0));
-            localStorage.setItem("jaliq_live_points", String(safePts));
+            localStorage.setItem("halalmate_live_points", String(safePts));
             try {
-                const rawUser = localStorage.getItem("jaliq_user");
+                const rawUser = localStorage.getItem("halalmate_user");
                 const u = rawUser ? JSON.parse(rawUser) : {};
-                localStorage.setItem("jaliq_user", JSON.stringify({ ...u, points: safePts }));
+                localStorage.setItem("halalmate_user", JSON.stringify({ ...u, points: safePts }));
             } catch (_) {}
         }
 
@@ -308,7 +308,7 @@
         function loadPayoutHistory() {
             let list = [];
             try {
-                list = JSON.parse(localStorage.getItem("jaliq_payouts") || "[]") || [];
+                list = JSON.parse(localStorage.getItem("halalmate_payouts") || "[]") || [];
             } catch (_) {
                 list = [];
             }
@@ -367,7 +367,7 @@
 
             let payouts = [];
             try {
-                payouts = JSON.parse(localStorage.getItem("jaliq_payouts") || "[]") || [];
+                payouts = JSON.parse(localStorage.getItem("halalmate_payouts") || "[]") || [];
             } catch (_) {
                 payouts = [];
             }
@@ -381,7 +381,7 @@
                 status: "Pending",
                 date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
             });
-            localStorage.setItem("jaliq_payouts", JSON.stringify(payouts));
+            localStorage.setItem("halalmate_payouts", JSON.stringify(payouts));
 
             document.getElementById("redeemPoints").value = "";
             calculatePayout();
@@ -395,13 +395,13 @@
             loadPayoutHistory();
         });
     </script>
-    <script src="jaliq-i18n.js"></script>
+    <script src="halalmate-i18n.js"></script>
 <script>
 (function () {
     const SESSION_KEYS = {
-        loggedIn: "jaliq_logged_in",
-        token: "jaliq_token",
-        user: "jaliq_user"
+        loggedIn: "halalmate_logged_in",
+        token: "halalmate_token",
+        user: "halalmate_user"
     };
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah | Islamic Matchmaking &amp; Connections</title>
+    <title>HalalMate | Islamic Matchmaking &amp; Connections</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -190,19 +190,19 @@
 <div class="auth-card">
     <div class="live-status-bar" id="liveStatusBar">
         <span class="status-dot connecting" id="statusDot"></span>
-        <span id="statusText" data-i18n="auth.connecting">Connecting securely to Jaliq Nikah...</span>
+        <span id="statusText" data-i18n="auth.connecting">Connecting securely to HalalMate...</span>
     </div>
 
     <div class="brand-header">
         <div class="logo-frame">
-            <img src="logo.png" alt="Jaliq Logo" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='block';" style="border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important; border-radius:0 !important;">
+            <img src="logo.png" alt="HalalMate Logo" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='block';" style="border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important; border-radius:0 !important;">
             <svg id="fallbackLogo" style="display:none;" width="42" height="42" viewBox="0 0 64 64" fill="none">
                 <path d="M32 4L39.5 14.5L52 12L49.5 24.5L60 32L49.5 39.5L52 52L39.5 49.5L32 60L24.5 49.5L12 52L14.5 39.5L4 32L14.5 24.5L12 12L24.5 14.5L32 4Z" stroke="#0E6B50" stroke-width="3" fill="#0E6B50" fill-opacity="0.1"/>
                 <circle cx="27" cy="32" r="9" stroke="#0E6B50" stroke-width="3.2"/>
                 <circle cx="37" cy="32" r="9" stroke="#D4AF37" stroke-width="3.2"/>
             </svg>
         </div>
-        <h1 class="brand-title">Jaliq <span>Nikah</span></h1>
+        <h1 class="brand-title">HalalMate <span>Nikah</span></h1>
         <p class="brand-tagline" data-i18n="Halal Matrimony & Honorable Connections">Shariah-Compliant Marriage &amp; Meaningful Connections</p>
     </div>
 
@@ -310,7 +310,7 @@
             </div>
             <div class="terms-scroll-area">
                 <h4>1. Purpose &amp; Shariah Compliance</h4>
-                <p>Jaliq is strictly dedicated to facilitating lawful (Halal) marriage and honorable matrimonial introductions in accordance with Islamic principles.</p>
+                <p>HalalMate is strictly dedicated to facilitating lawful (Halal) marriage and honorable matrimonial introductions in accordance with Islamic principles.</p>
 
                 <h4>2. Eligibility &amp; Account Integrity</h4>
                 <ul>
@@ -374,7 +374,7 @@
 
     <div class="footer-security">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0E6B50" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-        <span id="footerSecurityText">Guardian Protected •</span> <span>Jaliq Nikah Global</span>
+        <span id="footerSecurityText">Guardian Protected •</span> <span>HalalMate Global</span>
     </div>
 </div>
 
@@ -468,13 +468,13 @@
         <div class="modal-header">
             <div>
                 <h2>Terms &amp; Conditions &amp; Privacy Policy</h2>
-                <small>Jaliq Nikah Global • Effective Date: 2026</small>
+                <small>HalalMate Global • Effective Date: 2026</small>
             </div>
             <button type="button" class="modal-close" onclick="closeTermsModal()">&times;</button>
         </div>
         <div class="modal-body">
             <h3>1. Purpose &amp; Shariah Compliance</h3>
-            <p>Jaliq is strictly dedicated to facilitating lawful (Halal) marriage and honorable matrimonial introductions in accordance with Islamic principles.</p>
+            <p>HalalMate is strictly dedicated to facilitating lawful (Halal) marriage and honorable matrimonial introductions in accordance with Islamic principles.</p>
             <h3>2. Eligibility</h3>
             <p>You must be at least 18 years of age and legally eligible for marriage.</p>
             <h3>3. Privacy &amp; Security</h3>
@@ -488,22 +488,22 @@
 
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
 <script src="script.js"></script>
-<script src="jaliq-i18n.js"></script>
+<script src="halalmate-i18n.js"></script>
 <script>
     let activeProviderMode = "device_email";
 
     function collectSavedDeviceEmails() {
         const emails = new Set();
         try {
-            const devEmail = (localStorage.getItem("jaliq_device_email") || "").trim().toLowerCase();
+            const devEmail = (localStorage.getItem("halalmate_device_email") || "").trim().toLowerCase();
             if (devEmail) emails.add(devEmail);
         } catch (_) {}
         try {
-            const u = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
+            const u = JSON.parse(localStorage.getItem("halalmate_user") || "{}");
             if (u && u.email) emails.add(String(u.email).trim().toLowerCase());
         } catch (_) {}
         try {
-            const recent = JSON.parse(localStorage.getItem("jaliq_recent_emails") || "[]");
+            const recent = JSON.parse(localStorage.getItem("halalmate_recent_emails") || "[]");
             if (Array.isArray(recent)) {
                 recent.forEach((e) => {
                     const clean = String(e || "").trim().toLowerCase();
@@ -518,13 +518,13 @@
         const clean = String(email || "").trim().toLowerCase();
         if (!clean) return;
         try {
-            localStorage.setItem("jaliq_device_email", clean);
+            localStorage.setItem("halalmate_device_email", clean);
             const list = collectSavedDeviceEmails();
             const updated = [clean, ...list.filter((x) => x !== clean)].slice(0, 5);
-            localStorage.setItem("jaliq_recent_emails", JSON.stringify(updated));
-            const existing = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
+            localStorage.setItem("halalmate_recent_emails", JSON.stringify(updated));
+            const existing = JSON.parse(localStorage.getItem("halalmate_user") || "{}");
             localStorage.setItem(
-                "jaliq_user",
+                "halalmate_user",
                 JSON.stringify({
                     ...existing,
                     email: clean,
@@ -562,7 +562,7 @@
         const savedEmails = collectSavedDeviceEmails();
         let savedName = "";
         try {
-            const u = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
+            const u = JSON.parse(localStorage.getItem("halalmate_user") || "{}");
             savedName = String(u.full_name || u.name || "").trim();
         } catch (_) {}
 
@@ -686,8 +686,8 @@
                             user: data.user || { email, full_name: fullName, name: fullName }
                         });
                     }
-                    if (data.token) localStorage.setItem("jaliq_token", data.token);
-                    localStorage.setItem("jaliq_logged_in", "true");
+                    if (data.token) localStorage.setItem("halalmate_token", data.token);
+                    localStorage.setItem("halalmate_logged_in", "true");
                     loggedInFromServer = true;
                 }
             } catch (_) {}
@@ -700,9 +700,9 @@
                     user: { email, full_name: fullName, name: fullName }
                 });
             } else {
-                localStorage.setItem("jaliq_logged_in", "true");
+                localStorage.setItem("halalmate_logged_in", "true");
                 localStorage.setItem(
-                    "jaliq_user",
+                    "halalmate_user",
                     JSON.stringify({ email, full_name: fullName, name: fullName, isAuthenticated: true })
                 );
             }
@@ -730,9 +730,9 @@
 
     function resolveAuthApiBaseUrl() {
         const globalUrl =
-            window.JALIQ_API_URL ||
+            window.HALALMATE_API_URL ||
             window.API_BASE_URL ||
-            localStorage.getItem("jaliq_api_url") ||
+            localStorage.getItem("halalmate_api_url") ||
             "";
         return String(globalUrl).trim().replace(/\/+$/, "");
     }
@@ -1072,8 +1072,8 @@
         const customInput = document.getElementById("authCustomLangInput");
         if (customInput) customInput.placeholder = s.customPlaceholder;
 
-        if (window.JaliqI18n && typeof window.JaliqI18n.apply === "function") {
-            window.JaliqI18n.apply(clean);
+        if (window.HalalMateI18n && typeof window.HalalMateI18n.apply === "function") {
+            window.HalalMateI18n.apply(clean);
         }
     }
 
@@ -1102,10 +1102,10 @@
         ).trim();
         if (!finalLang || finalLang === "Custom") return;
 
-        localStorage.setItem("jaliq_language", finalLang);
+        localStorage.setItem("halalmate_language", finalLang);
         try {
-            const u = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
-            localStorage.setItem("jaliq_user", JSON.stringify({ ...u, language: finalLang }));
+            const u = JSON.parse(localStorage.getItem("halalmate_user") || "{}");
+            localStorage.setItem("halalmate_user", JSON.stringify({ ...u, language: finalLang }));
         } catch (_) {}
 
         applyAuthTranslations(finalLang);
@@ -1114,7 +1114,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-        const saved = localStorage.getItem("jaliq_language") || "Hausa";
+        const saved = localStorage.getItem("halalmate_language") || "Hausa";
         const selectEl = document.getElementById("authLangSelect");
         if (selectEl) {
             const matched = Array.from(selectEl.options).find(
@@ -1135,10 +1135,10 @@
 (function () {
     const SUPER_ADMIN_EMAIL = "mohammedayas1997@gmail.com";
     const SESSION_KEYS = {
-        loggedIn: "jaliq_logged_in",
-        token: "jaliq_token",
-        user: "jaliq_user",
-        adminRole: "jaliq_admin_role"
+        loggedIn: "halalmate_logged_in",
+        token: "halalmate_token",
+        user: "halalmate_user",
+        adminRole: "halalmate_admin_role"
     };
 
     function isSuperAdminEmail(email) {

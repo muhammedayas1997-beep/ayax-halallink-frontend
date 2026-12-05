@@ -1,7 +1,7 @@
 ﻿{
-  "name": "Jaliq Nikah",
-  "short_name": "Jaliq Nikah",
-  "description": "Jaliq Nikah Global Halal Community & Matchmaking",
+  "name": "HalalMate",
+  "short_name": "HalalMate",
+  "description": "HalalMate Global Halal Community & Matchmaking",
   "start_url": "/feed.html?section=feed",
   "scope": "/",
   "display": "standalone",

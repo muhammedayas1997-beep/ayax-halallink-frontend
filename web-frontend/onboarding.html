@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah • Setup Profile</title>
+    <title>HalalMate • Setup Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
@@ -107,12 +107,12 @@
         function completeOnboarding() {
             let existing = {};
             try {
-                existing = JSON.parse(localStorage.getItem("jaliq_user") || "{}") || {};
+                existing = JSON.parse(localStorage.getItem("halalmate_user") || "{}") || {};
             } catch (_) {
                 existing = {};
             }
 
-            const nameVal = (document.getElementById("fullNameInput")?.value || "").trim() || existing.name || "Jaliq Nikah Member";
+            const nameVal = (document.getElementById("fullNameInput")?.value || "").trim() || existing.name || "HalalMate Member";
             const handleVal =
                 existing.username ||
                 "@" + (nameVal.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) || "member");
@@ -133,18 +133,18 @@
                 avatar: selectedAvatar
             };
 
-            localStorage.setItem("jaliq_user", JSON.stringify(profileData));
+            localStorage.setItem("halalmate_user", JSON.stringify(profileData));
             alert("Profile setup completed successfully!");
             window.location.href = "feed.html?section=feed";
         }
     </script>
-    <script src="jaliq-i18n.js"></script>
+    <script src="halalmate-i18n.js"></script>
 <script>
 (function () {
     const SESSION_KEYS = {
-        loggedIn: "jaliq_logged_in",
-        token: "jaliq_token",
-        user: "jaliq_user"
+        loggedIn: "halalmate_logged_in",
+        token: "halalmate_token",
+        user: "halalmate_user"
     };
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {

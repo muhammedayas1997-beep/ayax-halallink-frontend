@@ -1,20 +1,20 @@
 const API_BASE_URL =
-  window.JALIQ_API_URL ||
+  window.HALALMATE_API_URL ||
   (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
     ? "http://localhost:5000"
     : "https://ayax-halallink-backend.onrender.com");
 
 window.resolveAuthApiBaseUrl = function resolveAuthApiBaseUrl() {
   const globalUrl =
-    window.JALIQ_API_URL ||
+    window.HALALMATE_API_URL ||
     window.API_BASE_URL ||
-    localStorage.getItem("jaliq_api_url") ||
+    localStorage.getItem("halalmate_api_url") ||
     API_BASE_URL ||
     "";
   return String(globalUrl).trim().replace(/\/+$/, "");
 };
 
-let jaliqSocket = null;
+let halalmateSocket = null;
 let resetCodeSentMode = false;
 
 function setLiveStatus(state, message) {
@@ -241,7 +241,7 @@ async function postToFirstAvailableEndpoint(paths, payload) {
           ok: false,
           status: 0,
           message:
-            "Unable to reach Jaliq Nikah server right now. Please check your connection or try again in a moment.",
+            "Unable to reach HalalMate server right now. Please check your connection or try again in a moment.",
         };
       }
     }
@@ -372,11 +372,11 @@ function saveSessionAndRedirect(authData, fallbackUser = {}) {
     points: rawUser.points ?? authData.points ?? 100,
   };
 
-  if (token) localStorage.setItem("jaliq_token", token);
-  localStorage.setItem("jaliq_user", JSON.stringify(userObj));
+  if (token) localStorage.setItem("halalmate_token", token);
+  localStorage.setItem("halalmate_user", JSON.stringify(userObj));
 
-  if (jaliqSocket && userObj.id) {
-    jaliqSocket.emit("user_online", { userId: userObj.id, email: userObj.email });
+  if (halalmateSocket && userObj.id) {
+    halalmateSocket.emit("user_online", { userId: userObj.id, email: userObj.email });
   }
 
   const targetPage = getRedirectTarget(userObj);
@@ -484,13 +484,13 @@ async function handleLoginSubmit(event) {
     return;
   }
 
-  showAlert("success", "Signed in successfully! Entering Jaliq...");
+  showAlert("success", "Signed in successfully! Entering HalalMate...");
   saveSessionAndRedirect(result.data, { email });
 }
 
 function triggerDeviceEmailLogin() {
   clearAlert();
-  const savedUser = JSON.parse(localStorage.getItem("jaliq_user") || "null");
+  const savedUser = JSON.parse(localStorage.getItem("halalmate_user") || "null");
   const loginEmailInput = document.getElementById("loginEmail");
 
   if (savedUser?.email) {
@@ -516,26 +516,26 @@ async function checkBackendHealthAndConnectSocket() {
   try {
     const res = await fetchWithTimeout(`${baseUrl}/`, { method: "GET" }, 12000);
     if (res.ok) {
-      setLiveStatus("online", "Live • Connected to Jaliq Server");
+      setLiveStatus("online", "Live • Connected to HalalMate Server");
     } else {
       setLiveStatus("waking", "Server Responding • Ready for Requests");
     }
   } catch (err) {
-    setLiveStatus("waking", "Connecting securely to Jaliq Nikah...");
+    setLiveStatus("waking", "Connecting securely to HalalMate...");
   }
 
   if (typeof window.io === "function") {
     try {
-      jaliqSocket = window.io(baseUrl, {
+      halalmateSocket = window.io(baseUrl, {
         transports: ["websocket", "polling"],
         reconnection: true,
       });
 
-      jaliqSocket.on("connect", () => {
+      halalmateSocket.on("connect", () => {
         setLiveStatus("online", "Real-Time Live • Socket & API Connected");
       });
 
-      jaliqSocket.on("disconnect", () => {
+      halalmateSocket.on("disconnect", () => {
         setLiveStatus("waking", "Reconnecting Live Socket...");
       });
     } catch (e) {
@@ -551,7 +551,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (loginForm) loginForm.addEventListener("submit", handleLoginSubmit);
   if (registerForm) registerForm.addEventListener("submit", handleRegisterSubmit);
 
-  const savedUser = JSON.parse(localStorage.getItem("jaliq_user") || "null");
+  const savedUser = JSON.parse(localStorage.getItem("halalmate_user") || "null");
   if (savedUser?.email) {
     const sub = document.getElementById("detectedEmailSub");
     if (sub) sub.textContent = `Saved on device: ${savedUser.email}`;

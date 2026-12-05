@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaliq Nikah • Select Preferred Language</title>
+    <title>HalalMate • Select Preferred Language</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
@@ -126,7 +126,7 @@
 
     <div class="lang-card">
         <h2 id="langHeading">Select Your Preferred Language</h2>
-        <p class="lang-sub" id="langSubheading">Zaɓi yaren da kake so • Choose your language across Jaliq</p>
+        <p class="lang-sub" id="langSubheading">Zaɓi yaren da kake so • Choose your language across HalalMate</p>
 
         <input
             type="text"
@@ -145,7 +145,7 @@
 
     <script>
         const API_BASE =
-            window.JALIQ_API_URL ||
+            window.HALALMATE_API_URL ||
             (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
                 ? "http://localhost:5000"
                 : "https://ayax-halallink-backend.onrender.com");
@@ -208,7 +208,7 @@
             { code: "bg", native: "Български", english: "Bulgarian", rtl: false }
         ];
 
-        let selectedLanguageCode = localStorage.getItem("jaliq_language_code") || "ha";
+        let selectedLanguageCode = localStorage.getItem("halalmate_language_code") || "ha";
 
         function applyDocumentDirection(langObj) {
             if (!langObj) return;
@@ -290,8 +290,8 @@
         function chooseLanguage(code) {
             selectedLanguageCode = code;
             const found = WORLD_LANGUAGES.find((l) => l.code === code) || WORLD_LANGUAGES[0];
-            localStorage.setItem("jaliq_language_code", found.code);
-            localStorage.setItem("jaliq_language", found.english);
+            localStorage.setItem("halalmate_language_code", found.code);
+            localStorage.setItem("halalmate_language", found.english);
             applyDocumentDirection(found);
             renderLanguageList();
         }
@@ -300,14 +300,14 @@
             const langObj =
                 WORLD_LANGUAGES.find((l) => l.code === selectedLanguageCode) || WORLD_LANGUAGES[0];
 
-            localStorage.setItem("jaliq_language_code", langObj.code);
-            localStorage.setItem("jaliq_language", langObj.english);
+            localStorage.setItem("halalmate_language_code", langObj.code);
+            localStorage.setItem("halalmate_language", langObj.english);
 
             try {
-                const rawUser = localStorage.getItem("jaliq_user");
+                const rawUser = localStorage.getItem("halalmate_user");
                 const userObj = rawUser ? JSON.parse(rawUser) : {};
                 localStorage.setItem(
-                    "jaliq_user",
+                    "halalmate_user",
                     JSON.stringify({
                         ...userObj,
                         language: langObj.english,
@@ -316,7 +316,7 @@
                 );
             } catch (_) {}
 
-            const token = localStorage.getItem("jaliq_token") || "";
+            const token = localStorage.getItem("halalmate_token") || "";
             try {
                 await fetch(`${API_BASE}/api/profile/update`, {
                     method: "PUT",
@@ -341,13 +341,13 @@
             renderLanguageList();
         });
     </script>
-    <script src="jaliq-i18n.js"></script>
+    <script src="halalmate-i18n.js"></script>
 <script>
 (function () {
     const SESSION_KEYS = {
-        loggedIn: "jaliq_logged_in",
-        token: "jaliq_token",
-        user: "jaliq_user"
+        loggedIn: "halalmate_logged_in",
+        token: "halalmate_token",
+        user: "halalmate_user"
     };
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {

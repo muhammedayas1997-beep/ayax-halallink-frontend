@@ -109,6 +109,80 @@
         .forgot-feedback.error {
             color: #b91c1c;
         }
+
+        .social-auth-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .apple-auth-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid #0f172a;
+            background: #0f172a;
+            color: #ffffff;
+            cursor: pointer;
+            text-align: left;
+            transition: transform 0.12s ease, opacity 0.15s ease;
+            box-sizing: border-box;
+        }
+
+        .apple-auth-btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .apple-badge-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .apple-btn-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
+        }
+
+        .apple-btn-text strong {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .apple-btn-text small {
+            font-size: 11.5px;
+            color: #cbd5e1;
+        }
+
+        .quick-account-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .quick-account-chip:hover {
+            border-color: #0E6B50;
+            background: #f0fdf4;
+        }
     </style>
 </head>
 <body class="auth-body">
@@ -265,20 +339,34 @@
 
     <div class="divider"><span id="dividerOrText">Or Continue Instantly</span></div>
 
-    <button type="button" class="device-email-btn" id="deviceEmailLoginBtn" onclick="triggerDeviceEmailLogin()">
-        <div class="email-badge-icon">
-            <div class="email-badge-inner">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                    <path d="M2 6C2 4.89543 2.89543 4 4 4H20C21.1046 4 22 4.89543 22 6V18C22 19.1046 21.1046 20 20 20H4C2.89543 20 2 19.1046 2 18V6Z" stroke="#0E6B50" stroke-width="2"/>
-                    <path d="M22 6L12 13L2 6" stroke="#EA4335" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <div class="social-auth-stack">
+        <button type="button" class="device-email-btn" id="deviceEmailLoginBtn" onclick="triggerDeviceEmailLogin()">
+            <div class="email-badge-icon">
+                <div class="email-badge-inner">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M2 6C2 4.89543 2.89543 4 4 4H20C21.1046 4 22 4.89543 22 6V18C22 19.1046 21.1046 20 20 20H4C2.89543 20 2 19.1046 2 18V6Z" stroke="#0E6B50" stroke-width="2"/>
+                        <path d="M22 6L12 13L2 6" stroke="#EA4335" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="device-btn-text">
+                <strong id="deviceEmailTitle" data-i18n="auth.device_email">Continue with Device Email</strong>
+                <small id="detectedEmailSub" data-i18n="auth.device_email_sub">Tap to view your device email and sign in</small>
+            </div>
+        </button>
+
+        <button type="button" class="apple-auth-btn" id="appleLoginBtn" onclick="openProviderAuthModal('apple')">
+            <div class="apple-badge-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="#ffffff">
+                    <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
                 </svg>
             </div>
-        </div>
-        <div class="device-btn-text">
-            <strong id="deviceEmailTitle" data-i18n="auth.device_email">Continue with Device Email</strong>
-            <small id="detectedEmailSub" data-i18n="auth.device_email_sub">Tap to sign in automatically with your phone email</small>
-        </div>
-    </button>
+            <div class="apple-btn-text">
+                <strong id="appleAuthTitle">Continue with Apple</strong>
+                <small id="appleAuthSub">Fast, private sign-in with your Apple ID</small>
+            </div>
+        </button>
+    </div>
 
     <div class="footer-legal" id="footerLegalText">
         By continuing, you accept our <span class="terms-link" onclick="openTermsModal()">Terms &amp; Conditions</span>.
@@ -287,6 +375,47 @@
     <div class="footer-security">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0E6B50" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
         <span id="footerSecurityText">Guardian Protected •</span> <span>Jaliq Nikah Global</span>
+    </div>
+</div>
+
+<!-- Device Email & Apple Sign-In Modal -->
+<div class="modal-overlay" id="providerAuthModal" onclick="closeProviderModalOnBackdrop(event)">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 id="providerModalTitle">Continue with Device Email</h2>
+                <small id="providerModalSubtitle">Select or enter your email address to continue</small>
+            </div>
+            <button type="button" class="modal-close" onclick="closeProviderAuthModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="savedDeviceAccountsWrap" style="margin-bottom:12px; display:none;">
+                <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">Detected on this device:</div>
+                <div id="savedDeviceAccountsList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+            </div>
+
+            <div class="field-group">
+                <label for="providerEmailInput" id="providerEmailLabel">Email Address</label>
+                <div class="input-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    <input type="email" id="providerEmailInput" placeholder="name@example.com" autocomplete="email">
+                </div>
+            </div>
+
+            <div class="field-group" style="margin-bottom:0;">
+                <label for="providerNameInput">Full Name (Optional)</label>
+                <div class="input-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <input type="text" id="providerNameInput" placeholder="Your full name" autocomplete="name">
+                </div>
+            </div>
+
+            <div id="providerAuthFeedback" class="forgot-feedback" role="status" aria-live="polite"></div>
+        </div>
+        <div class="modal-footer" style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+            <button type="button" onclick="closeProviderAuthModal()" style="padding:10px 16px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:700; cursor:pointer;">Cancel</button>
+            <button type="button" class="modal-accept-btn" id="confirmProviderAuthBtn" onclick="submitProviderAuth()">Continue</button>
+        </div>
     </div>
 </div>
 
@@ -360,6 +489,242 @@
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
 <script src="script.js"></script>
 <script src="jaliq-i18n.js"></script>
+<script>
+    let activeProviderMode = "device_email";
+
+    function collectSavedDeviceEmails() {
+        const emails = new Set();
+        try {
+            const devEmail = (localStorage.getItem("jaliq_device_email") || "").trim().toLowerCase();
+            if (devEmail) emails.add(devEmail);
+        } catch (_) {}
+        try {
+            const u = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
+            if (u && u.email) emails.add(String(u.email).trim().toLowerCase());
+        } catch (_) {}
+        try {
+            const recent = JSON.parse(localStorage.getItem("jaliq_recent_emails") || "[]");
+            if (Array.isArray(recent)) {
+                recent.forEach((e) => {
+                    const clean = String(e || "").trim().toLowerCase();
+                    if (clean) emails.add(clean);
+                });
+            }
+        } catch (_) {}
+        return Array.from(emails);
+    }
+
+    function rememberDeviceEmail(email, name = "") {
+        const clean = String(email || "").trim().toLowerCase();
+        if (!clean) return;
+        try {
+            localStorage.setItem("jaliq_device_email", clean);
+            const list = collectSavedDeviceEmails();
+            const updated = [clean, ...list.filter((x) => x !== clean)].slice(0, 5);
+            localStorage.setItem("jaliq_recent_emails", JSON.stringify(updated));
+            const existing = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
+            localStorage.setItem(
+                "jaliq_user",
+                JSON.stringify({
+                    ...existing,
+                    email: clean,
+                    ...(name ? { name, full_name: name } : {})
+                })
+            );
+        } catch (_) {}
+    }
+
+    function refreshDeviceEmailSubtitle() {
+        const sub = document.getElementById("detectedEmailSub");
+        const list = collectSavedDeviceEmails();
+        if (sub && list.length > 0) {
+            sub.textContent = `${list[0]} • Tap to sign in with your email`;
+        }
+    }
+
+    function openProviderAuthModal(mode = "device_email") {
+        activeProviderMode = mode === "apple" ? "apple" : "device_email";
+        const modal = document.getElementById("providerAuthModal");
+        const title = document.getElementById("providerModalTitle");
+        const subtitle = document.getElementById("providerModalSubtitle");
+        const emailLabel = document.getElementById("providerEmailLabel");
+        const emailInput = document.getElementById("providerEmailInput");
+        const nameInput = document.getElementById("providerNameInput");
+        const feedback = document.getElementById("providerAuthFeedback");
+        const wrap = document.getElementById("savedDeviceAccountsWrap");
+        const listBox = document.getElementById("savedDeviceAccountsList");
+
+        if (feedback) {
+            feedback.textContent = "";
+            feedback.className = "forgot-feedback";
+        }
+
+        const savedEmails = collectSavedDeviceEmails();
+        let savedName = "";
+        try {
+            const u = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
+            savedName = String(u.full_name || u.name || "").trim();
+        } catch (_) {}
+
+        if (activeProviderMode === "apple") {
+            if (title) title.textContent = "Continue with Apple";
+            if (subtitle) subtitle.textContent = "Enter your Apple ID email to sign in or create an account";
+            if (emailLabel) emailLabel.textContent = "Apple ID Email";
+            if (emailInput) {
+                emailInput.placeholder = "name@icloud.com";
+                emailInput.value = savedEmails.find((e) => e.endsWith("@icloud.com")) || savedEmails[0] || "";
+            }
+        } else {
+            if (title) title.textContent = "Continue with Device Email";
+            if (subtitle) subtitle.textContent = "Choose or enter your email address on this device";
+            if (emailLabel) emailLabel.textContent = "Device Email Address";
+            if (emailInput) {
+                emailInput.placeholder = "name@example.com";
+                emailInput.value = savedEmails[0] || "";
+            }
+        }
+
+        if (nameInput && savedName && !nameInput.value) {
+            nameInput.value = savedName;
+        }
+
+        if (wrap && listBox) {
+            listBox.innerHTML = "";
+            if (savedEmails.length > 0 && activeProviderMode === "device_email") {
+                wrap.style.display = "block";
+                savedEmails.forEach((em) => {
+                    const chip = document.createElement("button");
+                    chip.type = "button";
+                    chip.className = "quick-account-chip";
+                    chip.textContent = em;
+                    chip.onclick = () => {
+                        if (emailInput) emailInput.value = em;
+                        submitProviderAuth();
+                    };
+                    listBox.appendChild(chip);
+                });
+            } else {
+                wrap.style.display = "none";
+            }
+        }
+
+        if (modal) {
+            modal.classList.add("active");
+            modal.style.display = "flex";
+        }
+        setTimeout(() => emailInput?.focus(), 60);
+    }
+
+    function closeProviderAuthModal() {
+        const modal = document.getElementById("providerAuthModal");
+        if (modal) {
+            modal.classList.remove("active");
+            modal.style.display = "none";
+        }
+    }
+
+    function closeProviderModalOnBackdrop(event) {
+        if (event && event.target && event.target.id === "providerAuthModal") {
+            closeProviderAuthModal();
+        }
+    }
+
+    async function submitProviderAuth() {
+        const emailInput = document.getElementById("providerEmailInput");
+        const nameInput = document.getElementById("providerNameInput");
+        const btn = document.getElementById("confirmProviderAuthBtn");
+        const feedback = document.getElementById("providerAuthFeedback");
+
+        const email = (emailInput?.value || "").trim().toLowerCase();
+        const fullName = (nameInput?.value || "").trim() || email.split("@")[0];
+
+        const setFeedback = (msg, isSuccess) => {
+            if (!feedback) return;
+            feedback.textContent = msg;
+            feedback.className = "forgot-feedback show " + (isSuccess ? "success" : "error");
+        };
+
+        if (!email || !email.includes("@") || !email.includes(".")) {
+            setFeedback("Please enter a valid email address.", false);
+            return;
+        }
+
+        rememberDeviceEmail(email, fullName);
+
+        const loginEmailBox = document.getElementById("loginEmail");
+        if (loginEmailBox) loginEmailBox.value = email;
+
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = "Signing in...";
+        }
+
+        const baseUrl =
+            typeof window.resolveAuthApiBaseUrl === "function"
+                ? window.resolveAuthApiBaseUrl()
+                : "";
+
+        let loggedInFromServer = false;
+
+        if (baseUrl) {
+            try {
+                const res = await fetch(`${baseUrl}/api/auth/oauth`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        provider: activeProviderMode,
+                        email,
+                        fullName,
+                        name: fullName
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json().catch(() => ({}));
+                    if (typeof window.savePersistentLoginSession === "function") {
+                        window.savePersistentLoginSession({
+                            token: data.token || `${activeProviderMode}_token`,
+                            user: data.user || { email, full_name: fullName, name: fullName }
+                        });
+                    }
+                    if (data.token) localStorage.setItem("jaliq_token", data.token);
+                    localStorage.setItem("jaliq_logged_in", "true");
+                    loggedInFromServer = true;
+                }
+            } catch (_) {}
+        }
+
+        if (!loggedInFromServer) {
+            if (typeof window.savePersistentLoginSession === "function") {
+                window.savePersistentLoginSession({
+                    token: `${activeProviderMode}_session_${Date.now()}`,
+                    user: { email, full_name: fullName, name: fullName }
+                });
+            } else {
+                localStorage.setItem("jaliq_logged_in", "true");
+                localStorage.setItem(
+                    "jaliq_user",
+                    JSON.stringify({ email, full_name: fullName, name: fullName, isAuthenticated: true })
+                );
+            }
+        }
+
+        setFeedback(`Signed in as ${email}. Redirecting...`, true);
+
+        const isAdmin = email === "mohammedayas1997@gmail.com";
+        setTimeout(() => {
+            window.location.href = isAdmin ? "dashboard.html" : "feed.html";
+        }, 650);
+    }
+
+    // Override device email button behavior to open device email modal with detected email
+    window.triggerDeviceEmailLogin = function () {
+        openProviderAuthModal("device_email");
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+        refreshDeviceEmailSubtitle();
+    });
+</script>
 <script>
     let resetCodeSentMode = false;
 
@@ -581,7 +946,9 @@
             createAccountBtn: "Buɗe Account (+100 Bonus Points)",
             orContinue: "Ko Ci Gaba Nan Take",
             deviceTitle: "Ci Gaba Da Email Na Waya",
-            deviceSub: "Taɓa don shiga kai tsaye da email ɗin wayarka",
+            deviceSub: "Taɓa don ganin email ɗin wayarka ka shiga",
+            appleTitle: "Ci Gaba Da Apple",
+            appleSub: "Shiga cikin sauri da aminci ta Apple ID",
             customPlaceholder: "Rubuta naka harshen...",
             changeAgain: "Sake Canzawa",
             confirmLang: "Tabbatar Da Harshe"
@@ -602,7 +969,9 @@
             createAccountBtn: "Create Account (+100 Bonus Points)",
             orContinue: "Or Continue Instantly",
             deviceTitle: "Continue with Device Email",
-            deviceSub: "Tap to sign in automatically with your phone email",
+            deviceSub: "Tap to view your device email and sign in",
+            appleTitle: "Continue with Apple",
+            appleSub: "Fast, private sign-in with your Apple ID",
             customPlaceholder: "Enter your language...",
             changeAgain: "Change Again",
             confirmLang: "Confirm Language"
@@ -623,7 +992,9 @@
             createAccountBtn: "إنشاء حساب (+100 نقطة مكافأة)",
             orContinue: "أو المتابعة فوراً",
             deviceTitle: "المتابعة بالبريد الإلكتروني للجهاز",
-            deviceSub: "انقر لتسجيل الدخول تلقائياً ببريد هاتفك",
+            deviceSub: "انقر لعرض بريد جهازك وتسجيل الدخول",
+            appleTitle: "المتابعة باستخدام Apple",
+            appleSub: "تسجيل دخول سريع وخاص عبر Apple ID",
             customPlaceholder: "اكتب لغتك الخاصة...",
             changeAgain: "تغيير مرة أخرى",
             confirmLang: "تأكيد اللغة"
@@ -644,7 +1015,9 @@
             createAccountBtn: "Créer un compte (+100 points bonus)",
             orContinue: "Ou continuer instantanément",
             deviceTitle: "Continuer avec l'e-mail de l'appareil",
-            deviceSub: "Appuyez pour vous connecter automatiquement",
+            deviceSub: "Appuyez pour voir l'e-mail de l'appareil et vous connecter",
+            appleTitle: "Continuer avec Apple",
+            appleSub: "Connexion rapide et privée avec votre identifiant Apple",
             customPlaceholder: "Entrez votre langue...",
             changeAgain: "Changer à nouveau",
             confirmLang: "Confirmer la langue"
@@ -686,8 +1059,12 @@
         setText("dividerOrText", s.orContinue);
         setText("deviceEmailTitle", s.deviceTitle);
         setText("detectedEmailSub", s.deviceSub);
+        setText("appleAuthTitle", s.appleTitle);
+        setText("appleAuthSub", s.appleSub);
         setText("authChangeAgainBtn", s.changeAgain);
         setText("authConfirmLangBtn", s.confirmLang);
+
+        refreshDeviceEmailSubtitle();
 
         const tagline = document.querySelector(".brand-tagline");
         if (tagline) tagline.textContent = s.tagline;

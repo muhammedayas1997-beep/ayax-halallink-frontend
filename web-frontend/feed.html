@@ -310,6 +310,61 @@
             margin-top: 8px;
         }
 
+        /* Interactive Like Button & Pleasant Visual Feedback */
+        .like-action-btn {
+            position: relative;
+            overflow: visible;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .like-action-btn.is-liked {
+            background: rgba(225, 29, 72, 0.22);
+            border-color: #fb7185;
+            color: #fda4af;
+            font-weight: 800;
+            box-shadow: 0 0 14px rgba(244, 63, 94, 0.28);
+        }
+
+        .like-action-btn.like-pop {
+            transform: scale(1.13);
+        }
+
+        .like-heart-icon {
+            display: inline-block;
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .like-action-btn.is-liked .like-heart-icon {
+            transform: scale(1.22);
+            filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.75));
+        }
+
+        .like-floating-burst {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+            pointer-events: none;
+            animation: likeFloatUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 25;
+        }
+
+        @keyframes likeFloatUp {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 4px) scale(0.6);
+            }
+            35% {
+                opacity: 1;
+                transform: translate(-50%, -14px) scale(1.25);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -34px) scale(0.95);
+            }
+        }
+
         .modal-backdrop .modal-box {
             background: #0f172a !important;
             color: #f8fafc !important;
@@ -1218,11 +1273,82 @@
         let followingIds = new Set(JSON.parse(localStorage.getItem("halalmate_following_ids") || "[]"));
         let followerIds = new Set(JSON.parse(localStorage.getItem("halalmate_follower_ids") || "[]"));
         let hiddenPostIds = new Set(JSON.parse(localStorage.getItem("halalmate_hidden_post_ids") || "[]"));
+        let likedPostIds = new Set();
         let extraFollowersCount = Number(localStorage.getItem("halalmate_extra_followers") || "0");
         let selectedPostPhotoDataUrl = null;
         let editingPostId = null;
         let reportingPostId = null;
         let activeMatchTierFilter = "all";
+
+        function getLikeStorageKey() {
+            const u = getCurrentUser();
+            const key = String(u.email || u.username || u.name || "default_member").trim().toLowerCase();
+            return `halalmate_liked_post_ids_${key}`;
+        }
+
+        function loadLikedPostsForCurrentUser() {
+            try {
+                const raw = localStorage.getItem(getLikeStorageKey());
+                const parsed = raw ? JSON.parse(raw) : [];
+                likedPostIds = new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+            } catch (_) {
+                likedPostIds = new Set();
+            }
+        }
+
+        function persistLikedPostsForCurrentUser() {
+            try {
+                localStorage.setItem(getLikeStorageKey(), JSON.stringify([...likedPostIds]));
+            } catch (_) {}
+        }
+
+        function playLikeChime(isNowLiked) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                if (isNowLiked) {
+                    osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.11);
+                } else {
+                    osc.frequency.setValueAtTime(660, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.09);
+                }
+                gain.gain.setValueAtTime(0.06, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 0.13);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.14);
+                setTimeout(() => ctx.close().catch(() => {}), 200);
+            } catch (_) {}
+        }
+
+        function triggerPleasantLikeFeedback(postId, isNowLiked) {
+            playLikeChime(isNowLiked);
+            const card = document.querySelector(`.post-card[data-post-id="${CSS.escape(String(postId))}"]`);
+            const btn = card ? card.querySelector(".like-action-btn") : null;
+            if (!btn) return;
+
+            btn.classList.remove("like-pop");
+            void btn.offsetWidth;
+            btn.classList.add("like-pop");
+
+            const burst = document.createElement("span");
+            burst.className = "like-floating-burst";
+            burst.textContent = isNowLiked ? "❤️" : "💔";
+            btn.appendChild(burst);
+
+            setTimeout(() => {
+                btn.classList.remove("like-pop");
+            }, 240);
+            setTimeout(() => {
+                burst.remove();
+            }, 780);
+        }
 
         function sanitizePointsValue(val) {
             const num = Number(val);
@@ -1389,6 +1515,7 @@
 
         async function syncLiveUsersAndPosts() {
             enforceInitialPointsRule();
+            loadLikedPostsForCurrentUser();
             const token = localStorage.getItem("halalmate_token") || "";
             const headers = {
                 ...(token ? { Authorization: `Bearer ${token}` } : {})
@@ -1696,7 +1823,6 @@
             };
         }
 
-        /* Strict opposite-gender visibility based ONLY on profile/registration gender */
         function isAllowedByGenderRule(targetGender, currentUser) {
             const myGender = String(currentUser.gender || "").toLowerCase();
             const theirGender = String(targetGender || "").toLowerCase();
@@ -2156,6 +2282,7 @@
 
                     const isFollowed = !isSelf && followingIds.has(author.id);
                     const followLabel = getFollowButtonLabel(author.id);
+                    const isLiked = likedPostIds.has(String(post.id));
                     const photoHtml = post.imageUrl
                         ? `<img src="${post.imageUrl}" alt="Post photo" class="feed-post-image clickable-member" onclick="openMemberProfileModal('${escapeHtml(author.id)}', '${escapeHtml(author.username)}')">`
                         : "";
@@ -2213,7 +2340,11 @@
                             ${textHtml}
                             ${photoHtml}
                             <div class="post-footer">
-                                <button type="button" class="action-btn" onclick="likePostById('${escapeHtml(post.id)}')">❤️ <span>${Number(post.likes || 0)}</span> Likes</button>
+                                <button type="button" class="action-btn like-action-btn ${isLiked ? "is-liked" : ""}" aria-pressed="${isLiked ? "true" : "false"}" onclick="likePostById('${escapeHtml(post.id)}')">
+                                    <span class="like-heart-icon">${isLiked ? "❤️" : "🤍"}</span>
+                                    <span>${Number(post.likes || 0)}</span>
+                                    <span>${isLiked ? "Liked" : "Like"}</span>
+                                </button>
                                 <button type="button" class="action-btn" onclick="toggleCommentBox(this, '${escapeHtml(post.id)}')">💬 <span>${Number(post.comments || 0)}</span> Comments</button>
                                 <button type="button" class="action-btn match-inline-btn" onclick="switchMainSection('matching')">💍 Find Match</button>
                             </div>
@@ -2256,6 +2387,8 @@
             if (!confirm("Are you sure you want to delete this post permanently?")) return;
 
             const updated = feedPosts.filter((p) => p.id !== postId);
+            likedPostIds.delete(String(postId));
+            persistLikedPostsForCurrentUser();
             persistPostsToStorage(updated);
             renderFeed();
 
@@ -2779,16 +2912,50 @@
             switchMainSection("feed");
         }
 
-        function likePostById(postId) {
-            const idx = feedPosts.findIndex((p) => p.id === postId);
+        async function likePostById(postId) {
+            const idStr = String(postId);
+            const idx = feedPosts.findIndex((p) => String(p.id) === idStr);
             if (idx === -1) return;
+
+            const currentLikes = Math.max(0, Number(feedPosts[idx].likes || 0));
+            const alreadyLiked = likedPostIds.has(idStr);
+            const nextLiked = !alreadyLiked;
+            const nextLikes = nextLiked ? currentLikes + 1 : Math.max(0, currentLikes - 1);
+
+            if (nextLiked) {
+                likedPostIds.add(idStr);
+            } else {
+                likedPostIds.delete(idStr);
+            }
+            persistLikedPostsForCurrentUser();
+
             const nextPosts = [...feedPosts];
             nextPosts[idx] = {
                 ...nextPosts[idx],
-                likes: Number(nextPosts[idx].likes || 0) + 1
+                likes: nextLikes,
+                likedByMe: nextLiked
             };
             persistPostsToStorage(nextPosts);
             renderFeed();
+            triggerPleasantLikeFeedback(idStr, nextLiked);
+
+            const token = localStorage.getItem("halalmate_token") || "";
+            const user = getCurrentUser();
+            try {
+                await fetch(`${API_BASE}/api/posts/${encodeURIComponent(idStr)}/like`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    },
+                    body: JSON.stringify({
+                        postId: idStr,
+                        liked: nextLiked,
+                        likes: nextLikes,
+                        userId: user.id || user.email || user.username || "member"
+                    })
+                });
+            } catch (_) {}
         }
 
         function performCompleteLogout(event) {
@@ -2874,7 +3041,8 @@
                 e.key === "halalmate_extra_followers" ||
                 e.key === "halalmate_language" ||
                 e.key === "halalmate_feed_posts" ||
-                e.key === "halalmate_hidden_post_ids"
+                e.key === "halalmate_hidden_post_ids" ||
+                (e.key && e.key.startsWith("halalmate_liked_post_ids_"))
             ) {
                 if (e.key === "halalmate_language" && e.newValue) {
                     activeLanguageName = e.newValue;
@@ -2894,6 +3062,7 @@
                 if (e.key === "halalmate_hidden_post_ids") {
                     hiddenPostIds = new Set(JSON.parse(e.newValue || "[]"));
                 }
+                loadLikedPostsForCurrentUser();
                 hydrateUserUI();
                 renderLiveRooms();
                 renderFeed();
@@ -2904,6 +3073,7 @@
 
         document.addEventListener("DOMContentLoaded", () => {
             enforceInitialPointsRule();
+            loadLikedPostsForCurrentUser();
             feedPosts = loadSavedPostsFromStorage();
             initCountryControls();
             hydrateUserUI();

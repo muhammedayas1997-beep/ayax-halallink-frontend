@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -928,7 +928,7 @@
                     💵 Send Cash / Points
                 </button>
                 <button type="button" class="dock-btn open-gifts-btn" onclick="openGiftModal()">
-                    🎁 Gifts &amp; Dimon
+                    🎁 Gifts
                 </button>
             </div>
         </div>
@@ -959,97 +959,74 @@
                 <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(2, this)">2x</button>
                 <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(5, this)">5x</button>
                 <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(10, this)">10x</button>
-                <input type="number" id="customQtyInput" class="custom-qty-input" min="1" max="999" value="1" oninput="handleCustomQtyInput(this.value)">
-                <span style="margin-left:auto; color:#fde68a;">
-                    Balance: <strong id="modalBalancePts">250,000</strong> Pts (<span id="modalBalanceFiat">₦2,500,000</span>)
-                </span>
+                <input type="number" id="customGiftQtyInput" class="custom-qty-input" min="1" max="1000" value="1" oninput="onCustomGiftQtyChange(this.value)">
             </div>
             <div class="gifts-catalog-grid" id="giftsCatalogGrid"></div>
         </div>
     </div>
 
     <div class="sheet-modal" id="cashGiftModal" onclick="closeSheetBackdrop(event, 'cashGiftModal')">
-        <div class="sheet-card" style="max-width:480px;">
+        <div class="sheet-card" style="max-width:520px;">
             <div class="sheet-header">
-                <h3>💵 Send Cash / Point Gift to <span id="cashTargetNameLabel">Host Stage</span></h3>
+                <h3>💵 Send Cash / Points Gift</h3>
                 <button type="button" class="sheet-close-btn" onclick="closeSheet('cashGiftModal')">&times;</button>
             </div>
             <form class="modal-form-stack" onsubmit="submitCashGift(event)">
-                <label for="cashGiftPointsInput">Amount in Points (100 Pts = <span id="cashModalRateLabel">₦1,000</span>)</label>
-                <input type="number" id="cashGiftPointsInput" min="100" step="100" value="10000" oninput="updateCashPreview()" required>
-                <small id="cashConvertedPreview" style="color:#6ee7b7; font-weight:700;">Value: ₦100,000</small>
-
-                <label for="cashGiftNoteInput">Optional Note</label>
-                <input type="text" id="cashGiftNoteInput" placeholder="Write a note...">
-
-                <button type="submit" class="dock-btn cash-gift-btn" style="justify-content:center; width:100%;">
-                    Send Cash / Point Gift
+                <label for="cashGiftAmountInput">Amount in <span id="cashGiftCurrLabel">NGN</span></label>
+                <input type="number" id="cashGiftAmountInput" min="1" step="any" value="1000" required>
+                <button type="submit" class="action-gold-btn" style="padding:11px; border-radius:12px; font-size:13px;">
+                    Send Cash / Points Gift
                 </button>
             </form>
+        </div>
+    </div>
+
+    <div class="sheet-modal" id="buyPointsModal" onclick="closeSheetBackdrop(event, 'buyPointsModal')">
+        <div class="sheet-card">
+            <div class="sheet-header">
+                <h3>💎 Top Up Live Points</h3>
+                <button type="button" class="sheet-close-btn" onclick="closeSheet('buyPointsModal')">&times;</button>
+            </div>
+            <div class="packs-grid" id="pointsPacksGrid"></div>
         </div>
     </div>
 
     <div class="sheet-modal" id="withdrawModal" onclick="closeSheetBackdrop(event, 'withdrawModal')">
         <div class="sheet-card" style="max-width:540px;">
             <div class="sheet-header">
-                <h3>Payout Account &amp; Request</h3>
+                <h3>🏦 Request Payout (60% Payout Share)</h3>
                 <button type="button" class="sheet-close-btn" onclick="closeSheet('withdrawModal')">&times;</button>
             </div>
 
-            <div class="withdraw-notice-box" style="margin-bottom:12px;">
-                &bull; Save your payout account once; supports accounts and payment methods from any country.<br>
-                &bull; <strong>60%</strong> of the payout amount will be paid out.<br>
-                &bull; Minimum payout: <strong id="withdrawModalMinText">₦50,000 (5,000 Pts)</strong>.
-            </div>
-
-            <div class="saved-payout-card" id="savedPayoutCard">
+            <div class="saved-payout-card">
                 <div>
                     <strong id="savedPayoutSummaryTitle">No Payout Account Saved Yet</strong>
-                    <small id="savedPayoutSummarySub">Save your account details once to receive payouts from any country.</small>
+                    <small id="savedPayoutSummarySub">Save your account number once or open Payout Guide.</small>
                 </div>
-                <button type="button" class="sm-pill-btn btn-invite" id="editPayoutAccountBtn" onclick="focusPayoutAccountForm()">
-                    Set / Change Account
-                </button>
+                <a href="payout-guide.html" class="back-feed-btn">Payout Guide</a>
             </div>
 
-            <form class="modal-form-stack" id="payoutAccountForm" onsubmit="savePayoutAccount(event)" style="margin-bottom:16px;">
-                <label for="payoutAccountNumberInput">1. Payout Account Number / IBAN</label>
-                <input type="text" id="payoutAccountNumberInput" placeholder="Account number, IBAN, routing, or payment ID (any country)" required>
+            <form class="modal-form-stack" onsubmit="submitPayoutRequest(event)">
+                <label for="payoutAccountInput">Account Number</label>
+                <input type="text" id="payoutAccountInput" maxlength="40" placeholder="e.g., 0123456789" required>
 
-                <label for="payoutBankNameInput">Bank Name / Payment Method</label>
-                <input type="text" id="payoutBankNameInput" placeholder="Bank name, SWIFT/BIC, or payment provider (any country)" required>
+                <label for="payoutBankInput">Bank Name</label>
+                <input type="text" id="payoutBankInput" maxlength="80" placeholder="e.g., GTBank / Access" required>
 
-                <label for="payoutHolderNameInput">Account Holder Name</label>
-                <input type="text" id="payoutHolderNameInput" placeholder="Full name matching payout account" required>
+                <label for="payoutHolderInput">Account Holder Name</label>
+                <input type="text" id="payoutHolderInput" maxlength="100" placeholder="Full name on account" required>
 
-                <button type="submit" class="action-emerald-pill" style="padding:11px; font-size:12px;">
-                    Save Payout Account
+                <label for="payoutAmountInput">Payout Amount (<span id="withdrawCurrCode">NGN</span> &bull; Min <span id="withdrawMinLabel">₦50,000</span>)</label>
+                <input type="number" id="payoutAmountInput" min="1" step="any" value="50000" oninput="updateStudioPayoutPreview()" required>
+
+                <div class="withdraw-notice-box" id="studioPayoutShareBox">
+                    <strong>60% of the payout amount will be paid out</strong> to your saved payout account.
+                </div>
+
+                <button type="submit" class="action-emerald-pill" style="padding:11px; border-radius:12px; font-size:13px;">
+                    Confirm Payout Request
                 </button>
             </form>
-
-            <form class="modal-form-stack" id="payoutRequestForm" onsubmit="submitWithdrawal(event)">
-                <label for="withdrawAmountInput">2. Payout Amount in <span id="withdrawCurrCodeLabel">NGN</span> (Min <span id="withdrawMinInputHint">₦50,000</span> • 60% will be paid out)</label>
-                <input type="number" id="withdrawAmountInput" min="1" step="any" oninput="updateWithdrawPointsPreview()" required>
-                <small id="withdrawPointsEquivText" style="color:#6ee7b7; font-weight:700;"></small>
-
-                <button type="submit" class="action-gold-btn" style="padding:12px; font-size:13px;">
-                    Submit Payout Request
-                </button>
-            </form>
-            <div id="pendingWithdrawalsList" style="margin-top:12px;"></div>
-        </div>
-    </div>
-
-    <div class="sheet-modal" id="buyPointsModal" onclick="closeSheetBackdrop(event, 'buyPointsModal')">
-        <div class="sheet-card" style="max-width:640px;">
-            <div class="sheet-header">
-                <h3>💎 Buy Points</h3>
-                <button type="button" class="sheet-close-btn" onclick="closeSheet('buyPointsModal')">&times;</button>
-            </div>
-            <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">
-                100 Points = <strong id="packRateText">₦1,000</strong>. Select a bundle when your points finish or to top up:
-            </p>
-            <div class="packs-grid" id="pointPacksGrid"></div>
         </div>
     </div>
 
@@ -1066,583 +1043,92 @@
             CAD: { symbol: "C$", code: "CAD", per100Pts: 0.95, minLocalWithdraw: 47.5 }
         };
 
-        const GIFTS_CATALOG = [
-            { id: "ayaba", name: "Ayaba", icon: "🍌", unitPoints: 500 },
-            { id: "dabino", name: "Dabino", icon: "🌴", unitPoints: 1500 },
-            { id: "zamzam", name: "Zamzam", icon: "💧", unitPoints: 4000 },
-            { id: "charbi", name: "Charbi", icon: "🥩", unitPoints: 10000 },
-            { id: "gold", name: "Gold", icon: "🥇", unitPoints: 25000 },
-            { id: "dimon", name: "Dimon", icon: "💎", unitPoints: 100000 }
+        const GIFTS = [
+            { id: "banana", name: "Banana", emoji: "🍌", pts: 100 },
+            { id: "peanut", name: "Peanut", emoji: "🥜", pts: 250 },
+            { id: "date", name: "Date", emoji: "🌴", pts: 500 },
+            { id: "frankincense", name: "Frankincense", emoji: "🕯️", pts: 1000 },
+            { id: "honey", name: "Honey", emoji: "🍯", pts: 2500 },
+            { id: "coconut", name: "Coconut", emoji: "🥥", pts: 5000 },
+            { id: "olive", name: "Olive", emoji: "🫒", pts: 10000 },
+            { id: "fig", name: "Fig", emoji: "🫐", pts: 25000 }
         ];
 
-        const POINT_PACKS = [25000, 100000, 250000];
+        const PACKS = [
+            { pts: 5000, label: "5,000 Pts" },
+            { pts: 25000, label: "25,000 Pts" },
+            { pts: 100000, label: "100,000 Pts" },
+            { pts: 250000, label: "250,000 Pts" }
+        ];
 
-        let selectedCurrency = localStorage.getItem("jaliq_currency") || "NGN";
-        if (!CURRENCIES[selectedCurrency]) selectedCurrency = "NGN";
-
-        let userPoints = Number(localStorage.getItem("jaliq_live_points") || "250000");
-        let liveLikes = 0;
-        let selectedQty = 1;
+        let giftQty = 1;
+        let likesCount = 0;
+        let selectedRecipientIndex = 0;
+        let cameraStream = null;
+        let isLiveActive = false;
+        let hudVisible = false;
+        let battleTimerInterval = null;
         let battleSecondsLeft = 180;
-        let battleIntervalId = null;
-        let isGameRunning = false;
-        let hasGameStartedOnce = false;
-        let mediaStream = null;
-        let isLiveBroadcastActive = false;
-        let isHudHiddenDuringLive = true;
-        let savedPayoutAccount = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null");
-        let pendingWithdrawals = JSON.parse(localStorage.getItem("jaliq_payout_requests") || "[]");
+        let battleRunning = false;
 
         let stageParticipants = [
-            { id: "host", role: "Host", name: "Host Stage", handle: "@host", earnedPoints: 0 }
+            { name: "Host Stage", pts: 0 }
         ];
-        let selectedGiftRecipientId = "host";
 
-        let incomingJoinRequests = [
-            { id: "req-1", name: "Amina Yusuf", handle: "@amina_yusuf" },
-            { id: "req-2", name: "Omar Al-Harbi", handle: "@omar_harbi" }
+        let pendingRequests = [
+            { id: "req-1", name: "Amina Yusuf" },
+            { id: "req-2", name: "Ibrahim Musa" }
         ];
 
         let inviteCandidates = [
-            { id: "inv-1", name: "Zeynep Kaya", handle: "@zeynep_kaya" },
-            { id: "inv-2", name: "Mohamed Marzouk", handle: "@m_marzouk" },
-            { id: "inv-3", name: "Nurul Huda", handle: "@nurul_huda" }
+            { id: "inv-1", name: "Fatima Bello" },
+            { id: "inv-2", name: "Usman Sani" },
+            { id: "inv-3", name: "Zainab Adamu" }
         ];
 
-        function formatLocalAmount(amount) {
-            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
-            const num = Number(amount || 0);
-            const formatted = Number.isInteger(num)
-                ? num.toLocaleString()
-                : num.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
-            return `${curr.symbol}${formatted}`;
+        function escapeText(v) {
+            const d = document.createElement("div");
+            d.textContent = v || "";
+            return d.innerHTML;
         }
 
-        function formatPointsInLocalCurrency(pts) {
-            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
-            const value = (Number(pts || 0) / 100) * curr.per100Pts;
-            return formatLocalAmount(value);
-        }
-
-        function localAmountToPoints(localAmt) {
-            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
-            const perPointLocal = curr.per100Pts / 100;
-            return Math.round(Number(localAmt || 0) / perPointLocal);
+        function getCurr() {
+            const code = (localStorage.getItem("jaliq_currency") || "NGN").toUpperCase();
+            return CURRENCIES[code] || CURRENCIES.NGN;
         }
 
         function changeCurrency(code) {
-            if (!CURRENCIES[code]) return;
-            selectedCurrency = code;
             localStorage.setItem("jaliq_currency", code);
-            const curr = CURRENCIES[selectedCurrency];
-            const wInput = document.getElementById("withdrawAmountInput");
-            if (wInput) wInput.value = String(curr.minLocalWithdraw);
-            syncAllUI();
+            renderAll();
         }
 
-        function toggleLiveHud() {
-            isHudHiddenDuringLive = !isHudHiddenDuringLive;
-            applyHudVisibility();
+        function fmtMoney(num) {
+            const c = getCurr();
+            const n = Number(num || 0);
+            const s = Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+            return `${c.symbol}${s}`;
         }
 
-        function applyHudVisibility() {
-            const hud = document.getElementById("liveHudCollapsible");
-            const gameBar = document.getElementById("standaloneGameBar");
-            const btn = document.getElementById("toggleHudBtn");
-            if (hud) hud.classList.toggle("hidden-during-live", isHudHiddenDuringLive);
-            if (gameBar) gameBar.classList.toggle("hidden-hud", isHudHiddenDuringLive);
-            if (btn) btn.textContent = isHudHiddenDuringLive ? "🎛️ Show Controls" : "🎛️ Hide Controls";
+        function ptsToLocal(pts) {
+            const c = getCurr();
+            return (Number(pts || 0) / 100) * c.per100Pts;
         }
 
-        function syncGameStateAndButton() {
-            const count = stageParticipants.length;
-            const reqLabel = document.getElementById("gameStageRequirementLabel");
-            const btn = document.getElementById("battleGameBtn");
-
-            if (count < 2) {
-                if (isGameRunning) {
-                    clearInterval(battleIntervalId);
-                    battleIntervalId = null;
-                    isGameRunning = false;
-                }
-                reqLabel.textContent = `⚔️ 2+ ON STAGE FOR GAME (${count}/2)`;
-                btn.disabled = true;
-                btn.textContent = "🔒 Need 2+ Joined";
-                return;
-            }
-
-            reqLabel.textContent = `⚔️ ${count}-IN-1 STAGE READY`;
-            btn.disabled = false;
-            if (isGameRunning) {
-                btn.textContent = "⏸ Pause Game";
-            } else if (hasGameStartedOnce) {
-                btn.textContent = "▶ Resume Game";
-            } else {
-                btn.textContent = "▶ Start Game";
-            }
+        function localToPts(amt) {
+            const c = getCurr();
+            return Math.round(Number(amt || 0) / (c.per100Pts / 100));
         }
 
-        function getSelectedRecipient() {
-            return stageParticipants.find((p) => p.id === selectedGiftRecipientId) || stageParticipants[0];
+        function getUserPts() {
+            return Math.max(0, Math.floor(Number(localStorage.getItem("jaliq_live_points") || "250000")));
         }
 
-        function selectGiftRecipient(id) {
-            if (stageParticipants.some((p) => p.id === id)) {
-                selectedGiftRecipientId = id;
-                syncAllUI();
-            }
+        function setUserPts(val) {
+            localStorage.setItem("jaliq_live_points", String(Math.max(0, Math.floor(val))));
         }
 
-        function renderParticipantsEarnings() {
-            const grid = document.getElementById("participantsEarningsGrid");
-            if (!grid) return;
-
-            grid.innerHTML = stageParticipants
-                .map((p) => {
-                    const isSelected = p.id === selectedGiftRecipientId;
-                    return `
-                        <div class="participant-score-box ${isSelected ? "selected-recipient" : ""}" onclick="selectGiftRecipient('${p.id}')">
-                            <div>
-                                <small>${escapeText(p.role)} • ${escapeText(p.name)}</small>
-                                <strong>${Number(p.earnedPoints || 0).toLocaleString()} Pts</strong>
-                            </div>
-                            <div class="participant-fiat-tag">
-                                ${formatPointsInLocalCurrency(p.earnedPoints)}
-                            </div>
-                        </div>
-                    `;
-                })
-                .join("");
-
-            const totalPts = stageParticipants.reduce((acc, p) => acc + Number(p.earnedPoints || 0), 0);
-            const leaderPts = Math.max(0, ...stageParticipants.map((p) => Number(p.earnedPoints || 0)));
-            const pct = totalPts > 0 ? Math.min(100, Math.max(10, Math.round((leaderPts / totalPts) * 100))) : 50;
-            document.getElementById("battleProgressBar").style.width = `${pct}%`;
-
-            const rec = getSelectedRecipient();
-            document.getElementById("giftTargetNameLabel").textContent = rec ? rec.name : "Host Stage";
-            document.getElementById("cashTargetNameLabel").textContent = rec ? rec.name : "Host Stage";
-        }
-
-        function renderSavedPayoutAccountUI() {
-            const titleEl = document.getElementById("savedPayoutSummaryTitle");
-            const subEl = document.getElementById("savedPayoutSummarySub");
-            const accInput = document.getElementById("payoutAccountNumberInput");
-            const bankInput = document.getElementById("payoutBankNameInput");
-            const holderInput = document.getElementById("payoutHolderNameInput");
-
-            if (savedPayoutAccount && savedPayoutAccount.accountNumber) {
-                titleEl.textContent = `${savedPayoutAccount.bankName} • ${savedPayoutAccount.accountNumber}`;
-                subEl.textContent = `Account Holder: ${savedPayoutAccount.holderName}`;
-                if (accInput && !accInput.value) accInput.value = savedPayoutAccount.accountNumber;
-                if (bankInput && !bankInput.value) bankInput.value = savedPayoutAccount.bankName;
-                if (holderInput && !holderInput.value) holderInput.value = savedPayoutAccount.holderName;
-            } else {
-                titleEl.textContent = "No Payout Account Saved Yet";
-                subEl.textContent = "Save your account details once to receive payouts from any country.";
-            }
-        }
-
-        function focusPayoutAccountForm() {
-            document.getElementById("payoutAccountNumberInput")?.focus();
-        }
-
-        function savePayoutAccount(e) {
-            e.preventDefault();
-            const accountNumber = (document.getElementById("payoutAccountNumberInput").value || "").trim();
-            const bankName = (document.getElementById("payoutBankNameInput").value || "").trim();
-            const holderName = (document.getElementById("payoutHolderNameInput").value || "").trim();
-
-            if (!accountNumber || !bankName || !holderName) return;
-
-            savedPayoutAccount = {
-                accountNumber,
-                bankName,
-                holderName,
-                updatedAt: new Date().toISOString()
-            };
-            localStorage.setItem("jaliq_payout_account", JSON.stringify(savedPayoutAccount));
-            renderSavedPayoutAccountUI();
-            appendLiveLog(
-                "Payout Account",
-                `Saved payout account ${accountNumber} (${bankName} - ${holderName}).`
-            );
-        }
-
-        function syncAllUI() {
-            localStorage.setItem("jaliq_live_points", String(userPoints));
-            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
-            const rateStr = formatLocalAmount(curr.per100Pts);
-            const minWithdrawStr = formatLocalAmount(curr.minLocalWithdraw);
-
-            document.getElementById("currencySelect").value = selectedCurrency;
-            document.getElementById("rateLabelText").textContent = rateStr;
-            document.getElementById("cashModalRateLabel").textContent = rateStr;
-            document.getElementById("packRateText").textContent = rateStr;
-
-            document.getElementById("minWithdrawLabelTop").textContent = minWithdrawStr;
-            document.getElementById("withdrawModalMinText").textContent = `${minWithdrawStr} (5,000 Pts)`;
-            document.getElementById("withdrawCurrCodeLabel").textContent = curr.code;
-            document.getElementById("withdrawMinInputHint").textContent = minWithdrawStr;
-
-            const wInput = document.getElementById("withdrawAmountInput");
-            if (wInput && (!wInput.value || Number(wInput.value) <= 0)) {
-                wInput.value = String(curr.minLocalWithdraw);
-            }
-
-            const ptsFormatted = userPoints.toLocaleString();
-            const fiatFormatted = formatPointsInLocalCurrency(userPoints);
-
-            document.getElementById("userPointsDisplay").textContent = ptsFormatted;
-            document.getElementById("userFiatDisplay").textContent = fiatFormatted;
-            document.getElementById("modalBalancePts").textContent = ptsFormatted;
-            document.getElementById("modalBalanceFiat").textContent = fiatFormatted;
-            document.getElementById("liveLikesCount").textContent = liveLikes.toLocaleString();
-            document.getElementById("pendingRequestsCount").textContent = String(incomingJoinRequests.length);
-
-            const guests = stageParticipants.slice(1);
-            const modeLabel = document.getElementById("stageModeLabel");
-            const cohostEl = document.getElementById("activeCohostText");
-
-            if (!guests.length) {
-                modeLabel.textContent = "1 on Stage (Need 2+ for Game)";
-                cohostEl.textContent = "Tap Join Live to request or open Join / Invite for 2-in-1 / multi-guest.";
-            } else {
-                modeLabel.textContent = `${stageParticipants.length}-in-1 Stage`;
-                cohostEl.textContent = guests.map((g) => `${g.name} (${g.handle})`).join(" • ");
-            }
-
-            renderSavedPayoutAccountUI();
-            renderParticipantsEarnings();
-            syncGameStateAndButton();
-            updateCashPreview();
-            updateWithdrawPointsPreview();
-            renderGiftsCatalog();
-            renderPointPacks();
-            renderCoHostLists();
-            renderPendingWithdrawals();
-        }
-
-        async function boostCameraTrackBrightness(stream) {
-            try {
-                const [videoTrack] = stream.getVideoTracks ? stream.getVideoTracks() : [];
-                if (!videoTrack || !videoTrack.getCapabilities || !videoTrack.applyConstraints) return;
-                const caps = videoTrack.getCapabilities();
-                const adv = {};
-                if (caps.exposureMode && Array.isArray(caps.exposureMode) && caps.exposureMode.includes("continuous")) {
-                    adv.exposureMode = "continuous";
-                }
-                if (typeof caps.exposureCompensation === "object") {
-                    const maxExp = Number(caps.exposureCompensation.max ?? 1);
-                    adv.exposureCompensation = Math.min(maxExp, 1);
-                }
-                if (typeof caps.brightness === "object") {
-                    const maxB = Number(caps.brightness.max ?? 120);
-                    const minB = Number(caps.brightness.min ?? 0);
-                    adv.brightness = Math.min(maxB, minB + (maxB - minB) * 0.65);
-                }
-                if (Object.keys(adv).length > 0) {
-                    await videoTrack.applyConstraints({ advanced: [adv] });
-                }
-            } catch (_) {}
-        }
-
-        async function toggleDeviceCamera() {
-            const videoEl = document.getElementById("liveCameraVideo");
-            const fallbackEl = document.getElementById("cameraFallbackBox");
-            const btnEl = document.getElementById("toggleCameraBtn");
-
-            if (mediaStream) {
-                mediaStream.getTracks().forEach((t) => t.stop());
-                mediaStream = null;
-                videoEl.srcObject = null;
-                videoEl.style.display = "none";
-                fallbackEl.style.display = "flex";
-                btnEl.textContent = "📷 Open Camera";
-                return;
-            }
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                appendLiveLog("Camera", "Camera is not supported on this browser.");
-                return;
-            }
-
-            try {
-                mediaStream = await navigator.mediaDevices.getUserMedia({
-                    video: {
-                        facingMode: "user",
-                        width: { ideal: 1920 },
-                        height: { ideal: 1080 }
-                    },
-                    audio: true
-                });
-                await boostCameraTrackBrightness(mediaStream);
-                videoEl.srcObject = mediaStream;
-                videoEl.style.display = "block";
-                fallbackEl.style.display = "none";
-                btnEl.textContent = "📷 Close Camera";
-            } catch (_) {
-                appendLiveLog("Camera", "Please allow camera permission in your browser.");
-            }
-        }
-
-        function applyCameraFilter(filterKey, btnEl) {
-            const videoEl = document.getElementById("liveCameraVideo");
-            videoEl.classList.remove("filter-normal", "filter-bright", "filter-warm", "filter-crisp", "filter-soft");
-            videoEl.classList.add(`filter-${filterKey}`);
-
-            document.querySelectorAll(".filter-chip-btn").forEach((b) => b.classList.remove("active"));
-            if (btnEl) btnEl.classList.add("active");
-        }
-
-        async function startRealLiveSession() {
-            if (!mediaStream) {
-                await toggleDeviceCamera();
-            }
-            const customTitle = (document.getElementById("liveStreamTitleInput").value || "").trim();
-            const badge = document.getElementById("liveRoomStatusBadge");
-            badge.textContent = customTitle ? `● LIVE: ${customTitle.toUpperCase()}` : "● LIVE NOW";
-            badge.classList.add("is-live");
-            isLiveBroadcastActive = true;
-
-            document.getElementById("startLiveBtn").style.display = "none";
-            document.getElementById("endLiveBtn").style.display = "inline-block";
-
-            isHudHiddenDuringLive = true;
-            applyHudVisibility();
-        }
-
-        function endRealLiveSession() {
-            isLiveBroadcastActive = false;
-            const badge = document.getElementById("liveRoomStatusBadge");
-            badge.textContent = "● LIVE ENDED";
-            badge.classList.remove("is-live");
-            document.getElementById("startLiveBtn").style.display = "inline-block";
-            document.getElementById("endLiveBtn").style.display = "none";
-            isHudHiddenDuringLive = false;
-            applyHudVisibility();
-        }
-
-        function requestJoinLive() {
-            let name = "Member";
-            let handle = "@member";
-            try {
-                const raw = localStorage.getItem("jaliq_user");
-                if (raw) {
-                    const u = JSON.parse(raw);
-                    if (u.name) name = u.name;
-                    if (u.username) handle = u.username;
-                }
-            } catch (_) {}
-
-            if (!incomingJoinRequests.some((r) => r.handle === handle)) {
-                incomingJoinRequests.unshift({ id: "req-" + Date.now(), name, handle });
-            }
-            document.getElementById("joinLiveActionBtn").textContent = "⏳ Join Requested";
-            appendLiveLog("Join Request", `Join request sent for ${name} (${handle}).`);
-            syncAllUI();
-        }
-
-        function openCoHostModal() {
-            renderCoHostLists();
-            document.getElementById("cohostModal").classList.add("open");
-        }
-
-        function addPersonToMultiStage(person) {
-            if (stageParticipants.some((p) => p.handle === person.handle)) return;
-            stageParticipants.push({
-                id: "guest-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-                role: "Guest",
-                name: person.name,
-                handle: person.handle,
-                earnedPoints: 0
-            });
-            closeSheet("cohostModal");
-            syncAllUI();
-            appendLiveLog("Stage", `${person.name} (${person.handle}) joined Live (${stageParticipants.length} on stage).`);
-        }
-
-        function renderCoHostLists() {
-            const reqBox = document.getElementById("joinRequestsList");
-            const invBox = document.getElementById("inviteCandidatesList");
-            if (!reqBox || !invBox) return;
-
-            reqBox.innerHTML = incomingJoinRequests.length
-                ? incomingJoinRequests
-                      .map(
-                          (r) => `
-                        <div class="cohost-list-row">
-                            <div><strong>${escapeText(r.name)}</strong> <small style="color:#6ee7b7;">${escapeText(r.handle)}</small></div>
-                            <div style="display:flex; gap:6px;">
-                                <button type="button" class="sm-pill-btn btn-accept" onclick="bringPersonToStage('${r.id}')">✓ Bring In</button>
-                                <button type="button" class="sm-pill-btn btn-decline" onclick="declineJoinRequest('${r.id}')">✕</button>
-                            </div>
-                        </div>
-                    `
-                      )
-                      .join("")
-                : `<div class="cohost-list-row"><small style="color:#94a3b8;">No pending join requests.</small></div>`;
-
-            invBox.innerHTML = inviteCandidates
-                .map((c) => {
-                    const alreadyOnStage = stageParticipants.some((p) => p.handle === c.handle);
-                    return `
-                        <div class="cohost-list-row">
-                            <div><strong>${escapeText(c.name)}</strong> <small style="color:#fde68a;">${escapeText(c.handle)}</small></div>
-                            ${
-                                alreadyOnStage
-                                    ? `<span style="font-size:11px; color:#6ee7b7; font-weight:800;">On Stage</span>`
-                                    : `<button type="button" class="sm-pill-btn btn-invite" onclick="inviteToStage('${c.id}')">+ Invite to Stage</button>`
-                            }
-                        </div>
-                    `;
-                })
-                .join("");
-        }
-
-        function bringPersonToStage(id) {
-            const person = incomingJoinRequests.find((r) => r.id === id);
-            if (!person) return;
-            incomingJoinRequests = incomingJoinRequests.filter((r) => r.id !== id);
-            addPersonToMultiStage(person);
-        }
-
-        function declineJoinRequest(id) {
-            incomingJoinRequests = incomingJoinRequests.filter((r) => r.id !== id);
-            syncAllUI();
-        }
-
-        function inviteToStage(id) {
-            const person = inviteCandidates.find((c) => c.id === id);
-            if (!person) return;
-            addPersonToMultiStage(person);
-        }
-
-        function setGiftQuantity(qty, btnEl) {
-            selectedQty = Math.max(1, parseInt(qty, 10) || 1);
-            document.getElementById("customQtyInput").value = selectedQty;
-            document.querySelectorAll(".qty-preset-btn").forEach((b) => b.classList.remove("active"));
-            if (btnEl) btnEl.classList.add("active");
-            renderGiftsCatalog();
-        }
-
-        function handleCustomQtyInput(val) {
-            selectedQty = Math.max(1, parseInt(val, 10) || 1);
-            document.querySelectorAll(".qty-preset-btn").forEach((b) => b.classList.remove("active"));
-            renderGiftsCatalog();
-        }
-
-        function renderGiftsCatalog() {
-            const grid = document.getElementById("giftsCatalogGrid");
-            if (!grid) return;
-            grid.innerHTML = GIFTS_CATALOG.map((g) => {
-                const totalCost = g.unitPoints * selectedQty;
-                return `
-                    <div class="catalog-gift-card" onclick="sendCatalogGift('${g.id}')">
-                        <div class="catalog-gift-emoji">${g.icon}</div>
-                        <div class="catalog-gift-name">${g.name}</div>
-                        <div class="catalog-gift-price">${g.unitPoints.toLocaleString()} Pts each</div>
-                        <div class="catalog-gift-fiat">${formatPointsInLocalCurrency(g.unitPoints)} each</div>
-                        <div class="catalog-gift-total">${selectedQty}x = <strong>${totalCost.toLocaleString()} Pts</strong> (${formatPointsInLocalCurrency(totalCost)})</div>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        function renderPointPacks() {
-            const grid = document.getElementById("pointPacksGrid");
-            if (!grid) return;
-            grid.innerHTML = POINT_PACKS.map((pts, i) => {
-                const titles = ["Starter Bundle", "Gold Bundle", "Dimon Bundle"];
-                return `
-                    <div class="pack-card">
-                        <strong>+${pts.toLocaleString()} Pts</strong>
-                        <span>${titles[i]} • ${formatPointsInLocalCurrency(pts)}</span>
-                        <button type="button" class="dock-btn open-gifts-btn" style="width:100%; justify-content:center;" onclick="buyPointsPack(${pts})">
-                            Buy ${pts.toLocaleString()} Pts
-                        </button>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        function deductPointsAndCreditRecipient(amountNeeded) {
-            if (userPoints < amountNeeded) {
-                closeSheet("giftModal");
-                closeSheet("cashGiftModal");
-                appendLiveLog("Points", `Not enough points (${userPoints.toLocaleString()} Pts available). Please buy points.`);
-                openBuyPointsModal();
-                return null;
-            }
-            userPoints -= amountNeeded;
-            const recipient = getSelectedRecipient();
-            recipient.earnedPoints = Number(recipient.earnedPoints || 0) + amountNeeded;
-            syncAllUI();
-            return recipient;
-        }
-
-        function sendCatalogGift(giftId) {
-            const gift = GIFTS_CATALOG.find((g) => g.id === giftId);
-            if (!gift) return;
-            const qty = Math.max(1, parseInt(document.getElementById("customQtyInput").value, 10) || selectedQty);
-            const totalCost = gift.unitPoints * qty;
-            const recipient = deductPointsAndCreditRecipient(totalCost);
-            if (!recipient) return;
-
-            closeSheet("giftModal");
-            triggerGiftAnimation(gift.icon, `${qty}x ${gift.name} → ${recipient.name} (${formatPointsInLocalCurrency(totalCost)})`);
-            appendLiveLog(
-                "Earnings",
-                `${recipient.name} received ${qty}x ${gift.name} ${gift.icon} (+${totalCost.toLocaleString()} Pts / ${formatPointsInLocalCurrency(totalCost)}).`
-            );
-        }
-
-        function updateCashPreview() {
-            const ptsVal = Number(document.getElementById("cashGiftPointsInput")?.value || 0);
-            const el = document.getElementById("cashConvertedPreview");
-            if (el) el.textContent = `Value: ${formatPointsInLocalCurrency(ptsVal)} (${ptsVal.toLocaleString()} Pts)`;
-        }
-
-        function submitCashGift(e) {
-            e.preventDefault();
-            const amount = Math.max(100, parseInt(document.getElementById("cashGiftPointsInput").value, 10) || 0);
-            const note = (document.getElementById("cashGiftNoteInput").value || "").trim();
-            const recipient = deductPointsAndCreditRecipient(amount);
-            if (!recipient) return;
-
-            closeSheet("cashGiftModal");
-            triggerGiftAnimation("💵", `${recipient.name}: ${formatPointsInLocalCurrency(amount)}`);
-            appendLiveLog(
-                "Earnings",
-                `${recipient.name} received ${amount.toLocaleString()} Pts (${formatPointsInLocalCurrency(amount)})${note ? ` — "${note}"` : ""}.`
-            );
-        }
-
-        function buyPointsPack(ptsToAdd) {
-            userPoints += ptsToAdd;
-            syncAllUI();
-            closeSheet("buyPointsModal");
-            appendLiveLog("Wallet", `Added +${ptsToAdd.toLocaleString()} Pts (${formatPointsInLocalCurrency(ptsToAdd)}).`);
-        }
-
-        function sendLiveLike() {
-            liveLikes += 1;
-            syncAllUI();
-            triggerGiftAnimation("❤️", `Like #${liveLikes.toLocaleString()}`);
-        }
-
-        function sendLiveComment(e) {
-            e.preventDefault();
-            const input = document.getElementById("liveCommentInput");
-            const val = (input.value || "").trim();
-            if (!val) return;
-            appendLiveLog("You", val);
-            input.value = "";
-        }
-
-        function appendLiveLog(sender, msg) {
+        function appendLog(sender, msg) {
             const log = document.getElementById("liveFeedLog");
-            if (!log) return;
             const div = document.createElement("div");
             div.className = "live-log-item";
             div.innerHTML = `<strong>${escapeText(sender)}:</strong> ${escapeText(msg)}`;
@@ -1650,306 +1136,458 @@
             log.scrollTop = log.scrollHeight;
         }
 
+        function toggleLiveHud() {
+            hudVisible = !hudVisible;
+            const hud = document.getElementById("liveHudCollapsible");
+            const gameBar = document.getElementById("standaloneGameBar");
+            const btn = document.getElementById("toggleHudBtn");
+            hud.classList.toggle("hidden-during-live", !hudVisible);
+            gameBar.classList.toggle("hidden-hud", !hudVisible);
+            btn.textContent = hudVisible ? "🎛️ Hide Controls" : "🎛️ Show Controls";
+        }
+
+        async function toggleDeviceCamera() {
+            const video = document.getElementById("liveCameraVideo");
+            const fallback = document.getElementById("cameraFallbackBox");
+            const btn = document.getElementById("toggleCameraBtn");
+
+            if (cameraStream) {
+                cameraStream.getTracks().forEach((t) => t.stop());
+                cameraStream = null;
+                video.srcObject = null;
+                video.style.display = "none";
+                fallback.style.display = "flex";
+                btn.textContent = "📷 Open Camera";
+                appendLog("System", "Camera closed.");
+                return;
+            }
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+                video.srcObject = cameraStream;
+                video.style.display = "block";
+                fallback.style.display = "none";
+                btn.textContent = "📷 Close Camera";
+                appendLog("System", "Camera opened.");
+            } catch (err) {
+                appendLog("System", "Camera permission unavailable or blocked; stage preview active.");
+            }
+        }
+
+        function startRealLiveSession() {
+            isLiveActive = true;
+            const title = (document.getElementById("liveStreamTitleInput").value || "").trim() || "Jaliq Nikah Live Session";
+            const badge = document.getElementById("liveRoomStatusBadge");
+            badge.textContent = "● LIVE";
+            badge.classList.add("is-live");
+            document.getElementById("startLiveBtn").style.display = "none";
+            document.getElementById("endLiveBtn").style.display = "inline-block";
+            appendLog("System", `Started live: ${title}`);
+        }
+
+        function endRealLiveSession() {
+            isLiveActive = false;
+            const badge = document.getElementById("liveRoomStatusBadge");
+            badge.textContent = "● READY";
+            badge.classList.remove("is-live");
+            document.getElementById("endLiveBtn").style.display = "none";
+            document.getElementById("startLiveBtn").style.display = "inline-block";
+            if (battleRunning) stopBattleGame();
+            appendLog("System", "Live session ended.");
+        }
+
+        function applyCameraFilter(mode, el) {
+            const video = document.getElementById("liveCameraVideo");
+            video.classList.remove("filter-normal", "filter-bright", "filter-warm", "filter-crisp", "filter-soft");
+            video.classList.add(`filter-${mode}`);
+            document.querySelectorAll(".filter-chip-btn").forEach((b) => b.classList.remove("active"));
+            if (el) el.classList.add("active");
+        }
+
+        function requestJoinLive() {
+            const name = "Guest Viewer";
+            if (!pendingRequests.some((r) => r.name === name)) {
+                pendingRequests.push({ id: "req-" + Date.now(), name });
+            }
+            renderCoHostUI();
+            appendLog(name, "Requested to join the Live stage.");
+        }
+
+        function acceptJoinRequest(id) {
+            const idx = pendingRequests.findIndex((r) => r.id === id);
+            if (idx === -1) return;
+            const req = pendingRequests[idx];
+            pendingRequests.splice(idx, 1);
+            stageParticipants.push({ name: req.name, pts: 0 });
+            renderAll();
+            appendLog("System", `${req.name} joined the stage.`);
+        }
+
+        function declineJoinRequest(id) {
+            pendingRequests = pendingRequests.filter((r) => r.id !== id);
+            renderCoHostUI();
+        }
+
+        function inviteViewerToStage(id) {
+            const idx = inviteCandidates.findIndex((c) => c.id === id);
+            if (idx === -1) return;
+            const cand = inviteCandidates[idx];
+            inviteCandidates.splice(idx, 1);
+            stageParticipants.push({ name: cand.name, pts: 0 });
+            renderAll();
+            appendLog("System", `${cand.name} invited and joined the stage.`);
+        }
+
+        function openCoHostModal() {
+            renderCoHostUI();
+            document.getElementById("cohostModal").classList.add("open");
+        }
+
+        function renderCoHostUI() {
+            document.getElementById("pendingRequestsCount").textContent = String(pendingRequests.length);
+            const reqBox = document.getElementById("joinRequestsList");
+            const invBox = document.getElementById("inviteCandidatesList");
+
+            reqBox.innerHTML = pendingRequests.length
+                ? pendingRequests.map((r) => `
+                    <div class="cohost-list-row">
+                        <span>${escapeText(r.name)}</span>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="sm-pill-btn btn-accept" onclick="acceptJoinRequest('${r.id}')">Accept</button>
+                            <button type="button" class="sm-pill-btn btn-decline" onclick="declineJoinRequest('${r.id}')">Decline</button>
+                        </div>
+                    </div>
+                `).join("")
+                : `<p style="font-size:11.5px; color:#94a3b8;">No pending join requests.</p>`;
+
+            invBox.innerHTML = inviteCandidates.length
+                ? inviteCandidates.map((c) => `
+                    <div class="cohost-list-row">
+                        <span>${escapeText(c.name)}</span>
+                        <button type="button" class="sm-pill-btn btn-invite" onclick="inviteViewerToStage('${c.id}')">Invite</button>
+                    </div>
+                `).join("")
+                : `<p style="font-size:11.5px; color:#94a3b8;">No more viewers to invite.</p>`;
+        }
+
         function toggleBattleGame() {
-            if (stageParticipants.length < 2) {
-                alert("At least 2 people must be on stage (2-in-1 or more) before starting a game.");
+            if (battleRunning) {
+                stopBattleGame();
                 return;
             }
-            hideGameResultBanner();
+            if (stageParticipants.length < 2) return;
+            battleRunning = true;
+            battleSecondsLeft = 180;
+            document.getElementById("battleGameBtn").textContent = "⏹ Stop Game";
+            document.getElementById("gameResultBanner").classList.remove("visible");
+            appendLog("System", "Stage game started (03:00).");
 
-            if (isGameRunning) {
-                clearInterval(battleIntervalId);
-                battleIntervalId = null;
-                isGameRunning = false;
-                syncGameStateAndButton();
-                return;
-            }
-
-            isGameRunning = true;
-            hasGameStartedOnce = true;
-            syncGameStateAndButton();
-            appendLiveLog("Game", `Live game started with ${stageParticipants.length} people on stage.`);
-
-            battleIntervalId = setInterval(() => {
+            battleTimerInterval = setInterval(() => {
+                battleSecondsLeft--;
                 if (battleSecondsLeft <= 0) {
-                    clearInterval(battleIntervalId);
-                    battleIntervalId = null;
-                    isGameRunning = false;
-                    hasGameStartedOnce = false;
-                    battleSecondsLeft = 180;
-                    document.getElementById("battleTimerDisplay").textContent = "03:00";
-                    syncGameStateAndButton();
-                    showGameResultBanner();
-                    return;
+                    battleSecondsLeft = 0;
+                    finishBattleGame();
                 }
-                battleSecondsLeft -= 1;
-                const mins = String(Math.floor(battleSecondsLeft / 60)).padStart(2, "0");
-                const secs = String(battleSecondsLeft % 60).padStart(2, "0");
-                document.getElementById("battleTimerDisplay").textContent = `${mins}:${secs}`;
+                renderTimer();
             }, 1000);
         }
 
-        function showGameResultBanner() {
-            const banner = document.getElementById("gameResultBanner");
-            const textEl = document.getElementById("gameResultText");
-            const sorted = [...stageParticipants].sort((a, b) => Number(b.earnedPoints || 0) - Number(a.earnedPoints || 0));
-            const top = sorted[0];
-            textEl.textContent = `Game Ended — Top Earner: ${top.name} with ${Number(top.earnedPoints || 0).toLocaleString()} Pts (${formatPointsInLocalCurrency(top.earnedPoints)}).`;
-            banner.classList.add("visible");
+        function stopBattleGame() {
+            battleRunning = false;
+            clearInterval(battleTimerInterval);
+            battleTimerInterval = null;
+            document.getElementById("battleGameBtn").textContent = "▶ Start Game";
+            renderTimer();
+        }
+
+        function finishBattleGame() {
+            stopBattleGame();
+            const sorted = [...stageParticipants].sort((a, b) => b.pts - a.pts);
+            const leader = sorted[0];
+            document.getElementById("gameResultText").textContent = `Finished! Top score: ${leader.name} (${leader.pts.toLocaleString()} Pts).`;
+            document.getElementById("gameResultBanner").classList.add("visible");
         }
 
         function hideGameResultBanner() {
-            document.getElementById("gameResultBanner")?.classList.remove("visible");
+            document.getElementById("gameResultBanner").classList.remove("visible");
         }
 
-        function updateWithdrawPointsPreview() {
-            const localAmt = Number(document.getElementById("withdrawAmountInput")?.value || 0);
-            const ptsNeeded = localAmountToPoints(localAmt);
-            const payableLocal = localAmt * 0.6;
-            const el = document.getElementById("withdrawPointsEquivText");
-            if (el) el.textContent = `Equivalent: ${ptsNeeded.toLocaleString()} Pts • 60% Payout: ${formatLocalAmount(payableLocal)}`;
+        function renderTimer() {
+            const mins = String(Math.floor(battleSecondsLeft / 60)).padStart(2, "0");
+            const secs = String(battleSecondsLeft % 60).padStart(2, "0");
+            document.getElementById("battleTimerDisplay").textContent = `${mins}:${secs}`;
         }
 
-        function submitWithdrawal(e) {
+        function sendLiveComment(e) {
             e.preventDefault();
-            if (!savedPayoutAccount || !savedPayoutAccount.accountNumber) {
-                alert("Please enter and save your payout account first.");
-                focusPayoutAccountForm();
-                return;
-            }
-
-            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
-            const localAmt = Number(document.getElementById("withdrawAmountInput").value || 0);
-
-            if (localAmt < curr.minLocalWithdraw) {
-                alert(`Minimum payout is ${formatLocalAmount(curr.minLocalWithdraw)}.`);
-                return;
-            }
-
-            const ptsToDeduct = localAmountToPoints(localAmt);
-            if (userPoints < ptsToDeduct) {
-                alert(`Insufficient points balance. You need ${ptsToDeduct.toLocaleString()} Pts.`);
-                return;
-            }
-
-            userPoints -= ptsToDeduct;
-            const payableLocal = localAmt * 0.6;
-            const entry = {
-                id: "po-" + Date.now(),
-                amountText: `${formatLocalAmount(localAmt)} (60% paid: ${formatLocalAmount(payableLocal)})`,
-                pts: ptsToDeduct,
-                accountSummary: `${savedPayoutAccount.bankName} • ${savedPayoutAccount.accountNumber} (${savedPayoutAccount.holderName})`,
-                status: "Pending",
-                createdAt: new Date().toISOString()
-            };
-            pendingWithdrawals.unshift(entry);
-            localStorage.setItem("jaliq_payout_requests", JSON.stringify(pendingWithdrawals));
-            syncAllUI();
-            appendLiveLog(
-                "Payout",
-                `Submitted payout request for ${entry.amountText} (${ptsToDeduct.toLocaleString()} Pts) to ${entry.accountSummary}.`
-            );
+            const input = document.getElementById("liveCommentInput");
+            const text = input.value.trim();
+            if (!text) return;
+            appendLog("You", text);
+            input.value = "";
         }
 
-        function renderPendingWithdrawals() {
-            const box = document.getElementById("pendingWithdrawalsList");
-            if (!box) return;
-            if (!pendingWithdrawals.length) {
-                box.innerHTML = "";
-                return;
-            }
-            box.innerHTML = pendingWithdrawals
-                .map(
-                    (w) => `
-                    <div class="cohost-list-row">
-                        <div>
-                            <strong>${escapeText(w.amountText || "")}</strong> (${Number(w.pts || 0).toLocaleString()} Pts) • <small style="color:#fde68a;">${escapeText(w.status)}</small><br>
-                            <small style="color:#94a3b8;">${escapeText(w.accountSummary || w.account || "")}</small>
-                        </div>
-                    </div>
-                `
-                )
-                .join("");
+        function sendLiveLike() {
+            likesCount++;
+            document.getElementById("liveLikesCount").textContent = String(likesCount);
+            spawnGiftAnimation("❤️", "Liked Live");
         }
 
-        function triggerGiftAnimation(icon, label) {
-            const layer = document.getElementById("animationLayer");
-            if (!layer) return;
-            const pop = document.createElement("div");
-            pop.className = "floating-gift-pop";
-            pop.innerHTML = `<span class="floating-gift-emoji">${icon}</span><span class="floating-gift-label">${escapeText(label)}</span>`;
-            layer.appendChild(pop);
-            setTimeout(() => pop.remove(), 1350);
+        function setGiftQuantity(qty, btn) {
+            giftQty = Math.max(1, Number(qty || 1));
+            document.getElementById("customGiftQtyInput").value = String(giftQty);
+            document.querySelectorAll(".qty-preset-btn").forEach((b) => b.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+            renderGiftsCatalog();
+        }
+
+        function onCustomGiftQtyChange(val) {
+            giftQty = Math.max(1, Math.min(1000, Math.floor(Number(val || 1))));
+            document.querySelectorAll(".qty-preset-btn").forEach((b) => b.classList.remove("active"));
+            renderGiftsCatalog();
         }
 
         function openGiftModal() {
+            const target = stageParticipants[selectedRecipientIndex] || stageParticipants[0];
+            document.getElementById("giftTargetNameLabel").textContent = target.name;
             renderGiftsCatalog();
             document.getElementById("giftModal").classList.add("open");
         }
 
+        function renderGiftsCatalog() {
+            const grid = document.getElementById("giftsCatalogGrid");
+            grid.innerHTML = GIFTS.map((g) => {
+                const totalPts = g.pts * giftQty;
+                return `
+                    <div class="catalog-gift-card" onclick="sendCatalogGift('${g.id}')">
+                        <div class="catalog-gift-emoji">${g.emoji}</div>
+                        <div class="catalog-gift-name">${escapeText(g.name)}</div>
+                        <div class="catalog-gift-price">${g.pts.toLocaleString()} Pts each</div>
+                        <div class="catalog-gift-fiat">${fmtMoney(ptsToLocal(g.pts))} each</div>
+                        <div class="catalog-gift-total">Total (${giftQty}x): ${totalPts.toLocaleString()} Pts</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function sendCatalogGift(giftId) {
+            const gift = GIFTS.find((g) => g.id === giftId);
+            if (!gift) return;
+            const totalPts = gift.pts * giftQty;
+            const currentPts = getUserPts();
+            if (currentPts < totalPts) {
+                alert(`Not enough points. Need ${totalPts.toLocaleString()} Pts.`);
+                return;
+            }
+            setUserPts(currentPts - totalPts);
+            const target = stageParticipants[selectedRecipientIndex] || stageParticipants[0];
+            target.pts += totalPts;
+            spawnGiftAnimation(gift.emoji, `${giftQty}x ${gift.name} → ${target.name} (+${totalPts.toLocaleString()} Pts)`);
+            appendLog("Gift", `Sent ${giftQty}x ${gift.name} (${totalPts.toLocaleString()} Pts) to ${target.name}.`);
+            closeSheet("giftModal");
+            renderAll();
+        }
+
         function openCashGiftModal() {
-            updateCashPreview();
+            document.getElementById("cashGiftCurrLabel").textContent = getCurr().code;
             document.getElementById("cashGiftModal").classList.add("open");
         }
 
-        function openWithdrawModal() {
-            const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
-            userPoints = Number(localStorage.getItem("jaliq_live_points") || userPoints);
-            savedPayoutAccount = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null");
-            pendingWithdrawals = JSON.parse(localStorage.getItem("jaliq_payout_requests") || "[]");
-            document.getElementById("withdrawAmountInput").value = String(curr.minLocalWithdraw);
-            renderSavedPayoutAccountUI();
-            updateWithdrawPointsPreview();
-            renderPendingWithdrawals();
-            document.getElementById("withdrawModal").classList.add("open");
+        function submitCashGift(e) {
+            e.preventDefault();
+            const amt = Number(document.getElementById("cashGiftAmountInput").value || 0);
+            if (amt <= 0) return;
+            const ptsCost = localToPts(amt);
+            const currentPts = getUserPts();
+            if (currentPts < ptsCost) {
+                alert(`Not enough points. Need ${ptsCost.toLocaleString()} Pts.`);
+                return;
+            }
+            setUserPts(currentPts - ptsCost);
+            const target = stageParticipants[selectedRecipientIndex] || stageParticipants[0];
+            target.pts += ptsCost;
+            spawnGiftAnimation("💵", `${fmtMoney(amt)} → ${target.name}`);
+            appendLog("Cash Gift", `Sent ${fmtMoney(amt)} (${ptsCost.toLocaleString()} Pts) to ${target.name}.`);
+            closeSheet("cashGiftModal");
+            renderAll();
         }
 
         function openBuyPointsModal() {
-            renderPointPacks();
+            const grid = document.getElementById("pointsPacksGrid");
+            grid.innerHTML = PACKS.map((p) => `
+                <div class="pack-card">
+                    <strong>${escapeText(p.label)}</strong>
+                    <span>${fmtMoney(ptsToLocal(p.pts))}</span>
+                    <button type="button" class="action-emerald-pill" onclick="buyPointsPack(${p.pts})">Top Up</button>
+                </div>
+            `).join("");
             document.getElementById("buyPointsModal").classList.add("open");
         }
 
+        function buyPointsPack(pts) {
+            setUserPts(getUserPts() + pts);
+            appendLog("Wallet", `Added +${pts.toLocaleString()} Pts.`);
+            closeSheet("buyPointsModal");
+            renderAll();
+        }
+
+        function updateStudioPayoutPreview() {
+            const amt = Number(document.getElementById("payoutAmountInput")?.value || 0);
+            const payable = amt * 0.6;
+            const box = document.getElementById("studioPayoutShareBox");
+            if (box) {
+                box.innerHTML = `<strong>60% of the payout amount will be paid out</strong> (${fmtMoney(payable)} out of ${fmtMoney(amt)}) to your saved payout account.`;
+            }
+        }
+
+        function openWithdrawModal() {
+            const c = getCurr();
+            let acc = null;
+            try { acc = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null"); } catch (_) {}
+
+            document.getElementById("withdrawCurrCode").textContent = c.code;
+            document.getElementById("withdrawMinLabel").textContent = fmtMoney(c.minLocalWithdraw);
+
+            const amtInput = document.getElementById("payoutAmountInput");
+            if (!amtInput.value || Number(amtInput.value) < c.minLocalWithdraw) {
+                amtInput.value = String(c.minLocalWithdraw);
+            }
+
+            if (acc && acc.accountNumber) {
+                document.getElementById("savedPayoutSummaryTitle").textContent = `${escapeText(acc.bankName)} • ${escapeText(acc.accountNumber)}`;
+                document.getElementById("savedPayoutSummarySub").textContent = `Account Holder: ${escapeText(acc.holderName)} • 60% payout share`;
+                document.getElementById("payoutAccountInput").value = acc.accountNumber;
+                document.getElementById("payoutBankInput").value = acc.bankName;
+                document.getElementById("payoutHolderInput").value = acc.holderName;
+            } else {
+                document.getElementById("savedPayoutSummaryTitle").textContent = "No Payout Account Saved Yet";
+                document.getElementById("savedPayoutSummarySub").textContent = "Fill details below to save and request payout (60% paid out).";
+            }
+
+            updateStudioPayoutPreview();
+            document.getElementById("withdrawModal").classList.add("open");
+        }
+
+        function submitPayoutRequest(e) {
+            e.preventDefault();
+            const c = getCurr();
+            const accountNumber = document.getElementById("payoutAccountInput").value.trim();
+            const bankName = document.getElementById("payoutBankInput").value.trim();
+            const holderName = document.getElementById("payoutHolderInput").value.trim();
+            const amt = Number(document.getElementById("payoutAmountInput").value || 0);
+
+            if (!accountNumber || !bankName || !holderName) return;
+            if (amt < c.minLocalWithdraw) {
+                alert(`Minimum payout is ${fmtMoney(c.minLocalWithdraw)}.`);
+                return;
+            }
+
+            const ptsNeeded = localToPts(amt);
+            const currentPts = getUserPts();
+            if (currentPts < ptsNeeded) {
+                alert(`Not enough points. Need ${ptsNeeded.toLocaleString()} Pts.`);
+                return;
+            }
+
+            localStorage.setItem("jaliq_payout_account", JSON.stringify({
+                accountNumber,
+                bankName,
+                holderName,
+                updatedAt: new Date().toLocaleString()
+            }));
+
+            setUserPts(currentPts - ptsNeeded);
+            const payable = amt * 0.6;
+            const amountSummary = `${fmtMoney(amt)} (60% paid: ${fmtMoney(payable)})`;
+
+            let list = [];
+            try { list = JSON.parse(localStorage.getItem("jaliq_monthly_payouts") || "[]"); } catch (_) {}
+            list.unshift({
+                id: "po-" + Date.now(),
+                amountText: amountSummary,
+                pts: ptsNeeded,
+                accountSummary: `${bankName} • ${accountNumber} (${holderName})`,
+                status: "Scheduled",
+                createdAt: new Date().toLocaleString()
+            });
+            localStorage.setItem("jaliq_monthly_payouts", JSON.stringify(list));
+
+            closeSheet("withdrawModal");
+            renderAll();
+            appendLog("Payout", `Scheduled ${amountSummary} to ${bankName} • ${accountNumber}.`);
+            alert(`Payout scheduled: ${amountSummary}.`);
+        }
+
+        function spawnGiftAnimation(emoji, labelText) {
+            const layer = document.getElementById("animationLayer");
+            const el = document.createElement("div");
+            el.className = "floating-gift-pop";
+            el.innerHTML = `<span class="floating-gift-emoji">${emoji}</span><span class="floating-gift-label">${escapeText(labelText)}</span>`;
+            layer.appendChild(el);
+            setTimeout(() => el.remove(), 1400);
+        }
+
         function closeSheet(id) {
-            document.getElementById(id)?.classList.remove("open");
+            document.getElementById(id).classList.remove("open");
         }
 
         function closeSheetBackdrop(e, id) {
             if (e.target && e.target.id === id) closeSheet(id);
         }
 
-        function escapeText(str) {
-            const div = document.createElement("div");
-            div.textContent = str;
-            return div.innerHTML;
-        }
+        function renderParticipants() {
+            const grid = document.getElementById("participantsEarningsGrid");
+            if (selectedRecipientIndex >= stageParticipants.length) selectedRecipientIndex = 0;
 
-        function applyQueryParams() {
-            const params = new URLSearchParams(window.location.search);
-            const host = params.get("host");
-            const handle = params.get("handle");
-            const country = params.get("country");
-            const title = params.get("title");
-            const mode = params.get("mode");
+            grid.innerHTML = stageParticipants.map((p, idx) => `
+                <div class="participant-score-box ${idx === selectedRecipientIndex ? "selected-recipient" : ""}" onclick="selectRecipient(${idx})">
+                    <div>
+                        <small>${escapeText(p.name)}${idx === selectedRecipientIndex ? " • Target" : ""}</small>
+                        <strong>${p.pts.toLocaleString()} Pts</strong>
+                    </div>
+                    <div class="participant-fiat-tag">${fmtMoney(ptsToLocal(p.pts))}</div>
+                </div>
+            `).join("");
 
-            if (host) {
-                stageParticipants[0].name = host;
-                if (handle) stageParticipants[0].handle = handle;
-            }
-            if (title) {
-                document.getElementById("liveStreamTitleInput").value = title;
-            }
-            if (country) {
-                const c = country.toLowerCase();
-                if (c.includes("nigeria")) changeCurrency("NGN");
-                else if (c.includes("states") || c.includes("usa")) changeCurrency("USD");
-                else if (c.includes("kingdom") || c.includes("uk")) changeCurrency("GBP");
-                else if (c.includes("saudi")) changeCurrency("SAR");
-                else if (c.includes("emirates") || c.includes("uae")) changeCurrency("AED");
-                else if (c.includes("egypt")) changeCurrency("EGP");
-                else if (c.includes("turkiye") || c.includes("türkiye")) changeCurrency("TRY");
-                else if (c.includes("malaysia")) changeCurrency("MYR");
-                else if (c.includes("canada")) changeCurrency("CAD");
-            }
-            if (mode === "host") {
-                toggleDeviceCamera();
+            const totalPts = stageParticipants.reduce((sum, p) => sum + p.pts, 0);
+            const firstPts = stageParticipants[0]?.pts || 0;
+            const pct = totalPts > 0 ? Math.max(10, Math.min(90, Math.round((firstPts / totalPts) * 100))) : 50;
+            document.getElementById("battleProgressBar").style.width = `${pct}%`;
+
+            const count = stageParticipants.length;
+            document.getElementById("stageModeLabel").textContent = count === 1 ? "1 on Stage" : `${count} on Stage`;
+            document.getElementById("activeCohostText").textContent = stageParticipants.map((p) => p.name).join(" • ");
+
+            const reqLabel = document.getElementById("gameStageRequirementLabel");
+            const gameBtn = document.getElementById("battleGameBtn");
+            if (count >= 2) {
+                reqLabel.textContent = `⚔️ STAGE READY FOR GAME (${count}/2+)`;
+                gameBtn.disabled = false;
+            } else {
+                reqLabel.textContent = `⚔️ 2+ ON STAGE FOR GAME (${count}/2)`;
+                gameBtn.disabled = true;
             }
         }
 
-        window.addEventListener("storage", (ev) => {
-            if (ev.key === "jaliq_live_points") {
-                userPoints = Number(ev.newValue || "250000");
-            } else if (ev.key === "jaliq_payout_account") {
-                savedPayoutAccount = JSON.parse(ev.newValue || "null");
-            } else if (ev.key === "jaliq_payout_requests") {
-                pendingWithdrawals = JSON.parse(ev.newValue || "[]");
-            } else if (ev.key === "jaliq_currency" && CURRENCIES[ev.newValue]) {
-                selectedCurrency = ev.newValue;
-            }
-            syncAllUI();
-        });
+        function selectRecipient(idx) {
+            selectedRecipientIndex = idx;
+            renderParticipants();
+        }
 
-        document.addEventListener("DOMContentLoaded", () => {
-            applyQueryParams();
-            applyHudVisibility();
-            syncAllUI();
-        });
-    </script>
-    <script src="jaliq-i18n.js"></script>
-    <script>
-        (function () {
-            const SESSION_KEYS = {
-                loggedIn: "jaliq_logged_in",
-                token: "jaliq_token",
-                user: "jaliq_user"
-            };
+        function renderAll() {
+            const c = getCurr();
+            const pts = getUserPts();
+            document.getElementById("currencySelect").value = c.code;
+            document.getElementById("userPointsDisplay").textContent = pts.toLocaleString();
+            document.getElementById("userFiatDisplay").textContent = fmtMoney(ptsToLocal(pts));
+            document.getElementById("minWithdrawLabelTop").textContent = fmtMoney(c.minLocalWithdraw);
+            document.getElementById("rateLabelText").textContent = fmtMoney(c.per100Pts);
+            renderParticipants();
+            renderCoHostUI();
+            renderTimer();
+        }
 
-            window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
-                try {
-                    localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-                    if (token) {
-                        localStorage.setItem(SESSION_KEYS.token, String(token));
-                    }
-                    if (user && typeof user === "object") {
-                        const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
-                        localStorage.setItem(
-                            SESSION_KEYS.user,
-                            JSON.stringify({
-                                ...existing,
-                                ...user,
-                                isAuthenticated: true
-                            })
-                        );
-                    }
-                } catch (_) {}
-            };
-
-            window.hasActivePersistentSession = function () {
-                try {
-                    const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
-                    const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-                    const rawUser = localStorage.getItem(SESSION_KEYS.user);
-                    const parsedUser = rawUser ? JSON.parse(rawUser) : null;
-                    return Boolean(
-                        flag ||
-                        token ||
-                        (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
-                    );
-                } catch (_) {
-                    return false;
-                }
-            };
-
-            window.logoutUser = function () {
-                try {
-                    const rawUser = localStorage.getItem(SESSION_KEYS.user);
-                    const currentUser = rawUser ? JSON.parse(rawUser) : null;
-                    if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
-                        window.saveAvatarForIdentity(currentUser, currentUser.avatar);
-                    }
-                    localStorage.removeItem(SESSION_KEYS.loggedIn);
-                    localStorage.removeItem(SESSION_KEYS.token);
-                    if (currentUser && typeof currentUser === "object") {
-                        localStorage.setItem(
-                            SESSION_KEYS.user,
-                            JSON.stringify({ ...currentUser, isAuthenticated: false })
-                        );
-                    }
-                } catch (_) {}
-                window.location.href = "index.html";
-            };
-
-            try {
-                const hasSession = window.hasActivePersistentSession();
-                const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-                if (hasSession && !tokenVal) {
-                    localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-                    localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
-                }
-                if (hasSession) {
-                    localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-                }
-            } catch (_) {}
-        })();
+        document.addEventListener("DOMContentLoaded", renderAll);
     </script>
 </body>
 </html>

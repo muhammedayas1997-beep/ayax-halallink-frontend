@@ -628,10 +628,7 @@
         function normalizePoints(val) {
             const num = Number(val);
             if (!Number.isFinite(num) || num < 0) return 100;
-            const intVal = Math.floor(num);
-            const spent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
-            if (intVal >= 100000) return Math.max(0, 100 - spent);
-            return intVal;
+            return Math.floor(num);
         }
 
         function lockAndSignOutSession() {

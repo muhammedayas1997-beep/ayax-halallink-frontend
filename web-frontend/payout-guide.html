@@ -226,13 +226,14 @@
             <span class="guide-pill gold">📖 Menu Guide • How Payouts &amp; Points Work</span>
             <h1>Payouts, Earning Points &amp; Platform Rules</h1>
             <p class="guide-muted">
-                Read how payouts and points work before setting up your account. Save your payout account details once and receive payouts across any country.</p>
+                Read how payouts and points work before setting up your account. Save your payout account details once and receive payouts across any country — <strong>60% of the payout amount will be paid out</strong>.
+            </p>
 
             <div class="info-grid">
                 <div class="info-box">
-                    <strong>1. How the Monthly System Works</strong>
+                    <strong>1. How the Payout System Works</strong>
                     <p>
-                        Save your bank account details once. Save your bank or payment account details once. Eligible payouts are processed once you reach the minimum threshold (<strong id="guideMinLabel">₦50,000</strong>).
+                        Save your bank or payment account details once. Eligible payouts are processed once you reach the minimum threshold (<strong id="guideMinLabel">₦50,000</strong>), and <strong>60%</strong> of the payout amount will be paid out.
                     </p>
                 </div>
 
@@ -241,7 +242,7 @@
                     <ul>
                         <li>Save a valid Account Number, Bank Name, and Account Holder Name.</li>
                         <li>Earn Points through Live gifts, cash/point gifts, or stage sessions.</li>
-                        <li>Lock in at least the minimum monthly payout amount for month-end processing.</li>
+                        <li>Request at least the minimum payout amount (<strong>60%</strong> of the amount will be paid out).</li>
                     </ul>
                 </div>
 
@@ -261,25 +262,26 @@
             <span class="guide-pill">📜 Rules &amp; Payout Terms</span>
             <h2>Rules You Must Follow</h2>
             <ol class="rules-list">
-                <li><strong>Accurate Account Details:</strong> The account holder name must match your verified profile identity. Incorrect account numbers may delay or fail month-end transfer.</li>
+                <li><strong>60% Payout Share:</strong> <strong>60%</strong> of the payout amount will be paid out to your saved payout account.</li>
+                <li><strong>Accurate Account Details:</strong> The account holder name must match your verified profile identity. Incorrect account numbers may delay or fail transfer.</li>
                 <li><strong>Global Payout Accounts:</strong> Bank accounts, IBANs, and payment methods from any country are supported when details are accurate.</li>
-                <li><strong>Minimum Payout Threshold:</strong> You must meet the minimum monthly payout amount (<span id="guideMinRuleText">₦50,000</span>) before locking in a payout.</li>
+                <li><strong>Minimum Payout Threshold:</strong> You must meet the minimum payout amount (<span id="guideMinRuleText">₦50,000</span>) before requesting a payout.</li>
                 <li><strong>Halal Conduct &amp; Fair Play:</strong> Fake point manipulation, abuse, harassment, or policy violations can result in payout hold or account suspension.</li>
             </ol>
         </section>
 
-        <!-- 3. ACCOUNT NUMBER SETUP & MONTH-END PAYOUT SCHEDULER -->
+        <!-- 3. ACCOUNT NUMBER SETUP & PAYOUT SCHEDULER -->
         <section class="guide-card gold-border">
-            <span class="guide-pill gold">🗓️ Saved Payout Account &amp; Month-End Schedule</span>
-            <h2>Set Your Payout Account &amp; Schedule Month-End Payout</h2>
+            <span class="guide-pill gold">🗓️ Saved Payout Account &amp; Payout Request • 60% Payout</span>
+            <h2>Set Your Payout Account &amp; Request Payout</h2>
             <p class="guide-muted" style="margin-bottom:14px;">
-                Enter your account number once below. It stays saved for future monthly payouts and syncs with your Live studio.
+                Enter your account number once below. It stays saved for payouts and syncs with your Live studio. <strong>60%</strong> of the payout amount will be paid out.
             </p>
 
             <div class="saved-account-bar">
                 <div>
                     <strong id="guideSavedAccTitle" style="display:block; font-size:13px; color:#6ee7b7;">No Payout Account Saved Yet</strong>
-                    <small id="guideSavedAccSub" style="display:block; font-size:11px; color:#e2e8f0;">Save your account number below to receive month-end payouts.</small>
+                    <small id="guideSavedAccSub" style="display:block; font-size:11px; color:#e2e8f0;">Save your account number below to receive payouts (60% paid out).</small>
                 </div>
                 <button type="button" class="btn-gold" onclick="document.getElementById('guideAccountNumber').focus()">
                     Edit / Set Account
@@ -308,8 +310,9 @@
 
             <form onsubmit="scheduleGuideMonthlyPayout(event)" style="display:flex; gap:10px; flex-wrap:wrap; align-items:end; border-top:1px solid rgba(255,255,255,0.1); padding-top:14px;">
                 <div class="p-field" style="flex:1 1 220px;">
-                    <label for="guidePayoutAmount">Payout Amount (<span id="guideCurrCode">NGN</span> &bull; Min <span id="guideMinInputLabel">₦50,000</span>)</label>
-                    <input type="number" id="guidePayoutAmount" min="1" step="any" value="50000" required>
+                    <label for="guidePayoutAmount">Payout Amount (<span id="guideCurrCode">NGN</span> &bull; Min <span id="guideMinInputLabel">₦50,000</span> &bull; 60% paid out)</label>
+                    <input type="number" id="guidePayoutAmount" min="1" step="any" value="50000" oninput="updateGuidePayoutPreview()" required>
+                    <small id="guidePayoutSharePreview" style="color:#6ee7b7; font-weight:700;"></small>
                 </div>
                 <button type="submit" class="btn-gold">Request Payout</button>
             </form>
@@ -365,10 +368,18 @@
             return d.innerHTML;
         }
 
+        function updateGuidePayoutPreview() {
+            const amt = Number(document.getElementById("guidePayoutAmount")?.value || 0);
+            const payable = amt * 0.6;
+            const el = document.getElementById("guidePayoutSharePreview");
+            if (el) {
+                el.textContent = `60% Payout Amount: ${fmtMoney(payable)} (${localToPts(amt).toLocaleString()} Pts)`;
+            }
+        }
+
         function renderGuideUI() {
             const c = getCurr();
             const pts = Math.max(0, Math.floor(Number(localStorage.getItem("jaliq_live_points") || "250000")));
-            const monthEnd = getMonthEndStr();
             const minStr = fmtMoney(c.minLocalWithdraw);
 
             let acc = null;
@@ -378,7 +389,6 @@
 
             document.getElementById("guidePtsBalance").textContent = pts.toLocaleString();
             document.getElementById("guideFiatBalance").textContent = fmtMoney(ptsToLocal(pts));
-            document.getElementById("guideMonthEndLabel").textContent = monthEnd;
             document.getElementById("guideMinLabel").textContent = minStr;
             document.getElementById("guideMinRuleText").textContent = minStr;
             document.getElementById("guideCurrCode").textContent = c.code;
@@ -391,7 +401,7 @@
 
             if (acc && acc.accountNumber) {
                 document.getElementById("guideSavedAccTitle").textContent = `${escapeText(acc.bankName)} • ${escapeText(acc.accountNumber)}`;
-                document.getElementById("guideSavedAccSub").textContent = `Account Holder: ${escapeText(acc.holderName)} • Global Payout Account`;
+                document.getElementById("guideSavedAccSub").textContent = `Account Holder: ${escapeText(acc.holderName)} • Global Payout Account (60% paid out)`;
                 if (!document.getElementById("guideAccountNumber").value) {
                     document.getElementById("guideAccountNumber").value = acc.accountNumber;
                     document.getElementById("guideBankName").value = acc.bankName;
@@ -399,8 +409,10 @@
                 }
             } else {
                 document.getElementById("guideSavedAccTitle").textContent = "No Payout Account Saved Yet";
-                document.getElementById("guideSavedAccSub").textContent = `Save your account details below to receive payouts.`;
+                document.getElementById("guideSavedAccSub").textContent = "Save your account details below to receive payouts (60% paid out).";
             }
+
+            updateGuidePayoutPreview();
 
             document.getElementById("guidePayoutHistory").innerHTML = (Array.isArray(list) ? list : [])
                 .map((item) => `
@@ -426,7 +438,7 @@
                 updatedAt: new Date().toLocaleString()
             }));
             renderGuideUI();
-            alert("Saved payout account for month-end payouts.");
+            alert("Saved payout account (60% of payout amount will be paid out).");
         }
 
         function scheduleGuideMonthlyPayout(e) {
@@ -442,7 +454,7 @@
             const c = getCurr();
             const amt = Number(document.getElementById("guidePayoutAmount").value || 0);
             if (amt < c.minLocalWithdraw) {
-                alert(`Minimum monthly payout is ${fmtMoney(c.minLocalWithdraw)}.`);
+                alert(`Minimum payout is ${fmtMoney(c.minLocalWithdraw)}.`);
                 return;
             }
 
@@ -454,13 +466,15 @@
             }
 
             const monthEnd = getMonthEndStr();
+            const payable = amt * 0.6;
+            const amountSummary = `${fmtMoney(amt)} (60% paid: ${fmtMoney(payable)})`;
             localStorage.setItem("jaliq_live_points", String(currentPts - ptsNeeded));
 
             let list = [];
             try { list = JSON.parse(localStorage.getItem("jaliq_monthly_payouts") || "[]"); } catch (_) {}
             list.unshift({
                 id: "po-" + Date.now(),
-                amountText: fmtMoney(amt),
+                amountText: amountSummary,
                 pts: ptsNeeded,
                 accountSummary: `${acc.bankName} • ${acc.accountNumber} (${acc.holderName})`,
                 status: "Scheduled",
@@ -468,7 +482,7 @@
             });
             localStorage.setItem("jaliq_monthly_payouts", JSON.stringify(list));
             renderGuideUI();
-            alert(`Scheduled ${fmtMoney(amt)} for payout after month ends (${monthEnd}).`);
+            alert(`Scheduled ${amountSummary} for payout after month ends (${monthEnd}).`);
         }
 
         document.addEventListener("DOMContentLoaded", renderGuideUI);

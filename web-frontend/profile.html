@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Jaliq Nikah • Complete Profile, Preferences &amp; Gallery</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +30,13 @@
             flex-wrap: wrap;
         }
 
+        .profile-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
         .profile-back-btn {
             color: #fde68a;
             text-decoration: none;
@@ -37,6 +46,29 @@
             border-radius: 999px;
             border: 1px solid rgba(212, 175, 55, 0.45);
             background: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-signout-safe {
+            color: #fecaca;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.14);
+            cursor: pointer;
+        }
+
+        .security-notice-bar {
+            max-width: 1120px;
+            margin: 0 auto 16px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #a7f3d0;
+            font-size: 12px;
+            line-height: 1.45;
         }
 
         .profile-layout-grid {
@@ -340,7 +372,14 @@
 <body class="jaliq-profile-body">
     <div class="profile-topbar">
         <a href="feed.html?section=feed" class="profile-back-btn">&larr; Back to Feed</a>
-        <div id="profileSyncBadge" style="font-size:12px; color:#fde68a;">Loading registration profile...</div>
+        <div class="profile-topbar-right">
+            <div id="profileSyncBadge" style="font-size:12px; color:#fde68a;">Loading registration profile...</div>
+            <button type="button" class="btn-signout-safe" onclick="lockAndSignOutSession()">🔒 Sign Out</button>
+        </div>
+    </div>
+
+    <div class="security-notice-bar">
+        🛡️ <strong>Privacy &amp; Safety Protection:</strong> Keep personal phone numbers, home addresses, and sensitive family contacts private until mutual Nikah trust is established. Uploaded images are validated for safe format and size.
     </div>
 
     <div class="profile-layout-grid">
@@ -348,7 +387,7 @@
         <aside class="profile-card-panel">
             <div class="profile-left-banner"></div>
             <div class="profile-left-body">
-                <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" onchange="handleProfileAvatarUpload(event)">
+                <input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;" onchange="handleProfileAvatarUpload(event)">
                 <img id="profileCardAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" alt="Profile Photo" class="profile-avatar-circle">
                 <div class="profile-photo-actions">
                     <button type="button" class="btn-gold-mini" onclick="document.getElementById('profilePhotoInput').click()">📷 Change Photo</button>
@@ -395,11 +434,11 @@
             <section class="profile-card-panel profile-section-pad">
                 <span class="badge-member">🖼️ Personal Photo Album</span>
                 <h2 id="galleryHeading">My Photo Gallery (0)</h2>
-                <p class="sub">Select and save multiple photos from your device to build your personal album.</p>
+                <p class="sub">Select and save multiple photos (max 4MB each) from your device to build your personal album.</p>
 
                 <div class="gallery-add-row">
-                    <input type="text" id="galleryCaptionInput" placeholder="Optional caption for selected photos (e.g., Trip, Seminar).">
-                    <input type="file" id="galleryFilesInput" accept="image/*" multiple style="display:none;" onchange="handleGalleryFilesUpload(event)">
+                    <input type="text" id="galleryCaptionInput" maxlength="160" placeholder="Optional caption for selected photos (e.g., Trip, Seminar).">
+                    <input type="file" id="galleryFilesInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="display:none;" onchange="handleGalleryFilesUpload(event)">
                     <button type="button" class="btn-gold-mini" onclick="document.getElementById('galleryFilesInput').click()">+ Add Photos</button>
                 </div>
 
@@ -420,17 +459,17 @@
                     <div class="profile-form-grid">
                         <div class="p-field">
                             <label for="profFullName">Full Name</label>
-                            <input type="text" id="profFullName" placeholder="Your full name">
+                            <input type="text" id="profFullName" maxlength="100" placeholder="Your full name">
                         </div>
 
                         <div class="p-field">
                             <label for="profUsername">Username (@handle)</label>
-                            <input type="text" id="profUsername" placeholder="@username">
+                            <input type="text" id="profUsername" maxlength="40" placeholder="@username">
                         </div>
 
                         <div class="p-field full-span">
                             <label for="profEmail">Email Address (Registration Email)</label>
-                            <input type="email" id="profEmail" placeholder="your@email.com">
+                            <input type="email" id="profEmail" maxlength="140" placeholder="your@email.com">
                         </div>
 
                         <div class="p-field">
@@ -449,17 +488,17 @@
 
                         <div class="p-field">
                             <label for="profCountry">Your Country</label>
-                            <input type="text" id="profCountry" placeholder="e.g., Nigeria">
+                            <input type="text" id="profCountry" maxlength="80" placeholder="e.g., Nigeria">
                         </div>
 
                         <div class="p-field">
                             <label for="profCity">City / State</label>
-                            <input type="text" id="profCity" placeholder="e.g., City / State">
+                            <input type="text" id="profCity" maxlength="80" placeholder="e.g., City / State">
                         </div>
 
                         <div class="p-field">
                             <label for="profProfession">Profession / Occupation</label>
-                            <input type="text" id="profProfession" placeholder="e.g., Software Engineer, Doctor, Teacher">
+                            <input type="text" id="profProfession" maxlength="100" placeholder="e.g., Software Engineer, Doctor, Teacher">
                         </div>
 
                         <div class="p-field">
@@ -473,17 +512,17 @@
 
                         <div class="p-field">
                             <label for="profReligiosity">Religious / Character Focus</label>
-                            <input type="text" id="profReligiosity" placeholder="e.g., Five daily prayers, Qur'an study, Taqwa">
+                            <input type="text" id="profReligiosity" maxlength="140" placeholder="e.g., Five daily prayers, Qur'an study, Taqwa">
                         </div>
 
                         <div class="p-field">
                             <label for="profWali">Wali / Guardian Status or Contact</label>
-                            <input type="text" id="profWali" placeholder="e.g., Father available as Wali / Family involved">
+                            <input type="text" id="profWali" maxlength="140" placeholder="e.g., Father available as Wali / Family involved">
                         </div>
 
                         <div class="p-field full-span">
                             <label for="profBio">About You (Personal Bio)</label>
-                            <textarea id="profBio" rows="3" placeholder="Write about yourself and what you seek..."></textarea>
+                            <textarea id="profBio" rows="3" maxlength="1000" placeholder="Write about yourself and what you seek..."></textarea>
                         </div>
 
                         <!-- IDEAL SPOUSE SECTION -->
@@ -504,7 +543,7 @@
 
                         <div class="p-field">
                             <label for="prefCountry">Preferred Country / Location</label>
-                            <input type="text" id="prefCountry" placeholder="e.g., Nigeria, Egypt, Türkiye, UK, Any">
+                            <input type="text" id="prefCountry" maxlength="100" placeholder="e.g., Nigeria, Egypt, Türkiye, UK, Any">
                         </div>
 
                         <div class="p-field">
@@ -519,12 +558,12 @@
 
                         <div class="p-field full-span">
                             <label for="prefCharacterTraits">Preferred Character, Faith &amp; Values</label>
-                            <input type="text" id="prefCharacterTraits" placeholder="e.g., Honest, kind, prays 5 times, modest, family-oriented">
+                            <input type="text" id="prefCharacterTraits" maxlength="200" placeholder="e.g., Honest, kind, prays 5 times, modest, family-oriented">
                         </div>
 
                         <div class="p-field full-span">
                             <label for="prefIdealDescription">Full Details of Ideal Spouse</label>
-                            <textarea id="prefIdealDescription" rows="5" placeholder="Describe the ideal wife or husband you want in full detail—age range, character, faith, background, family values, and everything else you look for..."></textarea>
+                            <textarea id="prefIdealDescription" rows="5" maxlength="2500" placeholder="Describe the ideal wife or husband you want in full detail—age range, character, faith, background, family values, and everything else you look for..."></textarea>
                         </div>
                     </div>
 
@@ -547,14 +586,39 @@
         const DEFAULT_AVATAR =
             "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
 
+        const MAX_AVATAR_BYTES = 2.5 * 1024 * 1024;
+        const MAX_GALLERY_BYTES = 4 * 1024 * 1024;
+        const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+
         let galleryPhotos = [];
 
-        function normalizeHandle(rawHandle, fallbackName) {
-            const cleaned = String(rawHandle || "").trim();
-            if (cleaned) {
-                return cleaned.startsWith("@") ? cleaned : "@" + cleaned;
+        function sanitizePlainText(val, maxLen = 500) {
+            return String(val ?? "")
+                .replace(/<[^>]*>/g, "")
+                .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+                .trim()
+                .slice(0, maxLen);
+        }
+
+        function isSafeImageSrc(src) {
+            const s = String(src || "").trim();
+            if (!s) return false;
+            if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(s)) return true;
+            try {
+                const parsed = new URL(s, window.location.origin);
+                return parsed.protocol === "https:" || parsed.protocol === "http:";
+            } catch (_) {
+                return false;
             }
-            const slug = String(fallbackName || "member")
+        }
+
+        function normalizeHandle(rawHandle, fallbackName) {
+            const cleaned = sanitizePlainText(rawHandle, 36).replace(/[^a-zA-Z0-9_@]/g, "");
+            if (cleaned) {
+                const body = cleaned.replace(/^@+/, "");
+                return body ? "@" + body : "@member";
+            }
+            const slug = sanitizePlainText(fallbackName, 20)
                 .toLowerCase()
                 .replace(/[^a-z0-9]/g, "")
                 .slice(0, 14);
@@ -570,21 +634,30 @@
             return intVal;
         }
 
+        function lockAndSignOutSession() {
+            try {
+                localStorage.removeItem("jaliq_token");
+                sessionStorage.clear();
+            } catch (_) {}
+            window.location.href = "index.html";
+        }
+
         function loadStoredUser() {
             try {
                 const raw = localStorage.getItem("jaliq_user");
                 const u = raw ? JSON.parse(raw) : {};
-                const fullName = String(u.fullName || u.name || "").trim();
+                const fullName = sanitizePlainText(u.fullName || u.name || "", 100);
                 const username = normalizeHandle(u.username || u.handle, fullName);
-                const email = String(u.email || u.emailAddress || "").trim();
+                const email = sanitizePlainText(u.email || u.emailAddress || "", 140);
                 const rawPts = localStorage.getItem("jaliq_live_points");
                 const points =
                     rawPts !== null && rawPts !== ""
                         ? normalizePoints(rawPts)
                         : normalizePoints(u.points ?? 100);
 
-                const minAge = Number(u.minAge || 18) || 18;
-                const maxAge = Number(u.maxAge || 45) || 45;
+                const minAge = Math.min(90, Math.max(18, Number(u.minAge || 18) || 18));
+                const maxAge = Math.min(95, Math.max(minAge, Number(u.maxAge || 45) || 45));
+                const rawAvatar = sanitizePlainText(u.avatar || "", 2000000);
 
                 return {
                     ...u,
@@ -593,23 +666,23 @@
                     username,
                     email,
                     gender: String(u.gender || "").toLowerCase(),
-                    age: u.age !== undefined && u.age !== null ? String(u.age) : "",
-                    country: String(u.country || "").trim(),
-                    city: String(u.city || u.state || "").trim(),
-                    profession: String(u.profession || u.occupation || u.roleTitle || "").trim(),
-                    maritalStatus: String(u.maritalStatus || "Single (Never Married)").trim(),
-                    religiosity: String(u.religiosity || u.religiousFocus || "").trim(),
-                    wali: String(u.wali || u.guardian || "").trim(),
-                    bio: String(u.bio || u.about || "").trim(),
-                    partnerGender: String(u.partnerGender || "Opposite Gender (Halal Spouse)").trim(),
+                    age: u.age !== undefined && u.age !== null ? sanitizePlainText(u.age, 3) : "",
+                    country: sanitizePlainText(u.country || "", 80),
+                    city: sanitizePlainText(u.city || u.state || "", 80),
+                    profession: sanitizePlainText(u.profession || u.occupation || u.roleTitle || "", 100),
+                    maritalStatus: sanitizePlainText(u.maritalStatus || "Single (Never Married)", 60),
+                    religiosity: sanitizePlainText(u.religiosity || u.religiousFocus || "", 140),
+                    wali: sanitizePlainText(u.wali || u.guardian || "", 140),
+                    bio: sanitizePlainText(u.bio || u.about || "", 1000),
+                    partnerGender: sanitizePlainText(u.partnerGender || "Opposite Gender (Halal Spouse)", 80),
                     minAge,
                     maxAge,
-                    preferredCountry: String(u.preferredCountry || "").trim(),
-                    partnerTraits: String(u.partnerTraits || "").trim(),
-                    idealPartnerDescription: String(u.idealPartnerDescription || u.idealPartner || "").trim(),
-                    avatar: (u.avatar && String(u.avatar).trim()) || DEFAULT_AVATAR,
-                    followers: Number(u.followers ?? 0),
-                    following: Number(u.following ?? 0),
+                    preferredCountry: sanitizePlainText(u.preferredCountry || "", 100),
+                    partnerTraits: sanitizePlainText(u.partnerTraits || "", 200),
+                    idealPartnerDescription: sanitizePlainText(u.idealPartnerDescription || u.idealPartner || "", 2500),
+                    avatar: isSafeImageSrc(rawAvatar) ? rawAvatar : DEFAULT_AVATAR,
+                    followers: Math.max(0, Number(u.followers ?? 0)),
+                    following: Math.max(0, Number(u.following ?? 0)),
                     points
                 };
             } catch (_) {
@@ -653,19 +726,18 @@
 
             if (chipsEl) {
                 const chips = [
-                    `🎂 Age: ${user.minAge || 18}–${user.maxAge || 45}`,
-                    user.preferredCountry ? `🌍 ${user.preferredCountry}` : "",
-                    user.partnerTraits ? `✨ ${user.partnerTraits}` : ""
+                    `Age: ${user.minAge || 18}–${user.maxAge || 45}`,
+                    user.preferredCountry ? `Location: ${user.preferredCountry}` : "",
+                    user.partnerTraits ? `Traits: ${user.partnerTraits}` : ""
                 ].filter(Boolean);
 
-                chipsEl.innerHTML = chips
-                    .map((c) => {
-                        const div = document.createElement("span");
-                        div.className = "ideal-chip";
-                        div.textContent = c;
-                        return div.outerHTML;
-                    })
-                    .join("");
+                chipsEl.innerHTML = "";
+                chips.forEach((c) => {
+                    const chip = document.createElement("span");
+                    chip.className = "ideal-chip";
+                    chip.textContent = c;
+                    chipsEl.appendChild(chip);
+                });
             }
         }
 
@@ -686,11 +758,13 @@
 
             setText("profileCardName", displayName);
             setText("profileCardHandle", handle);
-            setText("profileCardEmail", emailText ? `✉️ ${emailText}` : "");
-            setText("profileCardLocation", `🌍 ${locText}`);
+            setText("profileCardEmail", emailText ? `Email: ${emailText}` : "");
+            setText("profileCardLocation", `Location: ${locText}`);
 
             const cardAvatar = document.getElementById("profileCardAvatar");
-            if (cardAvatar) cardAvatar.src = user.avatar || DEFAULT_AVATAR;
+            if (cardAvatar) {
+                cardAvatar.src = isSafeImageSrc(user.avatar) ? user.avatar : DEFAULT_AVATAR;
+            }
 
             const followerIds = JSON.parse(localStorage.getItem("jaliq_follower_ids") || "[]");
             const followingIds = JSON.parse(localStorage.getItem("jaliq_following_ids") || "[]");
@@ -728,6 +802,11 @@
             const token = localStorage.getItem("jaliq_token") || "";
             const localUser = loadStoredUser();
 
+            if (!token && !localUser.email) {
+                if (badge) badge.textContent = "Local profile mode";
+                return;
+            }
+
             const endpoints = [`${API_BASE}/api/profile`, `${API_BASE}/api/auth/me`];
             for (const url of endpoints) {
                 try {
@@ -745,38 +824,41 @@
                         (data && typeof data === "object" && !Array.isArray(data) ? data : null);
 
                     if (dbUser && (dbUser.email || dbUser.name || dbUser.fullName || dbUser.username)) {
+                        const dbName = sanitizePlainText(dbUser.fullName || dbUser.name || localUser.name || "", 100);
+                        const dbAvatar = sanitizePlainText(dbUser.avatar || "", 2000000);
                         const merged = {
                             ...localUser,
                             ...dbUser,
-                            name: String(dbUser.fullName || dbUser.name || localUser.name || "").trim(),
-                            fullName: String(dbUser.fullName || dbUser.name || localUser.fullName || "").trim(),
-                            username: normalizeHandle(dbUser.username || localUser.username, dbUser.name || localUser.name),
-                            email: String(dbUser.email || dbUser.emailAddress || localUser.email || "").trim(),
+                            name: dbName,
+                            fullName: dbName,
+                            username: normalizeHandle(dbUser.username || localUser.username, dbName),
+                            email: sanitizePlainText(dbUser.email || dbUser.emailAddress || localUser.email || "", 140),
                             gender: String(dbUser.gender || localUser.gender || "").toLowerCase(),
-                            age: dbUser.age !== undefined && dbUser.age !== null && dbUser.age !== "" ? String(dbUser.age) : localUser.age,
-                            country: String(dbUser.country || localUser.country || "").trim(),
-                            city: String(dbUser.city || dbUser.state || localUser.city || "").trim(),
-                            profession: String(dbUser.profession || dbUser.occupation || localUser.profession || "").trim(),
-                            maritalStatus: String(dbUser.maritalStatus || localUser.maritalStatus || "Single (Never Married)").trim(),
-                            religiosity: String(dbUser.religiosity || dbUser.religiousFocus || localUser.religiosity || "").trim(),
-                            wali: String(dbUser.wali || dbUser.guardian || localUser.wali || "").trim(),
-                            bio: String(dbUser.bio || dbUser.about || localUser.bio || "").trim(),
-                            partnerGender: String(dbUser.partnerGender || localUser.partnerGender || "Opposite Gender (Halal Spouse)").trim(),
+                            age: dbUser.age !== undefined && dbUser.age !== null && dbUser.age !== "" ? sanitizePlainText(dbUser.age, 3) : localUser.age,
+                            country: sanitizePlainText(dbUser.country || localUser.country || "", 80),
+                            city: sanitizePlainText(dbUser.city || dbUser.state || localUser.city || "", 80),
+                            profession: sanitizePlainText(dbUser.profession || dbUser.occupation || localUser.profession || "", 100),
+                            maritalStatus: sanitizePlainText(dbUser.maritalStatus || localUser.maritalStatus || "Single (Never Married)", 60),
+                            religiosity: sanitizePlainText(dbUser.religiosity || dbUser.religiousFocus || localUser.religiosity || "", 140),
+                            wali: sanitizePlainText(dbUser.wali || dbUser.guardian || localUser.wali || "", 140),
+                            bio: sanitizePlainText(dbUser.bio || dbUser.about || localUser.bio || "", 1000),
+                            partnerGender: sanitizePlainText(dbUser.partnerGender || localUser.partnerGender || "Opposite Gender (Halal Spouse)", 80),
                             minAge: Number(dbUser.minAge || localUser.minAge || 18) || 18,
                             maxAge: Number(dbUser.maxAge || localUser.maxAge || 45) || 45,
-                            preferredCountry: String(dbUser.preferredCountry || localUser.preferredCountry || "").trim(),
-                            partnerTraits: String(dbUser.partnerTraits || localUser.partnerTraits || "").trim(),
-                            idealPartnerDescription: String(
-                                dbUser.idealPartnerDescription || dbUser.idealPartner || localUser.idealPartnerDescription || ""
-                            ).trim(),
-                            avatar: (dbUser.avatar && String(dbUser.avatar).trim()) || localUser.avatar || DEFAULT_AVATAR,
+                            preferredCountry: sanitizePlainText(dbUser.preferredCountry || localUser.preferredCountry || "", 100),
+                            partnerTraits: sanitizePlainText(dbUser.partnerTraits || localUser.partnerTraits || "", 200),
+                            idealPartnerDescription: sanitizePlainText(
+                                dbUser.idealPartnerDescription || dbUser.idealPartner || localUser.idealPartnerDescription || "",
+                                2500
+                            ),
+                            avatar: isSafeImageSrc(dbAvatar) ? dbAvatar : localUser.avatar || DEFAULT_AVATAR,
                             points: normalizePoints(dbUser.points ?? localUser.points)
                         };
 
                         localStorage.setItem("jaliq_user", JSON.stringify(merged));
                         localStorage.setItem("jaliq_live_points", String(merged.points));
                         populateProfileFormAndCard(merged);
-                        if (badge) badge.textContent = "✓ Synced with registration & database";
+                        if (badge) badge.textContent = "Synced with profile & database";
                         return;
                     }
                 } catch (_) {}
@@ -784,18 +866,29 @@
 
             if (badge) {
                 badge.textContent = localUser.email
-                    ? `✓ Registration info loaded (${localUser.email})`
-                    : "✓ Profile details loaded";
+                    ? `Registered account: ${localUser.email}`
+                    : "Profile details loaded";
             }
         }
 
         function handleProfileAvatarUpload(event) {
+            const statusEl = document.getElementById("profileSaveStatus");
             const file = event.target.files && event.target.files[0];
+            event.target.value = "";
             if (!file) return;
+
+            if (!ALLOWED_IMAGE_TYPES.has(file.type) || file.size > MAX_AVATAR_BYTES) {
+                if (statusEl) {
+                    statusEl.style.color = "#fca5a5";
+                    statusEl.textContent = "Please choose a JPG, PNG, or WEBP photo under 2.5MB.";
+                }
+                return;
+            }
+
             const reader = new FileReader();
             reader.onload = () => {
                 const dataUrl = String(reader.result || "").trim();
-                if (!dataUrl) return;
+                if (!isSafeImageSrc(dataUrl)) return;
                 const current = loadStoredUser();
                 const updated = { ...current, avatar: dataUrl };
                 localStorage.setItem("jaliq_user", JSON.stringify(updated));
@@ -807,9 +900,12 @@
                     localStorage.setItem("jaliq_saved_avatars", JSON.stringify(saved));
                 } catch (_) {}
                 populateProfileFormAndCard(updated);
+                if (statusEl) {
+                    statusEl.style.color = "#6ee7b7";
+                    statusEl.textContent = "Profile photo updated.";
+                }
             };
             reader.readAsDataURL(file);
-            event.target.value = "";
         }
 
         function resetProfileAvatar() {
@@ -825,39 +921,60 @@
             if (heading) heading.textContent = `My Photo Gallery (${galleryPhotos.length})`;
             if (!container) return;
 
+            container.innerHTML = "";
             if (!galleryPhotos.length) {
-                container.innerHTML = `
-                    <div style="grid-column:1/-1; border:1px dashed rgba(255,255,255,0.16); border-radius:12px; padding:18px; text-align:center; font-size:12px; color:#94a3b8;">
-                        No photos in your gallery yet. Click + Add Photos to save multiple photos.
-                    </div>
-                `;
+                const emptyBox = document.createElement("div");
+                emptyBox.style.cssText =
+                    "grid-column:1/-1; border:1px dashed rgba(255,255,255,0.16); border-radius:12px; padding:18px; text-align:center; font-size:12px; color:#94a3b8;";
+                emptyBox.textContent = "No photos in your gallery yet. Click + Add Photos to save multiple photos.";
+                container.appendChild(emptyBox);
                 return;
             }
 
-            container.innerHTML = galleryPhotos
-                .map((item) => {
-                    const cap = String(item.caption || "").replace(/</g, "&lt;");
-                    return `
-                        <div class="gallery-thumb">
-                            <img src="${item.url}" alt="${cap || "Gallery Photo"}">
-                            ${cap ? `<small>${cap}</small>` : ""}
-                        </div>
-                    `;
-                })
-                .join("");
+            galleryPhotos.forEach((item) => {
+                if (!item || !isSafeImageSrc(item.url)) return;
+                const thumb = document.createElement("div");
+                thumb.className = "gallery-thumb";
+
+                const img = document.createElement("img");
+                img.src = item.url;
+                img.alt = sanitizePlainText(item.caption || "Gallery Photo", 120);
+                thumb.appendChild(img);
+
+                const cleanCap = sanitizePlainText(item.caption || "", 160);
+                if (cleanCap) {
+                    const small = document.createElement("small");
+                    small.textContent = cleanCap;
+                    thumb.appendChild(small);
+                }
+
+                container.appendChild(thumb);
+            });
         }
 
         function handleGalleryFilesUpload(event) {
+            const statusEl = document.getElementById("profileSaveStatus");
             const files = Array.from(event.target.files || []);
+            const caption = sanitizePlainText(document.getElementById("galleryCaptionInput")?.value || "", 160);
+            event.target.value = "";
             if (!files.length) return;
-            const caption = (document.getElementById("galleryCaptionInput")?.value || "").trim();
 
             files.forEach((file) => {
+                if (!ALLOWED_IMAGE_TYPES.has(file.type) || file.size > MAX_GALLERY_BYTES) {
+                    if (statusEl) {
+                        statusEl.style.color = "#fca5a5";
+                        statusEl.textContent = `Skipped "${sanitizePlainText(file.name, 40)}" (must be JPG/PNG/WEBP under 4MB).`;
+                    }
+                    return;
+                }
+
                 const reader = new FileReader();
                 reader.onload = () => {
+                    const dataUrl = String(reader.result || "").trim();
+                    if (!isSafeImageSrc(dataUrl)) return;
                     galleryPhotos.push({
                         id: "gal-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-                        url: String(reader.result || ""),
+                        url: dataUrl,
                         caption
                     });
                     localStorage.setItem("jaliq_profile_gallery", JSON.stringify(galleryPhotos));
@@ -865,7 +982,6 @@
                 };
                 reader.readAsDataURL(file);
             });
-            event.target.value = "";
         }
 
         async function saveCompleteProfileDetails(e) {
@@ -873,25 +989,25 @@
             const statusEl = document.getElementById("profileSaveStatus");
             const current = loadStoredUser();
 
-            const fullName = (document.getElementById("profFullName")?.value || "").trim();
+            const fullName = sanitizePlainText(document.getElementById("profFullName")?.value || "", 100);
             const username = normalizeHandle(document.getElementById("profUsername")?.value || "", fullName);
-            const email = (document.getElementById("profEmail")?.value || "").trim();
-            const gender = (document.getElementById("profGender")?.value || "").toLowerCase();
-            const age = (document.getElementById("profAge")?.value || "").trim();
-            const country = (document.getElementById("profCountry")?.value || "").trim();
-            const city = (document.getElementById("profCity")?.value || "").trim();
-            const profession = (document.getElementById("profProfession")?.value || "").trim();
-            const maritalStatus = (document.getElementById("profMaritalStatus")?.value || "Single (Never Married)").trim();
-            const religiosity = (document.getElementById("profReligiosity")?.value || "").trim();
-            const wali = (document.getElementById("profWali")?.value || "").trim();
-            const bio = (document.getElementById("profBio")?.value || "").trim();
+            const email = sanitizePlainText(document.getElementById("profEmail")?.value || "", 140);
+            const gender = String(document.getElementById("profGender")?.value || "").toLowerCase();
+            const age = sanitizePlainText(document.getElementById("profAge")?.value || "", 3);
+            const country = sanitizePlainText(document.getElementById("profCountry")?.value || "", 80);
+            const city = sanitizePlainText(document.getElementById("profCity")?.value || "", 80);
+            const profession = sanitizePlainText(document.getElementById("profProfession")?.value || "", 100);
+            const maritalStatus = sanitizePlainText(document.getElementById("profMaritalStatus")?.value || "Single (Never Married)", 60);
+            const religiosity = sanitizePlainText(document.getElementById("profReligiosity")?.value || "", 140);
+            const wali = sanitizePlainText(document.getElementById("profWali")?.value || "", 140);
+            const bio = sanitizePlainText(document.getElementById("profBio")?.value || "", 1000);
 
-            const partnerGender = (document.getElementById("prefPartnerGender")?.value || "Opposite Gender (Halal Spouse)").trim();
-            const minAge = Math.max(18, Number(document.getElementById("prefMinAge")?.value || 18) || 18);
-            const maxAge = Math.max(minAge, Number(document.getElementById("prefMaxAge")?.value || 45) || 45);
-            const preferredCountry = (document.getElementById("prefCountry")?.value || "").trim();
-            const partnerTraits = (document.getElementById("prefCharacterTraits")?.value || "").trim();
-            const idealPartnerDescription = (document.getElementById("prefIdealDescription")?.value || "").trim();
+            const partnerGender = sanitizePlainText(document.getElementById("prefPartnerGender")?.value || "Opposite Gender (Halal Spouse)", 80);
+            const minAge = Math.min(90, Math.max(18, Number(document.getElementById("prefMinAge")?.value || 18) || 18));
+            const maxAge = Math.min(95, Math.max(minAge, Number(document.getElementById("prefMaxAge")?.value || 45) || 45));
+            const preferredCountry = sanitizePlainText(document.getElementById("prefCountry")?.value || "", 100);
+            const partnerTraits = sanitizePlainText(document.getElementById("prefCharacterTraits")?.value || "", 200);
+            const idealPartnerDescription = sanitizePlainText(document.getElementById("prefIdealDescription")?.value || "", 2500);
 
             const updatedUser = {
                 ...current,
@@ -921,7 +1037,10 @@
             localStorage.setItem("jaliq_live_points", String(updatedUser.points));
             populateProfileFormAndCard(updatedUser);
 
-            if (statusEl) statusEl.textContent = "Saved locally. Syncing with database...";
+            if (statusEl) {
+                statusEl.style.color = "#6ee7b7";
+                statusEl.textContent = "Saved locally. Syncing with database...";
+            }
 
             const token = localStorage.getItem("jaliq_token") || "";
             try {
@@ -934,19 +1053,25 @@
                     body: JSON.stringify(updatedUser)
                 });
                 if (statusEl) {
+                    statusEl.style.color = "#6ee7b7";
                     statusEl.textContent = res.ok
-                        ? "✓ Profile & spouse preferences saved to profile & database."
-                        : "✓ Saved locally (backend endpoint pending).";
+                        ? "Profile & spouse preferences saved securely."
+                        : "Saved locally (backend endpoint pending).";
                 }
             } catch (_) {
-                if (statusEl) statusEl.textContent = "✓ Saved locally.";
+                if (statusEl) {
+                    statusEl.style.color = "#6ee7b7";
+                    statusEl.textContent = "Saved locally.";
+                }
             }
         }
 
         document.addEventListener("DOMContentLoaded", () => {
             try {
-                galleryPhotos = JSON.parse(localStorage.getItem("jaliq_profile_gallery") || "[]");
-                if (!Array.isArray(galleryPhotos)) galleryPhotos = [];
+                const parsed = JSON.parse(localStorage.getItem("jaliq_profile_gallery") || "[]");
+                galleryPhotos = Array.isArray(parsed)
+                    ? parsed.filter((p) => p && isSafeImageSrc(p.url))
+                    : [];
             } catch (_) {
                 galleryPhotos = [];
             }

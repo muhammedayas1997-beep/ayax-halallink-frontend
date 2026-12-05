@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Jaliq Nikah • Real-Time Chat, Points, Photos &amp; Videos</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,10 +57,21 @@
             font-weight: 800;
         }
 
+        .chat-security-strip {
+            max-width: 1120px;
+            margin: 12px auto 0;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #a7f3d0;
+            font-size: 12px;
+        }
+
         .chat-shell {
             max-width: 1120px;
-            margin: 18px auto;
-            padding: 0 14px 28px;
+            margin: 14px auto 28px;
+            padding: 0 14px;
             display: grid;
             grid-template-columns: 300px 1fr;
             gap: 16px;
@@ -170,6 +183,7 @@
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.12);
             align-self: flex-start;
+            word-break: break-word;
         }
 
         .msg-bubble.outgoing {
@@ -304,13 +318,17 @@
     <header class="chat-topbar">
         <div class="chat-topbar-left">
             <a href="feed.html?section=feed" class="back-feed-link">&larr; Back to Feed</a>
-            <strong>💬 Jaliq Real-Time Chat</strong>
+            <strong>Jaliq Real-Time Chat</strong>
         </div>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span class="points-wallet-pill">🪙 Points: <span id="livePointsBalance">100</span></span>
+            <span class="points-wallet-pill">Points: <span id="livePointsBalance">100</span></span>
             <button type="button" class="tool-media-btn" onclick="topUpDemoPoints(5000)">+ Add 5,000 Points</button>
         </div>
     </header>
+
+    <div class="chat-security-strip">
+        Protected Chat: Keep messages respectful, avoid sharing sensitive personal contacts too early, and note that attachments are validated for safe format and size.
+    </div>
 
     <div class="chat-shell">
         <aside class="chat-sidebar">
@@ -338,19 +356,19 @@
 
             <div class="media-preview-strip" id="mediaPreviewStrip">
                 <div id="mediaPreviewContainer"></div>
-                <button type="button" class="tool-media-btn" onclick="clearSelectedMedia()">✕ Remove Attachment</button>
+                <button type="button" class="tool-media-btn" onclick="clearSelectedMedia()">Remove Attachment</button>
             </div>
 
             <form class="chat-composer-form" onsubmit="sendLiveChatMessage(event)">
                 <div class="chat-tools-row">
-                    <input type="file" id="chatImageInput" accept="image/*" style="display:none;" onchange="handleChatMediaSelected(event, 'image')">
-                    <input type="file" id="chatVideoInput" accept="video/*" style="display:none;" onchange="handleChatMediaSelected(event, 'video')">
-                    <button type="button" class="tool-media-btn" onclick="document.getElementById('chatImageInput').click()">🖼️ Send Photo (-25 pts)</button>
-                    <button type="button" class="tool-media-btn" onclick="document.getElementById('chatVideoInput').click()">🎥 Send Video (-50 pts)</button>
+                    <input type="file" id="chatImageInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;" onchange="handleChatMediaSelected(event, 'image')">
+                    <input type="file" id="chatVideoInput" accept="video/mp4,video/webm,video/quicktime" style="display:none;" onchange="handleChatMediaSelected(event, 'video')">
+                    <button type="button" class="tool-media-btn" onclick="document.getElementById('chatImageInput').click()">Send Photo (-25 pts)</button>
+                    <button type="button" class="tool-media-btn" onclick="document.getElementById('chatVideoInput').click()">Send Video (-50 pts)</button>
                 </div>
 
                 <div class="chat-input-row">
-                    <input type="text" id="chatMessageInput" placeholder="Write a respectful message (10 pts)..." autocomplete="off">
+                    <input type="text" id="chatMessageInput" maxlength="1000" placeholder="Write a respectful message (10 pts)..." autocomplete="off">
                     <button type="submit" class="send-chat-btn" id="sendChatBtn">Send (-10 pts)</button>
                 </div>
             </form>
@@ -368,46 +386,74 @@
             "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80";
 
         const INITIAL_SIGNUP_POINTS = 100;
+        const POINT_COSTS = { text: 10, image: 25, video: 50 };
 
-        const POINT_COSTS = {
-            text: 10,
-            image: 25,
-            video: 50
-        };
+        const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+        const ALLOWED_VIDEO_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
 
         let CHAT_CONTACTS = [];
         let activeContact = null;
         let attachedMedia = null;
 
+        function sanitizePlainText(val, maxLen = 1000) {
+            return String(val ?? "")
+                .replace(/<[^>]*>/g, "")
+                .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+                .trim()
+                .slice(0, maxLen);
+        }
+
+        function isSafeMediaUrl(url, kind) {
+            const s = String(url || "").trim();
+            if (!s) return false;
+            if (kind === "image" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(s)) {
+                return true;
+            }
+            if (kind === "video" && /^data:video\/(mp4|webm|quicktime);base64,[a-zA-Z0-9+/=]+$/i.test(s)) {
+                return true;
+            }
+            try {
+                const parsed = new URL(s, window.location.origin);
+                return parsed.protocol === "https:" || parsed.protocol === "http:";
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function normalizeHandle(rawHandle) {
+            const cleaned = sanitizePlainText(rawHandle, 36).replace(/[^a-zA-Z0-9_@]/g, "").replace(/^@+/, "");
+            return cleaned ? "@" + cleaned : "@none";
+        }
+
         function getCurrentUserProfile() {
             try {
                 const raw = localStorage.getItem("jaliq_user");
                 const u = raw ? JSON.parse(raw) : {};
-                const cleanName = u.name || u.fullName || "Jaliq Nikah Member";
-                const rawHandle = u.username || ("@" + cleanName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) || "@member");
-                const username = rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle;
+                const cleanName = sanitizePlainText(u.name || u.fullName || "Member", 100);
+                const username = normalizeHandle(u.username || cleanName);
                 const gender = String(u.gender || "").toLowerCase();
 
-                let avatar = (u.avatar && String(u.avatar).trim()) || "";
-                if (!avatar) {
+                let avatar = sanitizePlainText(u.avatar || "", 2000000);
+                if (!isSafeMediaUrl(avatar, "image")) {
                     const savedAvatars = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
-                    avatar =
+                    const candidate =
                         (u.email && savedAvatars[String(u.email).toLowerCase()]) ||
                         savedAvatars[username.toLowerCase()] ||
                         savedAvatars["last_active_user"] ||
                         DEFAULT_SELF_AVATAR;
+                    avatar = isSafeMediaUrl(candidate, "image") ? candidate : DEFAULT_SELF_AVATAR;
                 }
 
                 return {
                     name: cleanName,
                     username,
-                    email: u.email || "",
+                    email: sanitizePlainText(u.email || "", 140),
                     gender: gender === "male" || gender === "female" ? gender : "",
                     avatar
                 };
             } catch (_) {
                 return {
-                    name: "Jaliq Nikah Member",
+                    name: "Member",
                     username: "@member",
                     email: "",
                     gender: "",
@@ -470,7 +516,7 @@
         }
 
         function topUpDemoPoints(amount) {
-            const delta = Math.max(0, Number(amount || 0));
+            const delta = Math.min(50000, Math.max(0, Number(amount || 0)));
             const next = getPointsBalance() + delta;
             setPointsBalance(next, delta, 0);
             showStatusBanner(`+${delta.toLocaleString()} points added. Current balance: ${next.toLocaleString()} pts.`, "info");
@@ -479,8 +525,8 @@
         function showStatusBanner(msg, type = "info") {
             const el = document.getElementById("chatStatusBanner");
             if (!el) return;
-            el.textContent = msg;
-            el.className = `chat-status-banner ${type}`;
+            el.textContent = sanitizePlainText(msg, 260);
+            el.className = `chat-status-banner ${type === "error" ? "error" : "info"}`;
         }
 
         function isAllowedPartnerByGender(partnerGender, currentUser) {
@@ -501,16 +547,15 @@
                 if (Array.isArray(savedContacts)) {
                     savedContacts.forEach((c) => {
                         if (!c) return;
-                        const rawH = String(c.handle || c.username || "").trim();
-                        if (!rawH) return;
-                        const handle = rawH.startsWith("@") ? rawH : "@" + rawH;
-                        if (handle.toLowerCase() === currentUser.username.toLowerCase()) return;
+                        const handle = normalizeHandle(c.handle || c.username || "");
+                        if (handle === "@none" || handle.toLowerCase() === currentUser.username.toLowerCase()) return;
                         if (!isAllowedPartnerByGender(c.gender, currentUser)) return;
+                        const av = sanitizePlainText(c.avatar || "", 2000000);
                         map.set(handle.toLowerCase(), {
-                            name: String(c.name || c.fullName || handle.replace(/^@/, "")).trim(),
+                            name: sanitizePlainText(c.name || c.fullName || handle.replace(/^@/, ""), 80),
                             handle,
                             gender: String(c.gender || "").toLowerCase(),
-                            avatar: (c.avatar && String(c.avatar).trim()) || DEFAULT_SELF_AVATAR
+                            avatar: isSafeMediaUrl(av, "image") ? av : getCurrentUserAvatarSafe()
                         });
                     });
                 }
@@ -533,17 +578,21 @@
                 avatarEl.alt = getCurrentUserProfile().name;
             }
             if (feedEl) {
-                feedEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12px; margin-top:40px;">No conversation selected. Choose a conversation on the left to start chatting.</div>`;
+                feedEl.innerHTML = "";
+                const emptyNote = document.createElement("div");
+                emptyNote.style.cssText = "text-align:center; color:#94a3b8; font-size:12px; margin-top:40px;";
+                emptyNote.textContent = "No conversation selected.";
+                feedEl.appendChild(emptyNote);
             }
             renderContacts();
         }
 
         function getThreadStorageKey(handle) {
-            return `jaliq_chat_thread_${String(handle || "none").toLowerCase()}`;
+            return `jaliq_chat_thread_${normalizeHandle(handle).toLowerCase()}`;
         }
 
         function loadThreadMessages(handle) {
-            if (!handle) return [];
+            if (!handle || handle === "@none") return [];
             try {
                 const raw = localStorage.getItem(getThreadStorageKey(handle));
                 const parsed = raw ? JSON.parse(raw) : [];
@@ -554,8 +603,8 @@
         }
 
         function saveThreadMessages(handle, messages) {
-            if (!handle) return;
-            localStorage.setItem(getThreadStorageKey(handle), JSON.stringify(messages));
+            if (!handle || handle === "@none") return;
+            localStorage.setItem(getThreadStorageKey(handle), JSON.stringify(messages.slice(-200)));
         }
 
         function computeMessagePointCost() {
@@ -571,32 +620,37 @@
 
         function handleChatMediaSelected(event, mediaType) {
             const file = event.target.files && event.target.files[0];
+            event.target.value = "";
             if (!file) return;
 
-            const maxBytes = mediaType === "video" ? 25 * 1024 * 1024 : 8 * 1024 * 1024;
-            if (file.size > maxBytes) {
-                showStatusBanner(
-                    mediaType === "video"
-                        ? "Please choose a video smaller than 25MB."
-                        : "Please choose an image smaller than 8MB.",
-                    "error"
-                );
-                event.target.value = "";
-                return;
+            if (mediaType === "video") {
+                if (!ALLOWED_VIDEO_TYPES.has(file.type) || file.size > 25 * 1024 * 1024) {
+                    showStatusBanner("Please select an MP4/WEBM video under 25MB.", "error");
+                    return;
+                }
+            } else {
+                if (!ALLOWED_IMAGE_TYPES.has(file.type) || file.size > 8 * 1024 * 1024) {
+                    showStatusBanner("Please select a JPG/PNG/WEBP image under 8MB.", "error");
+                    return;
+                }
             }
 
             const reader = new FileReader();
             reader.onload = () => {
+                const dataUrl = String(reader.result || "").trim();
+                if (!isSafeMediaUrl(dataUrl, mediaType)) {
+                    showStatusBanner("Unsupported file data.", "error");
+                    return;
+                }
                 attachedMedia = {
                     type: mediaType,
-                    dataUrl: String(reader.result || ""),
-                    name: file.name
+                    dataUrl,
+                    name: sanitizePlainText(file.name, 80)
                 };
                 renderMediaPreview();
                 updateSendButtonCostLabel();
             };
             reader.readAsDataURL(file);
-            event.target.value = "";
         }
 
         function renderMediaPreview() {
@@ -604,18 +658,30 @@
             const container = document.getElementById("mediaPreviewContainer");
             if (!strip || !container) return;
 
+            container.innerHTML = "";
             if (!attachedMedia) {
                 strip.classList.remove("active");
-                container.innerHTML = "";
                 return;
             }
 
             strip.classList.add("active");
             if (attachedMedia.type === "video") {
-                container.innerHTML = `<video src="${attachedMedia.dataUrl}" controls muted></video><span style="font-size:12px; margin-left:8px;">${escapeText(attachedMedia.name)} (-50 pts)</span>`;
+                const vid = document.createElement("video");
+                vid.src = attachedMedia.dataUrl;
+                vid.controls = true;
+                vid.muted = true;
+                container.appendChild(vid);
             } else {
-                container.innerHTML = `<img src="${attachedMedia.dataUrl}" alt="Preview"><span style="font-size:12px; margin-left:8px;">${escapeText(attachedMedia.name)} (-25 pts)</span>`;
+                const img = document.createElement("img");
+                img.src = attachedMedia.dataUrl;
+                img.alt = "Preview";
+                container.appendChild(img);
             }
+
+            const label = document.createElement("span");
+            label.style.cssText = "font-size:12px; margin-left:8px;";
+            label.textContent = `${attachedMedia.name} (-${computeMessagePointCost()} pts)`;
+            container.appendChild(label);
         }
 
         function clearSelectedMedia() {
@@ -628,30 +694,50 @@
             const listEl = document.getElementById("chatContactList");
             if (!listEl) return;
 
+            listEl.innerHTML = "";
             if (!CHAT_CONTACTS.length) {
-                listEl.innerHTML = `<div style="padding:18px 16px; color:#94a3b8; font-size:12px;">No active conversations yet.</div>`;
+                const empty = document.createElement("div");
+                empty.style.cssText = "padding:18px 16px; color:#94a3b8; font-size:12px;";
+                empty.textContent = "No active conversations yet.";
+                listEl.appendChild(empty);
                 return;
             }
 
-            listEl.innerHTML = CHAT_CONTACTS.map((c) => {
+            CHAT_CONTACTS.forEach((c) => {
                 const isActive =
                     activeContact &&
                     String(c.handle || "").toLowerCase() === String(activeContact.handle || "").toLowerCase();
-                return `
-                    <button type="button" class="contact-item ${isActive ? "active" : ""}" onclick="selectContact('${escapeText(c.handle)}')">
-                        <img src="${c.avatar || getCurrentUserAvatarSafe()}" alt="${escapeText(c.name)}">
-                        <div>
-                            <strong>${escapeText(c.name)}</strong><br>
-                            <small style="color:#94a3b8;">${escapeText(c.handle)}</small>
-                        </div>
-                    </button>
-                `;
-            }).join("");
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `contact-item ${isActive ? "active" : ""}`;
+                btn.addEventListener("click", () => selectContact(c.handle));
+
+                const img = document.createElement("img");
+                img.src = isSafeMediaUrl(c.avatar, "image") ? c.avatar : getCurrentUserAvatarSafe();
+                img.alt = c.name;
+                btn.appendChild(img);
+
+                const info = document.createElement("div");
+                const strong = document.createElement("strong");
+                strong.textContent = c.name;
+                const br = document.createElement("br");
+                const small = document.createElement("small");
+                small.style.color = "#94a3b8";
+                small.textContent = c.handle;
+
+                info.appendChild(strong);
+                info.appendChild(br);
+                info.appendChild(small);
+                btn.appendChild(info);
+
+                listEl.appendChild(btn);
+            });
         }
 
         function selectContact(handle) {
-            const cleanHandle = String(handle || "").trim();
-            if (!cleanHandle) {
+            const cleanHandle = normalizeHandle(handle);
+            if (cleanHandle === "@none") {
                 renderEmptyConversationHeader();
                 return;
             }
@@ -671,7 +757,9 @@
             if (nameEl) nameEl.textContent = activeContact.name;
             if (handleEl) handleEl.textContent = activeContact.handle;
             if (avatarEl) {
-                avatarEl.src = activeContact.avatar || getCurrentUserAvatarSafe();
+                avatarEl.src = isSafeMediaUrl(activeContact.avatar, "image")
+                    ? activeContact.avatar
+                    : getCurrentUserAvatarSafe();
                 avatarEl.alt = activeContact.name;
             }
 
@@ -679,59 +767,79 @@
             renderMessages();
         }
 
-        function escapeText(str) {
-            const div = document.createElement("div");
-            div.textContent = String(str || "");
-            return div.innerHTML;
-        }
-
         function renderMessages() {
             const feedEl = document.getElementById("messagesFeed");
             if (!feedEl) return;
 
-            if (!activeContact || !activeContact.handle) {
-                feedEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12px; margin-top:40px;">No conversation selected.</div>`;
+            feedEl.innerHTML = "";
+            if (!activeContact || !activeContact.handle || activeContact.handle === "@none") {
+                const note = document.createElement("div");
+                note.style.cssText = "text-align:center; color:#94a3b8; font-size:12px; margin-top:40px;";
+                note.textContent = "No conversation selected.";
+                feedEl.appendChild(note);
                 return;
             }
 
             const msgs = loadThreadMessages(activeContact.handle);
             if (!msgs.length) {
-                feedEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12px; margin-top:40px;">Start a respectful real-time conversation with ${escapeText(activeContact.name)}.</div>`;
+                const startNote = document.createElement("div");
+                startNote.style.cssText = "text-align:center; color:#94a3b8; font-size:12px; margin-top:40px;";
+                startNote.textContent = `Start a respectful conversation with ${activeContact.name}.`;
+                feedEl.appendChild(startNote);
                 return;
             }
 
-            feedEl.innerHTML = msgs.map((m) => {
-                const mediaHtml = m.mediaType === "video" && m.mediaUrl
-                    ? `<video src="${m.mediaUrl}" controls class="msg-media-video"></video>`
-                    : m.mediaType === "image" && m.mediaUrl
-                    ? `<img src="${m.mediaUrl}" alt="Shared image" class="msg-media-img">`
-                    : "";
+            msgs.forEach((m) => {
+                const bubble = document.createElement("div");
+                bubble.className = "msg-bubble outgoing";
 
-                const textHtml = m.text ? `<div>${escapeText(m.text)}</div>` : "";
-                return `
-                    <div class="msg-bubble outgoing">
-                        ${textHtml}
-                        ${mediaHtml}
-                        <div class="msg-meta">
-                            <span>${escapeText(m.timeLabel || "Just now")}</span>
-                            <span>-${Number(m.pointsDeducted || 0)} pts</span>
-                        </div>
-                    </div>
-                `;
-            }).join("");
+                const cleanMsgText = sanitizePlainText(m.text || "", 1000);
+                if (cleanMsgText) {
+                    const textDiv = document.createElement("div");
+                    textDiv.textContent = cleanMsgText;
+                    bubble.appendChild(textDiv);
+                }
+
+                if (m.mediaType === "video" && isSafeMediaUrl(m.mediaUrl, "video")) {
+                    const vid = document.createElement("video");
+                    vid.src = m.mediaUrl;
+                    vid.controls = true;
+                    vid.className = "msg-media-video";
+                    bubble.appendChild(vid);
+                } else if (m.mediaType === "image" && isSafeMediaUrl(m.mediaUrl, "image")) {
+                    const img = document.createElement("img");
+                    img.src = m.mediaUrl;
+                    img.alt = "Shared photo";
+                    img.className = "msg-media-img";
+                    bubble.appendChild(img);
+                }
+
+                const meta = document.createElement("div");
+                meta.className = "msg-meta";
+                const timeSpan = document.createElement("span");
+                timeSpan.textContent = sanitizePlainText(m.timeLabel || "Just now", 30);
+                const costSpan = document.createElement("span");
+                costSpan.textContent = `-${Math.max(0, Number(m.pointsDeducted || 0))} pts`;
+
+                meta.appendChild(timeSpan);
+                meta.appendChild(costSpan);
+                bubble.appendChild(meta);
+
+                feedEl.appendChild(bubble);
+            });
 
             feedEl.scrollTop = feedEl.scrollHeight;
         }
 
         async function sendLiveChatMessage(event) {
             event.preventDefault();
-            if (!activeContact || !activeContact.handle) {
+            if (!activeContact || !activeContact.handle || activeContact.handle === "@none") {
                 showStatusBanner("Please select a conversation first.", "error");
                 return;
             }
 
             const input = document.getElementById("chatMessageInput");
-            const textVal = (input?.value || "").trim();
+            const textVal = sanitizePlainText(input?.value || "", 1000);
 
             if (!textVal && !attachedMedia) {
                 showStatusBanner("Please type a message or attach a photo/video first.", "error");
@@ -742,7 +850,7 @@
             const currentPts = getPointsBalance();
             if (currentPts < cost) {
                 showStatusBanner(
-                    `Insufficient points! You need ${cost} pts, but you only have ${currentPts.toLocaleString()} pts.`,
+                    `Insufficient points! You need ${cost} pts, but you have ${currentPts.toLocaleString()} pts.`,
                     "error"
                 );
                 return;
@@ -767,8 +875,7 @@
             };
 
             const existing = loadThreadMessages(activeContact.handle);
-            const updated = [...existing, newMessage];
-            saveThreadMessages(activeContact.handle, updated);
+            saveThreadMessages(activeContact.handle, [...existing, newMessage]);
 
             if (input) input.value = "";
             clearSelectedMedia();
@@ -798,7 +905,7 @@
             }
             if (e.key === "jaliq_user" || e.key === "jaliq_saved_avatars" || e.key === "jaliq_chat_contacts") {
                 loadAvailableContacts();
-                if (!activeContact || !activeContact.handle) {
+                if (!activeContact || !activeContact.handle || activeContact.handle === "@none") {
                     renderEmptyConversationHeader();
                 } else {
                     renderContacts();
@@ -814,17 +921,16 @@
             loadAvailableContacts();
 
             const params = new URLSearchParams(window.location.search || "");
-            const requestedUser = (params.get("user") || "").trim();
+            const requestedUser = sanitizePlainText(params.get("user") || "", 36);
             if (requestedUser) {
-                const cleanHandle = requestedUser.startsWith("@") ? requestedUser : "@" + requestedUser;
-                selectContact(cleanHandle);
+                selectContact(requestedUser);
             } else {
                 renderEmptyConversationHeader();
             }
             updateSendButtonCostLabel();
         });
     </script>
-<script src="langHelper.js"></script>
-<script src="notifications.js"></script>
+    <script src="langHelper.js"></script>
+    <script src="notifications.js"></script>
 </body>
 </html>

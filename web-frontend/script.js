@@ -4,7 +4,18 @@ const API_BASE_URL =
     ? "http://localhost:5000"
     : "https://ayax-halallink-backend.onrender.com");
 
+window.resolveAuthApiBaseUrl = function resolveAuthApiBaseUrl() {
+  const globalUrl =
+    window.JALIQ_API_URL ||
+    window.API_BASE_URL ||
+    localStorage.getItem("jaliq_api_url") ||
+    API_BASE_URL ||
+    "";
+  return String(globalUrl).trim().replace(/\/+$/, "");
+};
+
 let jaliqSocket = null;
+let resetCodeSentMode = false;
 
 function setLiveStatus(state, message) {
   const dot = document.getElementById("statusDot");
@@ -80,6 +91,82 @@ function acceptTermsAndClose() {
   closeTermsModal();
 }
 
+function setForgotModalStepUi(isResetStep) {
+  resetCodeSentMode = Boolean(isResetStep);
+  const title = document.getElementById("forgotModalTitle");
+  const subtitle = document.getElementById("forgotModalSubtitle");
+  const resetFields = document.getElementById("resetStepFields");
+  const resendBtn = document.getElementById("resendResetCodeBtn");
+  const submitBtn = document.getElementById("submitForgotPasswordBtn");
+
+  if (title) title.textContent = resetCodeSentMode ? "Reset Password" : "Forgot Password";
+  if (subtitle) {
+    subtitle.textContent = resetCodeSentMode
+      ? "Enter the reset code from your email and choose a new password"
+      : "We will send password reset instructions to your email";
+  }
+  if (resetFields) resetFields.style.display = resetCodeSentMode ? "block" : "none";
+  if (resendBtn) resendBtn.style.display = resetCodeSentMode ? "inline-block" : "none";
+  if (submitBtn) submitBtn.textContent = resetCodeSentMode ? "Save New Password" : "Send Reset Link";
+}
+
+function setForgotFeedback(msg, isSuccess) {
+  const feedback = document.getElementById("forgotPasswordFeedback");
+  if (!feedback) return;
+  feedback.textContent = msg;
+  feedback.className = "forgot-feedback show " + (isSuccess ? "success" : "error");
+}
+
+function openForgotPasswordModal() {
+  clearAlert();
+  const modal = document.getElementById("forgotPasswordModal");
+  const forgotInput = document.getElementById("forgotEmailInput");
+  const loginEmailInput = document.getElementById("loginEmail");
+  const feedback = document.getElementById("forgotPasswordFeedback");
+  const codeInput = document.getElementById("resetCodeInput");
+  const newPassInput = document.getElementById("newResetPasswordInput");
+
+  setForgotModalStepUi(false);
+  if (codeInput) codeInput.value = "";
+  if (newPassInput) newPassInput.value = "";
+  if (feedback) {
+    feedback.textContent = "";
+    feedback.className = "forgot-feedback";
+  }
+  if (forgotInput && loginEmailInput && loginEmailInput.value.trim()) {
+    forgotInput.value = loginEmailInput.value.trim();
+  }
+  if (modal) {
+    modal.classList.add("active", "open");
+    modal.style.display = "flex";
+  }
+  setTimeout(() => forgotInput?.focus(), 60);
+}
+
+function closeForgotPasswordModal() {
+  const modal = document.getElementById("forgotPasswordModal");
+  if (modal) {
+    modal.classList.remove("active", "open");
+    modal.style.display = "none";
+  }
+}
+
+function closeForgotPasswordOnBackdrop(event) {
+  if (event && event.target && event.target.id === "forgotPasswordModal") {
+    closeForgotPasswordModal();
+  }
+}
+
+function resendResetCodeStep() {
+  setForgotModalStepUi(false);
+  const feedback = document.getElementById("forgotPasswordFeedback");
+  if (feedback) {
+    feedback.textContent = "";
+    feedback.className = "forgot-feedback";
+  }
+  submitForgotPasswordRequest();
+}
+
 async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -99,13 +186,14 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
 }
 
 async function postToFirstAvailableEndpoint(paths, payload) {
+  const baseUrl = window.resolveAuthApiBaseUrl();
   let lastErrorText = "";
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   for (const path of paths) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+        const res = await fetchWithTimeout(`${baseUrl}${path}`, {
           method: "POST",
           body: JSON.stringify(payload),
         });
@@ -165,9 +253,103 @@ async function postToFirstAvailableEndpoint(paths, payload) {
     message: lastErrorText || "Authentication endpoint not found on backend.",
   };
 }
+
+async function confirmResetPasswordRequest() {
+  const email = (document.getElementById("forgotEmailInput")?.value || "").trim().toLowerCase();
+  const code = (document.getElementById("resetCodeInput")?.value || "").trim();
+  const newPassword = document.getElementById("newResetPasswordInput")?.value || "";
+  const btn = document.getElementById("submitForgotPasswordBtn");
+
+  if (!email || !email.includes("@") || !email.includes(".")) {
+    setForgotFeedback("Please enter a valid email address.", false);
+    return;
+  }
+  if (!code) {
+    setForgotFeedback("Please enter the reset code sent to your email.", false);
+    return;
+  }
+  if (newPassword.length < 6) {
+    setForgotFeedback("New password must be at least 6 characters.", false);
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+  }
+
+  const result = await postToFirstAvailableEndpoint(
+    ["/api/auth/reset-password", "/api/reset-password"],
+    { email, code, token: code, newPassword }
+  );
+
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = "Save New Password";
+  }
+
+  if (!result.ok) {
+    setForgotFeedback(result.message || "Invalid or expired reset code.", false);
+    return;
+  }
+
+  setForgotFeedback(
+    result.data?.message || "Password reset successfully! You can now sign in.",
+    true
+  );
+
+  const loginEmail = document.getElementById("loginEmail");
+  const loginPass = document.getElementById("loginPassword");
+  if (loginEmail) loginEmail.value = email;
+  if (loginPass) loginPass.value = newPassword;
+}
+
+async function submitForgotPasswordRequest() {
+  if (resetCodeSentMode) {
+    return confirmResetPasswordRequest();
+  }
+
+  const input = document.getElementById("forgotEmailInput");
+  const btn = document.getElementById("submitForgotPasswordBtn");
+  const email = (input?.value || "").trim().toLowerCase();
+
+  if (!email || !email.includes("@") || !email.includes(".")) {
+    setForgotFeedback("Please enter a valid email address.", false);
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Sending...";
+  }
+
+  const result = await postToFirstAvailableEndpoint(
+    ["/api/auth/forgot-password", "/api/forgot-password"],
+    { email }
+  );
+
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = resetCodeSentMode ? "Save New Password" : "Send Reset Link";
+  }
+
+  if (!result.ok) {
+    setForgotFeedback(result.message || "Unable to process reset request.", false);
+    return;
+  }
+
+  setForgotModalStepUi(true);
+  setForgotFeedback(
+    result.data?.message ||
+      `Reset code sent to ${email}. Enter the code and your new password below.`,
+    true
+  );
+  setTimeout(() => document.getElementById("resetCodeInput")?.focus(), 60);
+}
+
 function getRedirectTarget(userObj = {}) {
   const role = String(userObj.role || userObj.userRole || "").toLowerCase();
-  const isAdmin = role === "admin" || userObj.isAdmin === true;
+  const isAdmin = role === "admin" || role === "super_admin" || userObj.isAdmin === true;
 
   if (isAdmin) {
     return "dashboard.html";
@@ -330,8 +512,9 @@ function triggerDeviceEmailLogin() {
 }
 
 async function checkBackendHealthAndConnectSocket() {
+  const baseUrl = window.resolveAuthApiBaseUrl();
   try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/`, { method: "GET" }, 12000);
+    const res = await fetchWithTimeout(`${baseUrl}/`, { method: "GET" }, 12000);
     if (res.ok) {
       setLiveStatus("online", "Live • Connected to Jaliq Server");
     } else {
@@ -343,7 +526,7 @@ async function checkBackendHealthAndConnectSocket() {
 
   if (typeof window.io === "function") {
     try {
-      jaliqSocket = window.io(API_BASE_URL, {
+      jaliqSocket = window.io(baseUrl, {
         transports: ["websocket", "polling"],
         reconnection: true,
       });

@@ -10,7 +10,7 @@ class DiscoveryScreen extends StatefulWidget {
 
   const DiscoveryScreen({
     super.key,
-    this.apiBaseUrl = 'https://jaliq-backend.onrender.com',
+    this.apiBaseUrl = 'https://ayax-halallink-backend.onrender.com',
     this.authToken,
   });
 
@@ -63,9 +63,18 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
   FilterCriteria _activeCriteria = const FilterCriteria();
   int _currentIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    _fetchRemoteDiscover(_activeCriteria);
+  }
+
   List> get _filteredProfiles {
     return _allProfiles.where((p) {
-      final age = (p['age'] as int?) ?? 25;
+      final rawAge = p['age'];
+      final age = rawAge is int
+          ? rawAge
+          : int.tryParse(rawAge?.toString() ?? '') ?? 25;
       final inAge = age >= _activeCriteria.ageRange.start.round() &&
           age <= _activeCriteria.ageRange.end.round();
       final matchCountry = _activeCriteria.country == 'All Countries' ||
@@ -78,7 +87,10 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
           p['religiosity_level'].toString().toLowerCase() ==
               _activeCriteria.religiosity.toLowerCase();
 
-      final langs = List<String>.from(p['spoken_languages'] ?? const []);
+      final rawLangs = p['spoken_languages'];
+      final langs = rawLangs is List
+          ? rawLangs.map((e) => e.toString()).toList()
+          : const <String>[];
       final matchLang = _activeCriteria.language == 'All' ||
           langs.any((l) =>
               l.toLowerCase() == _activeCriteria.language.toLowerCase());
@@ -91,9 +103,18 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     }).toList();
   }
 
+  Map<String, String> _headers() {
+    final token = widget.authToken?.trim() ?? '';
+    return <String, String>{
+      'Content-Type': 'application/json',
+      if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
+
   Future<void> _fetchRemoteDiscover(FilterCriteria criteria) async {
     try {
-      final uri = Uri.parse('${widget.apiBaseUrl}/api/matches/discover').replace(
+      final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+      final uri = Uri.parse('$base/api/matches/discover').replace(
         queryParameters: {
           'minAge': criteria.ageRange.start.round().toString(),
           'maxAge': criteria.ageRange.end.round().toString(),
@@ -105,13 +126,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
         },
       );
 
-      final res = await http.get(
-        uri,
-        headers: {
-          if (widget.authToken != null && widget.authToken!.isNotEmpty)
-            'Authorization': 'Bearer ${widget.authToken}',
-        },
-      );
+      final res = await http.get(uri, headers: _headers());
 
       if (res.statusCode == 200) {
         final decoded = jsonDecode(res.body);
@@ -134,8 +149,27 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     }
   }
 
-  void _handleSwipe(String action, int totalCount) {
+  Future<void> _sendSwipeToBackend(Map<String, dynamic> profile, String action) async {
+    final token = widget.authToken?.trim() ?? '';
+    if (token.isEmpty) return;
+
+    try {
+      final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+      await http.post(
+        Uri.parse('$base/api/matches/swipe'),
+        headers: _headers(),
+        body: jsonEncode({
+          'targetUserId': profile['userId'] ?? profile['id'],
+          'action': action,
+        }),
+      );
+    } catch (_) {}
+  }
+
+  void _handleSwipe(String action, int totalCount, Map<String, dynamic> profile) {
     if (totalCount <= 0) return;
+
+    _sendSwipeToBackend(profile, action);
 
     setState(() {
       _currentIndex = (_currentIndex + 1) % totalCount;
@@ -391,8 +425,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                           FloatingActionButton(
                             heroTag: 'passBtn',
                             backgroundColor: Colors.white,
-                            onPressed: () =>
-                                _handleSwipe('passed', profiles.length),
+                            onPressed: () => _handleSwipe(
+                                'passed', profiles.length, currentProfile),
                             child: const Icon(
                               Icons.close,
                               color: Colors.red,
@@ -402,8 +436,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                           FloatingActionButton.large(
                             heroTag: 'likeBtn',
                             backgroundColor: const Color(0xFF0E6B50),
-                            onPressed: () =>
-                                _handleSwipe('liked', profiles.length),
+                            onPressed: () => _handleSwipe(
+                                'liked', profiles.length, currentProfile),
                             child: const Icon(
                               Icons.favorite,
                               color: Colors.white,

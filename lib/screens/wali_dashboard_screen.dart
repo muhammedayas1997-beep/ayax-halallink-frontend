@@ -1,13 +1,19 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 class WaliDashboardScreen extends StatefulWidget {
   final String guardianName;
   final String wardName;
+  final String apiBaseUrl;
+  final String? authToken;
 
   const WaliDashboardScreen({
     super.key,
     required this.guardianName,
     required this.wardName,
+    this.apiBaseUrl = 'https://ayax-halallink-backend.onrender.com',
+    this.authToken,
   });
 
   @override
@@ -42,7 +48,47 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
     },
   ];
 
-  void _updateMatchStatus(int matchId, String newStatus, String snackMessage) {
+  @override
+  void initState() {
+    super.initState();
+    _fetchMonitoredMatches();
+  }
+
+  Map<String, String> _headers() {
+    final token = widget.authToken?.trim() ?? '';
+    return <String, String>{
+      'Content-Type': 'application/json',
+      if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
+
+  Future<void> _fetchMonitoredMatches() async {
+    try {
+      final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+      final res = await http.get(
+        Uri.parse('$base/api/wali/matches'),
+        headers: _headers(),
+      );
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        final list = decoded is List
+            ? decoded
+            : (decoded is Map && decoded['matches'] is List
+                ? decoded['matches'] as List
+                : const []);
+        if (list.isNotEmpty && mounted) {
+          setState(() {
+            _monitoredMatches
+              ..clear()
+              ..addAll(list.map((e) => Map<String, dynamic>.from(e as Map)));
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _updateMatchStatus(
+      int matchId, String newStatus, String snackMessage) async {
     setState(() {
       for (final match in _monitoredMatches) {
         if (match['matchId'] == matchId) {
@@ -51,13 +97,25 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
         }
       }
     });
+
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(snackMessage)),
     );
+
+    try {
+      final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+      await http.post(
+        Uri.parse('$base/api/wali/matches/$matchId/decision'),
+        headers: _headers(),
+        body: jsonEncode({'status': newStatus}),
+      );
+    } catch (_) {}
   }
 
   void _openConversationTranscript(Map<String, dynamic> match) {
-    final matchId = match['matchId'] as int;
+    final rawId = match['matchId'];
+    final matchId = rawId is int ? rawId : int.tryParse(rawId.toString()) ?? 0;
     final suitorName = (match['suitorName'] ?? 'Suitor').toString();
     final lastMessage = (match['lastMessage'] ?? '').toString();
 
@@ -78,7 +136,7 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'Transcript: ${widget.wardName} & $suitorName',
+                    'Transcript: ${widget.wardName} &$suitorName',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -349,9 +407,3 @@ class _WaliDashboardScreenState extends State<WaliDashboardScreen> {
                 },
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}

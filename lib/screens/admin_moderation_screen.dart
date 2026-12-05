@@ -1,16 +1,28 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 class AdminModerationScreen extends StatefulWidget {
-  const AdminModerationScreen({super.key});
+  final String apiBaseUrl;
+  final String? bearerToken;
+
+  const AdminModerationScreen({
+    super.key,
+    this.apiBaseUrl = 'https://ayax-halallink-backend.onrender.com',
+    this.bearerToken,
+  });
 
   @override
   State<AdminModerationScreen> createState() => _AdminModerationScreenState();
 }
 
 class _AdminModerationScreenState extends State<AdminModerationScreen> {
+  bool _isSyncing = false;
+
   final List> _reports = [
     {
       'id': 'report-101',
+      'userId': null,
       'reportedUser': 'Tariq Mansoor (@tariq_mansoor)',
       'reason': 'Inappropriate Behavior',
       'reporter': 'Amina Bello',
@@ -20,6 +32,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
     },
     {
       'id': 'report-102',
+      'userId': null,
       'reportedUser': 'Fake Profile Example',
       'reason': 'Fake Profile / Catfishing',
       'reporter': 'Fatima Al-Mansoor',
@@ -29,17 +42,133 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
     },
   ];
 
-  void _dismissReport(String id) {
-    setState(() {
-      _reports.removeWhere((r) => r['id'] == id);
-    });
+  @override
+  void initState() {
+    super.initState();
+    _fetchReportsFromBackend(silent: true);
+  }
 
+  Map<String, String> _headers() {
+    final headers = <String, String>{'Content-Type': 'application/json'};
+    final token = widget.bearerToken?.trim() ?? '';
+    if (token.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    return headers;
+  }
+
+  Future<void> _fetchReportsFromBackend({bool silent = false}) async {
+    final token = widget.bearerToken?.trim() ?? '';
+    if (token.isEmpty) {
+      if (!silent) {
+        _showSnack('Showing local moderation queue (no Bearer token provided).');
+      }
+      return;
+    }
+
+    setState(() => _isSyncing = true);
+    try {
+      final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+      final res = await http.get(
+        Uri.parse('$base/api/moderation/reports'),
+        headers: _headers(),
+      );
+
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        final rawList = (decoded is Map && decoded['reports'] is List)
+            ? decoded['reports'] as List
+            : (decoded is List ? decoded : []);
+
+        if (rawList.isNotEmpty) {
+          final parsed = rawList.map>((item) {
+            final row = Map<String, dynamic>.from(item as Map);
+            final handle = row['reported_handle'] ?? row['reportedHandle'] ?? '';
+            final rawUser = row['reported_user'] ?? row['reportedUser'] ?? 'Member';
+            final displayUser = handle.toString().isNotEmpty && !rawUser.toString().contains('@')
+                ? '$rawUser ($handle)'
+                : '$rawUser';
+
+            return {
+              'id': '${row['id'] ?? 'rep-${DateTime.now().millisecondsSinceEpoch}'}',
+              'userId': row['reported_user_id'] ?? row['userId'] ?? row['user_id'],
+              'reportedUser': displayUser,
+              'reason': '${row['category'] ?? row['reason'] ?? 'Community Violation'}',
+              'reporter': '${row['reported_by'] ?? row['reporter'] ?? 'Member'}',
+              'date': '${row['created_at'] ?? row['date'] ?? 'Recent'}',
+              'details': '${row['reason'] ?? row['details'] ?? ''}',
+              'suspended': row['is_suspended'] == true || row['suspended'] == true,
+            };
+          }).toList();
+
+          setState(() {
+            _reports
+              ..clear()
+              ..addAll(parsed);
+          });
+        }
+      }
+    } catch (e) {
+      if (!silent) {
+        _showSnack('Using local reports queue: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _isSyncing = false);
+    }
+  }
+
+  Future<void> _sendModerationAction(Map<String, dynamic> report, String action, {bool? suspendState}) async {
+    final token = widget.bearerToken?.trim() ?? '';
+    if (token.isEmpty) return;
+
+    try {
+      final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+      await http.post(
+        Uri.parse('$base/api/moderation/suspend'),
+        headers: _headers(),
+        body: jsonEncode({
+          'reportId': report['id'],
+          'userId': report['userId'],
+          'reportedUser': report['reportedUser'],
+          'action': action,
+          'suspend': suspendState,
+          'reason': report['details'] ?? report['reason'],
+        }),
+      );
+
+      await http.post(
+        Uri.parse('$base/api/admin/audit-logs'),
+        headers: _headers(),
+        body: jsonEncode({
+          'category': 'Moderation Action',
+          'summary': '$action • ${report['reportedUser']}',
+          'details': 'Report ${report['id']} (${report['reason']})',
+        }),
+      );
+    } catch (_) {}
+  }
+
+  void _showSnack(String message) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Report dismissed and archived.')),
+      SnackBar(content: Text(message)),
     );
   }
 
-  void _toggleSuspendReport(String id) {
+  void _dismissReport(String id) async {
+    final idx = _reports.indexWhere((r) => r['id'] == id);
+    if (idx == -1) return;
+    final removed = Map<String, dynamic>.from(_reports[idx]);
+
+    setState(() {
+      _reports.removeAt(idx);
+    });
+
+    await _sendModerationAction(removed, 'dismiss');
+    _showSnack('Report dismissed and archived.');
+  }
+
+  void _toggleSuspendReport(String id) async {
     final index = _reports.indexWhere((r) => r['id'] == id);
     if (index == -1) return;
 
@@ -48,14 +177,16 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
       _reports[index]['suspended'] = nextSuspended;
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          nextSuspended
-              ? 'User has been suspended.'
-              : 'User suspension lifted.',
-        ),
-      ),
+    await _sendModerationAction(
+      _reports[index],
+      nextSuspended ? 'suspend' : 'unsuspend',
+      suspendState: nextSuspended,
+    );
+
+    _showSnack(
+      nextSuspended
+          ? 'User has been suspended.'
+          : 'User suspension lifted.',
     );
   }
 
@@ -70,6 +201,17 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
         backgroundColor: const Color(0xFF0E6B50),
         foregroundColor: Colors.white,
         actions: [
+          IconButton(
+            tooltip: 'Sync Reports',
+            icon: _isSyncing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : const Icon(Icons.sync),
+            onPressed: () => _fetchReportsFromBackend(),
+          ),
           TextButton.icon(
             onPressed: () {
               if (Navigator.canPop(context)) {

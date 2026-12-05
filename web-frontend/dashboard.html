@@ -466,7 +466,7 @@
         }
 
         .chat-monitor-log {
-            max-height: 430px;
+            max-height: 360px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -508,6 +508,18 @@
             border-top: 1px dashed rgba(255, 255, 255, 0.12);
             font-size: 12px;
             color: #cbd5e1;
+        }
+
+        .inline-reply-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .inline-reply-row input {
+            flex: 1;
+            min-width: 200px;
         }
 
         .toast-banner {
@@ -573,6 +585,61 @@
             margin-top: 12px;
             flex-wrap: wrap;
         }
+
+        .printable-sheet {
+            display: none;
+        }
+
+        @media print {
+            body.dashboard-body {
+                display: block;
+                background: #ffffff !important;
+                color: #111827 !important;
+            }
+            .admin-sidebar,
+            .admin-main,
+            .toast-banner {
+                display: none !important;
+            }
+            .printable-sheet.active-print {
+                display: block !important;
+                padding: 20px;
+                color: #111827;
+                background: #ffffff;
+            }
+            .printable-sheet h2 {
+                margin: 0 0 6px;
+                font-size: 20px;
+                color: #064e3b;
+            }
+            .printable-sheet .print-meta {
+                font-size: 12px;
+                color: #4b5563;
+                margin-bottom: 14px;
+                border-bottom: 1px solid #d1d5db;
+                padding-bottom: 8px;
+            }
+            .printable-sheet table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 12px;
+            }
+            .printable-sheet th,
+            .printable-sheet td {
+                border: 1px solid #d1d5db;
+                padding: 8px;
+                color: #111827;
+                background: #ffffff;
+            }
+            .printable-sheet pre {
+                white-space: pre-wrap;
+                background: #f9fafb;
+                border: 1px solid #d1d5db;
+                padding: 10px;
+                font-size: 11px;
+                color: #111827;
+            }
+        }
     </style>
 </head>
 <body class="dashboard-body">
@@ -590,6 +657,7 @@
                 <li><a href="#" id="nav-chats" onclick="switchSection('chats', event)"><span>💬 All Chats Inspector</span> <span class="menu-pill" id="pillChatsCount">0</span></a></li>
                 <li><a href="#" id="nav-posts" onclick="switchSection('posts', event)"><span>📝 Posts &amp; Comments</span> <span class="menu-pill" id="pillPostsCount">0</span></a></li>
                 <li><a href="#" id="nav-moderation" onclick="switchSection('moderation', event)"><span>🛡️ Moderation Reports</span> <span class="menu-pill" id="pillReportsCount">0</span></a></li>
+                <li><a href="#" id="nav-history" onclick="switchSection('history', event)"><span>📜 Admin &amp; Print History</span> <span class="menu-pill" id="pillHistoryCount">0</span></a></li>
             </ul>
         </div>
 
@@ -604,7 +672,7 @@
         <header class="admin-header">
             <div>
                 <h1>Super Admin Control Center (Abdulrahman Mohammed Ayas)</h1>
-                <p>Full visibility &amp; total authority over users, full profiles, bank payouts, paid alerts, notifications, chats, and comments.</p>
+                <p>Full visibility, printing, chat &amp; post history, bank paid alerts, and complete activity history.</p>
             </div>
             <div class="header-right-controls">
                 <span class="live-pulse"><span class="live-dot"></span> Real-Time Sync Active</span>
@@ -635,10 +703,10 @@
             </div>
         </section>
 
-        <!-- 1. MANAGE USERS & FULL PROFILE / DATA VISIBILITY -->
+        <!-- 1. MANAGE USERS & FULL PROFILE / DATA VISIBILITY + PRINT -->
         <section id="usersSection" class="admin-section active">
             <div class="section-header">
-                <h2>Registered Users Database (Full Details &amp; Control)</h2>
+                <h2>Registered Users Database (Full Details &amp; Print)</h2>
                 <span id="totalUsersBadge" class="badge">Total Users: 0</span>
             </div>
 
@@ -651,6 +719,7 @@
                 </select>
                 <button type="button" class="btn-sm primary" onclick="openAddUserQuick()">+ Add / Register User</button>
                 <button type="button" class="btn-sm gold" onclick="sendBroadcastPointsToAll()">🎁 Grant Bonus Pts to All</button>
+                <button type="button" class="btn-sm" onclick="printUsersDirectory()">🖨️ Print All Users</button>
             </div>
 
             <div class="table-container">
@@ -672,7 +741,10 @@
             <div class="panel-card" id="userDetailInspector" style="margin-top:16px; display:none;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
                     <h3 style="margin:0;">🔍 Full User Dossier Inspector</h3>
-                    <button type="button" class="btn-sm" onclick="document.getElementById('userDetailInspector').style.display='none'">Close Dossier</button>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn-sm primary" id="printSingleDossierBtn">🖨️ Print User Dossier</button>
+                        <button type="button" class="btn-sm" onclick="document.getElementById('userDetailInspector').style.display='none'">Close Dossier</button>
+                    </div>
                 </div>
                 <div id="userDetailInspectorContent" style="font-size:13px; line-height:1.6;"></div>
             </div>
@@ -693,6 +765,7 @@
                     <option value="Paid">Paid / Completed</option>
                     <option value="Rejected">Rejected</option>
                 </select>
+                <button type="button" class="btn-sm" onclick="printWithdrawalsSheet()">🖨️ Print Payouts</button>
             </div>
 
             <div class="table-container">
@@ -751,32 +824,47 @@
             </div>
         </section>
 
-        <!-- 4. INSPECT ALL USER CHATS -->
+        <!-- 4. INSPECT ALL USER CHATS + HISTORY + PRINT -->
         <section id="chatsSection" class="admin-section">
             <div class="section-header">
-                <h2>All Users Chat Inspector (Complete Visibility)</h2>
-                <span class="badge">Read &amp; Audit All Conversations</span>
+                <h2>All Users Chat Inspector &amp; History</h2>
+                <span class="badge">Complete Chat History &amp; Print</span>
+            </div>
+
+            <div class="toolbar-row">
+                <button type="button" class="btn-sm primary" onclick="printActiveChatThread()">🖨️ Print Active Chat Thread</button>
+                <button type="button" class="btn-sm" onclick="printAllChatsHistory()">🖨️ Print All Chat History</button>
             </div>
 
             <div class="split-grid">
                 <div class="panel-card">
-                    <h3>Conversation Threads</h3>
+                    <h3>Conversation Threads History</h3>
                     <div id="adminChatThreadsList"></div>
                 </div>
 
                 <div class="panel-card">
                     <h3 id="adminActiveThreadTitle">Select a Conversation Thread</h3>
                     <div class="chat-monitor-log" id="adminChatMessagesContainer"></div>
+                    <form class="inline-reply-row" onsubmit="sendAdminChatHistoryNote(event)">
+                        <input type="text" id="adminChatReplyInput" class="admin-input" placeholder="Write a message / record into this chat history..." required>
+                        <button type="submit" class="btn-sm primary">💬 Post to Chat History</button>
+                    </form>
                 </div>
             </div>
         </section>
 
-        <!-- 5. INSPECT ALL POSTS & COMMENTS -->
+        <!-- 5. INSPECT ALL POSTS & COMMENTS + HISTORY + PRINT -->
         <section id="postsSection" class="admin-section">
             <div class="section-header">
-                <h2>All Feed Posts &amp; Comments Inspector</h2>
-                <span class="badge">Full Content &amp; Comment Oversight</span>
+                <h2>All Feed Posts, Comments &amp; Posting History</h2>
+                <span class="badge">Full Posting History &amp; Print</span>
             </div>
+
+            <div class="toolbar-row">
+                <button type="button" class="btn-sm primary" onclick="openCreateAdminPostPrompt()">+ Create Admin Post in History</button>
+                <button type="button" class="btn-sm" onclick="printAllPostsHistory()">🖨️ Print All Posts &amp; History</button>
+            </div>
+
             <div id="adminPostsListContainer"></div>
         </section>
 
@@ -788,8 +876,36 @@
             </div>
             <div class="reports-grid" id="moderationReportsContainer"></div>
         </section>
+
+        <!-- 7. ADMIN ACTION & PRINT HISTORY -->
+        <section id="historySection" class="admin-section">
+            <div class="section-header">
+                <h2>Admin &amp; Print Activity History</h2>
+                <span class="badge" id="historyCountBadge">0 Records</span>
+            </div>
+
+            <div class="toolbar-row">
+                <button type="button" class="btn-sm primary" onclick="printActivityHistory()">🖨️ Print Activity History</button>
+                <button type="button" class="btn-sm danger" onclick="clearActivityHistory()">🗑️ Clear History</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Category</th>
+                            <th>Action Summary</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminHistoryTableBody"></tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
+    <div id="printableSheet" class="printable-sheet"></div>
     <div class="toast-banner" id="adminToast"></div>
 
     <script>
@@ -801,7 +917,8 @@
             posts: "jaliq_feed_posts",
             livePoints: "jaliq_live_points",
             currentUser: "jaliq_user",
-            paymentAlerts: "jaliq_user_payment_alerts"
+            paymentAlerts: "jaliq_user_payment_alerts",
+            activityHistory: "jaliq_admin_activity_history_db"
         };
 
         const DEFAULT_USERS = [];
@@ -813,7 +930,7 @@
                 reportedHandle: "@tariq_m",
                 category: "Inappropriate Behavior",
                 reportedBy: "Amina Bello",
-                date: "Dec 04, 2026",
+                date: "Dec 05, 2026",
                 reason: "Sent disrespectful messages ignoring Halal boundaries.",
                 status: "Pending"
             }
@@ -849,6 +966,48 @@
             const clean = String(raw || "").trim();
             if (!clean) return "@member";
             return clean.startsWith("@") ? clean : "@" + clean;
+        }
+
+        function loadActivityHistory() {
+            const list = safeParseJson(localStorage.getItem(STORAGE_KEYS.activityHistory), []);
+            return Array.isArray(list) ? list : [];
+        }
+
+        function recordActivityHistory(category, summary, details) {
+            const list = loadActivityHistory();
+            list.unshift({
+                id: "hist-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                time: new Date().toLocaleString(),
+                category: category || "System",
+                summary: summary || "",
+                details: details || ""
+            });
+            localStorage.setItem(STORAGE_KEYS.activityHistory, JSON.stringify(list.slice(0, 250)));
+            renderActivityHistory();
+        }
+
+        function clearActivityHistory() {
+            localStorage.setItem(STORAGE_KEYS.activityHistory, JSON.stringify([]));
+            renderActivityHistory();
+            showToast("Admin activity history cleared.");
+        }
+
+        function triggerPrintSheet(title, metaText, bodyHtml, historyLabel) {
+            const sheet = document.getElementById("printableSheet");
+            if (!sheet) return;
+            sheet.innerHTML = `
+                <h2>${escapeHtml(title)}</h2>
+                <div class="print-meta">${escapeHtml(metaText)} • Printed: ${escapeHtml(new Date().toLocaleString())}</div>
+                ${bodyHtml}
+            `;
+            sheet.classList.add("active-print");
+            if (historyLabel) {
+                recordActivityHistory("Print", `Printed ${historyLabel}`, title);
+            }
+            window.print();
+            setTimeout(() => {
+                sheet.classList.remove("active-print");
+            }, 500);
         }
 
         function loadUsers() {
@@ -998,7 +1157,7 @@
             const msgs = Array.isArray(existing) ? existing : [];
             msgs.push({
                 id: "msg-admin-" + Date.now(),
-                senderHandle: "@admin_payout",
+                senderHandle: "@admin_desk",
                 recipientHandle: normalizeHandle(handle),
                 senderName: senderName || "Master Admin",
                 text,
@@ -1014,6 +1173,11 @@
             return Array.isArray(posts) ? posts : [];
         }
 
+        function saveAllPostsAndComments(posts) {
+            localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(posts));
+            window.dispatchEvent(new CustomEvent("jaliq:posts-updated", { detail: { posts } }));
+        }
+
         function updateKpis(users, withdrawals, notifications, reports) {
             const activeCount = users.filter((u) => u.status === "Active").length;
             const suspendedCount = users.filter((u) => u.status === "Suspended").length;
@@ -1025,7 +1189,12 @@
             const totalChatMsgs = threads.reduce((acc, t) => acc + t.messages.length, 0);
 
             const posts = collectAllPostsAndComments();
-            const totalComments = posts.reduce((acc, p) => acc + Number(p.comments || 0), 0);
+            const totalComments = posts.reduce((acc, p) => {
+                const listLen = Array.isArray(p.commentsList) ? p.commentsList.length : 0;
+                return acc + Math.max(Number(p.comments || 0), listLen);
+            }, 0);
+
+            const historyList = loadActivityHistory();
 
             document.getElementById("kpiTotalUsers").textContent = String(users.length);
             document.getElementById("kpiActiveVsSuspended").textContent = `${activeCount} Active • ${suspendedCount} Suspended`;
@@ -1042,22 +1211,26 @@
             document.getElementById("pillChatsCount").textContent = String(totalChatMsgs);
             document.getElementById("pillPostsCount").textContent = String(posts.length);
             document.getElementById("pillReportsCount").textContent = String(reports.filter((r) => r.status === "Pending").length);
+            document.getElementById("pillHistoryCount").textContent = String(historyList.length);
+            document.getElementById("historyCountBadge").textContent = `${historyList.length} Records`;
             document.getElementById("withdrawalsSummaryBadge").textContent = `${withdrawals.length} Requests (${pendingWd.length} Pending)`;
             document.getElementById("moderationPendingBadge").textContent = `Pending: ${reports.filter((r) => r.status === "Pending").length}`;
         }
 
-        function renderUsersTable() {
+        function getFilteredUsers() {
             const users = loadUsers();
             const q = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
             const statusFilter = document.getElementById("userStatusFilter")?.value || "all";
-
-            const filtered = users.filter((u) => {
+            return users.filter((u) => {
                 const matchesStatus = statusFilter === "all" || u.status === statusFilter;
                 const hay = `${u.name} ${u.email} ${u.username} ${u.country} ${u.phone} ${u.bio} ${u.bankName} ${u.accountNumber}`.toLowerCase();
                 const matchesQuery = !q || hay.includes(q);
                 return matchesStatus && matchesQuery;
             });
+        }
 
+        function renderUsersTable() {
+            const filtered = getFilteredUsers();
             const tbody = document.getElementById("usersTableBody");
             if (!tbody) return;
 
@@ -1093,7 +1266,27 @@
                 `;
             }).join("") || `<tr><td colspan="6" style="text-align:center; padding:24px; color:#94a3b8;">No matching users found.</td></tr>`;
 
-            populateNotificationRecipients(users);
+            populateNotificationRecipients(loadUsers());
+        }
+
+        function printUsersDirectory() {
+            const list = getFilteredUsers();
+            const rowsHtml = list.map((u) => `
+                <tr>
+                    <td>${escapeHtml(u.name)} (${escapeHtml(normalizeHandle(u.username))})</td>
+                    <td>${escapeHtml(u.email)}<br>${escapeHtml(u.phone || "N/A")} • ${escapeHtml(u.country || "N/A")}</td>
+                    <td>${escapeHtml(u.bankName || "N/A")} • ${escapeHtml(u.accountNumber || "N/A")}</td>
+                    <td>${Number(u.points || 0).toLocaleString()} Pts</td>
+                    <td>${escapeHtml(u.status || "Active")}</td>
+                </tr>
+            `).join("") || `<tr><td colspan="5">No users to print.</td></tr>`;
+
+            triggerPrintSheet(
+                "Jaliq Nikah • Registered Users Directory",
+                `Total Users Printed: ${list.length}`,
+                `<table><thead><tr><th>Name &amp; Handle</th><th>Contact</th><th>Bank Account</th><th>Points</th><th>Status</th></tr></thead><tbody>${rowsHtml}</tbody></table>`,
+                "Users Directory"
+            );
         }
 
         function inspectUserDossier(userId) {
@@ -1103,6 +1296,7 @@
 
             const panel = document.getElementById("userDetailInspector");
             const content = document.getElementById("userDetailInspectorContent");
+            const printBtn = document.getElementById("printSingleDossierBtn");
             if (!panel || !content) return;
 
             const userWithdrawals = loadWithdrawals().filter(
@@ -1131,6 +1325,18 @@
                 </div>
                 <pre class="dossier-json-pre">${escapeHtml(JSON.stringify(u, null, 2))}</pre>
             `;
+
+            if (printBtn) {
+                printBtn.onclick = () => {
+                    triggerPrintSheet(
+                        `User Dossier • ${u.name} (${normalizeHandle(u.username)})`,
+                        `Email: ${u.email || "N/A"} • Bank: ${u.bankName || "N/A"} (${u.accountNumber || "N/A"})`,
+                        `<pre>${escapeHtml(JSON.stringify({ user: u, withdrawals: userWithdrawals }, null, 2))}</pre>`,
+                        `User Dossier (${u.name})`
+                    );
+                };
+            }
+
             panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
 
@@ -1149,6 +1355,7 @@
 
             users[idx].points = Math.max(0, Number(users[idx].points || 0) + delta);
             saveUsers(users);
+            recordActivityHistory("Points", `Updated points for ${users[idx].name}`, `${delta > 0 ? "+" + delta : delta} pts • Balance: ${users[idx].points} pts`);
 
             pushNotificationRecord({
                 targetUserId: users[idx].id,
@@ -1177,6 +1384,7 @@
                 points: Number(u.points || 0) + bonus
             }));
             saveUsers(users);
+            recordActivityHistory("Bonus Points", `Granted +${bonus} pts to all users`, `${users.length} users credited`);
 
             pushNotificationRecord({
                 targetUserId: "ALL_USERS",
@@ -1199,6 +1407,7 @@
             const nextStatus = users[idx].status === "Suspended" ? "Active" : "Suspended";
             users[idx].status = nextStatus;
             saveUsers(users);
+            recordActivityHistory("Account Status", `${nextStatus} user ${users[idx].name}`, normalizeHandle(users[idx].username));
 
             pushNotificationRecord({
                 targetUserId: users[idx].id,
@@ -1242,6 +1451,7 @@
                 accountHolder: name.trim()
             });
             saveUsers(users);
+            recordActivityHistory("User Created", `Added ${name.trim()} (${handle})`, `${bankName.trim()} • ${accountNumber.trim()}`);
             renderAllAdminViews();
             showToast(`Added ${name.trim()} to users database.`);
         }
@@ -1276,6 +1486,7 @@
                 txRef: null
             });
             saveWithdrawals(list);
+            recordActivityHistory("Withdrawal Logged", `Logged $${amountUsd} request for ${sampleUser.name}`, `${bank} • ${acct}`);
             renderAllAdminViews();
             showToast(`Logged withdrawal request ($${amountUsd}) for account ${acct}.`);
         }
@@ -1316,6 +1527,7 @@
             });
 
             appendMessageToUserChatThread(w.userHandle, "Master Admin • Payout Desk", bankPaidMsg);
+            recordActivityHistory("Bank Paid Alert", `Sent Paid alert to ${w.userName}`, `$${w.amountUsd} → ${w.bankName} (${w.accountNumber}) • Ref ${refCode}`);
             renderAllAdminViews();
             showToast(`An tura saƙon biya (Paid) ga ${w.userName} (${w.bankName} • ${w.accountNumber})!`);
         }
@@ -1363,6 +1575,26 @@
             }).join("") || `<tr><td colspan="6" style="text-align:center; padding:24px; color:#94a3b8;">No withdrawal requests in this view.</td></tr>`;
         }
 
+        function printWithdrawalsSheet() {
+            const list = loadWithdrawals();
+            const rowsHtml = list.map((w) => `
+                <tr>
+                    <td>${escapeHtml(w.userName)} (${escapeHtml(normalizeHandle(w.userHandle))})</td>
+                    <td>$${Number(w.amountUsd || 0).toLocaleString()} (${Number(w.pointsRedeemed || 0).toLocaleString()} Pts)</td>
+                    <td>${escapeHtml(w.bankName || "N/A")} • ${escapeHtml(w.accountNumber || "N/A")}</td>
+                    <td>${escapeHtml(w.status)}</td>
+                    <td>${escapeHtml(w.paidAt || w.requestedAt || "")}</td>
+                </tr>
+            `).join("") || `<tr><td colspan="5">No withdrawal records.</td></tr>`;
+
+            triggerPrintSheet(
+                "Jaliq Nikah • Withdrawals & Payouts Sheet",
+                `Total Requests: ${list.length}`,
+                `<table><thead><tr><th>User</th><th>Amount</th><th>Bank Account</th><th>Status</th><th>Date</th></tr></thead><tbody>${rowsHtml}</tbody></table>`,
+                "Withdrawals Sheet"
+            );
+        }
+
         function confirmUserPayout(withdrawalId) {
             const list = loadWithdrawals();
             const idx = list.findIndex((w) => w.id === withdrawalId);
@@ -1391,6 +1623,7 @@
 
             list[idx].status = "Rejected";
             saveWithdrawals(list);
+            recordActivityHistory("Withdrawal Rejected", `Rejected $${list[idx].amountUsd} for ${list[idx].userName}`, `${list[idx].bankName} • ${list[idx].accountNumber}`);
 
             pushNotificationRecord({
                 targetUserId: list[idx].userId,
@@ -1457,6 +1690,7 @@
                 : `${matchedUser?.name || "User"} (${targetHandle})`;
 
             pushNotificationRecord({ targetUserId, targetHandle, targetLabel, title, type, message });
+            recordActivityHistory("Notification Sent", `Sent "${title}" to ${targetLabel}`, message);
 
             document.getElementById("notifyTitleInput").value = "";
             document.getElementById("notifyMessageInput").value = "";
@@ -1538,13 +1772,126 @@
             renderAllChatsInspector();
         }
 
+        function sendAdminChatHistoryNote(event) {
+            event.preventDefault();
+            const threads = collectAllChatThreads();
+            const activeThread = threads.find((t) => t.key === window.__selectedAdminThreadKey) || threads[0];
+            if (!activeThread) {
+                showToast("Select or start a chat thread first.");
+                return;
+            }
+            const input = document.getElementById("adminChatReplyInput");
+            const text = (input?.value || "").trim();
+            if (!text) return;
+
+            appendMessageToUserChatThread(activeThread.partnerHandle, "Master Admin", text);
+            recordActivityHistory("Chat History", `Posted message in ${activeThread.partnerHandle}`, text);
+            input.value = "";
+            renderAllAdminViews();
+            showToast(`Message added to ${activeThread.partnerHandle} chat history.`);
+        }
+
+        function printActiveChatThread() {
+            const threads = collectAllChatThreads();
+            const activeThread = threads.find((t) => t.key === window.__selectedAdminThreadKey) || threads[0];
+            if (!activeThread) {
+                showToast("No chat thread available to print.");
+                return;
+            }
+            const rowsHtml = activeThread.messages.map((m) => `
+                <tr>
+                    <td>${escapeHtml(m.timeLabel || "")}</td>
+                    <td>${escapeHtml(m.senderHandle || "@member")} &rarr; ${escapeHtml(m.recipientHandle || activeThread.partnerHandle)}</td>
+                    <td>${escapeHtml(m.text || (m.mediaType ? `[${m.mediaType} media]` : ""))}</td>
+                </tr>
+            `).join("") || `<tr><td colspan="3">No messages in thread.</td></tr>`;
+
+            triggerPrintSheet(
+                `Chat History • ${activeThread.partnerHandle}`,
+                `Messages: ${activeThread.messages.length}`,
+                `<table><thead><tr><th>Time</th><th>Sender &rarr; Recipient</th><th>Message</th></tr></thead><tbody>${rowsHtml}</tbody></table>`,
+                `Chat Thread (${activeThread.partnerHandle})`
+            );
+        }
+
+        function printAllChatsHistory() {
+            const threads = collectAllChatThreads();
+            const allRows = threads.flatMap((t) =>
+                t.messages.map((m) => `
+                    <tr>
+                        <td>${escapeHtml(t.partnerHandle)}</td>
+                        <td>${escapeHtml(m.senderHandle || "@member")}</td>
+                        <td>${escapeHtml(m.text || (m.mediaType ? `[${m.mediaType}]` : ""))}</td>
+                        <td>${escapeHtml(m.timeLabel || "")}</td>
+                    </tr>
+                `)
+            ).join("") || `<tr><td colspan="4">No chat messages recorded.</td></tr>`;
+
+            triggerPrintSheet(
+                "Jaliq Nikah • Complete Chat History",
+                `Total Threads: ${threads.length}`,
+                `<table><thead><tr><th>Thread</th><th>Sender</th><th>Message</th><th>Time</th></tr></thead><tbody>${allRows}</tbody></table>`,
+                "All Chat History"
+            );
+        }
+
+        function openCreateAdminPostPrompt() {
+            const content = prompt("Write an official post to add to the Feed & Posting History:");
+            if (!content || !content.trim()) return;
+            const posts = collectAllPostsAndComments();
+            const newPost = {
+                id: "post-" + Date.now(),
+                author: "Abdulrahman Mohammed Ayas",
+                handle: "@admin",
+                category: "Official Announcement",
+                time: new Date().toLocaleString(),
+                content: content.trim(),
+                likes: 0,
+                comments: 0,
+                commentsList: []
+            };
+            posts.unshift(newPost);
+            saveAllPostsAndComments(posts);
+            recordActivityHistory("Post History", "Created new admin post", content.trim());
+            renderAllAdminViews();
+            showToast("Post added to feed & history.");
+        }
+
+        function addAdminCommentToPost(postId) {
+            const input = document.getElementById(`adminCommentInput-${postId}`);
+            const text = (input?.value || "").trim();
+            if (!text) return;
+
+            const posts = collectAllPostsAndComments();
+            const idx = posts.findIndex((p) => String(p.id) === String(postId));
+            if (idx === -1) return;
+
+            const list = Array.isArray(posts[idx].commentsList) ? [...posts[idx].commentsList] : [];
+            list.push({
+                author: "Abdulrahman Mohammed Ayas (Admin)",
+                text,
+                time: new Date().toLocaleString()
+            });
+            posts[idx].commentsList = list;
+            posts[idx].comments = Math.max(Number(posts[idx].comments || 0) + 1, list.length);
+            saveAllPostsAndComments(posts);
+            recordActivityHistory("Comment History", `Commented on post #${postId}`, text);
+            renderAllAdminViews();
+            showToast("Comment saved in post history.");
+        }
+
         function renderPostsAndCommentsInspector() {
             const posts = collectAllPostsAndComments();
             const container = document.getElementById("adminPostsListContainer");
             if (!container) return;
 
             container.innerHTML = posts.map((p) => {
-                const commentsCount = Number(p.comments || 0);
+                const list = Array.isArray(p.commentsList) ? p.commentsList : [];
+                const commentsCount = Math.max(Number(p.comments || 0), list.length);
+                const commentsHtml = list.length
+                    ? `<ul style="margin:6px 0 0 18px; padding:0;">${list.map((c) => `<li><strong>${escapeHtml(c.author || "User")}:</strong> ${escapeHtml(c.text || "")} <small style="color:#94a3b8;">(${escapeHtml(c.time || "")})</small></li>`).join("")}</ul>`
+                    : `<div>💬 <strong>Recorded Comments Count:</strong> ${commentsCount} comment(s) • ❤️ ${Number(p.likes || 0)} likes</div>`;
+
                 return `
                     <div class="feed-inspect-item">
                         <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
@@ -1556,19 +1903,50 @@
                         </div>
                         <p style="margin:8px 0; font-size:13px;">${escapeHtml(p.content || "")}</p>
                         <div class="comment-preview-box">
-                            💬 <strong>Recorded Comments Count:</strong> ${commentsCount} comment(s) • ❤️ ${Number(p.likes || 0)} likes
+                            ${commentsHtml}
+                            <div class="inline-reply-row">
+                                <input type="text" id="adminCommentInput-${escapeHtml(p.id)}" class="admin-input" placeholder="Add admin note or comment to post history...">
+                                <button type="button" class="btn-sm primary" onclick="addAdminCommentToPost('${escapeHtml(p.id)}')">Save Comment</button>
+                            </div>
                         </div>
                     </div>
                 `;
             }).join("") || `<div class="panel-card" style="color:#94a3b8;">No posts found in feed storage yet.</div>`;
         }
 
+        function printAllPostsHistory() {
+            const posts = collectAllPostsAndComments();
+            const rowsHtml = posts.map((p) => {
+                const list = Array.isArray(p.commentsList) ? p.commentsList : [];
+                const commentsSummary = list.length
+                    ? list.map((c) => `${c.author}: ${c.text}`).join(" | ")
+                    : `${Number(p.comments || 0)} comment(s)`;
+                return `
+                    <tr>
+                        <td>${escapeHtml(p.author || "Member")} (${escapeHtml(p.handle || "")})</td>
+                        <td>${escapeHtml(p.content || "")}</td>
+                        <td>${escapeHtml(commentsSummary)}</td>
+                        <td>${escapeHtml(p.time || "")}</td>
+                    </tr>
+                `;
+            }).join("") || `<tr><td colspan="4">No posts recorded.</td></tr>`;
+
+            triggerPrintSheet(
+                "Jaliq Nikah • Posts & Comments History",
+                `Total Posts: ${posts.length}`,
+                `<table><thead><tr><th>Author</th><th>Post Content</th><th>Comments / History</th><th>Time</th></tr></thead><tbody>${rowsHtml}</tbody></table>`,
+                "Posts & Comments History"
+            );
+        }
+
         function deleteFeedPostAsAdmin(postId) {
             const posts = collectAllPostsAndComments();
+            const removed = posts.find((p) => String(p.id) === String(postId));
             const next = posts.filter((p) => String(p.id) !== String(postId));
-            localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(next));
+            saveAllPostsAndComments(next);
+            recordActivityHistory("Post Deleted", `Deleted post by ${removed?.author || "Member"}`, removed?.content || String(postId));
             renderAllAdminViews();
-            showToast("Post removed by Master Admin.");
+            showToast("Post removed by Master Admin and logged in history.");
         }
 
         function renderModerationReports() {
@@ -1599,6 +1977,7 @@
             if (idx === -1) return;
             reports[idx].status = outcome;
             saveReports(reports);
+            recordActivityHistory("Moderation", `Report ${outcome} for ${reports[idx].reportedUser}`, reports[idx].category);
             renderAllAdminViews();
             showToast(`Report marked ${outcome}.`);
         }
@@ -1618,8 +1997,43 @@
             }
             rep.status = "User Suspended";
             saveReports(reports);
+            recordActivityHistory("Moderation", `Suspended ${rep.reportedUser}`, rep.reason);
             renderAllAdminViews();
             showToast(`Suspended ${rep.reportedUser} from report queue.`);
+        }
+
+        function renderActivityHistory() {
+            const list = loadActivityHistory();
+            const tbody = document.getElementById("adminHistoryTableBody");
+            if (!tbody) return;
+
+            tbody.innerHTML = list.map((h) => `
+                <tr>
+                    <td><small>${escapeHtml(h.time || "")}</small></td>
+                    <td><span class="badge">${escapeHtml(h.category || "Action")}</span></td>
+                    <td><strong>${escapeHtml(h.summary || "")}</strong></td>
+                    <td>${escapeHtml(h.details || "")}</td>
+                </tr>
+            `).join("") || `<tr><td colspan="4" style="text-align:center; padding:24px; color:#94a3b8;">No admin actions or print history recorded yet.</td></tr>`;
+        }
+
+        function printActivityHistory() {
+            const list = loadActivityHistory();
+            const rowsHtml = list.map((h) => `
+                <tr>
+                    <td>${escapeHtml(h.time || "")}</td>
+                    <td>${escapeHtml(h.category || "")}</td>
+                    <td>${escapeHtml(h.summary || "")}</td>
+                    <td>${escapeHtml(h.details || "")}</td>
+                </tr>
+            `).join("") || `<tr><td colspan="4">No history records.</td></tr>`;
+
+            triggerPrintSheet(
+                "Jaliq Nikah • Admin & Print Activity History",
+                `Total History Records: ${list.length}`,
+                `<table><thead><tr><th>Time</th><th>Category</th><th>Summary</th><th>Details</th></tr></thead><tbody>${rowsHtml}</tbody></table>`,
+                null
+            );
         }
 
         function renderAllAdminViews() {
@@ -1635,6 +2049,7 @@
             renderAllChatsInspector();
             renderPostsAndCommentsInspector();
             renderModerationReports();
+            renderActivityHistory();
         }
 
         window.addEventListener("storage", () => {

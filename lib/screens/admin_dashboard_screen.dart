@@ -1,7 +1,16 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 class AdminDashboardScreen extends StatefulWidget {
-  const AdminDashboardScreen({super.key});
+  final String apiBaseUrl;
+  final String? bearerToken;
+
+  const AdminDashboardScreen({
+    super.key,
+    this.apiBaseUrl = 'https://ayax-halallink-backend.onrender.com',
+    this.bearerToken,
+  });
 
   @override
   State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
@@ -12,6 +21,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   String _userSearchQuery = '';
   String _userStatusFilter = 'all';
   String _withdrawalFilter = 'all';
+  bool _isSyncing = false;
+  String? _activeToken;
 
   final List> _users = [
     {
@@ -96,6 +107,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   final List> _reports = [
     {
       'id': 'rep-1',
+      'userId': 'usr-3',
       'reportedUser': 'Tariq Mansoor',
       'reportedHandle': '@tariq_m',
       'category': 'Inappropriate Behavior',
@@ -135,6 +147,125 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   ];
 
   int _selectedThreadIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _activeToken = widget.bearerToken;
+    _syncBackendAdminData(silent: true);
+  }
+
+  Map<String, String> _headers() {
+    final h = <String, String>{'Content-Type': 'application/json'};
+    if (_activeToken != null && _activeToken!.trim().isNotEmpty) {
+      h['Authorization'] = 'Bearer ${_activeToken!.trim()}';
+    }
+    return h;
+  }
+
+  Future<void> _syncBackendAdminData({bool silent = false}) async {
+    if (_activeToken == null || _activeToken!.trim().isEmpty) {
+      if (!silent) _showToast('Using local preview state (no Bearer token set).');
+      return;
+    }
+
+    setState(() => _isSyncing = true);
+    try {
+      final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+      final usersRes = await http.get(Uri.parse('$base/api/admin/users'), headers: _headers());
+
+      if (usersRes.statusCode == 200) {
+        final decoded = jsonDecode(usersRes.body);
+        final rawUsers = (decoded is Map && decoded['users'] is List)
+            ? decoded['users'] as List
+            : (decoded is List ? decoded : []);
+
+        if (rawUsers.isNotEmpty) {
+          final parsedUsers = rawUsers.map>((u) {
+            final map = Map<String, dynamic>.from(u as Map);
+            final suspended = map['is_suspended'] == true || map['status'] == 'Suspended';
+            return {
+              'id': '${map['id'] ?? map['user_id'] ?? ''}',
+              'name': '${map['full_name'] ?? map['name'] ?? 'Member'}',
+              'username': '${map['username'] ?? '@member'}',
+              'email': '${map['email'] ?? ''}',
+              'phone': '${map['phone_number'] ?? map['phone'] ?? ''}',
+              'country': '${map['country'] ?? 'Nigeria'}',
+              'bio': '${map['bio'] ?? ''}',
+              'points': int.tryParse('${map['points_balance'] ?? map['points'] ?? 0}') ?? 0,
+              'status': suspended ? 'Suspended' : 'Active',
+              'joined': '${map['created_at'] ?? map['joined'] ?? ''}',
+              'bankName': '${map['bank_name'] ?? map['bankName'] ?? 'N/A'}',
+              'accountNumber': '${map['account_number'] ?? map['accountNumber'] ?? 'N/A'}',
+            };
+          }).toList();
+
+          setState(() {
+            _users
+              ..clear()
+              ..addAll(parsedUsers);
+          });
+        }
+      }
+
+      final bootRes = await http.get(
+        Uri.parse('$base/api/admin/history/bootstrap'),
+        headers: _headers(),
+      );
+      if (bootRes.statusCode == 200) {
+        final boot = jsonDecode(bootRes.body);
+        if (boot is Map) {
+          setState(() {
+            if (boot['posts'] is List && (boot['posts'] as List).isNotEmpty) {
+              _posts
+                ..clear()
+                ..addAll((boot['posts'] as List).map((e) => Map<String, dynamic>.from(e as Map)));
+            }
+            if (boot['withdrawals'] is List && (boot['withdrawals'] as List).isNotEmpty) {
+              _withdrawals
+                ..clear()
+                ..addAll((boot['withdrawals'] as List).map((e) => Map<String, dynamic>.from(e as Map)));
+            }
+            if (boot['notifications'] is List && (boot['notifications'] as List).isNotEmpty) {
+              _notificationsLog
+                ..clear()
+                ..addAll((boot['notifications'] as List).map((e) => Map<String, dynamic>.from(e as Map)));
+            }
+          });
+        }
+      }
+
+      if (!silent) _showToast('Synced with Jaliq backend API');
+    } catch (e) {
+      if (!silent) _showToast('Backend sync fallback active: $e');
+    } finally {
+      if (mounted) setState(() => _isSyncing = false);
+    }
+  }
+
+  Future<void> _apiPost(String path, Map<String, dynamic> body) async {
+    if (_activeToken == null || _activeToken!.trim().isEmpty) return;
+    try {
+      final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+      await http.post(
+        Uri.parse('$base$path'),
+        headers: _headers(),
+        body: jsonEncode(body),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _apiPut(String path, Map<String, dynamic> body) async {
+    if (_activeToken == null || _activeToken!.trim().isEmpty) return;
+    try {
+      final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+      await http.put(
+        Uri.parse('$base$path'),
+        headers: _headers(),
+        body: jsonEncode(body),
+      );
+    } catch (_) {}
+  }
 
   void _showToast(String msg) {
     if (!mounted) return;
@@ -221,19 +352,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0E6B50), foregroundColor: Colors.white),
-            onPressed: () {
+            onPressed: () async {
               final delta = int.tryParse(ptsCtrl.text.trim()) ?? 0;
               if (delta <= 0) return;
               setState(() {
                 user['points'] = (user['points'] as int) + delta;
               });
+              await _apiPost('/api/admin/grant-points', {
+                'userId': user['id'],
+                'points': delta,
+                'reason': reasonCtrl.text.trim(),
+              });
               _pushNotification(
-                targetUserId: user['id'],
+                targetUserId: '${user['id']}',
                 targetLabel: '${user['name']} (${user['username']})',
                 title: 'Points Balance Updated by Master Admin',
                 type: 'points',
                 message: 'Master Admin added +$delta pts (${reasonCtrl.text.trim()}). New balance: ${user['points']} pts.',
               );
+              if (!context.mounted) return;
               Navigator.pop(context);
               _showToast('Granted +$delta pts to ${user['name']}');
             },
@@ -259,7 +396,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0E6B50), foregroundColor: Colors.white),
-            onPressed: () {
+            onPressed: () async {
               final bonus = int.tryParse(ptsCtrl.text.trim()) ?? 0;
               if (bonus <= 0) return;
               setState(() {
@@ -267,6 +404,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   u['points'] = (u['points'] as int) + bonus;
                 }
               });
+              for (final u in _users) {
+                await _apiPost('/api/admin/grant-points', {
+                  'userId': u['id'],
+                  'points': bonus,
+                  'reason': 'Community Bonus',
+                });
+              }
               _pushNotification(
                 targetUserId: 'ALL_USERS',
                 targetLabel: 'All Users',
@@ -274,6 +418,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 type: 'points',
                 message: 'Master Admin awarded +$bonus bonus points to all users.',
               );
+              if (!context.mounted) return;
               Navigator.pop(context);
               _showToast('Granted +$bonus pts to all ${_users.length} users');
             },
@@ -284,17 +429,23 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
   }
 
-  void _toggleSuspendUser(Map<String, dynamic> user) {
+  void _toggleSuspendUser(Map<String, dynamic> user) async {
     final nextStatus = user['status'] == 'Suspended' ? 'Active' : 'Suspended';
+    final isSuspended = nextStatus == 'Suspended';
     setState(() {
       user['status'] = nextStatus;
     });
+    await _apiPut('/api/admin/users/override', {
+      'userId': user['id'],
+      'isSuspended': isSuspended,
+      'is_suspended': isSuspended,
+    });
     _pushNotification(
-      targetUserId: user['id'],
+      targetUserId: '${user['id']}',
       targetLabel: '${user['name']} (${user['username']})',
-      title: nextStatus == 'Suspended' ? 'Account Suspended by Admin' : 'Account Suspension Lifted',
+      title: isSuspended ? 'Account Suspended by Admin' : 'Account Suspension Lifted',
       type: 'warning',
-      message: nextStatus == 'Suspended'
+      message: isSuspended
           ? 'Your account has been suspended by Master Admin.'
           : 'Your account suspension has been lifted.',
     );
@@ -344,7 +495,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   'bio': 'Added directly by Master Admin.',
                   'points': 1000,
                   'status': 'Active',
-                  'joined': '2026-12-04',
+                  'joined': '2026-12-05',
                   'bankName': 'Jaliq Settlement Bank',
                   'accountNumber': acctCtrl.text.trim().isEmpty ? '0192837465' : acctCtrl.text.trim(),
                 });
@@ -385,20 +536,23 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0E6B50), foregroundColor: Colors.white),
-            onPressed: () {
+            onPressed: () async {
               final paidTime = DateTime.now().toString().substring(0, 16);
+              final ref = refCtrl.text.trim();
               setState(() {
                 wd['status'] = 'Paid';
                 wd['paidAt'] = paidTime;
-                wd['txRef'] = refCtrl.text.trim();
+                wd['txRef'] = ref;
               });
+              await _apiPost('/api/admin/payouts/${wd['id']}/paid-alert', {'txRef': ref});
               _pushNotification(
-                targetUserId: wd['userId'],
+                targetUserId: '${wd['userId']}',
                 targetLabel: '${wd['userName']} (${wd['userHandle']})',
                 title: 'Payment Sent: \$${wd['amountUsd']} Paid',
                 type: 'payment',
-                message: 'Withdrawal of \$${wd['amountUsd']} paid to ${wd['bankName']} (${wd['accountNumber']}). Ref: ${wd['txRef']}',
+                message: 'Withdrawal of \$${wd['amountUsd']} paid to ${wd['bankName']} (${wd['accountNumber']}). Ref: $ref',
               );
+              if (!context.mounted) return;
               Navigator.pop(context);
               _showToast('Paid \$${wd['amountUsd']} to ${wd['userName']}');
             },
@@ -431,7 +585,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     const DropdownMenuItem(value: 'ALL_USERS', child: Text('All Users (Broadcast)')),
                     ..._users.map(
                       (u) => DropdownMenuItem(
-                        value: u['id'] as String,
+                        value: '${u['id']}',
                         child: Text('${u['name']} (${u['username']})'),
                       ),
                     ),
@@ -470,7 +624,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0E6B50), foregroundColor: Colors.white),
               onPressed: () {
                 if (titleCtrl.text.trim().isEmpty || msgCtrl.text.trim().isEmpty) return;
-                final matched = _users.where((u) => u['id'] == selectedTarget).toList();
+                final matched = _users.where((u) => '${u['id']}' == selectedTarget).toList();
                 final targetLabel = selectedTarget == 'ALL_USERS'
                     ? 'All Users'
                     : '${matched.first['name']} (${matched.first['username']})';
@@ -504,7 +658,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final pendingWd = _withdrawals.where((w) => w['status'] == 'Pending').toList();
     final paidWdTotal = _withdrawals
         .where((w) => w['status'] == 'Paid')
-        .fold<int>(0, (sum, item) => sum + (item['amountUsd'] as int));
+        .fold<int>(0, (sum, item) => sum + ((item['amountUsd'] as num?)?.toInt() ?? 0));
 
     return Scaffold(
       appBar: AppBar(
@@ -512,6 +666,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         backgroundColor: const Color(0xFF0E6B50),
         foregroundColor: Colors.white,
         actions: [
+          IconButton(
+            tooltip: 'Sync Backend',
+            icon: _isSyncing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : const Icon(Icons.sync),
+            onPressed: () => _syncBackendAdminData(),
+          ),
           IconButton(
             tooltip: 'Send Notification',
             icon: const Icon(Icons.notifications_active),
@@ -707,7 +872,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       if (value == 'dossier') _inspectUserDossier(user);
                       if (value == 'grant') _grantPointsToUser(user);
                       if (value == 'suspend') _toggleSuspendUser(user);
-                      if (value == 'notify') _openComposeNotificationDialog(presetTargetId: user['id']);
+                      if (value == 'notify') _openComposeNotificationDialog(presetTargetId: '${user['id']}');
                     },
                     itemBuilder: (context) => [
                       const PopupMenuItem(value: 'dossier', child: Text('View All Data')),
@@ -808,8 +973,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Widget _buildChatsAndPostsSection() {
-    final thread = _chatThreads.isNotEmpty ? _chatThreads[_selectedThreadIndex] : null;
-    final msgs = (thread?['messages'] as List?) ?? [];
+    final safeIdx = _selectedThreadIndex < _chatThreads.length ? _selectedThreadIndex : 0;
+    final thread = _chatThreads.isNotEmpty ? _chatThreads[safeIdx] : null;
+    final msgs = (thread?['messages'] as List?) ?? const [];
 
     return ListView(
       children: [
@@ -819,41 +985,37 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           spacing: 8,
           children: List.generate(_chatThreads.length, (i) {
             return ChoiceChip(
-              label: Text(_chatThreads[i]['partnerHandle']),
-              selected: _selectedThreadIndex == i,
+              label: Text('${_chatThreads[i]['partnerHandle']}'),
+              selected: safeIdx == i,
               onSelected: (_) => setState(() => _selectedThreadIndex = i),
             );
           }),
         ),
         const SizedBox(height: 8),
-        ...msgs.map(
-          (m) => Card(
+        ...msgs.map((m) {
+          final msg = Map<String, dynamic>.from(m as Map);
+          return Card(
+            margin: const EdgeInsets.only(bottom: 6),
             child: ListTile(
-              title: Text('${m['sender']} → ${m['recipient']}'),
-              subtitle: Text('${m['text']}\n-${m['pointsDeducted']} pts • ${m['time']}'),
+              title: Text('${msg['sender']} → ${msg['recipient']}'),
+              subtitle: Text('${msg['text']}\n${msg['time']} • ${msg['pointsDeducted'] ?? 0} pts'),
               isThreeLine: true,
             ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        const Text('Posts & Comments Inspector', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        const SizedBox(height: 6),
-        ..._posts.map(
-          (p) => Card(
+          );
+        }),
+        const SizedBox(height: 16),
+        const Text('Community Posts', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        const SizedBox(height: 8),
+        ..._posts.map((p) {
+          return Card(
+            margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               title: Text('${p['author']} (${p['handle']}) • ${p['category']}'),
               subtitle: Text('${p['content']}\nLikes: ${p['likes']} • Comments: ${p['comments']}'),
               isThreeLine: true,
-              trailing: IconButton(
-                icon: const Icon(Icons.delete, color: Colors.red),
-                onPressed: () {
-                  setState(() => _posts.remove(p));
-                  _showToast('Post removed');
-                },
-              ),
             ),
-          ),
-        ),
+          );
+        }),
       ],
     );
   }
@@ -862,30 +1024,31 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     return ListView.builder(
       itemCount: _reports.length,
       itemBuilder: (context, idx) {
-        final r = _reports[idx];
+        final rep = _reports[idx];
         return Card(
           margin: const EdgeInsets.only(bottom: 10),
           child: ListTile(
-            title: Text('Reported: ${r['reportedUser']} (${r['category']})', style: const TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text('By ${r['reportedBy']} (${r['date']})\n"${r['reason']}"\nStatus: ${r['status']}'),
+            title: Text('${rep['reportedUser']} (${rep['reportedHandle']}) • ${rep['status']}'),
+            subtitle: Text('${rep['category']} • By ${rep['reportedBy']} (${rep['date']})\n${rep['reason']}'),
             isThreeLine: true,
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextButton(
-                  onPressed: () => setState(() => r['status'] = 'Dismissed'),
+                  onPressed: () => setState(() => rep['status'] = 'Dismissed'),
                   child: const Text('Dismiss'),
                 ),
-                TextButton(
+                const SizedBox(width: 4),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
                   onPressed: () {
-                    setState(() => r['status'] = 'User Suspended');
-                    final target = _users.where((u) => u['username'] == r['reportedHandle']).toList();
-                    if (target.isNotEmpty) {
-                      setState(() => target.first['status'] = 'Suspended');
+                    final targetUser = _users.where((u) => u['username'] == rep['reportedHandle']).toList();
+                    if (targetUser.isNotEmpty) {
+                      _toggleSuspendUser(targetUser.first);
                     }
-                    _showToast('Suspended ${r['reportedUser']}');
+                    setState(() => rep['status'] = 'Reviewed');
                   },
-                  child: const Text('Suspend', style: TextStyle(color: Colors.red)),
+                  child: const Text('Suspend'),
                 ),
               ],
             ),
@@ -906,18 +1069,18 @@ class _KpiChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0E6B50).withOpacity(0.08),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF0E6B50).withOpacity(0.25)),
+        border: Border.all(color: Colors.grey.shade300),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0E6B50))),
-          Text(sub, style: const TextStyle(fontSize: 10)),
+          Text(label, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+          Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0E6B50))),
+          Text(sub, style: const TextStyle(fontSize: 11, color: Colors.black45)),
         ],
       ),
     );
@@ -937,7 +1100,7 @@ class _SectionTabBtn extends StatelessWidget {
       label: Text(label),
       selected: active,
       selectedColor: const Color(0xFF0E6B50),
-      labelStyle: TextStyle(color: active ? Colors.white : null, fontWeight: FontWeight.w600),
+      labelStyle: TextStyle(color: active ? Colors.white : Colors.black87, fontWeight: FontWeight.w600),
       onSelected: (_) => onTap(),
     );
   }

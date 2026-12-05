@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'screens/language_selection_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/admin_dashboard_screen.dart';
+import 'screens/onboarding_screen.dart';
+import 'screens/settings_screen.dart';
+import 'screens/report_screen.dart';
+import 'screens/wallet_screen.dart';
+import 'screens/payout_guide_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  final savedLangCode = prefs.getString('selected_language') ?? 'en';
+  final savedLangCode = (prefs.getString('selected_language') ?? 'en').trim();
+  final safeLangCode = savedLangCode.isEmpty ? 'en' : savedLangCode;
 
-  runApp(JaliqApp(initialLocale: Locale(savedLangCode)));
+  runApp(JaliqApp(initialLocale: Locale(safeLangCode)));
 }
 
 class JaliqApp extends StatefulWidget {
@@ -42,6 +49,7 @@ class _JaliqAppState extends State<JaliqApp> {
       _locale = locale;
     });
     SharedPreferences.getInstance().then((prefs) {
+      if (!mounted) return;
       prefs.setString('selected_language', locale.languageCode);
     });
   }
@@ -86,10 +94,14 @@ class _JaliqAppState extends State<JaliqApp> {
         useMaterial3: true,
       ),
       home: const LanguageSelectionScreen(),
-      // Ƙara Hanyoyin Shafuka (Routes) anan
       routes: {
         '/login': (context) => const LoginScreen(),
         '/admin_dashboard': (context) => const AdminDashboardScreen(),
+        '/onboarding': (context) => const OnboardingScreen(),
+        '/settings': (context) => const SettingsScreen(),
+        '/report': (context) => const ReportScreen(),
+        '/wallet': (context) => const WalletScreen(),
+        '/payout_guide': (context) => const PayoutGuideScreen(),
       },
     );
   }

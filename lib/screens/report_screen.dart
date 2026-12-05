@@ -48,14 +48,18 @@ class _ReportScreenState extends State<ReportScreen> {
   }
 
   Future<void> _submitReport() async {
+    if (_isSubmitting) return;
     setState(() => _isSubmitting = true);
+
+    final safeReason =
+        _reasons.contains(_selectedReason) ? _selectedReason : _reasons.first;
 
     final reportPayload = {
       'id': 'report-${DateTime.now().millisecondsSinceEpoch}',
       'reportedUser': widget.reportedUser.trim().isEmpty
           ? 'Community Member'
           : widget.reportedUser.trim(),
-      'reason': _selectedReason,
+      'reason': safeReason,
       'details': _detailsController.text.trim().isEmpty
           ? 'Submitted via safety report form.'
           : _detailsController.text.trim(),
@@ -63,13 +67,18 @@ class _ReportScreenState extends State<ReportScreen> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token') ?? '';
+      final token = (prefs.getString('auth_token') ??
+              prefs.getString('jaliq_token') ??
+              '')
+          .trim();
 
       List<dynamic> existingReports = [];
       final rawReports = prefs.getString('jaliq_reports');
       if (rawReports != null && rawReports.isNotEmpty) {
-        final decoded = jsonDecode(rawReports);
-        if (decoded is List) existingReports = decoded;
+        try {
+          final decoded = jsonDecode(rawReports);
+          if (decoded is List) existingReports = decoded;
+        } catch (_) {}
       }
       existingReports.insert(0, reportPayload);
       await prefs.setString('jaliq_reports', jsonEncode(existingReports));
@@ -110,6 +119,8 @@ class _ReportScreenState extends State<ReportScreen> {
     final headingText = targetName == 'Community Member'
         ? 'Report User'
         : 'Report $targetName';
+    final dropdownValue =
+        _reasons.contains(_selectedReason) ? _selectedReason : _reasons.first;
 
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.6),
@@ -149,7 +160,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
-                  value: _selectedReason,
+                  value: dropdownValue,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),

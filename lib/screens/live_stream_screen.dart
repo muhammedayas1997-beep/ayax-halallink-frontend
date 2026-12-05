@@ -151,7 +151,6 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
   int _liveLikes = 0;
   bool _isLiveStarted = false;
   bool _showTopControls = true;
-  String _selectedFilter = 'normal';
 
   int _selectedQty = 1;
   final TextEditingController _customQtyController =
@@ -167,13 +166,13 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
       'id': 'req-1',
       'name': 'Amina Yusuf',
       'handle': '@amina_yusuf',
-      'country': 'Nigeria'
+      'country': 'Nigeria',
     },
     {
       'id': 'req-2',
       'name': 'Omar Al-Harbi',
       'handle': '@omar_harbi',
-      'country': 'Saudi Arabia'
+      'country': 'Saudi Arabia',
     },
   ];
 
@@ -182,19 +181,19 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
       'id': 'inv-1',
       'name': 'Zeynep Kaya',
       'handle': '@zeynep_kaya',
-      'country': 'Türkiye'
+      'country': 'Türkiye',
     },
     {
       'id': 'inv-2',
       'name': 'Mohamed Marzouk',
       'handle': '@m_marzouk',
-      'country': 'Egypt'
+      'country': 'Egypt',
     },
     {
       'id': 'inv-3',
       'name': 'Nurul Huda',
       'handle': '@nurul_huda',
-      'country': 'Malaysia'
+      'country': 'Malaysia',
     },
   ];
 
@@ -202,7 +201,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
     {
       'sender': 'System',
       'text':
-          'Live ready. 2+ on stage needed for game; everyone sees live earnings.'
+          'Live ready. 2+ on stage needed for game; everyone sees live earnings.',
     },
   ];
 
@@ -222,10 +221,12 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
   @override
   void initState() {
     super.initState();
-    final safeName =
-        widget.userName.trim().isNotEmpty ? widget.userName.trim() : 'Host Stage';
-    final safeHandle =
-        widget.userId.trim().isNotEmpty ? '@${widget.userId.trim()}' : '@host';
+    final safeName = widget.userName.trim().isNotEmpty
+        ? widget.userName.trim()
+        : 'Host Stage';
+    final safeHandle = widget.userId.trim().isNotEmpty
+        ? '@${widget.userId.trim()}'
+        : '@host';
 
     _stageParticipants = [
       StageParticipant(
@@ -417,8 +418,18 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
         ),
       );
     });
-    _appendFeed(
-        'Stage', '$name ($handle) joined stage (${_stageParticipants.length} on stage).');
+    _appendFeed('Stage',
+        '$name ($handle) joined stage (${_stageParticipants.length} on stage).');
+  }
+
+  void _removeGuestFromStage(String participantId) {
+    if (participantId == 'host') return;
+    setState(() {
+      _stageParticipants.removeWhere((p) => p.id == participantId);
+      if (_selectedRecipientId == participantId) {
+        _selectedRecipientId = 'host';
+      }
+    });
   }
 
   void _toggleLiveGame() {
@@ -448,8 +459,8 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
       _isGameRunning = true;
       _hasGameStartedOnce = true;
     });
-    _appendFeed(
-        'Game', 'Live game started with ${_stageParticipants.length} people on stage.');
+    _appendFeed('Game',
+        'Live game started with ${_stageParticipants.length} people on stage.');
 
     _gameTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
@@ -913,70 +924,128 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
           builder: (ctx, setModalState) {
             return Padding(
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '🎙️ Stage (${_stageParticipants.length} On Stage — 2-in-1 / Multi)',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  ..._incomingRequests.map((r) {
-                    return ListTile(
-                      dense: true,
-                      title: Text('${r['name']} (${r['handle']})',
-                          style: const TextStyle(color: Colors.white)),
-                      subtitle: Text('🌍 ${r['country']}',
-                          style: const TextStyle(color: Colors.greenAccent)),
-                      trailing: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0E6B50)),
-                        onPressed: () {
-                          _addPersonToStage(
-                              r['name']!, r['handle']!, r['country']!);
-                          setState(() =>
-                              _incomingRequests.removeWhere((x) => x['id'] == r['id']));
-                          setModalState(() {});
-                        },
-                        child: const Text('Bring In',
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '🎙️ Stage (${_stageParticipants.length} On Stage — 2-in-1 / Multi)',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text('Current Stage Members',
+                        style: TextStyle(
+                            color: Color(0xFF34D399),
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold)),
+                    ..._stageParticipants.map((p) {
+                      return ListTile(
+                        dense: true,
+                        title: Text('${p.name} (${p.role})',
+                            style: const TextStyle(color: Colors.white)),
+                        subtitle: Text(
+                            '${p.handle} • ${p.country} • ${p.earnedPoints} Pts (${_formatPtsInLocal(p.earnedPoints)})',
+                            style: const TextStyle(
+                                color: Colors.white60, fontSize: 11)),
+                        trailing: p.id == 'host'
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.remove_circle_outline,
+                                    color: Colors.redAccent),
+                                onPressed: () {
+                                  _removeGuestFromStage(p.id);
+                                  setModalState(() {});
+                                },
+                              ),
+                      );
+                    }),
+                    const Divider(color: Colors.white12),
+                    const Text('Incoming Join Requests',
+                        style: TextStyle(
+                            color: Color(0xFFFDE68A),
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold)),
+                    if (_incomingRequests.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 6),
+                        child: Text('No pending join requests.',
                             style:
-                                TextStyle(color: Colors.white, fontSize: 11)),
-                      ),
-                    );
-                  }),
-                  const Divider(color: Colors.white24),
-                  ..._inviteCandidates.map((c) {
-                    final onStage =
-                        _stageParticipants.any((p) => p.handle == c['handle']);
-                    return ListTile(
-                      dense: true,
-                      title: Text('${c['name']} (${c['handle']})',
-                          style: const TextStyle(color: Colors.white)),
-                      subtitle: Text('🌍 ${c['country']}',
-                          style: const TextStyle(color: Colors.amber)),
-                      trailing: onStage
-                          ? const Text('On Stage',
-                              style: TextStyle(
-                                  color: Colors.greenAccent, fontSize: 11))
-                          : ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFD4AF37)),
-                              onPressed: () {
-                                _addPersonToStage(
-                                    c['name']!, c['handle']!, c['country']!);
-                                setModalState(() {});
-                              },
-                              child: const Text('Invite',
-                                  style: TextStyle(
-                                      color: Colors.black, fontSize: 11)),
-                            ),
-                    );
-                  }),
-                ],
+                                TextStyle(color: Colors.white54, fontSize: 12)),
+                      )
+                    else
+                      ..._incomingRequests.map((r) {
+                        return ListTile(
+                          dense: true,
+                          title: Text('${r['name']} (${r['handle']})',
+                              style: const TextStyle(color: Colors.white)),
+                          subtitle: Text('${r['country']}',
+                              style: const TextStyle(
+                                  color: Colors.white60, fontSize: 11)),
+                          trailing: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF0E6B50),
+                                foregroundColor: Colors.white),
+                            onPressed: () {
+                              _addPersonToStage(
+                                r['name'].toString(),
+                                r['handle'].toString(),
+                                r['country'].toString(),
+                              );
+                              setState(() => _incomingRequests.remove(r));
+                              setModalState(() {});
+                            },
+                            child: const Text('Accept',
+                                style: TextStyle(fontSize: 11)),
+                          ),
+                        );
+                      }),
+                    const Divider(color: Colors.white12),
+                    const Text('Invite Members to Stage',
+                        style: TextStyle(
+                            color: Color(0xFFFDE68A),
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold)),
+                    ..._inviteCandidates.map((c) {
+                      final alreadyOnStage = _stageParticipants
+                          .any((p) => p.handle == c['handle']);
+                      return ListTile(
+                        dense: true,
+                        title: Text('${c['name']} (${c['handle']})',
+                            style: const TextStyle(color: Colors.white)),
+                        subtitle: Text('${c['country']}',
+                            style: const TextStyle(
+                                color: Colors.white60, fontSize: 11)),
+                        trailing: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: alreadyOnStage
+                                  ? Colors.white12
+                                  : const Color(0xFFD4AF37),
+                              foregroundColor: alreadyOnStage
+                                  ? Colors.white54
+                                  : Colors.black),
+                          onPressed: alreadyOnStage
+                              ? null
+                              : () {
+                                  _addPersonToStage(
+                                    c['name'].toString(),
+                                    c['handle'].toString(),
+                                    c['country'].toString(),
+                                  );
+                                  setModalState(() {});
+                                },
+                          child: Text(
+                            alreadyOnStage ? 'On Stage' : 'Invite',
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
               ),
             );
           },
@@ -985,430 +1054,238 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
     );
   }
 
-  ColorFilter? _currentFilterColor() {
-    switch (_selectedFilter) {
-      case 'bright':
-        return const ColorFilter.matrix(<double>[
-          1.15, 0, 0, 0, 12,
-          0, 1.15, 0, 0, 12,
-          0, 0, 1.15, 0, 12,
-          0, 0, 0, 1, 0,
-        ]);
-      case 'warm':
-        return const ColorFilter.matrix(<double>[
-          1.22, 0.06, 0, 0, 8,
-          0, 1.05, 0, 0, 4,
-          0, 0, 0.85, 0, 0,
-          0, 0, 0, 1, 0,
-        ]);
-      case 'crisp':
-        return const ColorFilter.matrix(<double>[
-          1.25, 0, 0, 0, -10,
-          0, 1.25, 0, 0, -10,
-          0, 0, 1.25, 0, -10,
-          0, 0, 0, 1, 0,
-        ]);
-      case 'soft':
-        return const ColorFilter.mode(Colors.white24, BlendMode.softLight);
-      default:
-        return null;
+  void _sendChatMessage() {
+    final text = _chatController.text.trim();
+    if (text.isEmpty) return;
+    _chatController.clear();
+    final sender =
+        widget.userName.trim().isNotEmpty ? widget.userName.trim() : 'Member';
+    _appendFeed(sender, text);
+    _broadcastLiveEvent({'type': 'chat', 'sender': sender, 'text': text});
+  }
+
+  Widget _buildZegoLiveBody() {
+    final hasCredentials =
+        widget.zegoAppId > 0 && widget.zegoAppSign.trim().isNotEmpty;
+    if (!hasCredentials) {
+      return Container(
+        color: const Color(0xFF061326),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(24),
+        child: const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.videocam_off, color: Color(0xFFFDE68A), size: 42),
+            SizedBox(height: 10),
+            Text(
+              'Live Room Stage Ready',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16),
+            ),
+            SizedBox(height: 6),
+            Text(
+              'Pass ZEGO_APP_ID and ZEGO_APP_SIGN via --dart-define to activate live video stream.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white60, fontSize: 12),
+            ),
+          ],
+        ),
+      );
     }
+
+    final config = widget.isHost
+        ? ZegoUIKitPrebuiltLiveStreamingConfig.host()
+        : ZegoUIKitPrebuiltLiveStreamingConfig.audience();
+
+    config.inRoomMessage.onInRoomMessageReceived = _handleIncomingRoomMessages;
+
+    return ZegoUIKitPrebuiltLiveStreaming(
+      appID: widget.zegoAppId,
+      appSign: widget.zegoAppSign,
+      userID: widget.userId,
+      userName: widget.userName,
+      liveID: widget.liveId,
+      config: config,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final canStartGame = _stageParticipants.length >= 2;
-    final filterMatrix = _currentFilterColor();
-    final safeUserId =
-        widget.userId.trim().isNotEmpty ? widget.userId.trim() : 'user';
-    final safeUserName = widget.userName.trim().isNotEmpty
-        ? widget.userName.trim()
-        : 'Jaliq Nikah Member';
-    final safeLiveId =
-        widget.liveId.trim().isNotEmpty ? widget.liveId.trim() : 'jaliq_live';
-
-    final Widget liveView =
-        (widget.zegoAppId > 0 && widget.zegoAppSign.trim().isNotEmpty)
-            ? ZegoUIKitPrebuiltLiveStreaming(
-                appID: widget.zegoAppId,
-                appSign: widget.zegoAppSign.trim(),
-                userID: safeUserId,
-                userName: safeUserName,
-                liveID: safeLiveId,
-                config: widget.isHost
-                    ? ZegoUIKitPrebuiltLiveStreamingConfig.host()
-                    : ZegoUIKitPrebuiltLiveStreamingConfig.audience(),
-                events: ZegoUIKitPrebuiltLiveStreamingEvents(
-                  room: ZegoLiveStreamingRoomEvents(
-                    onIncomingMessageReceived: _handleIncomingRoomMessages,
-                  ),
-                ),
-              )
-            : Container(
-                decoration: const BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment.topCenter,
-                    radius: 1.2,
-                    colors: [
-                      Color(0xFF0E6B50),
-                      Color(0xFF071310),
-                      Color(0xFF030507),
-                    ],
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: const Padding(
-                  padding: EdgeInsets.all(24.0),
-                  child: Text(
-                    'Jaliq Live Studio\nConfigure ZEGO_APP_ID & ZEGO_APP_SIGN for live video stream.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
-                  ),
-                ),
-              );
+    final safeCurrency = _currencies.containsKey(_selectedCurrency)
+        ? _selectedCurrency
+        : 'NGN';
+    final safeRecipientId = _stageParticipants.any((p) => p.id == _selectedRecipientId)
+        ? _selectedRecipientId
+        : _stageParticipants.first.id;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF05070A),
+      backgroundColor: const Color(0xFF061326),
       body: Stack(
         children: [
-          Positioned.fill(
-            child: filterMatrix == null
-                ? liveView
-                : ColorFiltered(colorFilter: filterMatrix, child: liveView),
-          ),
+          Positioned.fill(child: _buildZegoLiveBody()),
+
+          // Top status & controls bar
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.86),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: const Color(0xFFD4AF37)),
-                      ),
-                      child: Wrap(
-                        spacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            canStartGame
-                                ? '⚔️ ${_stageParticipants.length}-IN-1 READY'
-                                : '⚔️ 2+ ON STAGE (${_stageParticipants.length}/2)',
-                            style: const TextStyle(
-                                color: Color(0xFFFDE68A),
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withOpacity(0.25),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: Colors.redAccent),
-                            ),
-                            child: Text(
-                              _formatTimer(_gameSecondsLeft),
-                              style: const TextStyle(
-                                  color: Colors.redAccent,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: canStartGame
-                                  ? const Color(0xFF0E6B50)
-                                  : Colors.blueGrey,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 4),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            onPressed: canStartGame ? _toggleLiveGame : null,
-                            child: Text(
-                              _isGameRunning
-                                  ? '⏸ Pause'
-                                  : (_hasGameStartedOnce
-                                      ? '▶ Resume'
-                                      : '▶ Start Game'),
-                              style: const TextStyle(
-                                  fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    alignment: WrapAlignment.spaceBetween,
+                  Row(
                     children: [
-                      Wrap(
-                        spacing: 6,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: _isLiveStarted
-                                  ? Colors.red
-                                  : Colors.blueGrey.shade800,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              _isLiveStarted ? '● LIVE' : '● READY',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.black.withOpacity(0.75),
-                              foregroundColor: Colors.white,
-                              side: const BorderSide(color: Colors.white30),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              minimumSize: Size.zero,
-                            ),
-                            onPressed: () => setState(
-                                () => _showTopControls = !_showTopControls),
-                            child: Text(
-                              _showTopControls ? '🎛️ Hide' : '🎛️ Controls',
-                              style: const TextStyle(
-                                  fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ],
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        onPressed: () => Navigator.of(context).pop(),
                       ),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.82),
-                              borderRadius: BorderRadius.circular(999),
-                              border:
-                                  Border.all(color: const Color(0xFFD4AF37)),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: _selectedCurrency,
-                                dropdownColor: const Color(0xFF111827),
-                                isDense: true,
-                                style: const TextStyle(
-                                    color: Color(0xFFFDE68A),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold),
-                                items: _currencies.values
-                                    .map((c) => DropdownMenuItem(
-                                        value: c.code, child: Text(c.label)))
-                                    .toList(),
-                                onChanged: (val) {
-                                  if (val != null) {
-                                    setState(() => _selectedCurrency = val);
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                          ActionChip(
-                            backgroundColor: Colors.black.withOpacity(0.85),
-                            side: const BorderSide(color: Color(0xFFD4AF37)),
-                            label: Text(
-                              '💎 $_userPointsBalance Pts (${_formatPtsInLocal(_userPointsBalance)})',
-                              style: const TextStyle(
-                                  color: Color(0xFFFDE68A),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            onPressed: _openBuyPointsSheet,
-                          ),
-                          ActionChip(
-                            backgroundColor: const Color(0xFFD4AF37),
-                            label: Text(
-                              '💸 Withdraw (${_formatLocal(_curr.minLocalWithdraw)})',
-                              style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            onPressed: _openWithdrawSheet,
-                          ),
-                          ActionChip(
-                            backgroundColor: const Color(0xFF0E6B50),
-                            label: const Text(
-                              '+ Buy Points',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            onPressed: _openBuyPointsSheet,
-                          ),
-                        ],
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: _isLiveStarted
+                              ? Colors.redAccent
+                              : const Color(0xFF0E6B50),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          _isLiveStarted ? 'LIVE' : 'STANDBY',
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '❤️ $_liveLikes',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12),
+                      ),
+                      const Spacer(),
+                      DropdownButton<String>(
+                        value: safeCurrency,
+                        dropdownColor: const Color(0xFF11223A),
+                        underline: const SizedBox.shrink(),
+                        style: const TextStyle(
+                            color: Color(0xFFFDE68A),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12),
+                        items: _currencies.keys
+                            .map((code) =>
+                                DropdownMenuItem(value: code, child: Text(code)))
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() => _selectedCurrency = val);
+                          }
+                        },
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          _showTopControls
+                              ? Icons.expand_less
+                              : Icons.expand_more,
+                          color: Colors.white70,
+                        ),
+                        onPressed: () => setState(
+                            () => _showTopControls = !_showTopControls),
                       ),
                     ],
                   ),
                   if (_showTopControls) ...[
                     const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        SizedBox(
-                          width: 190,
-                          child: TextField(
-                            controller: _liveTitleController,
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 11),
-                            decoration: InputDecoration(
-                              hintText: 'Live stream title...',
-                              hintStyle: const TextStyle(
-                                  color: Colors.white54, fontSize: 11),
-                              isDense: true,
-                              filled: true,
-                              fillColor: Colors.black.withOpacity(0.75),
-                              contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 7),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(999),
-                                borderSide:
-                                    const BorderSide(color: Colors.white30),
-                              ),
-                            ),
-                          ),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _isLiveStarted
-                                ? Colors.grey.shade700
-                                : Colors.redAccent,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 6),
-                            minimumSize: Size.zero,
-                          ),
-                          onPressed: _startOrToggleLive,
-                          child: Text(
-                            _isLiveStarted ? '⏹ End Live' : '🔴 Start Live',
-                            style: const TextStyle(
-                                fontSize: 11, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: Colors.black.withOpacity(0.8),
-                            foregroundColor: const Color(0xFFFDE68A),
-                            side: const BorderSide(color: Color(0xFFD4AF37)),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 6),
-                            minimumSize: Size.zero,
-                          ),
-                          onPressed: _openStageManageSheet,
-                          child: Text(
-                            '🎙️ Join / Invite (${_incomingRequests.length})',
-                            style: const TextStyle(
-                                fontSize: 11, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 5,
-                      runSpacing: 5,
-                      children: [
-                        for (final f in [
-                          'normal',
-                          'bright',
-                          'warm',
-                          'crisp',
-                          'soft'
-                        ])
-                          ChoiceChip(
-                            label: Text(f, style: const TextStyle(fontSize: 10)),
-                            selected: _selectedFilter == f,
-                            onSelected: (_) =>
-                                setState(() => _selectedFilter = f),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.76),
+                        color: Colors.black.withValues(alpha: 0.65),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                            color: const Color(0xFFD4AF37).withOpacity(0.7)),
+                        border: Border.all(color: Colors.white12),
                       ),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            '🏆 LIVE EARNINGS (100 PTS = ${_formatLocal(_curr.per100Pts)})',
-                            style: const TextStyle(
-                                color: Color(0xFFD4AF37),
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 6),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: _stageParticipants.map((p) {
-                              final selected = p.id == _selectedRecipientId;
-                              return InkWell(
-                                onTap: () =>
-                                    setState(() => _selectedRecipientId = p.id),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: selected
-                                        ? const Color(0xFF0E6B50)
-                                            .withOpacity(0.45)
-                                        : Colors.white10,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                        color: selected
-                                            ? Colors.greenAccent
-                                            : Colors.white24),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text('${p.role} • ${p.name}',
-                                          style: const TextStyle(
-                                              color: Colors.white70,
-                                              fontSize: 10)),
-                                      Text(
-                                        '${p.earnedPoints} Pts • ${_formatPtsInLocal(p.earnedPoints)}',
-                                        style: const TextStyle(
-                                            color: Colors.greenAccent,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                    ],
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _liveTitleController,
+                                  style: const TextStyle(
+                                      color: Colors.white, fontSize: 12),
+                                  decoration: const InputDecoration(
+                                    hintText: 'Live stream topic...',
+                                    hintStyle: TextStyle(color: Colors.white54),
+                                    isDense: true,
+                                    border: OutlineInputBorder(),
                                   ),
                                 ),
-                              );
-                            }).toList(),
+                              ),
+                              const SizedBox(width: 8),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: _isLiveStarted
+                                      ? Colors.redAccent
+                                      : const Color(0xFF0E6B50),
+                                  foregroundColor: Colors.white,
+                                ),
+                                onPressed: _startOrToggleLive,
+                                child: Text(
+                                  _isLiveStarted ? 'End Live' : 'Go Live',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  initialValue: safeRecipientId,
+                                  dropdownColor: const Color(0xFF11223A),
+                                  style: const TextStyle(
+                                      color: Colors.white, fontSize: 12),
+                                  decoration: const InputDecoration(
+                                    labelText: 'Gift Recipient',
+                                    labelStyle: TextStyle(
+                                        color: Colors.white70, fontSize: 11),
+                                    isDense: true,
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  items: _stageParticipants
+                                      .map((p) => DropdownMenuItem(
+                                            value: p.id,
+                                            child: Text(
+                                                '${p.name} (${p.earnedPoints} Pts)'),
+                                          ))
+                                      .toList(),
+                                  onChanged: (v) {
+                                    if (v != null) {
+                                      setState(() => _selectedRecipientId = v);
+                                    }
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFFD4AF37),
+                                  foregroundColor: Colors.black,
+                                ),
+                                onPressed: _toggleLiveGame,
+                                child: Text(
+                                  _isGameRunning
+                                      ? 'Stop (${_formatTimer(_gameSecondsLeft)})'
+                                      : (_hasGameStartedOnce
+                                          ? 'Resume Game'
+                                          : 'Start Game'),
+                                  style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ],
                           ),
                           if (_gameSummaryMessage != null) ...[
                             const SizedBox(height: 6),
@@ -1416,7 +1293,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
                               _gameSummaryMessage!,
                               style: const TextStyle(
                                   color: Color(0xFFFDE68A),
-                                  fontSize: 11,
+                                  fontSize: 11.5,
                                   fontWeight: FontWeight.bold),
                             ),
                           ],
@@ -1428,193 +1305,182 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
               ),
             ),
           ),
+
+          // Gift burst animation overlay
           if (_activeAnimationGift != null)
             Center(
               child: ScaleTransition(
                 scale: _scaleAnim,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.78),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFD4AF37)),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_activeAnimationGift!,
+                          style: const TextStyle(fontSize: 44)),
+                      if (_activeAnimationLabel != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          _activeAnimationLabel!,
+                          style: const TextStyle(
+                              color: Color(0xFFFDE68A),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12.5),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          // Bottom chat feed & action bar
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                color: Colors.black.withValues(alpha: 0.72),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(_activeAnimationGift!,
-                        style: const TextStyle(fontSize: 78)),
-                    if (_activeAnimationLabel != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0E6B50).withOpacity(0.95),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: const Color(0xFFD4AF37)),
-                        ),
-                        child: Text(
-                          _activeAnimationLabel!,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold),
-                        ),
+                    SizedBox(
+                      height: 92,
+                      child: ListView.builder(
+                        itemCount: _liveChatFeed.length,
+                        itemBuilder: (_, idx) {
+                          final m = _liveChatFeed[idx];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 3),
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '${m['sender']}: ',
+                                    style: const TextStyle(
+                                        color: Color(0xFFFDE68A),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 11.5),
+                                  ),
+                                  TextSpan(
+                                    text: '${m['text']}',
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 11.5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _chatController,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 12),
+                            decoration: InputDecoration(
+                              hintText: 'Say something respectful...',
+                              hintStyle: const TextStyle(color: Colors.white54),
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(20)),
+                            ),
+                            onSubmitted: (_) => _sendChatMessage(),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        IconButton(
+                          icon: const Icon(Icons.send,
+                              color: Color(0xFF34D399)),
+                          onPressed: _sendChatMessage,
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.favorite,
+                              color: Colors.pinkAccent),
+                          onPressed: () {
+                            final nextLikes = _liveLikes + 1;
+                            setState(() => _liveLikes = nextLikes);
+                            _broadcastLiveEvent(
+                                {'type': 'like', 'likes': nextLikes});
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _LiveActionChip(
+                              label: '🎁 Gifts', onTap: _openGiftShop),
+                          const SizedBox(width: 8),
+                          _LiveActionChip(
+                              label: '💵 Cash Gift', onTap: _openCashGiftSheet),
+                          const SizedBox(width: 8),
+                          _LiveActionChip(
+                              label: '💎 $_userPointsBalance Pts',
+                              onTap: _openBuyPointsSheet),
+                          const SizedBox(width: 8),
+                          _LiveActionChip(
+                              label: '🎙️ Stage', onTap: _openStageManageSheet),
+                          const SizedBox(width: 8),
+                          _LiveActionChip(
+                              label: '✋ Join Stage', onTap: _requestJoinStage),
+                          const SizedBox(width: 8),
+                          _LiveActionChip(
+                              label: '💸 Withdraw', onTap: _openWithdrawSheet),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
-          Positioned(
-            left: 10,
-            right: 10,
-            bottom: 12,
-            child: SafeArea(
-              top: false,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.58),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white12),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            height: 76,
-                            child: ListView.builder(
-                              itemCount: _liveChatFeed.length,
-                              itemBuilder: (_, i) {
-                                final m = _liveChatFeed[i];
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 3),
-                                  child: Text(
-                                    '${m['sender']}: ${m['text']}',
-                                    style: const TextStyle(
-                                        color: Colors.white, fontSize: 11),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextField(
-                                  controller: _chatController,
-                                  style: const TextStyle(
-                                      color: Colors.white, fontSize: 11),
-                                  decoration: InputDecoration(
-                                    hintText: 'Write a message...',
-                                    hintStyle: const TextStyle(
-                                        color: Colors.white54, fontSize: 11),
-                                    isDense: true,
-                                    filled: true,
-                                    fillColor: Colors.white10,
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(999),
-                                      borderSide: BorderSide.none,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              IconButton(
-                                visualDensity: VisualDensity.compact,
-                                style: IconButton.styleFrom(
-                                    backgroundColor: const Color(0xFF0E6B50)),
-                                icon: const Icon(Icons.send,
-                                    color: Colors.white, size: 15),
-                                onPressed: () {
-                                  final txt = _chatController.text.trim();
-                                  if (txt.isEmpty) return;
-                                  _chatController.clear();
-                                  _appendFeed(safeUserName, txt);
-                                  _broadcastLiveEvent({
-                                    'type': 'chat',
-                                    'sender': safeUserName,
-                                    'text': txt
-                                  });
-                                },
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 7),
-                          minimumSize: Size.zero,
-                        ),
-                        onPressed: _requestJoinStage,
-                        child: const Text('🤝 Join Live',
-                            style: TextStyle(
-                                fontSize: 11, fontWeight: FontWeight.bold)),
-                      ),
-                      const SizedBox(height: 6),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.redAccent,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 7),
-                          minimumSize: Size.zero,
-                        ),
-                        onPressed: () {
-                          setState(() => _liveLikes += 1);
-                          _triggerGiftAnimation('❤️', 'Like #$_liveLikes');
-                          _broadcastLiveEvent(
-                              {'type': 'like', 'likes': _liveLikes});
-                        },
-                        child: Text('❤️ Like ($_liveLikes)',
-                            style: const TextStyle(
-                                fontSize: 11, fontWeight: FontWeight.bold)),
-                      ),
-                      const SizedBox(height: 6),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFD4AF37),
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 7),
-                          minimumSize: Size.zero,
-                        ),
-                        onPressed: _openCashGiftSheet,
-                        child: const Text('💵 Cash / Pts',
-                            style: TextStyle(
-                                fontSize: 11, fontWeight: FontWeight.bold)),
-                      ),
-                      const SizedBox(height: 6),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E6B50),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 9),
-                          minimumSize: Size.zero,
-                        ),
-                        onPressed: _openGiftShop,
-                        child: const Text('🎁 Gifts & Dimon',
-                            style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.bold)),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LiveActionChip extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _LiveActionChip({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0E6B50),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: const Color(0xFF34D399).withValues(alpha: 0.4)),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+              color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+        ),
       ),
     );
   }

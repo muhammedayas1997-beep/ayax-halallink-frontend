@@ -21,6 +21,20 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  static const List<String> _religiosityOptions = [
+    'Very Practicing',
+    'Practicing Daily Prayers',
+    'Moderate',
+  ];
+
+  static const List<String> _madhabOptions = [
+    'Any / Sunni',
+    'Maliki',
+    'Hanafi',
+    "Shafi'i",
+    'Salafi',
+  ];
+
   final PageController _pageController = PageController();
   int _currentStep = 0;
   bool _isSubmitting = false;
@@ -66,10 +80,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _submitOnboarding() async {
+    if (_isSubmitting) return;
     setState(() => _isSubmitting = true);
 
-    final minAge = int.tryParse(_spouseMinAgeController.text.trim()) ?? 18;
-    final maxAge = int.tryParse(_spouseMaxAgeController.text.trim()) ?? 35;
+    final rawMin = int.tryParse(_spouseMinAgeController.text.trim()) ?? 18;
+    final rawMax = int.tryParse(_spouseMaxAgeController.text.trim()) ?? 35;
+    final safeMin = rawMin < 18 ? 18 : rawMin;
+    final safeMax = rawMax < safeMin ? safeMin : rawMax;
 
     final payload = {
       'fullName': _fullNameController.text.trim(),
@@ -81,8 +98,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'hobbies': _hobbiesController.text.trim(),
       'photoUrl': _photoUrlController.text.trim(),
       'preferences': {
-        'minAge': minAge < 18 ? 18 : minAge,
-        'maxAge': maxAge < 18 ? 35 : maxAge,
+        'minAge': safeMin,
+        'maxAge': safeMax,
         'religiosity': _spouseReligiosity,
         'madhab': _spouseMadhab,
       },
@@ -90,7 +107,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token') ?? '';
+      final token = (prefs.getString('auth_token') ??
+              prefs.getString('jaliq_token') ??
+              '')
+          .trim();
       await prefs.setString('jaliq_onboarding_profile', jsonEncode(payload));
 
       try {
@@ -201,7 +221,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
-            value: _gender,
+            value: _gender == 'female' ? 'female' : 'male',
             decoration: InputDecoration(
               labelText: 'Gender',
               border:
@@ -322,6 +342,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildStep3() {
+    final safeReligiosity = _religiosityOptions.contains(_spouseReligiosity)
+        ? _spouseReligiosity
+        : _religiosityOptions.first;
+    final safeMadhab = _madhabOptions.contains(_spouseMadhab)
+        ? _spouseMadhab
+        : _madhabOptions.first;
+
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: ListView(
@@ -368,39 +395,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
-            value: _spouseReligiosity,
+            value: safeReligiosity,
             decoration: InputDecoration(
               labelText: 'Preferred Religiosity Level',
               border:
                   OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            items: const [
-              DropdownMenuItem(
-                  value: 'Very Practicing', child: Text('Very Practicing')),
-              DropdownMenuItem(
-                  value: 'Practicing Daily Prayers',
-                  child: Text('Practicing Daily Prayers')),
-              DropdownMenuItem(value: 'Moderate', child: Text('Moderate')),
-            ],
+            items: _religiosityOptions
+                .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                .toList(),
             onChanged: (val) {
               if (val != null) setState(() => _spouseReligiosity = val);
             },
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
-            value: _spouseMadhab,
+            value: safeMadhab,
             decoration: InputDecoration(
               labelText: 'Preferred Madhab / Methodology',
               border:
                   OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            items: const [
-              DropdownMenuItem(value: 'Any / Sunni', child: Text('Any / Sunni')),
-              DropdownMenuItem(value: 'Maliki', child: Text('Maliki')),
-              DropdownMenuItem(value: 'Hanafi', child: Text('Hanafi')),
-              DropdownMenuItem(value: 'Shafi\'i', child: Text('Shafi\'i')),
-              DropdownMenuItem(value: 'Salafi', child: Text('Salafi')),
-            ],
+            items: _madhabOptions
+                .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                .toList(),
             onChanged: (val) {
               if (val != null) setState(() => _spouseMadhab = val);
             },

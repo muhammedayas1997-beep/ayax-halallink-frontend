@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -67,6 +67,48 @@
         .auth-lang-confirm.active {
             display: block;
         }
+
+        .forgot-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -6px;
+            margin-bottom: 14px;
+        }
+
+        .forgot-link-btn {
+            background: none;
+            border: none;
+            padding: 2px 0;
+            color: #0E6B50;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .forgot-link-btn:hover {
+            text-decoration: underline;
+        }
+
+        .forgot-feedback {
+            margin-top: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.45;
+            display: none;
+        }
+
+        .forgot-feedback.show {
+            display: block;
+        }
+
+        .forgot-feedback.success {
+            color: #0E6B50;
+        }
+
+        .forgot-feedback.error {
+            color: #b91c1c;
+        }
     </style>
 </head>
 <body class="auth-body">
@@ -79,7 +121,7 @@
 
     <div class="brand-header">
         <div class="logo-frame">
-            <img src="logo.png" alt="Jaliq Logo" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='block';" "border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important;; border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important; border-radius:0 !important;">
+            <img src="logo.png" alt="Jaliq Logo" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='block';" style="border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important; border-radius:0 !important;">
             <svg id="fallbackLogo" style="display:none;" width="42" height="42" viewBox="0 0 64 64" fill="none">
                 <path d="M32 4L39.5 14.5L52 12L49.5 24.5L60 32L49.5 39.5L52 52L39.5 49.5L32 60L24.5 49.5L12 52L14.5 39.5L4 32L14.5 24.5L12 12L24.5 14.5L32 4Z" stroke="#0E6B50" stroke-width="3" fill="#0E6B50" fill-opacity="0.1"/>
                 <circle cx="27" cy="32" r="9" stroke="#0E6B50" stroke-width="3.2"/>
@@ -143,6 +185,10 @@
                 <input type="password" id="loginPassword" name="password" placeholder="••••••••" autocomplete="current-password" required>
                 <button type="button" class="eye-toggle-btn" id="loginEyeBtn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Toggle password visibility">Show</button>
             </div>
+        </div>
+
+        <div class="forgot-row">
+            <button type="button" class="forgot-link-btn" id="forgotPasswordBtn" onclick="openForgotPasswordModal()">Forgot Password?</button>
         </div>
 
         <button type="submit" class="submit-btn" id="loginBtn" data-i18n="auth.signin">Sign In</button>
@@ -244,6 +290,50 @@
     </div>
 </div>
 
+<!-- Forgot & Reset Password Modal -->
+<div class="modal-overlay" id="forgotPasswordModal" onclick="closeForgotPasswordOnBackdrop(event)">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 id="forgotModalTitle">Forgot Password</h2>
+                <small id="forgotModalSubtitle">We will send password reset instructions to your email</small>
+            </div>
+            <button type="button" class="modal-close" onclick="closeForgotPasswordModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="field-group" style="margin-bottom:0;">
+                <label for="forgotEmailInput">Email Address</label>
+                <div class="input-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    <input type="email" id="forgotEmailInput" placeholder="name@example.com" autocomplete="email">
+                </div>
+            </div>
+
+            <div id="resetStepFields" style="display:none; margin-top:12px;">
+                <div class="field-group">
+                    <label for="resetCodeInput">Reset Code / Token</label>
+                    <div class="input-box">
+                        <input type="text" id="resetCodeInput" placeholder="Enter 6-digit code or token">
+                    </div>
+                </div>
+                <div class="field-group" style="margin-bottom:0;">
+                    <label for="newResetPasswordInput">New Password (min 6 characters)</label>
+                    <div class="input-box">
+                        <input type="password" id="newResetPasswordInput" placeholder="Enter new password" minlength="6">
+                    </div>
+                </div>
+            </div>
+
+            <div id="forgotPasswordFeedback" class="forgot-feedback" role="status" aria-live="polite"></div>
+        </div>
+        <div class="modal-footer" style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+            <button type="button" onclick="closeForgotPasswordModal()" style="padding:10px 16px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:700; cursor:pointer;">Cancel</button>
+            <button type="button" id="resendResetCodeBtn" onclick="resendResetCodeStep()" style="display:none; padding:10px 14px; border-radius:10px; border:1px solid #0E6B50; background:#f0fdf4; color:#0E6B50; font-weight:700; cursor:pointer;">Resend Code</button>
+            <button type="button" class="modal-accept-btn" id="submitForgotPasswordBtn" onclick="submitForgotPasswordRequest()">Send Reset Link</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal-overlay" id="termsModal" onclick="closeModalOnBackdrop(event)">
     <div class="modal-card">
         <div class="modal-header">
@@ -270,6 +360,209 @@
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
 <script src="script.js"></script>
 <script src="jaliq-i18n.js"></script>
+<script>
+    let resetCodeSentMode = false;
+
+    function resolveAuthApiBaseUrl() {
+        const globalUrl =
+            window.JALIQ_API_URL ||
+            window.API_BASE_URL ||
+            localStorage.getItem("jaliq_api_url") ||
+            "";
+        return String(globalUrl).trim().replace(/\/+$/, "");
+    }
+
+    function setForgotModalStepUi(isResetStep) {
+        resetCodeSentMode = Boolean(isResetStep);
+        const title = document.getElementById("forgotModalTitle");
+        const subtitle = document.getElementById("forgotModalSubtitle");
+        const resetFields = document.getElementById("resetStepFields");
+        const resendBtn = document.getElementById("resendResetCodeBtn");
+        const submitBtn = document.getElementById("submitForgotPasswordBtn");
+
+        if (title) title.textContent = resetCodeSentMode ? "Reset Password" : "Forgot Password";
+        if (subtitle) {
+            subtitle.textContent = resetCodeSentMode
+                ? "Enter the reset code from your email and choose a new password"
+                : "We will send password reset instructions to your email";
+        }
+        if (resetFields) resetFields.style.display = resetCodeSentMode ? "block" : "none";
+        if (resendBtn) resendBtn.style.display = resetCodeSentMode ? "inline-block" : "none";
+        if (submitBtn) submitBtn.textContent = resetCodeSentMode ? "Save New Password" : "Send Reset Link";
+    }
+
+    function openForgotPasswordModal() {
+        const modal = document.getElementById("forgotPasswordModal");
+        const forgotInput = document.getElementById("forgotEmailInput");
+        const loginEmailInput = document.getElementById("loginEmail");
+        const feedback = document.getElementById("forgotPasswordFeedback");
+        const codeInput = document.getElementById("resetCodeInput");
+        const newPassInput = document.getElementById("newResetPasswordInput");
+
+        setForgotModalStepUi(false);
+        if (codeInput) codeInput.value = "";
+        if (newPassInput) newPassInput.value = "";
+        if (feedback) {
+            feedback.textContent = "";
+            feedback.className = "forgot-feedback";
+        }
+        if (forgotInput && loginEmailInput && loginEmailInput.value.trim()) {
+            forgotInput.value = loginEmailInput.value.trim();
+        }
+        if (modal) {
+            modal.classList.add("active");
+            modal.style.display = "flex";
+        }
+        setTimeout(() => forgotInput?.focus(), 60);
+    }
+
+    function resendResetCodeStep() {
+        setForgotModalStepUi(false);
+        const feedback = document.getElementById("forgotPasswordFeedback");
+        if (feedback) {
+            feedback.textContent = "";
+            feedback.className = "forgot-feedback";
+        }
+        submitForgotPasswordRequest();
+    }
+
+    function closeForgotPasswordModal() {
+        const modal = document.getElementById("forgotPasswordModal");
+        if (modal) {
+            modal.classList.remove("active");
+            modal.style.display = "none";
+        }
+    }
+
+    function closeForgotPasswordOnBackdrop(event) {
+        if (event && event.target && event.target.id === "forgotPasswordModal") {
+            closeForgotPasswordModal();
+        }
+    }
+
+    async function submitForgotPasswordRequest() {
+        if (resetCodeSentMode) {
+            return confirmResetPasswordRequest();
+        }
+
+        const input = document.getElementById("forgotEmailInput");
+        const btn = document.getElementById("submitForgotPasswordBtn");
+        const feedback = document.getElementById("forgotPasswordFeedback");
+        const email = (input?.value || "").trim();
+
+        const setFeedback = (msg, isSuccess) => {
+            if (!feedback) return;
+            feedback.textContent = msg;
+            feedback.className = "forgot-feedback show " + (isSuccess ? "success" : "error");
+        };
+
+        if (!email || !email.includes("@") || !email.includes(".")) {
+            setFeedback("Please enter a valid email address.", false);
+            return;
+        }
+
+        const endpoint = `${resolveAuthApiBaseUrl()}/api/auth/forgot-password`;
+
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+        }
+
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            });
+
+            let data = {};
+            try {
+                data = await response.json();
+            } catch (_) {}
+
+            if (response.ok) {
+                setForgotModalStepUi(true);
+                setFeedback(
+                    data.message || `Reset code sent to ${email}. Enter the code and your new password below.`,
+                    true
+                );
+            } else {
+                setFeedback(
+                    data.error || data.message || "Unable to process reset request.",
+                    false
+                );
+                if (btn) btn.textContent = "Send Reset Link";
+            }
+        } catch (_) {
+            setFeedback("Server connection error. Please try again.", false);
+            if (btn) btn.textContent = "Send Reset Link";
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    async function confirmResetPasswordRequest() {
+        const email = (document.getElementById("forgotEmailInput")?.value || "").trim();
+        const code = (document.getElementById("resetCodeInput")?.value || "").trim();
+        const newPassword = document.getElementById("newResetPasswordInput")?.value || "";
+        const btn = document.getElementById("submitForgotPasswordBtn");
+        const feedback = document.getElementById("forgotPasswordFeedback");
+
+        const setFeedback = (msg, isSuccess) => {
+            if (!feedback) return;
+            feedback.textContent = msg;
+            feedback.className = "forgot-feedback show " + (isSuccess ? "success" : "error");
+        };
+
+        if (!email || !code || newPassword.length < 6) {
+            setFeedback("Enter email, reset code, and a new password (min 6 characters).", false);
+            return;
+        }
+
+        const endpoint = `${resolveAuthApiBaseUrl()}/api/auth/reset-password`;
+
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+        }
+
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, code, token: code, newPassword })
+            });
+
+            let data = {};
+            try {
+                data = await response.json();
+            } catch (_) {}
+
+            if (response.ok) {
+                setFeedback(
+                    data.message || "Password reset successfully! You can now sign in.",
+                    true
+                );
+                const loginEmail = document.getElementById("loginEmail");
+                const loginPass = document.getElementById("loginPassword");
+                if (loginEmail) loginEmail.value = email;
+                if (loginPass) loginPass.value = newPassword;
+            } else {
+                setFeedback(
+                    data.error || data.message || "Invalid or expired reset code.",
+                    false
+                );
+            }
+        } catch (_) {
+            setFeedback("Server connection error. Please try again.", false);
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = "Save New Password";
+            }
+        }
+    }
+</script>
 <script>
     const AUTH_UI_STRINGS = {
         ha: {
@@ -613,4 +906,3 @@
 <script src="notifications.js"></script>
 </body>
 </html>
-

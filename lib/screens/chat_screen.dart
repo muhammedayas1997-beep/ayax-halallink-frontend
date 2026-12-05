@@ -32,7 +32,7 @@ class ChatScreen extends StatefulWidget {
     this.partnerBio =
         'Jaliq community member connecting respectfully across borders.',
     required this.receiverLanguage,
-    this.serverUrl = 'https://jaliq-backend.onrender.com',
+    this.serverUrl = 'https://ayax-halallink-backend.onrender.com',
     this.authToken,
   });
 
@@ -179,6 +179,34 @@ class _ChatScreenState extends State<ChatScreen> {
     return buf.toString();
   }
 
+  Map<String, String> _apiHeaders() {
+    final token = widget.authToken?.trim() ?? '';
+    return <String, String>{
+      'Content-Type': 'application/json',
+      if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
+
+  Future<void> _deductPointsOnBackend(int points, String reason) async {
+    if (points <= 0) return;
+    final token = widget.authToken?.trim() ?? '';
+    if (token.isEmpty) return;
+
+    try {
+      final base = widget.serverUrl.replaceAll(RegExp(r'/+$'), '');
+      await http.post(
+        Uri.parse('$base/api/wallet/deduct'),
+        headers: _apiHeaders(),
+        body: jsonEncode({
+          'userId': widget.currentUserId,
+          'points': points,
+          'reason': reason,
+          'roomId': widget.roomId,
+        }),
+      );
+    } catch (_) {}
+  }
+
   void _showBanner(String text) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -244,7 +272,8 @@ class _ChatScreenState extends State<ChatScreen> {
           'mediaBase64': data['mediaBase64'] ?? data['imageBase64'],
           'localMediaPath': null,
           'pointsDeducted': 0,
-          'timeLabel': (data['timeLabel'] ?? data['timestamp'] ?? 'Live').toString(),
+          'timeLabel':
+              (data['timeLabel'] ?? data['timestamp'] ?? 'Live').toString(),
         });
       });
       _scrollToBottom();
@@ -344,7 +373,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final mediaB64 = _pickedMediaBase64;
     final localPath = _pickedMediaFile?.path;
 
-    final newMessage = {
+    final newMessage = <String, dynamic>{
       'id': 'msg-${DateTime.now().millisecondsSinceEpoch}',
       'senderHandle': widget.currentUserHandle,
       'recipientHandle': _activePartnerHandle,
@@ -371,6 +400,11 @@ class _ChatScreenState extends State<ChatScreen> {
       'Sent! -$cost pts deducted. Remaining balance: ${_formatPts(nextPts)} pts.',
     );
 
+    await _deductPointsOnBackend(
+      cost,
+      mediaType != null ? 'Chat $mediaType attachment' : 'Chat text message',
+    );
+
     if (_isConnected) {
       _socket.emit('send_message', {
         'roomId': widget.roomId,
@@ -389,14 +423,10 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     try {
-      final headers = <String, String>{
-        'Content-Type': 'application/json',
-        if (widget.authToken != null && widget.authToken!.isNotEmpty)
-          'Authorization': 'Bearer ${widget.authToken}',
-      };
+      final base = widget.serverUrl.replaceAll(RegExp(r'/+$'), '');
       await http.post(
-        Uri.parse('${widget.serverUrl}/api/chat/send'),
-        headers: headers,
+        Uri.parse('$base/api/chat/send'),
+        headers: _apiHeaders(),
         body: jsonEncode({
           ...newMessage,
           'remainingPoints': nextPts,
@@ -650,6 +680,15 @@ class _ChatScreenState extends State<ChatScreen> {
       });
     }
 
+    if (spent > 0) {
+      unawaited(
+        _deductPointsOnBackend(
+          spent,
+          mode == 'video' ? 'Video call session' : 'Voice call session',
+        ),
+      );
+    }
+
     setState(() {
       _isInCall = false;
       if (spent > 0) {
@@ -746,6 +785,126 @@ class _ChatScreenState extends State<ChatScreen> {
     return const SizedBox.shrink();
   }
 
+  Widget _buildAttachmentPreview() {
+    if (_pickedMediaType == null) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white10,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD4AF37).withOpacity(0.5)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            _pickedMediaType == 'video' ? Icons.videocam : Icons.image,
+            color: const Color(0xFFFDE68A),
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${_pickedMediaName ?? 'Attachment'} ($_currentMessageCost pts)',
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.close, color: Colors.white70, size: 18),
+            onPressed: _clearMedia,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCallOverlay(String mins, String secs, int activeRate) {
+    if (!_isInCall) return const SizedBox.shrink();
+    return Positioned.fill(
+      child: Container(
+        color: Colors.black.withOpacity(0.92),
+        child: SafeArea(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: Column(
+                  children: [
+                    Text(
+                      _callMode == 'video' ? 'LIVE VIDEO CALL' : 'LIVE VOICE CALL',
+                      style: const TextStyle(
+                        color: Color(0xFFFDE68A),
+                        fontSize: 12,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    CircleAvatar(
+                      radius: 48,
+                      backgroundImage: NetworkImage(_activePartnerAvatar),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _activePartnerName,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '$mins:$secs • Rate: $activeRate Pts/min',
+                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Session Spent: $_callPointsSpent Pts • Balance: ${_formatPts(_userPoints)} Pts',
+                      style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 36),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    IconButton(
+                      iconSize: 28,
+                      icon: Icon(
+                        _isMuted ? Icons.mic_off : Icons.mic,
+                        color: Colors.white,
+                      ),
+                      onPressed: () => setState(() => _isMuted = !_isMuted),
+                    ),
+                    if (_callMode == 'video')
+                      IconButton(
+                        iconSize: 28,
+                        icon: Icon(
+                          _isCamOff ? Icons.videocam_off : Icons.videocam,
+                          color: Colors.white,
+                        ),
+                        onPressed: () => setState(() => _isCamOff = !_isCamOff),
+                      ),
+                    FloatingActionButton(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                      onPressed: _endCallSession,
+                      child: const Icon(Icons.call_end),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final mins = (_callSeconds ~/ 60).toString().padLeft(2, '0');
@@ -813,7 +972,6 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           Column(
             children: [
-              // Contact switcher strip + tariff bar
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -852,7 +1010,6 @@ class _ChatScreenState extends State<ChatScreen> {
                   ],
                 ),
               ),
-
               Expanded(
                 child: _currentMessages.isEmpty
                     ? Center(
@@ -871,7 +1028,8 @@ class _ChatScreenState extends State<ChatScreen> {
                               widget.currentUserHandle;
                           final orig = (msg['text'] ?? '').toString();
                           final trans = (msg['translatedText'] ?? '').toString();
-                          final ptsDeducted = (msg['pointsDeducted'] ?? 0) as int;
+                          final ptsDeducted =
+                              (msg['pointsDeducted'] as num?)?.toInt() ?? 0;
 
                           return Align(
                             alignment:
@@ -920,46 +1078,24 @@ class _ChatScreenState extends State<ChatScreen> {
                                             fontSize: 13.5,
                                           ),
                                         ),
-                                      _buildMessageMedia(msg),
-                                      if (orig.isNotEmpty &&
-                                          trans.isNotEmpty &&
-                                          orig != trans) ...[
-                                        const Divider(
-                                          color: Colors.white24,
-                                          height: 10,
-                                        ),
+                                      if (trans.isNotEmpty && trans != orig) ...[
+                                        const SizedBox(height: 4),
                                         Text(
                                           trans,
                                           style: const TextStyle(
                                             color: Color(0xFFFDE68A),
                                             fontSize: 12,
-                                            fontStyle: FontStyle.italic,
                                           ),
                                         ),
                                       ],
-                                      const SizedBox(height: 5),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            (msg['timeLabel'] ?? '').toString(),
-                                            style: const TextStyle(
-                                              color: Colors.white60,
-                                              fontSize: 10,
-                                            ),
-                                          ),
-                                          if (ptsDeducted > 0) ...[
-                                            const SizedBox(width: 10),
-                                            Text(
-                                              '-$ptsDeducted pts',
-                                              style: const TextStyle(
-                                                color: Color(0xFFFDE68A),
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ],
-                                        ],
+                                      _buildMessageMedia(msg),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${msg['timeLabel'] ?? ''}${ptsDeducted > 0 ? ' • -$ptsDeducted pts' : ''}',
+                                        style: const TextStyle(
+                                          color: Colors.white54,
+                                          fontSize: 10.5,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -970,228 +1106,61 @@ class _ChatScreenState extends State<ChatScreen> {
                         },
                       ),
               ),
-
-              if (_pickedMediaFile != null)
-                Container(
-                  color: const Color(0xFF111827),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              _buildAttachmentPreview(),
+              Container(
+                padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
+                color: const Color(0xFF073D2D),
+                child: SafeArea(
+                  top: false,
                   child: Row(
                     children: [
-                      if (_pickedMediaType == 'image')
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.file(
-                            _pickedMediaFile!,
-                            width: 46,
-                            height: 46,
-                            fit: BoxFit.cover,
-                          ),
-                        )
-                      else
-                        const Icon(
-                          Icons.videocam,
-                          color: Color(0xFFFDE68A),
-                          size: 32,
-                        ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          '${_pickedMediaName ?? 'Attachment'} (-$currentCost pts)',
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFFDE68A),
-                            fontSize: 12,
-                          ),
-                        ),
+                      IconButton(
+                        tooltip: 'Attach Photo (25 pts)',
+                        icon: const Icon(Icons.image, color: Color(0xFFFDE68A)),
+                        onPressed: () => _pickMedia('image'),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close, color: Colors.redAccent),
-                        onPressed: _clearMedia,
+                        tooltip: 'Attach Video (50 pts)',
+                        icon: const Icon(Icons.videocam, color: Color(0xFFFDE68A)),
+                        onPressed: () => _pickMedia('video'),
+                      ),
+                      Expanded(
+                        child: TextField(
+                          controller: _messageController,
+                          style: const TextStyle(color: Colors.white),
+                          decoration: InputDecoration(
+                            hintText: 'Write a message ($currentCost pts)...',
+                            hintStyle: const TextStyle(color: Colors.white54, fontSize: 13),
+                            filled: true,
+                            fillColor: Colors.black26,
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                          onSubmitted: (_) => _sendMessage(),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFFD4AF37),
+                        child: IconButton(
+                          icon: const Icon(Icons.send, color: Colors.black, size: 18),
+                          onPressed: _sendMessage,
+                        ),
                       ),
                     ],
                   ),
                 ),
-
-              Container(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
-                color: const Color(0xFF111827),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        TextButton.icon(
-                          onPressed: () => _pickMedia('image'),
-                          icon: const Icon(Icons.photo_library,
-                              color: Color(0xFFFDE68A), size: 18),
-                          label: const Text(
-                            'Send Photo (-25 pts)',
-                            style: TextStyle(
-                                color: Color(0xFFFDE68A), fontSize: 12),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        TextButton.icon(
-                          onPressed: () => _pickMedia('video'),
-                          icon: const Icon(Icons.videocam,
-                              color: Color(0xFFFDE68A), size: 18),
-                          label: const Text(
-                            'Send Video (-50 pts)',
-                            style: TextStyle(
-                                color: Color(0xFFFDE68A), fontSize: 12),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _messageController,
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 14),
-                            decoration: InputDecoration(
-                              hintText: 'Write a respectful message (10 pts)...',
-                              hintStyle: const TextStyle(
-                                  color: Colors.white54, fontSize: 13),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(24),
-                                borderSide: BorderSide.none,
-                              ),
-                              filled: true,
-                              fillColor: Colors.white10,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                            ),
-                            textCapitalization: TextCapitalization.sentences,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0E6B50),
-                            foregroundColor: const Color(0xFFFDE68A),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          onPressed: _sendMessage,
-                          child: Text(
-                            'Send (-$currentCost pts)',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 12),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
-
-          if (_isInCall)
-            Positioned.fill(
-              child: Container(
-                color: const Color(0xF2060B10),
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.white10,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFD4AF37)),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${_callMode == 'video' ? 'Video' : 'Voice'} • $mins:$secs',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            'Billed: $_callPointsSpent Pts • Bal: ${_formatPts(_userPoints)} Pts',
-                            style: const TextStyle(
-                              color: Color(0xFFFDE68A),
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      children: [
-                        CircleAvatar(
-                          radius: 52,
-                          backgroundImage: NetworkImage(_activePartnerAvatar),
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          _activePartnerName,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Rate: $activeRate Pts / min',
-                          style: const TextStyle(
-                              color: Color(0xFF6EE7B7), fontSize: 12),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton.filled(
-                          style: IconButton.styleFrom(
-                              backgroundColor: Colors.white24),
-                          icon: Icon(
-                            _isMuted ? Icons.mic_off : Icons.mic,
-                            color: Colors.white,
-                          ),
-                          onPressed: () =>
-                              setState(() => _isMuted = !_isMuted),
-                        ),
-                        const SizedBox(width: 16),
-                        if (_callMode == 'video') ...[
-                          IconButton.filled(
-                            style: IconButton.styleFrom(
-                                backgroundColor: Colors.white24),
-                            icon: Icon(
-                              _isCamOff ? Icons.videocam_off : Icons.videocam,
-                              color: Colors.white,
-                            ),
-                            onPressed: () =>
-                                setState(() => _isCamOff = !_isCamOff),
-                          ),
-                          const SizedBox(width: 16),
-                        ],
-                        FloatingActionButton(
-                          backgroundColor: Colors.redAccent,
-                          onPressed: _endCallSession,
-                          child: const Icon(Icons.call_end, color: Colors.white),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          _buildCallOverlay(mins, secs, activeRate),
         ],
       ),
     );

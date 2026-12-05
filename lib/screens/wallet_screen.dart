@@ -42,7 +42,8 @@ class _WalletScreenState extends State<WalletScreen> {
   @override
   void initState() {
     super.initState();
-    _loadSavedBalance();
+    _loadSavedState();
+    _syncLiveBalance();
   }
 
   @override
@@ -63,13 +64,66 @@ class _WalletScreenState extends State<WalletScreen> {
     return trimmed;
   }
 
-  Future<void> _loadSavedBalance() async {
+  String _formatInt(int value) {
+    final neg = value < 0;
+    final digits = value.abs().toString();
+    final buf = StringBuffer();
+    for (int i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buf.write(',');
+      buf.write(digits[i]);
+    }
+    return neg ? '-${buf.toString()}' : buf.toString();
+  }
+
+  Future<String> _readToken(SharedPreferences prefs) async {
+    return (prefs.getString('auth_token') ??
+            prefs.getString('jaliq_token') ??
+            '')
+        .trim();
+  }
+
+  Future<void> _loadSavedState() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedPts = prefs.getInt('jaliq_points_balance');
-      if (savedPts != null && savedPts >= 0 && mounted) {
-        setState(() => _currentPointsBalance = savedPts);
+      final savedPts =
+          prefs.getInt('jaliq_points_balance') ?? prefs.getInt('jaliq_live_points');
+      final savedCurr = (prefs.getString('jaliq_currency') ?? '').toUpperCase();
+
+      Map<String, dynamic>? savedAcc;
+      final rawAcc = prefs.getString('jaliq_payout_account');
+      if (rawAcc != null && rawAcc.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(rawAcc);
+          if (decoded is Map<String, dynamic>) savedAcc = decoded;
+        } catch (_) {}
       }
+
+      if (!mounted) return;
+      setState(() {
+        if (savedPts != null && savedPts >= 0) {
+          _currentPointsBalance = savedPts;
+        }
+        if (_ratePer100Pts.containsKey(savedCurr)) {
+          _selectedCurrency = savedCurr;
+        }
+        if (savedAcc != null) {
+          if (_bankNameController.text.isEmpty &&
+              (savedAcc['bankName'] ?? '').toString().isNotEmpty) {
+            _bankNameController.text = savedAcc['bankName'].toString();
+          }
+          if (_accountNumberController.text.isEmpty &&
+              (savedAcc['accountNumber'] ?? '').toString().isNotEmpty) {
+            _accountNumberController.text = savedAcc['accountNumber'].toString();
+          }
+          if (_accountNameController.text.isEmpty &&
+              (savedAcc['holderName'] ?? savedAcc['accountName'] ?? '')
+                  .toString()
+                  .isNotEmpty) {
+            _accountNameController.text =
+                (savedAcc['holderName'] ?? savedAcc['accountName']).toString();
+          }
+        }
+      });
     } catch (_) {}
   }
 
@@ -77,6 +131,56 @@ class _WalletScreenState extends State<WalletScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt('jaliq_points_balance', newBalance);
+      await prefs.setInt('jaliq_live_points', newBalance);
+    } catch (_) {}
+  }
+
+  Future<void> _savePayoutAccountLocally() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'jaliq_payout_account',
+        jsonEncode({
+          'bankName': _bankNameController.text.trim(),
+          'accountNumber': _accountNumberController.text.trim(),
+          'holderName': _accountNameController.text.trim(),
+          'accountName': _accountNameController.text.trim(),
+          'updatedAt': DateTime.now().toIso8601String(),
+        }),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _syncLiveBalance() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = await _readToken(prefs);
+      if (token.isEmpty) return;
+
+      final res = await http
+          .get(
+            Uri.parse('$_cleanBaseUrl/api/wallet/balance'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 12));
+
+      if (res.statusCode == 200 && res.body.isNotEmpty) {
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map) {
+          final rawPts = decoded['points'] ??
+              decoded['balance'] ??
+              decoded['pointsBalance'];
+          final parsed =
+              rawPts is int ? rawPts : int.tryParse(rawPts?.toString() ?? '');
+          if (parsed != null && parsed >= 0 && mounted) {
+            await _saveBalance(parsed);
+            setState(() => _currentPointsBalance = parsed);
+          }
+        }
+      }
     } catch (_) {}
   }
 
@@ -89,6 +193,7 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Future<void> _requestWithdrawal() async {
+    if (_isLoading) return;
     final points = int.tryParse(_pointsController.text.trim()) ?? 0;
 
     if (points < 1000) {
@@ -123,8 +228,9 @@ class _WalletScreenState extends State<WalletScreen> {
     setState(() => _isLoading = true);
 
     try {
+      await _savePayoutAccountLocally();
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token') ?? '';
+      final token = await _readToken(prefs);
 
       final response = await http
           .post(
@@ -146,10 +252,12 @@ class _WalletScreenState extends State<WalletScreen> {
 
       Map<String, dynamic> data = {};
       if (response.body.isNotEmpty) {
-        final decoded = jsonDecode(response.body);
-        if (decoded is Map<String, dynamic>) {
-          data = decoded;
-        }
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic>) {
+            data = decoded;
+          }
+        } catch (_) {}
       }
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -204,6 +312,10 @@ class _WalletScreenState extends State<WalletScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final safeCurrency = _ratePer100Pts.containsKey(_selectedCurrency)
+        ? _selectedCurrency
+        : 'NGN';
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -230,7 +342,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
@@ -248,7 +360,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '$_currentPointsBalance Pts',
+                        '${_formatInt(_currentPointsBalance)} Pts',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 32,
@@ -305,7 +417,7 @@ class _WalletScreenState extends State<WalletScreen> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: _selectedCurrency,
+              initialValue: safeCurrency,
               decoration: InputDecoration(
                 labelText: 'Payout Currency',
                 border: OutlineInputBorder(
@@ -319,8 +431,13 @@ class _WalletScreenState extends State<WalletScreen> {
               items: _ratePer100Pts.keys
                   .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                   .toList(),
-              onChanged: (val) {
-                if (val != null) setState(() => _selectedCurrency = val);
+              onChanged: (val) async {
+                if (val == null || !_ratePer100Pts.containsKey(val)) return;
+                setState(() => _selectedCurrency = val);
+                try {
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setString('jaliq_currency', val);
+                } catch (_) {}
               },
             ),
             const SizedBox(height: 16),
@@ -339,7 +456,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    '${_estimatedPayout.toStringAsFixed(2)} $_selectedCurrency',
+                    '${_estimatedPayout.toStringAsFixed(2)} $safeCurrency',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
@@ -366,7 +483,7 @@ class _WalletScreenState extends State<WalletScreen> {
             const SizedBox(height: 16),
             TextField(
               controller: _accountNumberController,
-              keyboardType: TextInputType.number,
+              keyboardType: TextInputType.text,
               decoration: InputDecoration(
                 labelText: 'Account Number / IBAN',
                 border: OutlineInputBorder(
@@ -393,7 +510,7 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            if (_selectedCurrency != 'NGN')
+            if (safeCurrency != 'NGN')
               TextField(
                 controller: _routingNumberController,
                 decoration: InputDecoration(

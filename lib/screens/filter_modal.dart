@@ -58,7 +58,10 @@ class _FilterModalState extends State<FilterModal> {
     'United Kingdom',
     'United States',
     'UAE',
+    'United Arab Emirates',
     'Egypt',
+    'Türkiye',
+    'Malaysia',
   ];
 
   static const List<String> _madhabs = [
@@ -66,7 +69,7 @@ class _FilterModalState extends State<FilterModal> {
     'Sunni / Salafi',
     'Sunni / Maliki',
     'Sunni / Hanafi',
-    'Sunni / Shafi\'i',
+    "Sunni / Shafi'i",
     'Shia',
   ];
 
@@ -88,23 +91,37 @@ class _FilterModalState extends State<FilterModal> {
     'Turkish',
   ];
 
+  String _canonicalCountry(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.toUpperCase() == 'UAE') return 'United Arab Emirates';
+    return trimmed;
+  }
+
+  String _matchOption(List<String> options, String value, String fallback) {
+    final normVal = value.replaceAll('’', "'").trim().toLowerCase();
+    for (final opt in options) {
+      if (opt.replaceAll('’', "'").trim().toLowerCase() == normVal) {
+        return opt;
+      }
+    }
+    return fallback;
+  }
+
   @override
   void initState() {
     super.initState();
     _ageRange = widget.initialCriteria.ageRange;
-    _selectedCountry = _countries.contains(widget.initialCriteria.country)
-        ? widget.initialCriteria.country
-        : 'All Countries';
-    _selectedMadhab = _madhabs.contains(widget.initialCriteria.madhab)
-        ? widget.initialCriteria.madhab
-        : 'All';
-    _selectedReligiosity =
-        _religiosityLevels.contains(widget.initialCriteria.religiosity)
-            ? widget.initialCriteria.religiosity
-            : 'All';
-    _selectedLanguage = _languages.contains(widget.initialCriteria.language)
-        ? widget.initialCriteria.language
-        : 'All';
+    _selectedCountry = _matchOption(
+      _countries,
+      _canonicalCountry(widget.initialCriteria.country),
+      'All Countries',
+    );
+    _selectedMadhab =
+        _matchOption(_madhabs, widget.initialCriteria.madhab, 'All');
+    _selectedReligiosity = _matchOption(
+        _religiosityLevels, widget.initialCriteria.religiosity, 'All');
+    _selectedLanguage =
+        _matchOption(_languages, widget.initialCriteria.language, 'All');
   }
 
   void _resetFilters() {
@@ -278,7 +295,7 @@ class _FilterModalState extends State<FilterModal> {
                   context,
                   FilterCriteria(
                     ageRange: _ageRange,
-                    country: _selectedCountry,
+                    country: _canonicalCountry(_selectedCountry),
                     madhab: _selectedMadhab,
                     religiosity: _selectedReligiosity,
                     language: _selectedLanguage,

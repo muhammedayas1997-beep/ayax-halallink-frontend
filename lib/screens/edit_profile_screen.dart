@@ -20,7 +20,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   static const String _apiBaseUrl = String.fromEnvironment(
     'JALIQ_API_BASE_URL',
-    defaultValue: 'https://jaliq-backend.onrender.com',
+    defaultValue: 'https://ayax-halallink-backend.onrender.com',
   );
 
   static const List<String> _countriesList = [
@@ -153,7 +153,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     setState(() {
       _fullNameController.text =
-          (userMap['name'] ?? userMap['fullName'] ?? 'Jaliq Nikah Member').toString();
+          (userMap['name'] ?? userMap['fullName'] ?? 'Jaliq Nikah Member')
+              .toString();
       final rawHandle =
           (userMap['username'] ?? prefs.getString('user_handle') ?? '@member')
               .toString()
@@ -480,7 +481,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       });
 
       final res = await http.put(
-        Uri.parse('$_apiBaseUrl/api/profile'),
+        Uri.parse('$_apiBaseUrl/api/profile/profile'),
         headers: headers,
         body: bodyPayload,
       );
@@ -536,7 +537,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
               try {
                 await http.delete(
-                  Uri.parse('$_apiBaseUrl/api/account'),
+                  Uri.parse('$_apiBaseUrl/api/profile/delete-account'),
                   headers: {
                     'Content-Type': 'application/json',
                     if (token.isNotEmpty) 'Authorization': 'Bearer $token',
@@ -558,9 +559,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final strength = _calculateProfileStrength();
-    final handleDisplay = _usernameController.text.trim().startsWith('@')
-        ? _usernameController.text.trim()
-        : '@${_usernameController.text.trim()}';
+    final rawHandle = _usernameController.text.trim();
+    final handleDisplay = rawHandle.isEmpty
+        ? '@member'
+        : (rawHandle.startsWith('@') ? rawHandle : '@$rawHandle');
     final cityPart = _cityController.text.trim().isNotEmpty
         ? ', ${_cityController.text.trim()}'
         : '';
@@ -581,4 +583,492 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(
+      backgroundColor: const Color(0xFFF4F7F6),
+      appBar: AppBar(
+        title: const Text(
+          'Edit Profile & Spouse Criteria',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: const Color(0xFF0E6B50),
+        foregroundColor: Colors.white,
+        actions: [
+          TextButton(
+            onPressed: _isLoading ? null : _saveCompleteProfile,
+            child: const Text(
+              'Save',
+              style: TextStyle(
+                color: Color(0xFFFDE68A),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // Profile Strength & Summary Card
+          Card(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 36,
+                        backgroundImage: _imageProviderFromValue(
+                          _avatarValue,
+                          localFile: _pickedAvatarFile,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _fullNameController.text.trim().isEmpty
+                                  ? 'Jaliq Nikah Member'
+                                  : _fullNameController.text.trim(),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF073D2D),
+                              ),
+                            ),
+                            Text(
+                              '$handleDisplay • $_country$cityPart',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black54,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Profile Strength: $strength% • $_points Pts',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF0E6B50),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  LinearProgressIndicator(
+                    value: strength / 100,
+                    backgroundColor: Colors.grey.shade200,
+                    color: const Color(0xFF0E6B50),
+                    minHeight: 6,
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0E6B50),
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: _pickAvatar,
+                        icon: const Icon(Icons.photo_camera, size: 18),
+                        label: const Text('Change Photo'),
+                      ),
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: _resetAvatar,
+                        child: const Text('Reset'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Personal & Halal Nikah Details
+          Card(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Personal & Halal Nikah Details',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF073D2D),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _fullNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Full Name',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _usernameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Username (@handle)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          value: _gender.isEmpty ? null : _gender,
+                          decoration: const InputDecoration(
+                            labelText: 'Gender',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: const [
+                            DropdownMenuItem(value: 'Male', child: Text('Male')),
+                            DropdownMenuItem(
+                                value: 'Female', child: Text('Female')),
+                          ],
+                          onChanged: (v) =>
+                              setState(() => _gender = v ?? ''),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextField(
+                          controller: _ageController,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Age',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: _country,
+                    decoration: const InputDecoration(
+                      labelText: 'Country',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _countriesList
+                        .where((c) => c != 'Any Country')
+                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                        .toList(),
+                    onChanged: (v) =>
+                        setState(() => _country = v ?? 'Nigeria'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _cityController,
+                    decoration: const InputDecoration(
+                      labelText: 'City',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _professionController,
+                    decoration: const InputDecoration(
+                      labelText: 'Profession',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: _maritalStatus,
+                    decoration: const InputDecoration(
+                      labelText: 'Marital Status',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'Single (Never Married)',
+                        child: Text('Single (Never Married)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Divorced',
+                        child: Text('Divorced'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Widowed',
+                        child: Text('Widowed'),
+                      ),
+                    ],
+                    onChanged: (v) => setState(
+                        () => _maritalStatus = v ?? 'Single (Never Married)'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _deedFocusController,
+                    decoration: const InputDecoration(
+                      labelText: 'Deen / Worship Focus',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _waliContactController,
+                    decoration: const InputDecoration(
+                      labelText: 'Wali Contact (Optional)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _bioController,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Bio',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Ideal Spouse Criteria
+          Card(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Ideal Spouse Preferences',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF073D2D),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    spouseSummaryText,
+                    style: const TextStyle(fontSize: 12.5, color: Colors.black54),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _partnerDescController,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Spouse Description',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _partnerAgeMinController,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Min Age',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextField(
+                          controller: _partnerAgeMaxController,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Max Age',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: _partnerCountry,
+                    decoration: const InputDecoration(
+                      labelText: 'Preferred Spouse Country',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _countriesList
+                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                        .toList(),
+                    onChanged: (v) =>
+                        setState(() => _partnerCountry = v ?? 'Any Country'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _partnerKeyTraitsController,
+                    decoration: const InputDecoration(
+                      labelText: 'Key Traits (e.g. Practicing, Kind, Honest)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Photo Gallery Section
+          Card(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Gallery Photos (${_galleryPhotos.length})',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF073D2D),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _galleryCaptionController,
+                          decoration: const InputDecoration(
+                            hintText: 'Photo caption (optional)...',
+                            isDense: true,
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0E6B50),
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: _addGalleryPhotos,
+                        icon: const Icon(Icons.add_photo_alternate, size: 18),
+                        label: const Text('Add'),
+                      ),
+                    ],
+                  ),
+                  if (_galleryPhotos.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _galleryPhotos.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        crossAxisSpacing: 8,
+                        mainAxisSpacing: 8,
+                      ),
+                      itemBuilder: (ctx, idx) {
+                        final item = _galleryPhotos[idx];
+                        final id = (item['id'] ?? '$idx').toString();
+                        final url = (item['url'] ?? '').toString();
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            GestureDetector(
+                              onTap: () => _openGalleryLightbox(item),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image(
+                                  image: _imageProviderFromValue(url),
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              top: 2,
+                              right: 2,
+                              child: GestureDetector(
+                                onTap: () => _deleteGalleryPhoto(id),
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black54,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  padding: const EdgeInsets.all(2),
+                                  child: const Icon(
+                                    Icons.close,
+                                    color: Colors.white,
+                                    size: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0E6B50),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: _isLoading ? null : _saveCompleteProfile,
+            child: _isLoading
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white),
+                  )
+                : const Text(
+                    'Save Complete Profile',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+          ),
+
+          const SizedBox(height: 16),
+
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.red,
+              side: const BorderSide(color: Colors.red),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+            onPressed: _deleteAccount,
+            icon: const Icon(Icons.delete_forever),
+            label: const Text('Delete Account Permanently'),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}

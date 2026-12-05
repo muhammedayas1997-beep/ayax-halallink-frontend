@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -73,6 +74,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return trimmed;
   }
 
+  Future<String> _readToken(SharedPreferences prefs) async {
+    return (prefs.getString('auth_token') ??
+            prefs.getString('jaliq_token') ??
+            '')
+        .trim();
+  }
+
   Future<void> _hydrateFromStorage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -101,6 +109,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _saveProfile() async {
+    if (_isSaving) return;
     setState(() => _isSaving = true);
 
     final avatarText = _avatarUrlController.text.trim();
@@ -116,15 +125,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token') ?? '';
+      final token = await _readToken(prefs);
 
       Map<String, dynamic> existing = {};
       final rawExisting = prefs.getString('jaliq_onboarding_profile');
       if (rawExisting != null && rawExisting.isNotEmpty) {
-        final decoded = jsonDecode(rawExisting);
-        if (decoded is Map<String, dynamic>) {
-          existing = decoded;
-        }
+        try {
+          final decoded = jsonDecode(rawExisting);
+          if (decoded is Map<String, dynamic>) {
+            existing = decoded;
+          }
+        } catch (_) {}
       }
       await prefs.setString(
         'jaliq_onboarding_profile',
@@ -154,6 +165,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _confirmAndDeleteAccount() async {
+    if (_isDeleting) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -183,7 +195,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _isDeleting = true);
     try {
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token') ?? '';
+      final token = await _readToken(prefs);
 
       try {
         await http
@@ -215,6 +227,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _isDeleting = false);
     }
+  }
+
+  Widget _buildAvatarImage(String src) {
+    Widget fallback() => Container(
+          width: 68,
+          height: 68,
+          color: const Color(0xFFE2E8F0),
+          child: const Icon(
+            Icons.person,
+            color: Color(0xFF0E6B50),
+            size: 32,
+          ),
+        );
+
+    if (src.startsWith('/') || src.contains(':\\')) {
+      final f = File(src);
+      if (f.existsSync()) {
+        return Image.file(
+          f,
+          width: 68,
+          height: 68,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => fallback(),
+        );
+      }
+    }
+
+    if (src.startsWith('data:image')) {
+      try {
+        final bytes = base64Decode(src.split(',').last);
+        return Image.memory(
+          bytes,
+          width: 68,
+          height: 68,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => fallback(),
+        );
+      } catch (_) {
+        return fallback();
+      }
+    }
+
+    return Image.network(
+      src,
+      width: 68,
+      height: 68,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => fallback(),
+    );
   }
 
   @override
@@ -262,24 +323,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   child: Row(
                     children: [
-                      ClipOval(
-                        child: Image.network(
-                          previewUrl,
-                          width: 68,
-                          height: 68,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            width: 68,
-                            height: 68,
-                            color: const Color(0xFFE2E8F0),
-                            child: const Icon(
-                              Icons.person,
-                              color: Color(0xFF0E6B50),
-                              size: 32,
-                            ),
-                          ),
-                        ),
-                      ),
+                      ClipOval(child: _buildAvatarImage(previewUrl)),
                       const SizedBox(width: 14),
                       const Expanded(
                         child: Column(

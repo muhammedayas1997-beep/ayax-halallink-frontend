@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'live_stream_screen.dart';
+import 'payout_guide_screen.dart';
+import 'report_screen.dart';
+import 'settings_screen.dart';
+import 'wallet_screen.dart';
 
 class FeedScreen extends StatefulWidget {
   final String currentUserId;
@@ -22,7 +26,7 @@ class FeedScreen extends StatefulWidget {
     this.currentUserCountry = 'Nigeria',
     this.currentUserAvatar,
     this.authToken,
-    this.apiBaseUrl = 'https://jaliq-backend.onrender.com',
+    this.apiBaseUrl = 'https://ayax-halallink-backend.onrender.com',
   });
 
   @override
@@ -283,8 +287,11 @@ class _FeedScreenState extends State<FeedScreen> {
       'localFilePath': null,
       'likes': 24,
       'commentsCount': 1,
-      'commentsList': [
-        {'author': 'Amina Yusuf', 'text': 'Barakallahu feek for sharing this reminder!'}
+      'commentsList': >[
+        {
+          'author': 'Amina Yusuf',
+          'text': 'Barakallahu feek for sharing this reminder!',
+        },
       ],
       'edited': false,
     },
@@ -432,6 +439,14 @@ class _FeedScreenState extends State<FeedScreen> {
     return buf.toString();
   }
 
+  Map<String, String> _headers() {
+    final token = widget.authToken?.trim() ?? '';
+    return <String, String>{
+      'Content-Type': 'application/json',
+      if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
+
   void _showSnack(String msg) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -547,6 +562,17 @@ class _FeedScreenState extends State<FeedScreen> {
     );
   }
 
+  void _openRouteOrScreen(String routeName, Widget fallbackScreen) {
+    Navigator.of(context).pop();
+    try {
+      Navigator.of(context).pushNamed(routeName);
+    } catch (_) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => fallbackScreen),
+      );
+    }
+  }
+
   bool _canManagePost(Map<String, dynamic> post) {
     if (post['authorId'] == 'self_user') return true;
     final handle = (post['authorHandle'] ?? '').toString().toLowerCase();
@@ -571,12 +597,10 @@ class _FeedScreenState extends State<FeedScreen> {
     });
 
     try {
+      final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
       await http.delete(
-        Uri.parse('${widget.apiBaseUrl}/api/posts/${Uri.encodeComponent(postId)}'),
-        headers: {
-          if (widget.authToken != null && widget.authToken!.isNotEmpty)
-            'Authorization': 'Bearer ${widget.authToken}',
-        },
+        Uri.parse('$base/api/posts/${Uri.encodeComponent(postId)}'),
+        headers: _headers(),
       );
     } catch (_) {}
 
@@ -586,7 +610,7 @@ class _FeedScreenState extends State<FeedScreen> {
   void _openReportModal(Map<String, dynamic> post) {
     String selectedReason = 'Inappropriate or immodest content';
     final notesCtrl = TextEditingController();
-    final reasons = [
+    const reasons = [
       'Inappropriate or immodest content',
       'Harassment or disrespect',
       'Spam or misleading profile',
@@ -610,7 +634,7 @@ class _FeedScreenState extends State<FeedScreen> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: selectedReason,
+                initialValue: selectedReason,
                 dropdownColor: const Color(0xFF1E293B),
                 style: const TextStyle(color: Colors.white, fontSize: 12),
                 decoration: const InputDecoration(
@@ -668,7 +692,7 @@ class _FeedScreenState extends State<FeedScreen> {
             authorHandle.toLowerCase() == _userHandle.toLowerCase());
 
     final person = isSelf
-        ? {
+        ? <String, dynamic>{
             'id': 'self_user',
             'name': widget.currentUserName,
             'username': _userHandle,
@@ -901,7 +925,7 @@ class _FeedScreenState extends State<FeedScreen> {
                           return ListTile(
                             dense: true,
                             tileColor: isSel
-                                ? const Color(0xFF0E6B50).withOpacity(0.45)
+                                ? const Color(0xFF0E6B50).withValues(alpha: 0.45)
                                 : null,
                             title: Text(
                               name,
@@ -927,65 +951,31 @@ class _FeedScreenState extends State<FeedScreen> {
                         },
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Selected language: $draftLang',
+                      style: const TextStyle(
+                          color: Color(0xFFFDE68A),
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold),
+                    ),
                     if (pendingConfirmLang != null) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFD4AF37).withOpacity(0.16),
+                          color: const Color(0xFFD4AF37).withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFD4AF37)),
+                          border: Border.all(
+                              color:
+                                  const Color(0xFFD4AF37).withValues(alpha: 0.5)),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Step 2 Check: Selected "$pendingConfirmLang". Change again or Confirm & Apply.',
-                              style: const TextStyle(
-                                  color: Color(0xFFFDE68A), fontSize: 12),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                TextButton(
-                                  onPressed: () => setDialogState(
-                                      () => pendingConfirmLang = null),
-                                  child: const Text('Change Again',
-                                      style: TextStyle(color: Colors.white70)),
-                                ),
-                                const SizedBox(width: 8),
-                                ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF0E6B50),
-                                    foregroundColor: Colors.white,
-                                  ),
-                                  onPressed: () async {
-                                    final chosen =
-                                        (pendingConfirmLang ?? draftLang).trim();
-                                    Navigator.pop(ctx);
-                                    setState(() => _activeLanguage = chosen);
-                                    _showSnack('Language set to $chosen.');
-                                    try {
-                                      await http.put(
-                                        Uri.parse(
-                                            '${widget.apiBaseUrl}/api/profile/update'),
-                                        headers: {
-                                          'Content-Type': 'application/json',
-                                          if (widget.authToken != null &&
-                                              widget.authToken!.isNotEmpty)
-                                            'Authorization':
-                                                'Bearer ${widget.authToken}',
-                                        },
-                                        body: jsonEncode({'language': chosen}),
-                                      );
-                                    } catch (_) {}
-                                  },
-                                  child: const Text('Confirm & Apply'),
-                                ),
-                              ],
-                            ),
-                          ],
+                        child: Text(
+                          'Please re-confirm: change language to "$pendingConfirmLang"?',
+                          style: const TextStyle(
+                              color: Color(0xFFFDE68A),
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -998,23 +988,29 @@ class _FeedScreenState extends State<FeedScreen> {
                 onPressed: () => Navigator.pop(ctx),
                 child: const Text('Cancel'),
               ),
-              if (pendingConfirmLang == null)
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0E6B50),
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed: () {
-                    final chosen = customCtrl.text.trim().isNotEmpty
-                        ? customCtrl.text.trim()
-                        : draftLang;
-                    setDialogState(() {
-                      draftLang = chosen;
-                      pendingConfirmLang = chosen;
-                    });
-                  },
-                  child: const Text('Select & Re-Confirm'),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: pendingConfirmLang != null
+                      ? const Color(0xFFD4AF37)
+                      : const Color(0xFF0E6B50),
+                  foregroundColor: pendingConfirmLang != null
+                      ? const Color(0xFF073D2D)
+                      : Colors.white,
                 ),
+                onPressed: () {
+                  if (pendingConfirmLang == null) {
+                    setDialogState(() => pendingConfirmLang = draftLang);
+                    return;
+                  }
+                  final chosen = pendingConfirmLang!;
+                  setState(() => _activeLanguage = chosen);
+                  Navigator.pop(ctx);
+                  _showSnack('Language set to $chosen.');
+                },
+                child: Text(pendingConfirmLang != null
+                    ? 'Re-Confirm & Apply'
+                    : 'Set Language'),
+              ),
             ],
           );
         },
@@ -1022,1581 +1018,34 @@ class _FeedScreenState extends State<FeedScreen> {
     );
   }
 
-  void _openPostModal({Map<String, dynamic>? existingPost}) {
-    final isEditing = existingPost != null;
-    final textCtrl = TextEditingController(
-      text: isEditing ? (existingPost['text'] ?? '').toString() : '',
-    );
-    String postCategory = isEditing
-        ? (existingPost['category'] ?? 'Community & Adab').toString()
-        : 'Community & Adab';
-    String postCountry = isEditing
-        ? (existingPost['country'] ?? widget.currentUserCountry).toString()
-        : (_selectedCountry == 'All Countries'
-            ? widget.currentUserCountry
-            : _selectedCountry);
-    if (!_allCountries.contains(postCountry) || postCountry == 'All Countries') {
-      postCountry = 'Nigeria';
-    }
-
-    File? localFile = (isEditing && existingPost['localFilePath'] != null)
-        ? File(existingPost['localFilePath'].toString())
-        : null;
-    String? imageUrl = (isEditing && existingPost['imageUrl'] != null)
-        ? existingPost['imageUrl'].toString()
-        : null;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF111827),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setModalState) {
-            Future<void> pickGalleryPhoto() async {
-              try {
-                final XFile? file = await _picker.pickImage(
-                  source: ImageSource.gallery,
-                  imageQuality: 80,
-                );
-                if (file == null) return;
-                final bytes = await file.readAsBytes();
-                setModalState(() {
-                  localFile = File(file.path);
-                  imageUrl = 'data:image/jpeg;base64,${base64Encode(bytes)}';
-                });
-              } catch (_) {
-                _showSnack('Unable to pick photo from gallery.');
-              }
-            }
-
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                18,
-                16,
-                18,
-                MediaQuery.of(ctx).viewInsets.bottom + 22,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isEditing ? 'Edit Post' : 'Create New Post',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          value: postCountry,
-                          dropdownColor: const Color(0xFF1E293B),
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 12),
-                          decoration: const InputDecoration(
-                            labelText: 'Country Tag',
-                            labelStyle:
-                                TextStyle(color: Colors.white70, fontSize: 11),
-                            isDense: true,
-                            border: OutlineInputBorder(),
-                          ),
-                          items: _allCountries
-                              .where((c) => c != 'All Countries')
-                              .map((c) =>
-                                  DropdownMenuItem(value: c, child: Text(c)))
-                              .toList(),
-                          onChanged: (v) {
-                            if (v != null) {
-                              setModalState(() => postCountry = v);
-                            }
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          value: postCategory,
-                          dropdownColor: const Color(0xFF1E293B),
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 12),
-                          decoration: const InputDecoration(
-                            labelText: 'Topic',
-                            labelStyle:
-                                TextStyle(color: Colors.white70, fontSize: 11),
-                            isDense: true,
-                            border: OutlineInputBorder(),
-                          ),
-                          items: const [
-                            DropdownMenuItem(
-                                value: 'Community & Adab',
-                                child: Text('Community & Adab')),
-                            DropdownMenuItem(
-                                value: 'Islamic Reminder',
-                                child: Text('Islamic Reminder')),
-                            DropdownMenuItem(
-                                value: 'Halal Business & Career',
-                                child: Text('Halal Business')),
-                            DropdownMenuItem(
-                                value: 'Marriage & Family',
-                                child: Text('Marriage & Family')),
-                          ],
-                          onChanged: (v) {
-                            if (v != null) {
-                              setModalState(() => postCategory = v);
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: textCtrl,
-                    maxLines: 3,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                    decoration: const InputDecoration(
-                      hintText: 'Write something helpful and respectful...',
-                      hintStyle: TextStyle(color: Colors.white54),
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  if (localFile != null ||
-                      (imageUrl != null && imageUrl!.isNotEmpty)) ...[
-                    const SizedBox(height: 8),
-                    Stack(
-                      alignment: Alignment.topRight,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image(
-                            image: _imageProviderFromString(imageUrl ?? '',
-                                localPath: localFile?.path),
-                            height: 130,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        IconButton(
-                          icon: const CircleAvatar(
-                            radius: 14,
-                            backgroundColor: Colors.black87,
-                            child: Icon(Icons.close,
-                                size: 15, color: Colors.white),
-                          ),
-                          onPressed: () => setModalState(() {
-                            localFile = null;
-                            imageUrl = null;
-                          }),
-                        ),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFFDE68A)),
-                    icon: const Icon(Icons.photo, size: 16),
-                    label: const Text('Add Photo from Device',
-                        style: TextStyle(fontSize: 11)),
-                    onPressed: pickGalleryPhoto,
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0E6B50),
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () async {
-                        final text = textCtrl.text.trim();
-                        if (text.isEmpty &&
-                            localFile == null &&
-                            (imageUrl == null || imageUrl!.isEmpty)) {
-                          return;
-                        }
-
-                        if (isEditing) {
-                          setState(() {
-                            existingPost['text'] = text;
-                            existingPost['category'] = postCategory;
-                            existingPost['country'] = postCountry;
-                            existingPost['imageUrl'] = imageUrl;
-                            existingPost['localFilePath'] = localFile?.path;
-                            existingPost['edited'] = true;
-                          });
-                          Navigator.of(ctx).pop();
-                          try {
-                            await http.put(
-                              Uri.parse(
-                                  '${widget.apiBaseUrl}/api/posts/${Uri.encodeComponent(existingPost['id'].toString())}'),
-                              headers: {
-                                'Content-Type': 'application/json',
-                                if (widget.authToken != null &&
-                                    widget.authToken!.isNotEmpty)
-                                  'Authorization':
-                                      'Bearer ${widget.authToken}',
-                              },
-                              body: jsonEncode(existingPost),
-                            );
-                          } catch (_) {}
-                          return;
-                        }
-
-                        final newPost = {
-                          'id': 'p-${DateTime.now().millisecondsSinceEpoch}',
-                          'authorId': 'self_user',
-                          'authorHandle': _userHandle,
-                          'country': postCountry,
-                          'category': postCategory,
-                          'time': 'Just now',
-                          'text': text,
-                          'imageUrl': imageUrl,
-                          'localFilePath': localFile?.path,
-                          'likes': 0,
-                          'commentsCount': 0,
-                          'commentsList': >[],
-                          'edited': false,
-                        };
-
-                        setState(() {
-                          _posts.insert(0, newPost);
-                          _activeSection = 'feed';
-                        });
-                        Navigator.of(ctx).pop();
-
-                        try {
-                          await http.post(
-                            Uri.parse('${widget.apiBaseUrl}/api/posts'),
-                            headers: {
-                              'Content-Type': 'application/json',
-                              if (widget.authToken != null &&
-                                  widget.authToken!.isNotEmpty)
-                                'Authorization':
-                                    'Bearer ${widget.authToken}',
-                            },
-                            body: jsonEncode(newPost),
-                          );
-                        } catch (_) {}
-                      },
-                      child: Text(
-                        isEditing ? 'Save Changes' : 'Publish Post',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _openCommentsSheet(Map<String, dynamic> post) {
-    final ctrl = TextEditingController();
-    final List> list = List>.from(
-      (post['commentsList'] as List? ?? const [])
-          .map((e) => Map<String, String>.from(e as Map)),
-    );
-    String feedbackText = '';
-    bool feedbackIsError = false;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF111827),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setModalState) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                18,
-                16,
-                18,
-                MediaQuery.of(ctx).viewInsets.bottom + 18,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Comments (${list.length})',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        'Bal: ${_formatPts(_userPoints)} pts (-$_commentPointCost pts)',
-                        style: const TextStyle(
-                            color: Color(0xFFFDE68A),
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                  const Divider(color: Colors.white24),
-                  SizedBox(
-                    height: 180,
-                    child: list.isEmpty
-                        ? const Center(
-                            child: Text('No comments yet.',
-                                style: TextStyle(color: Colors.white54)),
-                          )
-                        : ListView.builder(
-                            itemCount: list.length,
-                            itemBuilder: (_, idx) {
-                              final item = list[idx];
-                              return Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: Colors.white10,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item['author'] ?? 'Member',
-                                      style: const TextStyle(
-                                        color: Color(0xFFFDE68A),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    Text(
-                                      item['text'] ?? '',
-                                      style: const TextStyle(
-                                          color: Colors.white, fontSize: 13),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                  if (feedbackText.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      feedbackText,
-                      style: TextStyle(
-                        color: feedbackIsError
-                            ? const Color(0xFFFECACA)
-                            : const Color(0xFFA7F3D0),
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: ctrl,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 12),
-                          decoration: InputDecoration(
-                            hintText:
-                                'Write a respectful comment (-$_commentPointCost pts)...',
-                            hintStyle: const TextStyle(color: Colors.white54),
-                            filled: true,
-                            fillColor: Colors.white10,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(999),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E6B50),
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: () {
-                          final txt = ctrl.text.trim();
-                          if (txt.isEmpty) return;
-
-                          if (_userPoints < _commentPointCost) {
-                            setModalState(() {
-                              feedbackIsError = true;
-                              feedbackText =
-                                  'Insufficient points! Need $_commentPointCost pts, balance: ${_formatPts(_userPoints)} pts.';
-                            });
-                            return;
-                          }
-
-                          final nextPts = _userPoints - _commentPointCost;
-                          final added = {
-                            'author':
-                                '${widget.currentUserName} ($_userHandle)',
-                            'text': txt,
-                          };
-                          setModalState(() {
-                            list.add(added);
-                            feedbackIsError = false;
-                            feedbackText =
-                                '-$_commentPointCost pts deducted. Balance: ${_formatPts(nextPts)} pts.';
-                          });
-                          setState(() {
-                            _userPoints = nextPts;
-                            post['commentsList'] = list;
-                            post['commentsCount'] = list.length;
-                          });
-                          ctrl.clear();
-                        },
-                        child: const Text('Send (-5)',
-                            style: TextStyle(
-                                fontSize: 11, fontWeight: FontWeight.bold)),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Map<String, dynamic> _resolveAuthor(Map<String, dynamic> post) {
-    if (_canManagePost(post)) {
-      return {
-        'id': 'self_user',
-        'name': widget.currentUserName,
-        'username': _userHandle,
-        'roleTitle': 'Jaliq Nikah Member',
-        'followers': _totalFollowers,
-        'avatarProvider': _currentUserAvatarProvider(),
-      };
-    }
-    final authorId = post['authorId'].toString();
-    final found = _communityUsers.firstWhere(
-      (u) => u['id'] == authorId,
-      orElse: () => _communityUsers.first,
-    );
-    return {
-      ...found,
-      'avatarProvider': NetworkImage(found['avatar'].toString()),
-    };
-  }
-
-  Map<String, dynamic> _evaluateMatch(Map<String, dynamic> candidate) {
-    int score = 0;
-    final reasons = <String>[];
-
-    final uGender = _sessionGender;
-    final cGender = (candidate['gender'] ?? '').toString().toLowerCase();
-    final genderOpposite = uGender.isEmpty ||
-        cGender.isEmpty ||
-        (uGender == 'male' && cGender == 'female') ||
-        (uGender == 'female' && cGender == 'male');
-
-    if (genderOpposite) {
-      score += 30;
-      reasons.add('Compatible gender preference');
-    }
-
-    final cAge = (candidate['age'] as int?) ?? 25;
-    if (cAge >= 18 && cAge <= 45) {
-      score += 25;
-      reasons.add('Age $cAge fits 18–45 range');
-    }
-
-    final cCountry = (candidate['country'] ?? '').toString();
-    if (_selectedCountry != 'All Countries' &&
-        cCountry.toLowerCase() == _selectedCountry.toLowerCase()) {
-      score += 20;
-      reasons.add('Matches selected country ($cCountry)');
-    } else if (cCountry.toLowerCase() ==
-        widget.currentUserCountry.toLowerCase()) {
-      score += 15;
-      reasons.add('Same country ($cCountry)');
-    }
-
-    score += 15;
-    reasons.add('Aligned religiosity level');
-
-    final finalScore = score.clamp(35, 99);
-    final isMutualMatch = genderOpposite && finalScore >= 70;
-    return {
-      'score': finalScore,
-      'isMutualMatch': isMutualMatch,
-      'reasons': reasons,
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final filteredPosts = _posts.where((p) {
-      if (_hiddenPostIds.contains(p['id'])) return false;
-      final countryOk = _selectedCountry == 'All Countries' ||
-          (p['country'] ?? 'Nigeria')
-                  .toString()
-                  .toLowerCase() ==
-              _selectedCountry.toLowerCase();
-      if (!countryOk) return false;
-      if (_canManagePost(p)) return true;
-
-      final authorObj = _communityUsers.firstWhere(
-        (u) => u['id'] == p['authorId'],
-        orElse: () => <String, dynamic>{},
-      );
-      return _isAllowedByGenderRule(authorObj['gender']?.toString());
-    }).toList();
-
-    final query = _searchController.text.trim().toLowerCase();
-    final filteredUsers = _communityUsers.where((u) {
-      if (!_isAllowedByGenderRule(u['gender']?.toString())) return false;
-      final countryMatch = _selectedCountry == 'All Countries' ||
-          u['country'].toString().toLowerCase() ==
-              _selectedCountry.toLowerCase();
-      final searchMatch = query.isEmpty ||
-          u['name'].toString().toLowerCase().contains(query) ||
-          u['username'].toString().toLowerCase().contains(query) ||
-          u['country'].toString().toLowerCase().contains(query) ||
-          u['city'].toString().toLowerCase().contains(query);
-      return countryMatch && searchMatch;
-    }).toList();
-
-    final evaluatedMatches = _communityUsers
-        .where((u) => _isAllowedByGenderRule(u['gender']?.toString()))
-        .map((person) => {
-              'person': person,
-              'eval': _evaluateMatch(person),
-            })
-        .toList()
-      ..sort((a, b) => ((b['eval'] as Map)['score'] as int)
-          .compareTo(((a['eval'] as Map)['score'] as int)));
-
-    final mutualItems = evaluatedMatches
-        .where((m) => (m['eval'] as Map)['isMutualMatch'] == true)
-        .toList();
-    final partialItems = evaluatedMatches
-        .where((m) => (m['eval'] as Map)['isMutualMatch'] != true)
-        .toList();
-
-    final genderRooms = _liveRooms
-        .where((r) => _isAllowedByGenderRule(r['gender']?.toString()))
-        .toList();
-    final countryRooms = _selectedCountry == 'All Countries'
-        ? genderRooms
-        : genderRooms
-            .where((r) =>
-                r['country'].toString().toLowerCase() ==
-                _selectedCountry.toLowerCase())
-            .toList();
-    final roomsToRender =
-        countryRooms.isNotEmpty ? countryRooms : genderRooms;
-
-    return Scaffold(
-      backgroundColor: const Color(0xFF070C10),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0E6B50),
-        foregroundColor: Colors.white,
-        title: const Row(
+  Widget _buildSidebarDrawer() {
+    return Drawer(
+      backgroundColor: const Color(0xFF0B192C),
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
           children: [
-            Text('Jaliq ',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-            Text(
-              'Jaliq',
-              style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  color: Color(0xFFFDE68A)),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: _openLanguageModal,
-            child: Text(
-              _activeLanguage,
-              style: const TextStyle(
-                  color: Color(0xFFFDE68A),
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold),
-            ),
-          ),
-          TextButton.icon(
-            style: TextButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            ),
-            icon: const Icon(Icons.videocam, size: 16),
-            label: const Text('Go Live',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-            onPressed: () => _goToLive(isHost: true),
-          ),
-          const SizedBox(width: 6),
-          TextButton(
-            style: TextButton.styleFrom(
-              backgroundColor: const Color(0xFFD4AF37),
-              foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            ),
-            onPressed: () => _openPostModal(),
-            child: const Text('+ Post',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      drawer: Drawer(
-        backgroundColor: const Color(0xFF111827),
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(14),
-            children: [
-              ListTile(
-                leading: GestureDetector(
-                  onTap: _changeProfileAvatar,
-                  child:
-                      CircleAvatar(backgroundImage: _currentUserAvatarProvider()),
-                ),
-                title: Text(
-                  widget.currentUserName,
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
-                ),
-                subtitle: Text(
-                  '$_userHandle • $_totalFollowers Followers • $_totalFollowing Following',
-                  style:
-                      const TextStyle(color: Color(0xFFFDE68A), fontSize: 11),
-                ),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFF11223A),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                    color: const Color(0xFFD4AF37).withValues(alpha: 0.45)),
               ),
-              const Divider(color: Colors.white24),
-              ListTile(
-                leading: const Icon(Icons.newspaper, color: Colors.white70),
-                title: const Text('Global HalalFeed',
-                    style: TextStyle(color: Colors.white)),
-                onTap: () {
-                  setState(() => _activeSection = 'feed');
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.public, color: Colors.white70),
-                title: const Text('People & Countries',
-                    style: TextStyle(color: Colors.white)),
-                onTap: () {
-                  setState(() => _activeSection = 'people');
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.favorite, color: Colors.white70),
-                title: const Text('Smart Matching',
-                    style: TextStyle(color: Colors.white)),
-                onTap: () {
-                  setState(() => _activeSection = 'matching');
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.language, color: Color(0xFFFDE68A)),
-                title: Text('Language ($_activeLanguage)',
-                    style: const TextStyle(color: Colors.white)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _openLanguageModal();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.live_tv, color: Colors.redAccent),
-                title: const Text('Start / Join Live Room',
-                    style: TextStyle(color: Colors.white)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _goToLive(isHost: true);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 900;
-
-          final mainColumn = ListView(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 84),
-            children: [
-              // Section switcher
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    ChoiceChip(
-                      label: const Text('Feed',
-                          style: TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.bold)),
-                      selected: _activeSection == 'feed',
-                      selectedColor: const Color(0xFF0E6B50),
-                      onSelected: (_) =>
-                          setState(() => _activeSection = 'feed'),
-                    ),
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      label: const Text('People & Countries',
-                          style: TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.bold)),
-                      selected: _activeSection == 'people',
-                      selectedColor: const Color(0xFF0E6B50),
-                      onSelected: (_) =>
-                          setState(() => _activeSection = 'people'),
-                    ),
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      label: Text('Matching (${mutualItems.length})',
-                          style: const TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.bold)),
-                      selected: _activeSection == 'matching',
-                      selectedColor: const Color(0xFF0E6B50),
-                      onSelected: (_) =>
-                          setState(() => _activeSection = 'matching'),
-                    ),
-                    const SizedBox(width: 8),
-                    ActionChip(
-                      backgroundColor: Colors.redAccent,
-                      label: const Text('Go Live',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold)),
-                      onPressed: () => _goToLive(isHost: true),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // Gender privacy banner
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0E6B50).withOpacity(0.22),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                      color: const Color(0xFFD4AF37).withOpacity(0.45)),
-                ),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    Text(
-                      _sessionGender == 'male'
-                          ? 'Male View: Showing sisters only.'
-                          : _sessionGender == 'female'
-                              ? 'Female View: Showing brothers only.'
-                              : 'Gender Rule: Opposite-gender visibility supported.',
-                      style: const TextStyle(
-                          color: Color(0xFFFDE68A),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            minimumSize: Size.zero,
-                            foregroundColor: _sessionGender == 'male'
-                                ? const Color(0xFFFDE68A)
-                                : Colors.white70,
-                          ),
-                          onPressed: () => _setSessionGender('male'),
-                          child: const Text('Male View',
-                              style: TextStyle(fontSize: 11)),
-                        ),
-                        const SizedBox(width: 6),
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            minimumSize: Size.zero,
-                            foregroundColor: _sessionGender == 'female'
-                                ? const Color(0xFFFDE68A)
-                                : Colors.white70,
-                          ),
-                          onPressed: () => _setSessionGender('female'),
-                          child: const Text('Female View',
-                              style: TextStyle(fontSize: 11)),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // Country filter bar
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF111827),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Text(
-                          'Country:',
-                          style: TextStyle(
-                              color: Color(0xFFFDE68A),
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              value: _selectedCountry,
-                              isExpanded: true,
-                              dropdownColor: const Color(0xFF1E293B),
-                              style: const TextStyle(
-                                  color: Colors.white, fontSize: 12),
-                              items: _allCountries
-                                  .map((c) => DropdownMenuItem(
-                                      value: c, child: Text(c)))
-                                  .toList(),
-                              onChanged: (val) {
-                                if (val != null) _selectCountry(val);
-                              },
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: _quickChips.map((chip) {
-                          final norm = _normalizeCountry(chip);
-                          final active = _selectedCountry == norm;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: ChoiceChip(
-                              label: Text(chip,
-                                  style: const TextStyle(fontSize: 11)),
-                              selected: active,
-                              selectedColor: const Color(0xFFD4AF37),
-                              onSelected: (_) => _selectCountry(chip),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // Live rooms strip
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF111827),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.redAccent.withOpacity(0.45)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'LIVE NOW ON JALIQ',
-                          style: TextStyle(
-                              color: Colors.redAccent,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800),
-                        ),
-                        TextButton(
-                          onPressed: () => _goToLive(isHost: true),
-                          child: const Text(
-                            'Start Your Live',
-                            style: TextStyle(
-                                color: Color(0xFFFDE68A),
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(
-                      height: 92,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: roomsToRender.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (_, idx) {
-                          final room = roomsToRender[idx];
-                          return InkWell(
-                            onTap: () => _goToLive(isHost: false, room: room),
-                            borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              width: 225,
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white10,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.white12),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 13,
-                                        backgroundImage: NetworkImage(
-                                            room['avatar'].toString()),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Text(
-                                          room['hostName'].toString(),
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                      const Text(
-                                        'LIVE',
-                                        style: TextStyle(
-                                          color: Colors.redAccent,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  Text(
-                                    room['title'].toString(),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        color: Colors.white70, fontSize: 11),
-                                  ),
-                                  Text(
-                                    '${room['viewers']} watching • ${room['country']}',
-                                    style: const TextStyle(
-                                        color: Color(0xFFFDE68A), fontSize: 10),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              if (_hiddenPostIds.isNotEmpty && _activeSection == 'feed')
-                Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white10,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                        color: const Color(0xFFD4AF37).withOpacity(0.45)),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 26,
+                    backgroundImage: _currentUserAvatarProvider(),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('${_hiddenPostIds.length} post(s) hidden by you',
-                          style: const TextStyle(
-                              color: Colors.white70, fontSize: 12)),
-                      TextButton(
-                        onPressed: _unhideAllPosts,
-                        child: const Text('Unhide All Posts',
-                            style: TextStyle(
-                                color: Color(0xFFFDE68A), fontSize: 12)),
-                      ),
-                    ],
-                  ),
-                ),
-
-              if (_activeSection == 'feed') ...[
-                ...filteredPosts.map((post) {
-                  final author = _resolveAuthor(post);
-                  final authorId = author['id'].toString();
-                  final authorHandle = author['username'].toString();
-                  final isSelf = _canManagePost(post);
-                  final isFollowed = !isSelf && _followingIds.contains(authorId);
-                  final commentsCount =
-                      (post['commentsCount'] as int?) ?? 0;
-                  final localFilePath = post['localFilePath'] as String?;
-                  final mediaUrl = (post['imageUrl'] ?? '').toString();
-                  final isEdited = post['edited'] == true;
-
-                  return Card(
-                    color: const Color(0xFF111827),
-                    margin: const EdgeInsets.only(bottom: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: const BorderSide(color: Colors.white12),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              GestureDetector(
-                                onTap: () => _openMemberProfileModal(
-                                    authorId, authorHandle),
-                                child: CircleAvatar(
-                                  backgroundImage:
-                                      author['avatarProvider'] as ImageProvider,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () => _openMemberProfileModal(
-                                      authorId, authorHandle),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${author['name']}${isEdited ? ' (Edited)' : ''}',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      Text(
-                                        '$authorHandle • ${post['country']} • ${post['time']}',
-                                        style: const TextStyle(
-                                            color: Colors.white54,
-                                            fontSize: 11),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              if (!isSelf)
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    backgroundColor: isFollowed
-                                        ? const Color(0xFF0E6B50)
-                                        : const Color(0xFFD4AF37),
-                                    foregroundColor:
-                                        isFollowed ? Colors.white : Colors.black,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 4),
-                                    minimumSize: Size.zero,
-                                  ),
-                                  onPressed: () => _toggleFollow(authorId),
-                                  child: Text(
-                                    isFollowed ? 'Following' : '+ Follow',
-                                    style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              PopupMenuButton<String>(
-                                icon: const Icon(Icons.more_horiz,
-                                    color: Colors.white70),
-                                color: const Color(0xFF1E293B),
-                                onSelected: (action) {
-                                  if (action == 'edit') {
-                                    _openPostModal(existingPost: post);
-                                  } else if (action == 'delete') {
-                                    _deletePost(post['id'].toString());
-                                  } else if (action == 'hide') {
-                                    _hidePost(post['id'].toString());
-                                  } else if (action == 'report') {
-                                    _openReportModal(post);
-                                  }
-                                },
-                                itemBuilder: (_) => [
-                                  if (isSelf) ...[
-                                    const PopupMenuItem(
-                                        value: 'edit',
-                                        child: Text('Edit Post',
-                                            style: TextStyle(
-                                                color: Colors.white))),
-                                    const PopupMenuItem(
-                                        value: 'delete',
-                                        child: Text('Delete Post',
-                                            style: TextStyle(
-                                                color: Colors.redAccent))),
-                                  ],
-                                  const PopupMenuItem(
-                                      value: 'hide',
-                                      child: Text('Hide Post',
-                                          style:
-                                              TextStyle(color: Colors.white))),
-                                  if (!isSelf)
-                                    const PopupMenuItem(
-                                        value: 'report',
-                                        child: Text('Report Post',
-                                            style: TextStyle(
-                                                color: Colors.amber))),
-                                ],
-                              ),
-                            ],
-                          ),
-                          if (post['text'].toString().isNotEmpty) ...[
-                            const SizedBox(height: 10),
-                            Text(
-                              post['text'].toString(),
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                  height: 1.4),
-                            ),
-                          ],
-                          if ((localFilePath != null &&
-                                  localFilePath.isNotEmpty) ||
-                              mediaUrl.isNotEmpty) ...[
-                            const SizedBox(height: 10),
-                            GestureDetector(
-                              onTap: () => _openMemberProfileModal(
-                                  authorId, authorHandle),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: Image(
-                                  image: _imageProviderFromString(mediaUrl,
-                                      localPath: localFilePath),
-                                  width: double.infinity,
-                                  height: 220,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                            ),
-                          ],
-                          const Divider(color: Colors.white12, height: 18),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              TextButton.icon(
-                                icon: const Icon(Icons.favorite_border,
-                                    color: Colors.white70, size: 18),
-                                label: Text(
-                                  '${post['likes']} Likes',
-                                  style: const TextStyle(
-                                      color: Colors.white70, fontSize: 12),
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    post['likes'] =
-                                        (post['likes'] as int) + 1;
-                                  });
-                                },
-                              ),
-                              TextButton.icon(
-                                icon: const Icon(Icons.chat_bubble_outline,
-                                    color: Colors.white70, size: 18),
-                                label: Text(
-                                  '$commentsCount Comments',
-                                  style: const TextStyle(
-                                      color: Colors.white70, fontSize: 12),
-                                ),
-                                onPressed: () => _openCommentsSheet(post),
-                              ),
-                              TextButton.icon(
-                                icon: const Icon(Icons.favorite,
-                                    color: Color(0xFFD4AF37), size: 18),
-                                label: const Text(
-                                  'Match',
-                                  style: TextStyle(
-                                      color: Color(0xFFFDE68A), fontSize: 12),
-                                ),
-                                onPressed: () =>
-                                    setState(() => _activeSection = 'matching'),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-              ] else if (_activeSection == 'people') ...[
-                TextField(
-                  controller: _searchController,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
-                  decoration: InputDecoration(
-                    hintText: 'Search by name, @username, or country...',
-                    hintStyle: const TextStyle(color: Colors.white54),
-                    prefixIcon:
-                        const Icon(Icons.search, color: Colors.white54),
-                    filled: true,
-                    fillColor: const Color(0xFF111827),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Colors.white12),
-                    ),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 10),
-                ...filteredUsers.map((person) {
-                  final id = person['id'].toString();
-                  final isFollowed = _followingIds.contains(id);
-                  return Card(
-                    color: const Color(0xFF111827),
-                    margin: const EdgeInsets.only(bottom: 10),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => _openMemberProfileModal(
-                                id, person['username'].toString()),
-                            child: CircleAvatar(
-                              radius: 24,
-                              backgroundImage:
-                                  NetworkImage(person['avatar'].toString()),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => _openMemberProfileModal(
-                                  id, person['username'].toString()),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${person['name']} (${person['username']})',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${person['country']} • ${person['city']}',
-                                    style: const TextStyle(
-                                        color: Color(0xFFFDE68A), fontSize: 11),
-                                  ),
-                                  Text(
-                                    '${person['followers']} Followers',
-                                    style: const TextStyle(
-                                        color: Colors.white54, fontSize: 11),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: isFollowed
-                                  ? const Color(0xFF0E6B50)
-                                  : const Color(0xFFD4AF37),
-                              foregroundColor:
-                                  isFollowed ? Colors.white : Colors.black,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                              minimumSize: Size.zero,
-                            ),
-                            onPressed: () => _toggleFollow(id),
-                            child: Text(
-                              isFollowed ? 'Following' : '+ Follow',
-                              style: const TextStyle(
-                                  fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-              ] else ...[
-                // Smart Matching tier filter
-                Row(
-                  children: [
-                    ChoiceChip(
-                      label: const Text('All', style: TextStyle(fontSize: 11)),
-                      selected: _matchTierFilter == 'all',
-                      selectedColor: const Color(0xFF0E6B50),
-                      onSelected: (_) =>
-                          setState(() => _matchTierFilter = 'all'),
-                    ),
-                    const SizedBox(width: 6),
-                    ChoiceChip(
-                      label: const Text('Mutual Match',
-                          style: TextStyle(fontSize: 11)),
-                      selected: _matchTierFilter == 'mutual',
-                      selectedColor: const Color(0xFF0E6B50),
-                      onSelected: (_) =>
-                          setState(() => _matchTierFilter = 'mutual'),
-                    ),
-                    const SizedBox(width: 6),
-                    ChoiceChip(
-                      label: const Text('Partial Match',
-                          style: TextStyle(fontSize: 11)),
-                      selected: _matchTierFilter == 'partial',
-                      selectedColor: const Color(0xFF0E6B50),
-                      onSelected: (_) =>
-                          setState(() => _matchTierFilter = 'partial'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (_matchTierFilter == 'all' ||
-                    _matchTierFilter == 'mutual') ...[
-                  const Text(
-                    'Mutual & Strong Matches (Chat Ready)',
-                    style: TextStyle(
-                        color: Color(0xFFFDE68A),
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  ...mutualItems.map((entry) => _buildMatchCard(
-                      entry['person'] as Map<String, dynamic>,
-                      entry['eval'] as Map<String, dynamic>)),
-                ],
-                if (_matchTierFilter == 'all' ||
-                    _matchTierFilter == 'partial') ...[
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Partial Matches',
-                    style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  ...partialItems.map((entry) => _buildMatchCard(
-                      entry['person'] as Map<String, dynamic>,
-                      entry['eval'] as Map<String, dynamic>)),
-                ],
-              ],
-            ],
-          );
-
-          if (!isWide) return mainColumn;
-
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 290,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Card(
-                    color: const Color(0xFF111827),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          GestureDetector(
-                            onTap: _changeProfileAvatar,
-                            child: Stack(
-                              alignment: Alignment.bottomRight,
-                              children: [
-                                CircleAvatar(
-                                  radius: 34,
-                                  backgroundImage:
-                                      _currentUserAvatarProvider(),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFD4AF37),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.camera_alt,
-                                      size: 13, color: Colors.black),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            widget.currentUserName,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            '$_userHandle • ${widget.currentUserCountry}',
-                            style: const TextStyle(
-                                color: Colors.white70, fontSize: 12),
-                          ),
-                          Text(
-                            'Language: $_activeLanguage',
-                            style: const TextStyle(
-                                color: Color(0xFFFDE68A), fontSize: 11),
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              Column(
-                                children: [
-                                  Text('$_totalFollowers',
-                                      style: const TextStyle(
-                                          color: Color(0xFFFDE68A),
-                                          fontWeight: FontWeight.bold)),
-                                  const Text('Followers',
-                                      style: TextStyle(
-                                          color: Colors.white54, fontSize: 11)),
-                                ],
-                              ),
-                              Column(
-                                children: [
-                                  Text('$_totalFollowing',
-                                      style: const TextStyle(
-                                          color: Color(0xFFFDE68A),
-                                          fontWeight: FontWeight.bold)),
-                                  const Text('Following',
-                                      style: TextStyle(
-                                          color: Colors.white54, fontSize: 11)),
-                                ],
-                              ),
-                              Column(
-                                children: [
-                                  Text(_formatPts(_userPoints),
-                                      style: const TextStyle(
-                                          color: Color(0xFFFDE68A),
-                                          fontWeight: FontWeight.bold)),
-                                  const Text('Points',
-                                      style: TextStyle(
-                                          color: Colors.white54, fontSize: 11)),
-                                ],
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.redAccent,
-                                foregroundColor: Colors.white,
-                              ),
-                              onPressed: () => _goToLive(isHost: true),
-                              child: const Text('Go Live Now',
-                                  style:
-                                      TextStyle(fontWeight: FontWeight.bold)),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(child: mainColumn),
-            ],
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF0E6B50),
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_box),
-        label: const Text('New Post',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        onPressed: () => _openPostModal(),
-      ),
-    );
-  }
-
-  Widget _buildMatchCard(
-      Map<String, dynamic> person, Map<String, dynamic> evalResult) {
-    final id = person['id'].toString();
-    final isFollowed = _followingIds.contains(id);
-    final score = (evalResult['score'] as int?) ?? 70;
-    final canChat = evalResult['isMutualMatch'] == true;
-    final reasons = List<String>.from(evalResult['reasons'] ?? const []);
-
-    return Card(
-      color: const Color(0xFF111827),
-      margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: canChat
-              ? const Color(0xFFD4AF37).withOpacity(0.65)
-              : Colors.white12,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () =>
-                      _openMemberProfileModal(id, person['username'].toString()),
-                  child: CircleAvatar(
-                    radius: 24,
-                    backgroundImage: NetworkImage(person['avatar'].toString()),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => _openMemberProfileModal(
-                        id, person['username'].toString()),
+                  const SizedBox(width: 12),
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${person['name']}, ${person['age']}',
+                          widget.currentUserName,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -2604,82 +1053,678 @@ class _FeedScreenState extends State<FeedScreen> {
                           ),
                         ),
                         Text(
-                          '${person['username']} • ${person['country']}',
+                          '💎 ${_formatPts(_userPoints)} Pts • $_activeLanguage',
                           style: const TextStyle(
-                              color: Colors.white70, fontSize: 11),
+                            color: Color(0xFFFDE68A),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: canChat ? const Color(0xFF0E6B50) : Colors.white12,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    canChat ? 'Mutual • $score%' : 'Partial • $score%',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              person['bio'].toString(),
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
-            ),
-            if (reasons.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                reasons.join(' • '),
-                style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 11),
+                ],
               ),
-            ],
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                OutlinedButton(
-                  onPressed: () => _toggleFollow(id),
-                  child: Text(
-                    isFollowed ? 'Following' : '+ Follow',
-                    style: const TextStyle(
-                        color: Color(0xFFFDE68A), fontSize: 12),
-                  ),
+            ),
+            const SizedBox(height: 12),
+            ListTile(
+              leading: const Icon(Icons.dynamic_feed, color: Color(0xFF34D399)),
+              title: const Text('Community Feed',
+                  style: TextStyle(color: Colors.white)),
+              selected: _activeSection == 'feed',
+              onTap: () {
+                setState(() => _activeSection = 'feed');
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.people_outline, color: Color(0xFF34D399)),
+              title: const Text('People & Members',
+                  style: TextStyle(color: Colors.white)),
+              selected: _activeSection == 'people',
+              onTap: () {
+                setState(() => _activeSection = 'people');
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.favorite_border, color: Color(0xFF34D399)),
+              title: const Text('Nikah Matching',
+                  style: TextStyle(color: Colors.white)),
+              selected: _activeSection == 'matching',
+              onTap: () {
+                setState(() => _activeSection = 'matching');
+                Navigator.pop(context);
+              },
+            ),
+            const Divider(color: Colors.white12),
+            ListTile(
+              leading: const Icon(Icons.menu_book_rounded,
+                  color: Color(0xFFFDE68A)),
+              title: const Text(
+                'Payouts & Rules Guide',
+                style: TextStyle(
+                  color: Color(0xFFFDE68A),
+                  fontWeight: FontWeight.bold,
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          canChat ? const Color(0xFF0E6B50) : Colors.white12,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () {
-                      _showSnack(
-                        canChat
-                            ? 'Mutual match unlocked with ${person['name']} ($score% Match)'
-                            : 'Partial match ($score%) with ${person['name']}',
-                      );
-                    },
-                    child: Text(
-                      canChat
-                          ? 'Match & Chat ($score%)'
-                          : 'Partial Fit ($score%)',
-                      style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-              ],
+              ),
+              subtitle: const Text(
+                '60% payout share, saved account & rules',
+                style: TextStyle(color: Colors.white60, fontSize: 11),
+              ),
+              onTap: () => _openRouteOrScreen(
+                '/payout_guide',
+                PayoutGuideScreen(apiBaseUrl: widget.apiBaseUrl),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.account_balance_wallet,
+                  color: Color(0xFF34D399)),
+              title: const Text('Wallet & Cash Out',
+                  style: TextStyle(color: Colors.white)),
+              onTap: () => _openRouteOrScreen(
+                '/wallet',
+                WalletScreen(apiBaseUrl: widget.apiBaseUrl),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.language, color: Color(0xFFFDE68A)),
+              title: const Text('Language',
+                  style: TextStyle(color: Colors.white)),
+              subtitle: Text(
+                _activeLanguage,
+                style: const TextStyle(color: Colors.white60, fontSize: 11),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _openLanguageModal();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.flag_outlined, color: Color(0xFFF87171)),
+              title: const Text('Report Safety Issue',
+                  style: TextStyle(color: Colors.white)),
+              onTap: () => _openRouteOrScreen(
+                '/report',
+                ReportScreen(apiBaseUrl: widget.apiBaseUrl),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.settings, color: Colors.white70),
+              title: const Text('Settings',
+                  style: TextStyle(color: Colors.white)),
+              onTap: () => _openRouteOrScreen(
+                '/settings',
+                SettingsScreen(apiBaseUrl: widget.apiBaseUrl),
+              ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visiblePosts = _posts.where((p) {
+      if (_hiddenPostIds.contains(p['id'])) return false;
+      if (_selectedCountry != 'All Countries' &&
+          p['country'] != _selectedCountry) {
+        return false;
+      }
+      final q = _searchController.text.trim().toLowerCase();
+      if (q.isNotEmpty) {
+        final hay =
+            '${p['text']} ${p['authorHandle']} ${p['category']} ${p['country']}'
+                .toLowerCase();
+        if (!hay.contains(q)) return false;
+      }
+      return true;
+    }).toList();
+
+    final visiblePeople = _communityUsers.where((u) {
+      if (!_isAllowedByGenderRule(u['gender']?.toString())) return false;
+      if (_selectedCountry != 'All Countries' &&
+          u['country'] != _selectedCountry) {
+        return false;
+      }
+      final q = _searchController.text.trim().toLowerCase();
+      if (q.isNotEmpty) {
+        final hay =
+            '${u['name']} ${u['username']} ${u['country']} ${u['city']} ${u['roleTitle']} ${u['bio']}'
+                .toLowerCase();
+        if (!hay.contains(q)) return false;
+      }
+      return true;
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF061326),
+      drawer: _buildSidebarDrawer(),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0B192C),
+        foregroundColor: Colors.white,
+        title: const Text(
+          'Jaliq Nikah',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Payouts & Rules Guide',
+            icon: const Icon(Icons.menu_book_rounded, color: Color(0xFFFDE68A)),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PayoutGuideScreen(apiBaseUrl: widget.apiBaseUrl),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Go Live',
+            icon: const Icon(Icons.videocam, color: Color(0xFF34D399)),
+            onPressed: () => _goToLive(isHost: true),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(14),
+        children: [
+          Row(
+            children: [
+              GestureDetector(
+                onTap: _changeProfileAvatar,
+                child: CircleAvatar(
+                  radius: 24,
+                  backgroundImage: _currentUserAvatarProvider(),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.currentUserName,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15),
+                    ),
+                    Text(
+                      '$_userHandle • $_totalFollowers Followers • $_totalFollowing Following',
+                      style:
+                          const TextStyle(color: Colors.white60, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _userPoints += 0;
+                    _extraFollowers += 0;
+                  });
+                  _setSessionGender(_sessionGender == 'male' ? 'female' : 'male');
+                },
+                icon: const Icon(Icons.swap_horiz,
+                    color: Color(0xFFFDE68A), size: 16),
+                label: Text(
+                  _sessionGender.isEmpty ? 'Gender: All' : 'Gender: $_sessionGender',
+                  style:
+                      const TextStyle(color: Color(0xFFFDE68A), fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _searchController,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: 'Search posts, members, countries...',
+              hintStyle: const TextStyle(color: Colors.white54),
+              prefixIcon: const Icon(Icons.search, color: Colors.white54),
+              filled: true,
+              fillColor: const Color(0xFF11223A),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _quickChips.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, i) {
+                final chip = _quickChips[i];
+                final norm = _normalizeCountry(chip);
+                final active = _selectedCountry == norm;
+                return ChoiceChip(
+                  label: Text(chip),
+                  selected: active,
+                  selectedColor: const Color(0xFF0E6B50),
+                  backgroundColor: const Color(0xFF11223A),
+                  labelStyle: TextStyle(
+                    color: active ? Colors.white : Colors.white70,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (_) => _selectCountry(chip),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            initialValue: _allCountries.contains(_selectedCountry)
+                ? _selectedCountry
+                : 'All Countries',
+            dropdownColor: const Color(0xFF11223A),
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+            decoration: InputDecoration(
+              labelText: 'Country Filter',
+              labelStyle: const TextStyle(color: Colors.white70),
+              filled: true,
+              fillColor: const Color(0xFF11223A),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            items: _allCountries
+                .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                .toList(),
+            onChanged: (v) {
+              if (v != null) _selectCountry(v);
+            },
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _SectionTabBtn(
+                label: 'Feed (${visiblePosts.length})',
+                active: _activeSection == 'feed',
+                onTap: () => setState(() => _activeSection = 'feed'),
+              ),
+              const SizedBox(width: 8),
+              _SectionTabBtn(
+                label: 'People (${visiblePeople.length})',
+                active: _activeSection == 'people',
+                onTap: () => setState(() => _activeSection = 'people'),
+              ),
+              const SizedBox(width: 8),
+              _SectionTabBtn(
+                label: 'Matching',
+                active: _activeSection == 'matching',
+                onTap: () => setState(() => _activeSection = 'matching'),
+              ),
+            ],
+          ),
+          if (_hiddenPostIds.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: _unhideAllPosts,
+                child: Text(
+                  'Unhide ${_hiddenPostIds.length} hidden post(s)',
+                  style: const TextStyle(color: Color(0xFFFDE68A), fontSize: 12),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          if (_activeSection == 'feed') ...[
+            if (_liveRooms.isNotEmpty) ...[
+              const Text(
+                'Active Live Rooms',
+                style: TextStyle(
+                    color: Color(0xFFFDE68A),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14),
+              ),
+              const SizedBox(height: 8),
+              ..._liveRooms.map((room) => Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF11223A),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                          color: const Color(0xFF34D399).withValues(alpha: 0.4)),
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundImage:
+                              NetworkImage(room['avatar'].toString()),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                room['title'].toString(),
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13),
+                              ),
+                              Text(
+                                '${room['hostName']} • ${room['country']} • ${room['viewers']} watching',
+                                style: const TextStyle(
+                                    color: Colors.white60, fontSize: 11),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0E6B50),
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () =>
+                              _goToLive(isHost: false, room: room),
+                          child: const Text('Join',
+                              style: TextStyle(fontSize: 12)),
+                        ),
+                      ],
+                    ),
+                  )),
+              const SizedBox(height: 6),
+            ],
+            ...visiblePosts.map((post) {
+              final postId = post['id'].toString();
+              final authorId = post['authorId'].toString();
+              final handle = post['authorHandle'].toString();
+              final comments =
+                  (post['commentsList'] as List?)?.cast>() ??
+                      [];
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0B192C),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        GestureDetector(
+                          onTap: () => _openMemberProfileModal(authorId, handle),
+                          child: Text(
+                            '$handle • ${post['country']}',
+                            style: const TextStyle(
+                                color: Color(0xFFFDE68A),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12),
+                          ),
+                        ),
+                        PopupMenuButton<String>(
+                          color: const Color(0xFF1E293B),
+                          iconColor: Colors.white70,
+                          onSelected: (val) {
+                            if (val == 'hide') _hidePost(postId);
+                            if (val == 'report') _openReportModal(post);
+                            if (val == 'delete') _deletePost(postId);
+                          },
+                          itemBuilder: (_) => [
+                            const PopupMenuItem(
+                              value: 'hide',
+                              child: Text('Hide Post',
+                                  style: TextStyle(color: Colors.white)),
+                            ),
+                            const PopupMenuItem(
+                              value: 'report',
+                              child: Text('Report Post',
+                                  style: TextStyle(color: Colors.white)),
+                            ),
+                            if (_canManagePost(post))
+                              const PopupMenuItem(
+                                value: 'delete',
+                                child: Text('Delete Post',
+                                    style: TextStyle(color: Colors.redAccent)),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '${post['category']} • ${post['time']}',
+                      style:
+                          const TextStyle(color: Colors.white54, fontSize: 11),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      post['text'].toString(),
+                      style: const TextStyle(
+                          color: Colors.white, fontSize: 13.5, height: 1.45),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        TextButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              post['likes'] = (post['likes'] as int) + 1;
+                            });
+                          },
+                          icon: const Icon(Icons.favorite,
+                              color: Color(0xFF34D399), size: 16),
+                          label: Text(
+                            '${post['likes']}',
+                            style: const TextStyle(color: Colors.white70),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        TextButton.icon(
+                          onPressed: () {
+                            if (_userPoints < _commentPointCost) {
+                              _showSnack(
+                                  'Need $_commentPointCost points to comment.');
+                              return;
+                            }
+                            setState(() {
+                              _userPoints -= _commentPointCost;
+                              post['commentsCount'] =
+                                  (post['commentsCount'] as int) + 1;
+                              comments.add({
+                                'author': widget.currentUserName,
+                                'text': 'MashaAllah, great reminder!',
+                              });
+                            });
+                            _showSnack(
+                                'Comment posted (-$_commentPointCost Pts).');
+                          },
+                          icon: const Icon(Icons.chat_bubble_outline,
+                              color: Color(0xFFFDE68A), size: 16),
+                          label: Text(
+                            '${post['commentsCount']} (-${_commentPointCost}p)',
+                            style: const TextStyle(color: Colors.white70),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ] else if (_activeSection == 'people') ...[
+            ...visiblePeople.map((person) {
+              final id = person['id'].toString();
+              final isFollowing = _followingIds.contains(id);
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0B192C),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white12),
+                ),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => _openMemberProfileModal(
+                          id, person['username'].toString()),
+                      child: CircleAvatar(
+                        radius: 24,
+                        backgroundImage:
+                            NetworkImage(person['avatar'].toString()),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${person['name']}, ${person['age']}',
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14),
+                          ),
+                          Text(
+                            '${person['country']} • ${person['roleTitle']}',
+                            style: const TextStyle(
+                                color: Color(0xFFFDE68A), fontSize: 11.5),
+                          ),
+                          Text(
+                            person['bio'].toString(),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white70, fontSize: 11.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isFollowing
+                            ? Colors.white12
+                            : const Color(0xFF0E6B50),
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () => _toggleFollow(id),
+                      child: Text(
+                        isFollowing ? 'Following' : 'Follow',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ] else ...[
+            Row(
+              children: [
+                ChoiceChip(
+                  label: const Text('All'),
+                  selected: _matchTierFilter == 'all',
+                  onSelected: (_) => setState(() => _matchTierFilter = 'all'),
+                ),
+                const SizedBox(width: 8),
+                ChoiceChip(
+                  label: const Text('Mutual'),
+                  selected: _matchTierFilter == 'mutual',
+                  onSelected: (_) => setState(() => _matchTierFilter = 'mutual'),
+                ),
+                const SizedBox(width: 8),
+                ChoiceChip(
+                  label: const Text('Partial'),
+                  selected: _matchTierFilter == 'partial',
+                  onSelected: (_) => setState(() => _matchTierFilter = 'partial'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ...visiblePeople.map((person) => Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0B192C),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                        color: const Color(0xFFD4AF37).withValues(alpha: 0.35)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${person['name']}, ${person['age']} • ${person['country']}',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${person['religiosity']} • ${person['roleTitle']}',
+                        style: const TextStyle(
+                            color: Color(0xFFFDE68A), fontSize: 12),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        person['bio'].toString(),
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                )),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTabBtn extends StatelessWidget {
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _SectionTabBtn({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: active ? const Color(0xFF0E6B50) : const Color(0xFF11223A),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: active ? const Color(0xFF34D399) : Colors.white12,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: active ? Colors.white : Colors.white70,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          ),
         ),
       ),
     );

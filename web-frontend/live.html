@@ -24,7 +24,6 @@
             overflow-x: hidden;
         }
 
-        /* Real Camera & Stage Background */
         .camera-stage-bg {
             position: fixed;
             inset: 0;
@@ -67,7 +66,6 @@
             pointer-events: none;
         }
 
-        /* iPhone 17 Style High-Clarity Camera Filter Classes */
         .filter-normal { --jaliq-cam-filter: brightness(1.24) contrast(1.12) saturate(1.18); }
         .filter-bright { --jaliq-cam-filter: brightness(1.48) contrast(1.16) saturate(1.25); }
         .filter-warm { --jaliq-cam-filter: brightness(1.36) contrast(1.14) saturate(1.34) sepia(0.24); }
@@ -87,14 +85,12 @@
             gap: 8px;
         }
 
-        /* Top Stack Container */
         .top-stack-zone {
             display: flex;
             flex-direction: column;
             gap: 7px;
         }
 
-        /* Top-Most Standalone Game Bar */
         .standalone-game-bar {
             align-self: center;
             background: rgba(10, 15, 20, 0.86);
@@ -147,7 +143,6 @@
             cursor: not-allowed;
         }
 
-        /* Top Header Bar */
         .live-top-bar {
             display: flex;
             justify-content: space-between;
@@ -244,7 +239,6 @@
             cursor: pointer;
         }
 
-        /* Collapsible Top Controls */
         .live-hud-collapsible {
             display: flex;
             flex-direction: column;
@@ -321,7 +315,6 @@
             color: #ffffff;
         }
 
-        /* Compact Top Earnings & Stage Strip */
         .battle-card {
             background: rgba(10, 15, 20, 0.74);
             backdrop-filter: blur(10px);
@@ -427,14 +420,12 @@
             color: #e2e8f0;
         }
 
-        /* Open Center Spacer so Face / Stage stays clear on Mobile & PC */
         .center-stage-clear-zone {
             flex: 1;
             min-height: 120px;
             pointer-events: none;
         }
 
-        /* Bottom Live Chat + Actions */
         .live-bottom-area {
             display: grid;
             grid-template-columns: 1fr auto;
@@ -521,7 +512,6 @@
         .cash-gift-btn { background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%); color: #073D2D; }
         .open-gifts-btn { background: #0E6B50; color: #ffffff; padding: 9px 16px; font-size: 12px; }
 
-        /* Floating Gift Animations */
         #animationLayer {
             position: fixed;
             inset: 0;
@@ -558,7 +548,6 @@
             100% { transform: translate(-50%, -85%) scale(1); opacity: 0; }
         }
 
-        /* Modals */
         .sheet-modal {
             display: none;
             position: fixed;
@@ -771,7 +760,6 @@
         .pack-card strong { display: block; font-size: 16px; color: #fde68a; margin-bottom: 4px; }
         .pack-card span { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 10px; }
 
-        /* Mobile Optimization */
         @media (max-width: 760px) {
             .live-wrapper {
                 padding: 8px 10px 14px;
@@ -809,13 +797,12 @@
 </head>
 <body class="live-stage-body">
 
-    <!-- REAL CAMERA STREAM OR FALLBACK STAGE -->
     <div class="camera-stage-bg">
         <video id="liveCameraVideo" autoplay playsinline muted class="filter-normal"></video>
         <div class="camera-placeholder-fallback" id="cameraFallbackBox">
             <h2>Jaliq Nikah Live Studio</h2>
             <p style="max-width:480px; font-size:13px; color:#cbd5e1;">
-                Tap <strong>Controls</strong> and <strong>Open Camera</strong> to turn on your high-brightness camera, pick an iPhone-style filter, and tap <strong>Start Live</strong>.
+                Tap <strong>Controls</strong> and <strong>Open Camera</strong> to turn on your camera, pick a filter, and tap <strong>Start Live</strong>.
             </p>
         </div>
     </div>
@@ -824,7 +811,6 @@
     <div id="animationLayer"></div>
 
     <div class="live-wrapper">
-        <!-- TOP STACK -->
         <div class="top-stack-zone">
             <div class="standalone-game-bar hidden-hud" id="standaloneGameBar">
                 <span class="standalone-game-tag" id="gameStageRequirementLabel">⚔️ 2+ ON STAGE FOR GAME (1/2)</span>
@@ -843,15 +829,15 @@
 
                 <div class="live-top-right">
                     <select id="currencySelect" class="currency-picker-select" onchange="changeCurrency(this.value)">
-                        <option value="NGN">🇳🇬 Nigeria (NGN ₦)</option>
-                        <option value="USD">🇺🇸 USA (USD $)</option>
-                        <option value="GBP">🇬🇧 UK (GBP £)</option>
-                        <option value="SAR">🇸🇦 Saudi Arabia (SAR ﷼)</option>
-                        <option value="AED">🇦🇪 UAE (AED د.إ)</option>
-                        <option value="EGP">🇪🇬 Egypt (EGP E£)</option>
-                        <option value="TRY">🇹🇷 Türkiye (TRY ₺)</option>
-                        <option value="MYR">🇲🇾 Malaysia (MYR RM)</option>
-                        <option value="CAD">🇨🇦 Canada (CAD C$)</option>
+                        <option value="NGN">NGN (₦)</option>
+                        <option value="USD">USD ($)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="SAR">SAR (﷼)</option>
+                        <option value="AED">AED (د.إ)</option>
+                        <option value="EGP">EGP (E£)</option>
+                        <option value="TRY">TRY (₺)</option>
+                        <option value="MYR">MYR (RM)</option>
+                        <option value="CAD">CAD (C$)</option>
                     </select>
 
                     <button type="button" class="wallet-chip" onclick="openBuyPointsModal()">
@@ -859,7 +845,7 @@
                     </button>
 
                     <button type="button" class="action-gold-btn" id="withdrawHeaderBtn" onclick="openWithdrawModal()">
-                        🗓️ Monthly Payout (Min <span id="minWithdrawLabelTop">₦50,000</span>)
+                        Payout (Min <span id="minWithdrawLabelTop">₦50,000</span>)
                     </button>
 
                     <button type="button" class="action-emerald-pill" onclick="openBuyPointsModal()">
@@ -868,7 +854,6 @@
                 </div>
             </div>
 
-            <!-- COLLAPSIBLE TOP CONTROLS -->
             <div class="live-hud-collapsible hidden-during-live" id="liveHudCollapsible">
                 <div class="standalone-pills-row">
                     <input type="text" id="liveStreamTitleInput" class="live-title-pill-input" placeholder="Enter your live stream title...">
@@ -919,14 +904,12 @@
             </div>
         </div>
 
-        <!-- CLEAR CENTER AREA SO CAMERA SUBJECT IS UNOBSTRUCTED ON MOBILE & PC -->
         <div class="center-stage-clear-zone"></div>
 
-        <!-- BOTTOM CHAT + JOIN / LIKE / CASH / GIFTS -->
         <div class="live-bottom-area">
             <div class="live-feed-box">
                 <div class="live-feed-log" id="liveFeedLog">
-                    <div class="live-log-item"><strong>System:</strong> Live ready. Save your account number once; payouts are sent at month-end after the month closes, just like Facebook.</div>
+                    <div class="live-log-item"><strong>System:</strong> Live ready. Save your payout account once and request payouts from any country.</div>
                 </div>
                 <form class="live-msg-form" onsubmit="sendLiveComment(event)">
                     <input type="text" id="liveCommentInput" placeholder="Write a message in live..." required>
@@ -951,7 +934,6 @@
         </div>
     </div>
 
-    <!-- CO-HOST / JOIN REQUESTS & MULTI-INVITE MODAL -->
     <div class="sheet-modal" id="cohostModal" onclick="closeSheetBackdrop(event, 'cohostModal')">
         <div class="sheet-card" style="max-width:640px;">
             <div class="sheet-header">
@@ -965,7 +947,6 @@
         </div>
     </div>
 
-    <!-- GIFT SHOP MODAL -->
     <div class="sheet-modal" id="giftModal" onclick="closeSheetBackdrop(event, 'giftModal')">
         <div class="sheet-card">
             <div class="sheet-header">
@@ -973,7 +954,7 @@
                 <button type="button" class="sheet-close-btn" onclick="closeSheet('giftModal')">&times;</button>
             </div>
             <div class="qty-bar">
-                <span>Quantity (Guda):</span>
+                <span>Quantity:</span>
                 <button type="button" class="qty-preset-btn active" onclick="setGiftQuantity(1, this)">1x</button>
                 <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(2, this)">2x</button>
                 <button type="button" class="qty-preset-btn" onclick="setGiftQuantity(5, this)">5x</button>
@@ -987,7 +968,6 @@
         </div>
     </div>
 
-    <!-- SEND CASH / CUSTOM POINT GIFT MODAL -->
     <div class="sheet-modal" id="cashGiftModal" onclick="closeSheetBackdrop(event, 'cashGiftModal')">
         <div class="sheet-card" style="max-width:480px;">
             <div class="sheet-header">
@@ -1009,61 +989,56 @@
         </div>
     </div>
 
-    <!-- FACEBOOK-STYLE MONTHLY PAYOUT / WITHDRAW MODAL -->
     <div class="sheet-modal" id="withdrawModal" onclick="closeSheetBackdrop(event, 'withdrawModal')">
         <div class="sheet-card" style="max-width:540px;">
             <div class="sheet-header">
-                <h3>🗓️ Monthly Payout Account &amp; Schedule</h3>
+                <h3>Payout Account &amp; Request</h3>
                 <button type="button" class="sheet-close-btn" onclick="closeSheet('withdrawModal')">&times;</button>
             </div>
 
             <div class="withdraw-notice-box" style="margin-bottom:12px;">
-                • <strong>Facebook-style cycle:</strong> Enter your account number once; payouts are sent <strong>after the month ends</strong> (<strong id="nextPayoutDateLabel">End of Month</strong>).<br>
-                • Minimum monthly payout: <strong id="withdrawModalMinText">₦50,000 (5,000 Pts)</strong>.
+                &bull; Save your payout account once; supports accounts and payment methods from any country.<br>
+                &bull; Minimum payout: <strong id="withdrawModalMinText">₦50,000 (5,000 Pts)</strong>.
             </div>
 
-            <!-- SAVED ACCOUNT SUMMARY -->
             <div class="saved-payout-card" id="savedPayoutCard">
                 <div>
                     <strong id="savedPayoutSummaryTitle">No Payout Account Saved Yet</strong>
-                    <small id="savedPayoutSummarySub">Add your account number below to receive monthly payouts.</small>
+                    <small id="savedPayoutSummarySub">Save your account details once to receive payouts from any country.</small>
                 </div>
                 <button type="button" class="sm-pill-btn btn-invite" id="editPayoutAccountBtn" onclick="focusPayoutAccountForm()">
                     Set / Change Account
                 </button>
             </div>
 
-            <!-- STEP 1: SAVE / UPDATE PAYOUT ACCOUNT NUMBER -->
             <form class="modal-form-stack" id="payoutAccountForm" onsubmit="savePayoutAccount(event)" style="margin-bottom:16px;">
-                <label for="payoutAccountNumberInput">1. Payout Account Number (Lambar Asusu)</label>
-                <input type="text" id="payoutAccountNumberInput" placeholder="e.g. 0123456789" required>
+                <label for="payoutAccountNumberInput">1. Payout Account Number / IBAN</label>
+                <input type="text" id="payoutAccountNumberInput" placeholder="Account number, IBAN, routing, or payment ID (any country)" required>
 
-                <label for="payoutBankNameInput">Bank Name / Payment Method (Sunan Banki)</label>
-                <input type="text" id="payoutBankNameInput" placeholder="e.g. GTBank / Access / Payoneer" required>
+                <label for="payoutBankNameInput">Bank Name / Payment Method</label>
+                <input type="text" id="payoutBankNameInput" placeholder="Bank name, SWIFT/BIC, or payment provider (any country)" required>
 
-                <label for="payoutHolderNameInput">Account Holder Name (Sunan Mai Asusu)</label>
-                <input type="text" id="payoutHolderNameInput" placeholder="Full name matching bank account" required>
+                <label for="payoutHolderNameInput">Account Holder Name</label>
+                <input type="text" id="payoutHolderNameInput" placeholder="Full name matching payout account" required>
 
                 <button type="submit" class="action-emerald-pill" style="padding:11px; font-size:12px;">
-                    💾 Save Payout Account Number
+                    Save Payout Account
                 </button>
             </form>
 
-            <!-- STEP 2: SCHEDULE FOR MONTH-END PAYOUT -->
-            <form class="modal-form-stack" id="monthlyPayoutForm" onsubmit="submitWithdrawal(event)">
-                <label for="withdrawAmountInput">2. Amount to Pay Out at Month-End in <span id="withdrawCurrCodeLabel">NGN</span> (Min <span id="withdrawMinInputHint">₦50,000</span>)</label>
+            <form class="modal-form-stack" id="payoutRequestForm" onsubmit="submitWithdrawal(event)">
+                <label for="withdrawAmountInput">2. Payout Amount in <span id="withdrawCurrCodeLabel">NGN</span> (Min <span id="withdrawMinInputHint">₦50,000</span>)</label>
                 <input type="number" id="withdrawAmountInput" min="1" step="any" oninput="updateWithdrawPointsPreview()" required>
                 <small id="withdrawPointsEquivText" style="color:#6ee7b7; font-weight:700;"></small>
 
                 <button type="submit" class="action-gold-btn" style="padding:12px; font-size:13px;">
-                    🗓️ Lock In for Month-End Payout (<span id="btnPayoutCycleDate">End of Month</span>)
+                    Submit Payout Request
                 </button>
             </form>
             <div id="pendingWithdrawalsList" style="margin-top:12px;"></div>
         </div>
     </div>
 
-    <!-- BUY POINTS MODAL -->
     <div class="sheet-modal" id="buyPointsModal" onclick="closeSheetBackdrop(event, 'buyPointsModal')">
         <div class="sheet-card" style="max-width:640px;">
             <div class="sheet-header">
@@ -1115,33 +1090,23 @@
         let isLiveBroadcastActive = false;
         let isHudHiddenDuringLive = true;
         let savedPayoutAccount = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null");
-        let pendingWithdrawals = JSON.parse(localStorage.getItem("jaliq_monthly_payouts") || "[]");
+        let pendingWithdrawals = JSON.parse(localStorage.getItem("jaliq_payout_requests") || "[]");
 
         let stageParticipants = [
-            { id: "host", role: "Host", name: "Host Stage", handle: "@host", country: "Nigeria", earnedPoints: 0 }
+            { id: "host", role: "Host", name: "Host Stage", handle: "@host", earnedPoints: 0 }
         ];
         let selectedGiftRecipientId = "host";
 
         let incomingJoinRequests = [
-            { id: "req-1", name: "Amina Yusuf", handle: "@amina_yusuf", country: "Nigeria" },
-            { id: "req-2", name: "Omar Al-Harbi", handle: "@omar_harbi", country: "Saudi Arabia" }
+            { id: "req-1", name: "Amina Yusuf", handle: "@amina_yusuf" },
+            { id: "req-2", name: "Omar Al-Harbi", handle: "@omar_harbi" }
         ];
 
         let inviteCandidates = [
-            { id: "inv-1", name: "Zeynep Kaya", handle: "@zeynep_kaya", country: "Türkiye" },
-            { id: "inv-2", name: "Mohamed Marzouk", handle: "@m_marzouk", country: "Egypt" },
-            { id: "inv-3", name: "Nurul Huda", handle: "@nurul_huda", country: "Malaysia" }
+            { id: "inv-1", name: "Zeynep Kaya", handle: "@zeynep_kaya" },
+            { id: "inv-2", name: "Mohamed Marzouk", handle: "@m_marzouk" },
+            { id: "inv-3", name: "Nurul Huda", handle: "@nurul_huda" }
         ];
-
-        function getMonthEndPayoutLabel() {
-            const now = new Date();
-            const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-            return monthEnd.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric"
-            });
-        }
 
         function formatLocalAmount(amount) {
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
@@ -1267,13 +1232,13 @@
 
             if (savedPayoutAccount && savedPayoutAccount.accountNumber) {
                 titleEl.textContent = `${savedPayoutAccount.bankName} • ${savedPayoutAccount.accountNumber}`;
-                subEl.textContent = `Account Name: ${savedPayoutAccount.holderName} • Paid after month ends (${getMonthEndPayoutLabel()})`;
+                subEl.textContent = `Account Holder: ${savedPayoutAccount.holderName}`;
                 if (accInput && !accInput.value) accInput.value = savedPayoutAccount.accountNumber;
                 if (bankInput && !bankInput.value) bankInput.value = savedPayoutAccount.bankName;
                 if (holderInput && !holderInput.value) holderInput.value = savedPayoutAccount.holderName;
             } else {
                 titleEl.textContent = "No Payout Account Saved Yet";
-                subEl.textContent = `Save your account number once to receive monthly payouts (${getMonthEndPayoutLabel()}).`;
+                subEl.textContent = "Save your account details once to receive payouts from any country.";
             }
         }
 
@@ -1293,13 +1258,13 @@
                 accountNumber,
                 bankName,
                 holderName,
-                updatedAt: new Date().toLocaleString()
+                updatedAt: new Date().toISOString()
             };
             localStorage.setItem("jaliq_payout_account", JSON.stringify(savedPayoutAccount));
             renderSavedPayoutAccountUI();
             appendLiveLog(
                 "Payout Account",
-                `Saved account ${accountNumber} (${bankName} - ${holderName}) for month-end payout on ${getMonthEndPayoutLabel()}.`
+                `Saved payout account ${accountNumber} (${bankName} - ${holderName}).`
             );
         }
 
@@ -1308,7 +1273,6 @@
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
             const rateStr = formatLocalAmount(curr.per100Pts);
             const minWithdrawStr = formatLocalAmount(curr.minLocalWithdraw);
-            const monthEndStr = getMonthEndPayoutLabel();
 
             document.getElementById("currencySelect").value = selectedCurrency;
             document.getElementById("rateLabelText").textContent = rateStr;
@@ -1319,8 +1283,6 @@
             document.getElementById("withdrawModalMinText").textContent = `${minWithdrawStr} (5,000 Pts)`;
             document.getElementById("withdrawCurrCodeLabel").textContent = curr.code;
             document.getElementById("withdrawMinInputHint").textContent = minWithdrawStr;
-            document.getElementById("nextPayoutDateLabel").textContent = monthEndStr;
-            document.getElementById("btnPayoutCycleDate").textContent = monthEndStr;
 
             const wInput = document.getElementById("withdrawAmountInput");
             if (wInput && (!wInput.value || Number(wInput.value) <= 0)) {
@@ -1461,21 +1423,19 @@
         }
 
         function requestJoinLive() {
-            let name = "Jaliq Nikah Member";
+            let name = "Member";
             let handle = "@member";
-            let country = "Nigeria";
             try {
                 const raw = localStorage.getItem("jaliq_user");
                 if (raw) {
                     const u = JSON.parse(raw);
                     if (u.name) name = u.name;
                     if (u.username) handle = u.username;
-                    if (u.country) country = u.country;
                 }
             } catch (_) {}
 
             if (!incomingJoinRequests.some((r) => r.handle === handle)) {
-                incomingJoinRequests.unshift({ id: "req-" + Date.now(), name, handle, country });
+                incomingJoinRequests.unshift({ id: "req-" + Date.now(), name, handle });
             }
             document.getElementById("joinLiveActionBtn").textContent = "⏳ Join Requested";
             appendLiveLog("Join Request", `Join request sent for ${name} (${handle}).`);
@@ -1494,7 +1454,6 @@
                 role: "Guest",
                 name: person.name,
                 handle: person.handle,
-                country: person.country,
                 earnedPoints: 0
             });
             closeSheet("cohostModal");
@@ -1512,7 +1471,7 @@
                       .map(
                           (r) => `
                         <div class="cohost-list-row">
-                            <div><strong>${escapeText(r.name)}</strong> <small style="color:#6ee7b7;">${escapeText(r.handle)} • 🌍 ${escapeText(r.country)}</small></div>
+                            <div><strong>${escapeText(r.name)}</strong> <small style="color:#6ee7b7;">${escapeText(r.handle)}</small></div>
                             <div style="display:flex; gap:6px;">
                                 <button type="button" class="sm-pill-btn btn-accept" onclick="bringPersonToStage('${r.id}')">✓ Bring In</button>
                                 <button type="button" class="sm-pill-btn btn-decline" onclick="declineJoinRequest('${r.id}')">✕</button>
@@ -1528,7 +1487,7 @@
                     const alreadyOnStage = stageParticipants.some((p) => p.handle === c.handle);
                     return `
                         <div class="cohost-list-row">
-                            <div><strong>${escapeText(c.name)}</strong> <small style="color:#fde68a;">${escapeText(c.handle)} • 🌍 ${escapeText(c.country)}</small></div>
+                            <div><strong>${escapeText(c.name)}</strong> <small style="color:#fde68a;">${escapeText(c.handle)}</small></div>
                             ${
                                 alreadyOnStage
                                     ? `<span style="font-size:11px; color:#6ee7b7; font-weight:800;">On Stage</span>`
@@ -1746,13 +1705,13 @@
             const localAmt = Number(document.getElementById("withdrawAmountInput")?.value || 0);
             const ptsNeeded = localAmountToPoints(localAmt);
             const el = document.getElementById("withdrawPointsEquivText");
-            if (el) el.textContent = `Equivalent: ${ptsNeeded.toLocaleString()} Pts • Paid after month ends (${getMonthEndPayoutLabel()})`;
+            if (el) el.textContent = `Equivalent: ${ptsNeeded.toLocaleString()} Pts`;
         }
 
         function submitWithdrawal(e) {
             e.preventDefault();
             if (!savedPayoutAccount || !savedPayoutAccount.accountNumber) {
-                alert("Please enter and save your payout account number first.");
+                alert("Please enter and save your payout account first.");
                 focusPayoutAccountForm();
                 return;
             }
@@ -1761,7 +1720,7 @@
             const localAmt = Number(document.getElementById("withdrawAmountInput").value || 0);
 
             if (localAmt < curr.minLocalWithdraw) {
-                alert(`Minimum monthly payout is ${formatLocalAmount(curr.minLocalWithdraw)} (equivalent to ₦50,000).`);
+                alert(`Minimum payout is ${formatLocalAmount(curr.minLocalWithdraw)}.`);
                 return;
             }
 
@@ -1771,22 +1730,21 @@
                 return;
             }
 
-            const monthEndStr = getMonthEndPayoutLabel();
             userPoints -= ptsToDeduct;
             const entry = {
                 id: "po-" + Date.now(),
                 amountText: formatLocalAmount(localAmt),
                 pts: ptsToDeduct,
                 accountSummary: `${savedPayoutAccount.bankName} • ${savedPayoutAccount.accountNumber} (${savedPayoutAccount.holderName})`,
-                status: `Scheduled — Sent after month ends (${monthEndStr})`,
-                createdAt: new Date().toLocaleString()
+                status: "Pending",
+                createdAt: new Date().toISOString()
             };
             pendingWithdrawals.unshift(entry);
-            localStorage.setItem("jaliq_monthly_payouts", JSON.stringify(pendingWithdrawals));
+            localStorage.setItem("jaliq_payout_requests", JSON.stringify(pendingWithdrawals));
             syncAllUI();
             appendLiveLog(
-                "Monthly Payout",
-                `Scheduled ${entry.amountText} (${ptsToDeduct.toLocaleString()} Pts) to ${entry.accountSummary} — sent after month ends (${monthEndStr}).`
+                "Payout",
+                `Submitted payout request for ${entry.amountText} (${ptsToDeduct.toLocaleString()} Pts) to ${entry.accountSummary}.`
             );
         }
 
@@ -1833,6 +1791,9 @@
 
         function openWithdrawModal() {
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
+            userPoints = Number(localStorage.getItem("jaliq_live_points") || userPoints);
+            savedPayoutAccount = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null");
+            pendingWithdrawals = JSON.parse(localStorage.getItem("jaliq_payout_requests") || "[]");
             document.getElementById("withdrawAmountInput").value = String(curr.minLocalWithdraw);
             renderSavedPayoutAccountUI();
             updateWithdrawPointsPreview();
@@ -1891,6 +1852,19 @@
             }
         }
 
+        window.addEventListener("storage", (ev) => {
+            if (ev.key === "jaliq_live_points") {
+                userPoints = Number(ev.newValue || "250000");
+            } else if (ev.key === "jaliq_payout_account") {
+                savedPayoutAccount = JSON.parse(ev.newValue || "null");
+            } else if (ev.key === "jaliq_payout_requests") {
+                pendingWithdrawals = JSON.parse(ev.newValue || "[]");
+            } else if (ev.key === "jaliq_currency" && CURRENCIES[ev.newValue]) {
+                selectedCurrency = ev.newValue;
+            }
+            syncAllUI();
+        });
+
         document.addEventListener("DOMContentLoaded", () => {
             applyQueryParams();
             applyHudVisibility();
@@ -1898,81 +1872,81 @@
         });
     </script>
     <script src="jaliq-i18n.js"></script>
-<script>
-(function () {
-    const SESSION_KEYS = {
-        loggedIn: "jaliq_logged_in",
-        token: "jaliq_token",
-        user: "jaliq_user"
-    };
+    <script>
+        (function () {
+            const SESSION_KEYS = {
+                loggedIn: "jaliq_logged_in",
+                token: "jaliq_token",
+                user: "jaliq_user"
+            };
 
-    window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
-        try {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-            if (token) {
-                localStorage.setItem(SESSION_KEYS.token, String(token));
-            }
-            if (user && typeof user === "object") {
-                const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
-                localStorage.setItem(
-                    SESSION_KEYS.user,
-                    JSON.stringify({
-                        ...existing,
-                        ...user,
-                        isAuthenticated: true
-                    })
-                );
-            }
-        } catch (_) {}
-    };
+            window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
+                try {
+                    localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+                    if (token) {
+                        localStorage.setItem(SESSION_KEYS.token, String(token));
+                    }
+                    if (user && typeof user === "object") {
+                        const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
+                        localStorage.setItem(
+                            SESSION_KEYS.user,
+                            JSON.stringify({
+                                ...existing,
+                                ...user,
+                                isAuthenticated: true
+                            })
+                        );
+                    }
+                } catch (_) {}
+            };
 
-    window.hasActivePersistentSession = function () {
-        try {
-            const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
-            const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-            const rawUser = localStorage.getItem(SESSION_KEYS.user);
-            const parsedUser = rawUser ? JSON.parse(rawUser) : null;
-            return Boolean(
-                flag ||
-                token ||
-                (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
-            );
-        } catch (_) {
-            return false;
-        }
-    };
+            window.hasActivePersistentSession = function () {
+                try {
+                    const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
+                    const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+                    const rawUser = localStorage.getItem(SESSION_KEYS.user);
+                    const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+                    return Boolean(
+                        flag ||
+                        token ||
+                        (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
+                    );
+                } catch (_) {
+                    return false;
+                }
+            };
 
-    window.logoutUser = function () {
-        try {
-            const rawUser = localStorage.getItem(SESSION_KEYS.user);
-            const currentUser = rawUser ? JSON.parse(rawUser) : null;
-            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
-                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
-            }
-            localStorage.removeItem(SESSION_KEYS.loggedIn);
-            localStorage.removeItem(SESSION_KEYS.token);
-            if (currentUser && typeof currentUser === "object") {
-                localStorage.setItem(
-                    SESSION_KEYS.user,
-                    JSON.stringify({ ...currentUser, isAuthenticated: false })
-                );
-            }
-        } catch (_) {}
-        window.location.href = "index.html";
-    };
+            window.logoutUser = function () {
+                try {
+                    const rawUser = localStorage.getItem(SESSION_KEYS.user);
+                    const currentUser = rawUser ? JSON.parse(rawUser) : null;
+                    if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                        window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+                    }
+                    localStorage.removeItem(SESSION_KEYS.loggedIn);
+                    localStorage.removeItem(SESSION_KEYS.token);
+                    if (currentUser && typeof currentUser === "object") {
+                        localStorage.setItem(
+                            SESSION_KEYS.user,
+                            JSON.stringify({ ...currentUser, isAuthenticated: false })
+                        );
+                    }
+                } catch (_) {}
+                window.location.href = "index.html";
+            };
 
-    try {
-        const hasSession = window.hasActivePersistentSession();
-        const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-        if (hasSession && !tokenVal) {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-            localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
-        }
-        if (hasSession) {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-        }
-    } catch (_) {}
-})();
-</script>
+            try {
+                const hasSession = window.hasActivePersistentSession();
+                const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
+                if (hasSession && !tokenVal) {
+                    localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+                    localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
+                }
+                if (hasSession) {
+                    localStorage.setItem(SESSION_KEYS.loggedIn, "true");
+                }
+            } catch (_) {}
+        })();
+    </script>
 </body>
 </html>

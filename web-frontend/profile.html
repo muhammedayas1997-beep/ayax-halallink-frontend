@@ -317,9 +317,15 @@
             cursor: pointer;
         }
 
+        .btn-save-profile:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
         .profile-save-status {
             font-size: 12px;
             color: #6ee7b7;
+            word-break: break-word;
         }
 
         .gallery-add-row {
@@ -569,7 +575,7 @@
 
                     <div class="save-profile-bar">
                         <span class="profile-save-status" id="profileSaveStatus"></span>
-                        <button type="submit" class="btn-save-profile">💾 Save Profile &amp; Spouse Preferences</button>
+                        <button type="submit" id="saveProfileBtn" class="btn-save-profile">💾 Save Profile &amp; Spouse Preferences</button>
                     </div>
                 </form>
             </section>
@@ -597,6 +603,28 @@
                 halalmateSyncChannel = new BroadcastChannel("halalmate_sync_channel");
             }
         } catch (_) {}
+
+        function getAuthToken() {
+            return (
+                localStorage.getItem("halalmate_token") ||
+                localStorage.getItem("token") ||
+                sessionStorage.getItem("halalmate_token") ||
+                ""
+            ).trim();
+        }
+
+        function getAuthHeaders(userObj = null) {
+            const headers = { "Content-Type": "application/json" };
+            const token = getAuthToken();
+            if (token) {
+                headers["Authorization"] = `Bearer ${token}`;
+            }
+            const email = sanitizePlainText(userObj?.email || loadStoredUser()?.email || "", 140);
+            if (email) {
+                headers["x-user-email"] = email;
+            }
+            return headers;
+        }
 
         function normalizeGenderStrict(val) {
             const g = String(val ?? "").trim().toLowerCase();
@@ -663,7 +691,6 @@
                 (em && map[em]) ||
                 (withAt && map[withAt]) ||
                 (un && map[un]) ||
-                map["last_active_user"] ||
                 "";
             return isSafeImageSrc(candidate) ? candidate : "";
         }
@@ -677,7 +704,6 @@
                 const withAt = un ? (un.startsWith("@") ? un : "@" + un) : "";
                 if (em) map[em] = safeSrc;
                 if (withAt) map[withAt] = safeSrc;
-                map["last_active_user"] = safeSrc;
                 localStorage.setItem("halalmate_saved_avatars", JSON.stringify(map));
             } catch (_) {}
             return safeSrc;
@@ -700,15 +726,7 @@
                         ? parsed.filter((p) => p && isSafeImageSrc(p.url))
                         : [];
                 }
-                const rawLegacy = localStorage.getItem("halalmate_profile_gallery");
-                const parsedLegacy = rawLegacy ? JSON.parse(rawLegacy) : [];
-                const cleanLegacy = Array.isArray(parsedLegacy)
-                    ? parsedLegacy.filter((p) => p && isSafeImageSrc(p.url))
-                    : [];
-                if (cleanLegacy.length) {
-                    localStorage.setItem(scopedKey, JSON.stringify(cleanLegacy));
-                }
-                return cleanLegacy;
+                return [];
             } catch (_) {
                 return [];
             }
@@ -720,17 +738,11 @@
                 : [];
             try {
                 localStorage.setItem(getGalleryStorageKey(userObj), JSON.stringify(cleanItems));
-                localStorage.setItem("halalmate_profile_gallery", JSON.stringify(cleanItems));
             } catch (_) {}
         }
 
         function lockAndSignOutSession() {
             try {
-                const current = loadStoredUser();
-                if (current && isSafeImageSrc(current.avatar)) {
-                    persistAvatarForUser(current, current.avatar);
-                }
-                saveGalleryForUser(current, galleryPhotos);
                 localStorage.removeItem("halalmate_token");
                 localStorage.removeItem("halalmate_logged_in");
                 localStorage.setItem("halalmate_logged_out_explicitly", "true");
@@ -739,34 +751,155 @@
             window.location.href = "index.html";
         }
 
-        function persistUserAndNotifyFeed(userObj, options = {}) {
-            const cleanGender = normalizeGenderStrict(userObj?.gender);
-            const safeAvatar = isSafeImageSrc(userObj?.avatar)
-                ? userObj.avatar
-                : (resolveSavedAvatar(userObj?.email, userObj?.username) || DEFAULT_AVATAR);
+        function normalizeUserData(rawObj = {}, existingObj = {}) {
+            const u = rawObj && typeof rawObj === "object" ? rawObj : {};
+            const prev = existingObj && typeof existingObj === "object" ? existingObj : {};
+            const merged = { ...prev, ...u };
 
-            const normalizedUser = {
-                ...userObj,
-                gender: cleanGender,
-                avatar: safeAvatar
+            const fullName = sanitizePlainText(
+                merged.fullName ?? merged.full_name ?? merged.name ?? "",
+                100
+            );
+            const username = normalizeHandle(
+                merged.username ?? merged.handle ?? "",
+                fullName
+            );
+            const email = sanitizePlainText(
+                merged.email ?? merged.emailAddress ?? "",
+                140
+            );
+            const gender = normalizeGenderStrict(merged.gender);
+            const age =
+                merged.age !== undefined && merged.age !== null && merged.age !== ""
+                    ? String(merged.age)
+                    : "";
+            const country = sanitizePlainText(merged.country ?? "", 80);
+            const city = sanitizePlainText(merged.city ?? "", 80);
+            const profession = sanitizePlainText(
+                merged.profession ?? merged.occupation ?? "",
+                100
+            );
+            const maritalStatus = sanitizePlainText(
+                merged.maritalStatus ?? merged.marital_status ?? "Single (Never Married)",
+                80
+            ) || "Single (Never Married)";
+            const religiosity = sanitizePlainText(
+                merged.religiosity ?? merged.spouseReligiosity ?? merged.spouse_religiosity ?? "",
+                140
+            );
+            const wali = sanitizePlainText(merged.wali ?? "", 140);
+            const bio = sanitizePlainText(merged.bio ?? "", 1000);
+
+            const minAge = Math.min(
+                90,
+                Math.max(
+                    18,
+                    Number(merged.minAge ?? merged.spouseAgeMin ?? merged.spouse_age_min ?? 18) || 18
+                )
+            );
+            const maxAge = Math.min(
+                95,
+                Math.max(
+                    minAge,
+                    Number(merged.maxAge ?? merged.spouseAgeMax ?? merged.spouse_age_max ?? 45) || 45
+                )
+            );
+
+            const partnerGender =
+                sanitizePlainText(
+                    merged.partnerGender ?? merged.partner_gender ?? merged.spouse_gender ?? "",
+                    100
+                ) || "Opposite Gender (Halal Spouse)";
+            const preferredCountry = sanitizePlainText(
+                merged.preferredCountry ?? merged.spouseCountry ?? merged.spouse_country ?? "",
+                100
+            );
+            const partnerTraits = sanitizePlainText(
+                merged.partnerTraits ??
+                    merged.partner_traits ??
+                    merged.spouseMadhab ??
+                    merged.spouse_madhab ??
+                    "",
+                200
+            );
+            const idealPartnerDescription = sanitizePlainText(
+                merged.idealPartnerDescription ??
+                    merged.ideal_partner_description ??
+                    merged.spouse_description ??
+                    "",
+                2500
+            );
+
+            const candidateAvatar = sanitizePlainText(
+                merged.avatar ?? merged.photoUrl ?? merged.photo_url ?? "",
+                2500000
+            );
+            const fallbackSaved = resolveSavedAvatar(email, username);
+            const avatar = isSafeImageSrc(candidateAvatar)
+                ? candidateAvatar
+                : (fallbackSaved || DEFAULT_AVATAR);
+
+            const points = normalizePoints(
+                merged.points ?? merged.points_balance ?? localStorage.getItem("halalmate_live_points") ?? 100
+            );
+
+            return {
+                ...prev,
+                ...merged,
+                id: merged.id ?? prev.id ?? null,
+                name: fullName,
+                fullName,
+                full_name: fullName,
+                username,
+                email,
+                gender,
+                age,
+                country,
+                city,
+                profession,
+                maritalStatus,
+                marital_status: maritalStatus,
+                religiosity,
+                wali,
+                bio,
+                avatar,
+                photoUrl: avatar,
+                partnerGender,
+                preferredCountry,
+                spouseCountry: preferredCountry,
+                minAge,
+                maxAge,
+                spouseAgeMin: minAge,
+                spouseAgeMax: maxAge,
+                partnerTraits,
+                spouseMadhab: partnerTraits,
+                idealPartnerDescription,
+                ideal_partner_description: idealPartnerDescription,
+                followers: Number(merged.followers ?? 0) || 0,
+                following: Number(merged.following ?? 0) || 0,
+                points,
+                points_balance: points
             };
+        }
 
-            persistAvatarForUser(normalizedUser, safeAvatar);
+        function persistUserAndNotifyFeed(userObj, options = {}) {
+            const normalizedUser = normalizeUserData(userObj);
+            persistAvatarForUser(normalizedUser, normalizedUser.avatar);
 
             try {
                 localStorage.setItem("halalmate_user", JSON.stringify(normalizedUser));
-                if (cleanGender) {
-                    localStorage.setItem("halalmate_gender", cleanGender);
+                if (normalizedUser.gender) {
+                    localStorage.setItem("halalmate_gender", normalizedUser.gender);
                 } else {
                     localStorage.removeItem("halalmate_gender");
                 }
-                localStorage.setItem("halalmate_live_points", String(normalizePoints(normalizedUser.points)));
+                localStorage.setItem("halalmate_live_points", String(normalizedUser.points));
             } catch (_) {}
 
             try {
                 window.dispatchEvent(
                     new CustomEvent("halalmate:user-updated", {
-                        detail: { user: normalizedUser, gender: cleanGender }
+                        detail: { user: normalizedUser, gender: normalizedUser.gender }
                     })
                 );
             } catch (_) {}
@@ -775,7 +908,7 @@
                 if (halalmateSyncChannel) {
                     halalmateSyncChannel.postMessage({
                         type: "halalmate:user-updated",
-                        gender: cleanGender,
+                        gender: normalizedUser.gender,
                         user: normalizedUser
                     });
                 }
@@ -789,311 +922,212 @@
         function loadStoredUser() {
             try {
                 const raw = localStorage.getItem("halalmate_user");
-                const u = raw ? JSON.parse(raw) : {};
-                const fullName = sanitizePlainText(u.fullName || u.name || "", 100);
-                const username = normalizeHandle(u.username || u.handle, fullName);
-                const email = sanitizePlainText(u.email || u.emailAddress || "", 140);
-                const rawPts = localStorage.getItem("halalmate_live_points");
-                const points =
-                    rawPts !== null && rawPts !== ""
-                        ? normalizePoints(rawPts)
-                        : normalizePoints(u.points ?? 100);
-
-                const minAge = Math.min(90, Math.max(18, Number(u.minAge || 18) || 18));
-                const maxAge = Math.min(95, Math.max(minAge, Number(u.maxAge || 45) || 45));
-                const rawAvatar = sanitizePlainText(u.avatar || "", 2000000);
-                const fallbackSavedAvatar = resolveSavedAvatar(email, username);
-                const resolvedAvatar = isSafeImageSrc(rawAvatar)
-                    ? rawAvatar
-                    : (fallbackSavedAvatar || DEFAULT_AVATAR);
-                const gender = normalizeGenderStrict(u.gender || localStorage.getItem("halalmate_gender") || "");
-
-                return {
-                    ...u,
-                    name: fullName,
-                    fullName,
-                    username,
-                    email,
-                    gender,
-                    age: u.age !== undefined && u.age !== null ? sanitizePlainText(u.age, 3) : "",
-                    country: sanitizePlainText(u.country || "", 80),
-                    city: sanitizePlainText(u.city || u.state || "", 80),
-                    profession: sanitizePlainText(u.profession || u.occupation || u.roleTitle || "", 100),
-                    maritalStatus: sanitizePlainText(u.maritalStatus || "Single (Never Married)", 60),
-                    religiosity: sanitizePlainText(u.religiosity || u.religiousFocus || "", 140),
-                    wali: sanitizePlainText(u.wali || u.guardian || "", 140),
-                    bio: sanitizePlainText(u.bio || u.about || "", 1000),
-                    partnerGender: sanitizePlainText(u.partnerGender || "Opposite Gender (Halal Spouse)", 80),
-                    minAge,
-                    maxAge,
-                    preferredCountry: sanitizePlainText(u.preferredCountry || "", 100),
-                    partnerTraits: sanitizePlainText(u.partnerTraits || "", 200),
-                    idealPartnerDescription: sanitizePlainText(u.idealPartnerDescription || u.idealPartner || "", 2500),
-                    avatar: resolvedAvatar,
-                    followers: Math.max(0, Number(u.followers ?? 0)),
-                    following: Math.max(0, Number(u.following ?? 0)),
-                    points
-                };
+                const parsed = raw ? JSON.parse(raw) : {};
+                return normalizeUserData(parsed);
             } catch (_) {
-                const fallbackAvatar = resolveSavedAvatar("", "") || DEFAULT_AVATAR;
-                return {
-                    name: "",
-                    fullName: "",
-                    username: "@member",
-                    email: "",
-                    gender: "",
-                    age: "",
-                    country: "",
-                    city: "",
-                    profession: "",
-                    maritalStatus: "Single (Never Married)",
-                    religiosity: "",
-                    wali: "",
-                    bio: "",
-                    partnerGender: "Opposite Gender (Halal Spouse)",
-                    minAge: 18,
-                    maxAge: 45,
-                    preferredCountry: "",
-                    partnerTraits: "",
-                    idealPartnerDescription: "",
-                    avatar: fallbackAvatar,
-                    followers: 0,
-                    following: 0,
-                    points: 100
-                };
+                return normalizeUserData({});
             }
         }
 
-        function renderIdealPartnerSummary(user) {
-            const summaryTextEl = document.getElementById("idealPartnerSummaryText");
+        function renderIdealSpouseSummary(u) {
+            const summaryEl = document.getElementById("idealPartnerSummaryText");
             const chipsEl = document.getElementById("idealPartnerChips");
+            if (!summaryEl || !chipsEl) return;
 
-            if (summaryTextEl) {
-                summaryTextEl.textContent =
-                    user.idealPartnerDescription ||
-                    "No ideal spouse description saved yet. Fill out your preferences on the right.";
-            }
+            const desc = sanitizePlainText(u.idealPartnerDescription, 2500);
+            summaryEl.textContent =
+                desc || "No ideal spouse description saved yet. Fill out your preferences on the right.";
 
-            if (chipsEl) {
-                const chips = [
-                    `Age: ${user.minAge || 18}–${user.maxAge || 45}`,
-                    user.preferredCountry ? `Location: ${user.preferredCountry}` : "",
-                    user.partnerTraits ? `Traits: ${user.partnerTraits}` : ""
-                ].filter(Boolean);
+            const chips = [];
+            if (u.partnerGender) chips.push(`Gender: ${u.partnerGender}`);
+            if (u.preferredCountry) chips.push(`Location: ${u.preferredCountry}`);
+            chips.push(`Age: ${u.minAge || 18}–${u.maxAge || 45}`);
+            if (u.partnerTraits) chips.push(`Values: ${u.partnerTraits}`);
 
-                chipsEl.innerHTML = "";
-                chips.forEach((c) => {
-                    const chip = document.createElement("span");
-                    chip.className = "ideal-chip";
-                    chip.textContent = c;
-                    chipsEl.appendChild(chip);
-                });
-            }
+            chipsEl.innerHTML = "";
+            chips.forEach((label) => {
+                const span = document.createElement("span");
+                span.className = "ideal-chip";
+                span.textContent = label;
+                chipsEl.appendChild(span);
+            });
         }
 
-        function populateProfileFormAndCard(user) {
-            const displayName = user.name || user.fullName || "Registered Member";
-            const handle = normalizeHandle(user.username, displayName);
-            const emailText = user.email || "";
-            const locText = [user.country, user.city].filter(Boolean).join(" • ") || "Location not set";
-            const cleanGender = normalizeGenderStrict(user.gender);
+        function renderGallery(userObj = null) {
+            const u = userObj || loadStoredUser();
+            const container = document.getElementById("galleryContainer");
+            const heading = document.getElementById("galleryHeading");
+            if (heading) {
+                heading.textContent = `My Photo Gallery (${galleryPhotos.length})`;
+            }
+            if (!container) return;
+
+            container.innerHTML = "";
+            if (!galleryPhotos.length) {
+                const emptyBox = document.createElement("div");
+                emptyBox.style.gridColumn = "1 / -1";
+                emptyBox.style.border = "1px dashed rgba(255,255,255,0.16)";
+                emptyBox.style.borderRadius = "12px";
+                emptyBox.style.padding = "18px";
+                emptyBox.style.textAlign = "center";
+                emptyBox.style.fontSize = "12px";
+                emptyBox.style.color = "#94a3b8";
+                emptyBox.textContent =
+                    "No photos in your gallery yet. Click + Add Photos to save multiple photos.";
+                container.appendChild(emptyBox);
+                return;
+            }
+
+            galleryPhotos.forEach((item, idx) => {
+                if (!item || !isSafeImageSrc(item.url)) return;
+                const card = document.createElement("div");
+                card.className = "gallery-thumb";
+
+                const img = document.createElement("img");
+                img.src = item.url;
+                img.alt = sanitizePlainText(item.caption || `Gallery photo ${idx + 1}`, 120);
+
+                const cap = document.createElement("small");
+                cap.textContent = sanitizePlainText(item.caption || `Photo ${idx + 1}`, 160);
+
+                card.appendChild(img);
+                card.appendChild(cap);
+                container.appendChild(card);
+            });
+            saveGalleryForUser(u, galleryPhotos);
+        }
+
+        function populateFormAndCard(userObj) {
+            const u = normalizeUserData(userObj);
+
+            const avatarEl = document.getElementById("profileCardAvatar");
+            if (avatarEl) {
+                avatarEl.src = isSafeImageSrc(u.avatar) ? u.avatar : DEFAULT_AVATAR;
+            }
+
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
+
+            setText("profileCardName", u.fullName || "HalalMate Member");
+            setText("profileCardHandle", u.username || "@member");
+            setText("profileCardEmail", u.email || "");
+
+            const locParts = [u.city, u.country].filter(Boolean);
+            if (u.age) locParts.push(`${u.age} yrs`);
+            setText("profileCardLocation", locParts.join(" • "));
+
+            setText("profileFollowersVal", String(u.followers || 0));
+            setText("profileFollowingVal", String(u.following || 0));
+            setText("profilePointsVal", String(u.points ?? 100));
 
             const setVal = (id, val) => {
                 const el = document.getElementById(id);
                 if (el) el.value = val ?? "";
             };
-            const setText = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = val ?? "";
-            };
 
-            setText("profileCardName", displayName);
-            setText("profileCardHandle", handle);
-            setText("profileCardEmail", emailText ? `Email: ${emailText}` : "");
-            setText("profileCardLocation", `Location: ${locText}`);
+            setVal("profFullName", u.fullName || "");
+            setVal("profUsername", u.username || "");
+            setVal("profEmail", u.email || "");
+            setVal("profGender", u.gender || "");
+            setVal("profAge", u.age || "");
+            setVal("profCountry", u.country || "");
+            setVal("profCity", u.city || "");
+            setVal("profProfession", u.profession || "");
+            setVal("profMaritalStatus", u.maritalStatus || "Single (Never Married)");
+            setVal("profReligiosity", u.religiosity || "");
+            setVal("profWali", u.wali || "");
+            setVal("profBio", u.bio || "");
 
-            const cardAvatar = document.getElementById("profileCardAvatar");
-            if (cardAvatar) {
-                cardAvatar.src = isSafeImageSrc(user.avatar)
-                    ? user.avatar
-                    : (resolveSavedAvatar(emailText, handle) || DEFAULT_AVATAR);
-            }
+            setVal("prefPartnerGender", u.partnerGender || "Opposite Gender (Halal Spouse)");
+            setVal("prefCountry", u.preferredCountry || "");
+            setVal("prefMinAge", u.minAge || 18);
+            setVal("prefMaxAge", u.maxAge || 45);
+            setVal("prefCharacterTraits", u.partnerTraits || "");
+            setVal("prefIdealDescription", u.idealPartnerDescription || "");
 
-            const followerIds = JSON.parse(localStorage.getItem("halalmate_follower_ids") || "[]");
-            const followingIds = JSON.parse(localStorage.getItem("halalmate_following_ids") || "[]");
-            const extraFollowers = Number(localStorage.getItem("halalmate_extra_followers") || "0");
-
-            setText("profileFollowersVal", String(Number(user.followers || 0) + Math.max(extraFollowers, followerIds.length)));
-            setText("profileFollowingVal", String(Number(user.following || 0) + followingIds.length));
-            setText("profilePointsVal", normalizePoints(user.points).toLocaleString());
-
-            setVal("profFullName", user.name || user.fullName || "");
-            setVal("profUsername", handle);
-            setVal("profEmail", emailText);
-            setVal("profGender", cleanGender);
-            setVal("profAge", user.age || "");
-            setVal("profCountry", user.country || "");
-            setVal("profCity", user.city || "");
-            setVal("profProfession", user.profession || "");
-            setVal("profMaritalStatus", user.maritalStatus || "Single (Never Married)");
-            setVal("profReligiosity", user.religiosity || "");
-            setVal("profWali", user.wali || "");
-            setVal("profBio", user.bio || "");
-
-            setVal("prefPartnerGender", user.partnerGender || "Opposite Gender (Halal Spouse)");
-            setVal("prefMinAge", user.minAge || 18);
-            setVal("prefMaxAge", user.maxAge || 45);
-            setVal("prefCountry", user.preferredCountry || "");
-            setVal("prefCharacterTraits", user.partnerTraits || "");
-            setVal("prefIdealDescription", user.idealPartnerDescription || "");
-
-            renderIdealPartnerSummary(user);
+            renderIdealSpouseSummary(u);
+            galleryPhotos = loadGalleryForUser(u);
+            renderGallery(u);
         }
 
-        async function fetchDatabaseRegistrationProfile() {
+        async function hydrateProfileFromDatabase() {
             const badge = document.getElementById("profileSyncBadge");
-            const token = localStorage.getItem("halalmate_token") || "";
             const localUser = loadStoredUser();
+            populateFormAndCard(localUser);
 
+            const token = getAuthToken();
             if (!token && !localUser.email) {
-                if (badge) badge.textContent = "Local profile mode";
+                if (badge) {
+                    badge.textContent = "Sign in to sync with database";
+                    badge.style.color = "#fde68a";
+                }
                 return;
             }
 
-            const endpoints = [`${API_BASE}/api/profile`, `${API_BASE}/api/auth/me`];
-            for (const url of endpoints) {
-                try {
-                    const res = await fetch(url, {
-                        headers: {
-                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                            ...(localUser.email ? { "X-User-Email": localUser.email } : {})
-                        }
-                    });
-                    if (!res.ok) continue;
-                    const data = await res.json();
-                    const dbUser =
-                        (data && data.user && typeof data.user === "object" && data.user) ||
-                        (data && data.profile && typeof data.profile === "object" && data.profile) ||
-                        (data && typeof data === "object" && !Array.isArray(data) ? data : null);
+            try {
+                const res = await fetch(`${API_BASE}/api/profile`, {
+                    method: "GET",
+                    headers: getAuthHeaders(localUser)
+                });
+                const data = await res.json().catch(() => ({}));
+                const remoteUser = data?.user || data?.profile || null;
 
-                    if (dbUser && (dbUser.email || dbUser.name || dbUser.fullName || dbUser.username)) {
-                        const dbName = sanitizePlainText(dbUser.fullName || dbUser.name || localUser.name || "", 100);
-                        const dbEmail = sanitizePlainText(dbUser.email || dbUser.emailAddress || localUser.email || "", 140);
-                        const dbUsername = normalizeHandle(dbUser.username || localUser.username, dbName);
-                        const dbAvatar = sanitizePlainText(dbUser.avatar || "", 2000000);
-                        const savedFallbackAvatar = resolveSavedAvatar(dbEmail, dbUsername);
-                        const resolvedAvatar = isSafeImageSrc(dbAvatar)
-                            ? dbAvatar
-                            : (isSafeImageSrc(localUser.avatar) && localUser.avatar !== DEFAULT_AVATAR
-                                ? localUser.avatar
-                                : (savedFallbackAvatar || localUser.avatar || DEFAULT_AVATAR));
-
-                        const resolvedGender =
-                            normalizeGenderStrict(localUser.gender) ||
-                            normalizeGenderStrict(dbUser.gender);
-
-                        const merged = {
-                            ...localUser,
-                            ...dbUser,
-                            name: dbName,
-                            fullName: dbName,
-                            username: dbUsername,
-                            email: dbEmail,
-                            gender: resolvedGender,
-                            age: dbUser.age !== undefined && dbUser.age !== null && dbUser.age !== "" ? sanitizePlainText(dbUser.age, 3) : localUser.age,
-                            country: sanitizePlainText(dbUser.country || localUser.country || "", 80),
-                            city: sanitizePlainText(dbUser.city || dbUser.state || localUser.city || "", 80),
-                            profession: sanitizePlainText(dbUser.profession || dbUser.occupation || localUser.profession || "", 100),
-                            maritalStatus: sanitizePlainText(dbUser.maritalStatus || localUser.maritalStatus || "Single (Never Married)", 60),
-                            religiosity: sanitizePlainText(dbUser.religiosity || dbUser.religiousFocus || localUser.religiosity || "", 140),
-                            wali: sanitizePlainText(dbUser.wali || dbUser.guardian || localUser.wali || "", 140),
-                            bio: sanitizePlainText(dbUser.bio || dbUser.about || localUser.bio || "", 1000),
-                            partnerGender: sanitizePlainText(dbUser.partnerGender || localUser.partnerGender || "Opposite Gender (Halal Spouse)", 80),
-                            minAge: Number(dbUser.minAge || localUser.minAge || 18) || 18,
-                            maxAge: Number(dbUser.maxAge || localUser.maxAge || 45) || 45,
-                            preferredCountry: sanitizePlainText(dbUser.preferredCountry || localUser.preferredCountry || "", 100),
-                            partnerTraits: sanitizePlainText(dbUser.partnerTraits || localUser.partnerTraits || "", 200),
-                            idealPartnerDescription: sanitizePlainText(
-                                dbUser.idealPartnerDescription || dbUser.idealPartner || localUser.idealPartnerDescription || "",
-                                2500
-                            ),
-                            avatar: resolvedAvatar,
-                            points: normalizePoints(dbUser.points ?? localUser.points)
-                        };
-
-                        persistUserAndNotifyFeed(merged);
-                        populateProfileFormAndCard(merged);
-                        galleryPhotos = loadGalleryForUser(merged);
-                        renderGallery();
-                        if (badge) badge.textContent = "Synced with profile & database";
-                        return;
+                if (res.ok && remoteUser && typeof remoteUser === "object") {
+                    const merged = normalizeUserData(remoteUser, localUser);
+                    persistUserAndNotifyFeed(merged);
+                    populateFormAndCard(merged);
+                    if (badge) {
+                        badge.textContent = "✓ Synced with PostgreSQL database";
+                        badge.style.color = "#6ee7b7";
                     }
-                } catch (_) {}
-            }
-
-            if (badge) {
-                badge.textContent = localUser.email
-                    ? `Registered account: ${localUser.email}`
-                    : "Profile details loaded";
+                } else {
+                    if (badge) {
+                        badge.textContent = "Using local session (database sync pending)";
+                        badge.style.color = "#fde68a";
+                    }
+                }
+            } catch (_) {
+                if (badge) {
+                    badge.textContent = "Offline / using saved profile data";
+                    badge.style.color = "#fde68a";
+                }
             }
         }
 
         function handleProfileAvatarUpload(event) {
+            const file = event?.target?.files?.[0];
             const statusEl = document.getElementById("profileSaveStatus");
-            const file = event.target.files && event.target.files[0];
-            event.target.value = "";
             if (!file) return;
 
-            if (!ALLOWED_IMAGE_TYPES.has(file.type) || file.size > MAX_AVATAR_BYTES) {
+            if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
                 if (statusEl) {
                     statusEl.style.color = "#fca5a5";
-                    statusEl.textContent = "Please choose a JPG, PNG, or WEBP photo under 2.5MB.";
+                    statusEl.textContent = "Please choose a valid JPG, PNG, WEBP, or GIF image.";
+                }
+                return;
+            }
+
+            if (file.size > MAX_AVATAR_BYTES) {
+                if (statusEl) {
+                    statusEl.style.color = "#fca5a5";
+                    statusEl.textContent = "Profile photo must be 2.5MB or smaller.";
                 }
                 return;
             }
 
             const reader = new FileReader();
-            reader.onload = async () => {
-                const dataUrl = String(reader.result || "").trim();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || "");
                 if (!isSafeImageSrc(dataUrl)) return;
                 const current = loadStoredUser();
-                const updated = { ...current, avatar: dataUrl };
-                persistAvatarForUser(updated, dataUrl);
+                const updated = normalizeUserData({ ...current, avatar: dataUrl, photoUrl: dataUrl });
                 persistUserAndNotifyFeed(updated);
-                populateProfileFormAndCard(updated);
-
+                populateFormAndCard(updated);
                 if (statusEl) {
                     statusEl.style.color = "#6ee7b7";
-                    statusEl.textContent = "Profile photo updated. Saving to account...";
-                }
-
-                const token = localStorage.getItem("halalmate_token") || "";
-                const headers = {
-                    "Content-Type": "application/json",
-                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                    ...(updated.email ? { "X-User-Email": updated.email } : {})
-                };
-
-                for (const url of [`${API_BASE}/api/profile`, `${API_BASE}/api/profile/update`]) {
-                    try {
-                        const res = await fetch(url, {
-                            method: "PUT",
-                            headers,
-                            body: JSON.stringify({ ...updated, avatar: dataUrl, profile: updated })
-                        });
-                        if (res.ok) {
-                            if (statusEl) {
-                                statusEl.style.color = "#6ee7b7";
-                                statusEl.textContent = "Profile photo saved permanently.";
-                            }
-                            return;
-                        }
-                    } catch (_) {}
-                }
-
-                if (statusEl) {
-                    statusEl.style.color = "#6ee7b7";
-                    statusEl.textContent = "Profile photo updated and saved locally.";
+                    statusEl.textContent = "Photo selected. Click Save Profile & Spouse Preferences to store in database.";
                 }
             };
             reader.readAsDataURL(file);
@@ -1101,120 +1135,162 @@
 
         function resetProfileAvatar() {
             const current = loadStoredUser();
-            const updated = { ...current, avatar: DEFAULT_AVATAR };
-            persistAvatarForUser(updated, DEFAULT_AVATAR);
+            const updated = normalizeUserData({ ...current, avatar: DEFAULT_AVATAR, photoUrl: DEFAULT_AVATAR });
             persistUserAndNotifyFeed(updated);
-            populateProfileFormAndCard(updated);
-        }
-
-        function renderGallery() {
-            const heading = document.getElementById("galleryHeading");
-            const container = document.getElementById("galleryContainer");
-            if (heading) heading.textContent = `My Photo Gallery (${galleryPhotos.length})`;
-            if (!container) return;
-
-            container.innerHTML = "";
-            if (!galleryPhotos.length) {
-                const emptyBox = document.createElement("div");
-                emptyBox.style.cssText =
-                    "grid-column:1/-1; border:1px dashed rgba(255,255,255,0.16); border-radius:12px; padding:18px; text-align:center; font-size:12px; color:#94a3b8;";
-                emptyBox.textContent = "No photos in your gallery yet. Click + Add Photos to save multiple photos.";
-                container.appendChild(emptyBox);
-                return;
-            }
-
-            galleryPhotos.forEach((item) => {
-                if (!item || !isSafeImageSrc(item.url)) return;
-                const thumb = document.createElement("div");
-                thumb.className = "gallery-thumb";
-
-                const img = document.createElement("img");
-                img.src = item.url;
-                img.alt = sanitizePlainText(item.caption || "Gallery Photo", 120);
-                thumb.appendChild(img);
-
-                const cleanCap = sanitizePlainText(item.caption || "", 160);
-                if (cleanCap) {
-                    const small = document.createElement("small");
-                    small.textContent = cleanCap;
-                    thumb.appendChild(small);
-                }
-
-                container.appendChild(thumb);
-            });
+            populateFormAndCard(updated);
         }
 
         function handleGalleryFilesUpload(event) {
+            const files = Array.from(event?.target?.files || []);
+            const captionInput = document.getElementById("galleryCaptionInput");
             const statusEl = document.getElementById("profileSaveStatus");
-            const files = Array.from(event.target.files || []);
-            const caption = sanitizePlainText(document.getElementById("galleryCaptionInput")?.value || "", 160);
-            event.target.value = "";
-            if (!files.length) return;
-
+            const caption = sanitizePlainText(captionInput?.value || "", 160);
             const currentUser = loadStoredUser();
+
+            if (!files.length) return;
 
             files.forEach((file) => {
                 if (!ALLOWED_IMAGE_TYPES.has(file.type) || file.size > MAX_GALLERY_BYTES) {
                     if (statusEl) {
                         statusEl.style.color = "#fca5a5";
-                        statusEl.textContent = `Skipped "${sanitizePlainText(file.name, 40)}" (must be JPG/PNG/WEBP under 4MB).`;
+                        statusEl.textContent = `Skipped "${file.name}" (must be JPG/PNG/WEBP/GIF and <= 4MB).`;
                     }
                     return;
                 }
 
                 const reader = new FileReader();
                 reader.onload = () => {
-                    const dataUrl = String(reader.result || "").trim();
-                    if (!isSafeImageSrc(dataUrl)) return;
+                    const url = String(reader.result || "");
+                    if (!isSafeImageSrc(url)) return;
                     galleryPhotos.push({
-                        id: "gal-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-                        url: dataUrl,
+                        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                        url,
                         caption
                     });
-                    saveGalleryForUser(currentUser, galleryPhotos);
-                    renderGallery();
+                    renderGallery(currentUser);
                 };
                 reader.readAsDataURL(file);
             });
+
+            if (captionInput) captionInput.value = "";
+            event.target.value = "";
         }
 
-        async function saveCompleteProfileDetails(e) {
-            e.preventDefault();
+        async function sendProfilePutRequest(url, payload, userObj) {
+            const res = await fetch(url, {
+                method: "PUT",
+                headers: getAuthHeaders(userObj),
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            return { res, data };
+        }
+
+        async function saveCompleteProfileDetails(event) {
+            if (event) event.preventDefault();
+
             const statusEl = document.getElementById("profileSaveStatus");
-            const current = loadStoredUser();
+            const badge = document.getElementById("profileSyncBadge");
+            const saveBtn = document.getElementById("saveProfileBtn");
+            const currentUser = loadStoredUser();
 
-            const fullName = sanitizePlainText(document.getElementById("profFullName")?.value || "", 100);
-            const username = normalizeHandle(document.getElementById("profUsername")?.value || "", fullName);
-            const email = sanitizePlainText(document.getElementById("profEmail")?.value || "", 140);
-            const gender = normalizeGenderStrict(document.getElementById("profGender")?.value || "");
-            const age = sanitizePlainText(document.getElementById("profAge")?.value || "", 3);
-            const country = sanitizePlainText(document.getElementById("profCountry")?.value || "", 80);
-            const city = sanitizePlainText(document.getElementById("profCity")?.value || "", 80);
-            const profession = sanitizePlainText(document.getElementById("profProfession")?.value || "", 100);
-            const maritalStatus = sanitizePlainText(document.getElementById("profMaritalStatus")?.value || "Single (Never Married)", 60);
-            const religiosity = sanitizePlainText(document.getElementById("profReligiosity")?.value || "", 140);
-            const wali = sanitizePlainText(document.getElementById("profWali")?.value || "", 140);
-            const bio = sanitizePlainText(document.getElementById("profBio")?.value || "", 1000);
+            const fullName = sanitizePlainText(document.getElementById("profFullName")?.value, 100);
+            const username = normalizeHandle(
+                document.getElementById("profUsername")?.value,
+                fullName
+            );
+            const email = sanitizePlainText(document.getElementById("profEmail")?.value, 140);
+            const gender = normalizeGenderStrict(document.getElementById("profGender")?.value);
+            const ageRaw = document.getElementById("profAge")?.value;
+            const age = ageRaw !== "" ? Number(ageRaw) : "";
+            const country = sanitizePlainText(document.getElementById("profCountry")?.value, 80);
+            const city = sanitizePlainText(document.getElementById("profCity")?.value, 80);
+            const profession = sanitizePlainText(document.getElementById("profProfession")?.value, 100);
+            const maritalStatus = sanitizePlainText(
+                document.getElementById("profMaritalStatus")?.value,
+                80
+            );
+            const religiosity = sanitizePlainText(document.getElementById("profReligiosity")?.value, 140);
+            const wali = sanitizePlainText(document.getElementById("profWali")?.value, 140);
+            const bio = sanitizePlainText(document.getElementById("profBio")?.value, 1000);
 
-            const partnerGender = sanitizePlainText(document.getElementById("prefPartnerGender")?.value || "Opposite Gender (Halal Spouse)", 80);
-            const minAge = Math.min(90, Math.max(18, Number(document.getElementById("prefMinAge")?.value || 18) || 18));
-            const maxAge = Math.min(95, Math.max(minAge, Number(document.getElementById("prefMaxAge")?.value || 45) || 45));
-            const preferredCountry = sanitizePlainText(document.getElementById("prefCountry")?.value || "", 100);
-            const partnerTraits = sanitizePlainText(document.getElementById("prefCharacterTraits")?.value || "", 200);
-            const idealPartnerDescription = sanitizePlainText(document.getElementById("prefIdealDescription")?.value || "", 2500);
+            const partnerGender = sanitizePlainText(
+                document.getElementById("prefPartnerGender")?.value,
+                100
+            );
+            const preferredCountry = sanitizePlainText(
+                document.getElementById("prefCountry")?.value,
+                100
+            );
+            const minAge = Math.min(
+                90,
+                Math.max(18, Number(document.getElementById("prefMinAge")?.value || 18) || 18)
+            );
+            const maxAge = Math.min(
+                95,
+                Math.max(minAge, Number(document.getElementById("prefMaxAge")?.value || 45) || 45)
+            );
+            const partnerTraits = sanitizePlainText(
+                document.getElementById("prefCharacterTraits")?.value,
+                200
+            );
+            const idealPartnerDescription = sanitizePlainText(
+                document.getElementById("prefIdealDescription")?.value,
+                2500
+            );
 
-            const safeAvatar = isSafeImageSrc(current.avatar)
-                ? current.avatar
-                : (resolveSavedAvatar(email, username) || DEFAULT_AVATAR);
+            const avatarSrc = isSafeImageSrc(document.getElementById("profileCardAvatar")?.src)
+                ? document.getElementById("profileCardAvatar").src
+                : currentUser.avatar;
 
-            const updatedUser = {
-                ...current,
-                name: fullName,
+            const draftUser = normalizeUserData(
+                {
+                    ...currentUser,
+                    name: fullName,
+                    fullName,
+                    username,
+                    email,
+                    gender,
+                    age,
+                    country,
+                    city,
+                    profession,
+                    maritalStatus,
+                    religiosity,
+                    wali,
+                    bio,
+                    avatar: avatarSrc,
+                    photoUrl: avatarSrc,
+                    partnerGender,
+                    preferredCountry,
+                    spouseCountry: preferredCountry,
+                    minAge,
+                    maxAge,
+                    spouseAgeMin: minAge,
+                    spouseAgeMax: maxAge,
+                    partnerTraits,
+                    spouseMadhab: partnerTraits,
+                    idealPartnerDescription
+                },
+                currentUser
+            );
+
+            persistUserAndNotifyFeed(draftUser);
+            populateFormAndCard(draftUser);
+
+            if (saveBtn) saveBtn.disabled = true;
+            if (statusEl) {
+                statusEl.style.color = "#fde68a";
+                statusEl.textContent = "Saving profile & spouse preferences to database...";
+            }
+
+            const backendPayload = {
                 fullName,
+                name: fullName,
                 username,
                 email,
                 gender,
-                age,
+                age: age === "" ? null : age,
                 country,
                 city,
                 profession,
@@ -1222,73 +1298,79 @@
                 religiosity,
                 wali,
                 bio,
+                avatar: avatarSrc,
+                photoUrl: avatarSrc,
                 partnerGender,
+                preferredCountry,
+                spouseCountry: preferredCountry,
                 minAge,
                 maxAge,
-                preferredCountry,
+                spouseAgeMin: minAge,
+                spouseAgeMax: maxAge,
                 partnerTraits,
-                idealPartnerDescription,
-                avatar: safeAvatar,
-                points: normalizePoints(current.points)
+                spouseMadhab: partnerTraits,
+                idealPartnerDescription
             };
 
-            persistAvatarForUser(updatedUser, safeAvatar);
-            saveGalleryForUser(updatedUser, galleryPhotos);
-            persistUserAndNotifyFeed(updatedUser);
-            populateProfileFormAndCard(updatedUser);
+            try {
+                let outcome = await sendProfilePutRequest(
+                    `${API_BASE}/api/profile`,
+                    backendPayload,
+                    draftUser
+                );
 
-            if (statusEl) {
-                statusEl.style.color = "#6ee7b7";
-                statusEl.textContent = "Saved locally & synced to Feed. Updating database...";
-            }
+                if (outcome.res.status === 404) {
+                    outcome = await sendProfilePutRequest(
+                        `${API_BASE}/api/profile/update`,
+                        backendPayload,
+                        draftUser
+                    );
+                }
 
-            const token = localStorage.getItem("halalmate_token") || "";
-            const headers = {
-                "Content-Type": "application/json",
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                ...(updatedUser.email ? { "X-User-Email": updatedUser.email } : {})
-            };
+                if (outcome.res.ok) {
+                    const serverUser = outcome.data?.user || outcome.data?.profile || draftUser;
+                    const finalUser = normalizeUserData(serverUser, draftUser);
+                    persistUserAndNotifyFeed(finalUser);
+                    populateFormAndCard(finalUser);
 
-            let synced = false;
-            for (const url of [`${API_BASE}/api/profile`, `${API_BASE}/api/profile/update`]) {
-                try {
-                    const res = await fetch(url, {
-                        method: "PUT",
-                        headers,
-                        body: JSON.stringify({ ...updatedUser, profile: updatedUser })
-                    });
-                    if (res.ok) {
-                        synced = true;
-                        break;
+                    if (badge) {
+                        badge.textContent = "✓ Saved & synced with database";
+                        badge.style.color = "#6ee7b7";
                     }
-                } catch (_) {}
-            }
-
-            if (statusEl) {
-                statusEl.style.color = "#6ee7b7";
-                statusEl.textContent = synced
-                    ? "Profile & spouse preferences saved securely."
-                    : "Saved locally & synced to Feed (backend endpoint pending).";
+                    if (statusEl) {
+                        statusEl.style.color = "#6ee7b7";
+                        statusEl.textContent =
+                            "Profile & spouse preferences saved securely to database.";
+                    }
+                } else {
+                    const errCode = outcome.data?.code ? ` [${outcome.data.code}]` : "";
+                    const errDetail = outcome.data?.detail || outcome.data?.error || `HTTP ${outcome.res.status}`;
+                    if (badge) {
+                        badge.textContent = `Saved locally (Server ${outcome.res.status})`;
+                        badge.style.color = "#fca5a5";
+                    }
+                    if (statusEl) {
+                        statusEl.style.color = "#fca5a5";
+                        statusEl.textContent = `Saved locally, but database returned ${outcome.res.status}${errCode}: ${errDetail}`;
+                    }
+                }
+            } catch (err) {
+                if (badge) {
+                    badge.textContent = "Saved locally (network error)";
+                    badge.style.color = "#fde68a";
+                }
+                if (statusEl) {
+                    statusEl.style.color = "#fde68a";
+                    statusEl.textContent = `Saved locally. Could not reach server: ${err.message}`;
+                }
+            } finally {
+                if (saveBtn) saveBtn.disabled = false;
             }
         }
 
-        document.getElementById("profGender")?.addEventListener("change", (ev) => {
-            const selectedGender = normalizeGenderStrict(ev.target.value);
-            const current = loadStoredUser();
-            const previewUser = { ...current, gender: selectedGender };
-            persistUserAndNotifyFeed(previewUser);
-            populateProfileFormAndCard(previewUser);
-        });
-
-        document.addEventListener("DOMContentLoaded", () => {
-            const initialUser = loadStoredUser();
-            galleryPhotos = loadGalleryForUser(initialUser);
-            renderGallery();
-            populateProfileFormAndCard(initialUser);
-            fetchDatabaseRegistrationProfile();
+        window.addEventListener("DOMContentLoaded", () => {
+            hydrateProfileFromDatabase();
         });
     </script>
-    <script src="langHelper.js"></script>
-    <script src="notifications.js"></script>
 </body>
 </html>

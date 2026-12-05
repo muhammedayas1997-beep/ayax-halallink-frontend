@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaliq Nikah • Payouts, Points &amp; Rules</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body.payout-guide-body {
+            background: #061326;
+            color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            padding: 20px 14px 48px;
+        }
+
+        .guide-container {
+            max-width: 920px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .guide-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .guide-back-link {
+            color: #fde68a;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .guide-card {
+            background: #0b192c;
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .guide-card.gold-border {
+            border-color: rgba(212, 175, 55, 0.6);
+        }
+
+        .guide-pill {
+            display: inline-block;
+            background: rgba(14, 107, 80, 0.28);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #6ee7b7;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .guide-pill.gold {
+            background: rgba(212, 175, 55, 0.16);
+            border-color: rgba(212, 175, 55, 0.55);
+            color: #fde68a;
+        }
+
+        .guide-card h1 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .guide-card h2 {
+            font-size: 17px;
+            color: #fde68a;
+            margin-bottom: 10px;
+        }
+
+        .guide-muted {
+            font-size: 12.5px;
+            color: #cbd5e1;
+            line-height: 1.55;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .info-box {
+            background: #11223a;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .info-box strong {
+            display: block;
+            font-size: 13.5px;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
+
+        .info-box p,
+        .info-box li {
+            font-size: 12px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .info-box ul {
+            padding-left: 16px;
+        }
+
+        .rules-list {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 12.5px;
+            color: #e2e8f0;
+            line-height: 1.55;
+        }
+
+        .payout-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .p-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .p-field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .p-field input {
+            width: 100%;
+            background: #132238;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #ffffff;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .saved-account-bar {
+            background: rgba(14, 107, 80, 0.22);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .btn-emerald {
+            background: #0E6B50;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
+            color: #073D2D;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .history-item {
+            background: #11223a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 11.5px;
+        }
+    </style>
+</head>
+<body class="payout-guide-body">
+    <div class="guide-container">
+        <div class="guide-topbar">
+            <a href="feed.html?section=feed" class="guide-back-link">&larr; Back to Menu &amp; Feed</a>
+            <div style="font-size:13px; font-weight:800; color:#34d399;">
+                💎 <span id="guidePtsBalance">250,000</span> Pts (<span id="guideFiatBalance">₦2,500,000</span>)
+            </div>
+        </div>
+
+        <!-- 1. OVERVIEW & HOW IT WORKS -->
+        <section class="guide-card gold-border">
+            <span class="guide-pill gold">📖 Menu Guide • How Payouts &amp; Points Work</span>
+            <h1>Payouts, Earning Points &amp; Platform Rules</h1>
+            <p class="guide-muted">
+                Read how the monthly payout cycle works before setting up your account. Just like Facebook, you enter your account number once, accumulate earnings during the month, and payouts are sent <strong>after the month ends</strong> (<strong id="guideMonthEndLabel" style="color:#fde68a;">End of Month</strong>).
+            </p>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <strong>1. How the Monthly System Works</strong>
+                    <p>
+                        Save your bank account details once. All eligible payouts are scheduled for processing after the active calendar month closes, once you reach the minimum threshold (<strong id="guideMinLabel">₦50,000</strong>).
+                    </p>
+                </div>
+
+                <div class="info-box">
+                    <strong>2. What You Do to Get Paid</strong>
+                    <ul>
+                        <li>Save a valid Account Number, Bank Name, and Account Holder Name.</li>
+                        <li>Earn Points through Live gifts, cash/point gifts, or stage sessions.</li>
+                        <li>Lock in at least the minimum monthly payout amount for month-end processing.</li>
+                    </ul>
+                </div>
+
+                <div class="info-box">
+                    <strong>3. How to Earn Points</strong>
+                    <ul>
+                        <li>Receive Live gifts (Ayaba, Dabino, Zamzam, Charbi, Gold, Dimon) or cash/point gifts.</li>
+                        <li>Participate in active Live sessions and 2-in-1 / multi-guest stage games.</li>
+                        <li>Top up Points anytime in Live when sending gifts or tips.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. RULES & REGULATIONS -->
+        <section class="guide-card">
+            <span class="guide-pill">📜 Rules &amp; Payout Terms</span>
+            <h2>Rules You Must Follow</h2>
+            <ol class="rules-list">
+                <li><strong>Accurate Account Details:</strong> The account holder name must match your verified profile identity. Incorrect account numbers may delay or fail month-end transfer.</li>
+                <li><strong>Month-End Payout Schedule:</strong> Payouts are not instant withdrawals; they are grouped and processed after the month ends.</li>
+                <li><strong>Minimum Payout Threshold:</strong> You must meet the minimum monthly payout amount (<span id="guideMinRuleText">₦50,000</span>) before locking in a payout.</li>
+                <li><strong>Halal Conduct &amp; Fair Play:</strong> Fake point manipulation, abuse, harassment, or policy violations can result in payout hold or account suspension.</li>
+            </ol>
+        </section>
+
+        <!-- 3. ACCOUNT NUMBER SETUP & MONTH-END PAYOUT SCHEDULER -->
+        <section class="guide-card gold-border">
+            <span class="guide-pill gold">🗓️ Saved Payout Account &amp; Month-End Schedule</span>
+            <h2>Set Your Payout Account &amp; Schedule Month-End Payout</h2>
+            <p class="guide-muted" style="margin-bottom:14px;">
+                Enter your account number once below. It stays saved for future monthly payouts and syncs with your Live studio.
+            </p>
+
+            <div class="saved-account-bar">
+                <div>
+                    <strong id="guideSavedAccTitle" style="display:block; font-size:13px; color:#6ee7b7;">No Payout Account Saved Yet</strong>
+                    <small id="guideSavedAccSub" style="display:block; font-size:11px; color:#e2e8f0;">Save your account number below to receive month-end payouts.</small>
+                </div>
+                <button type="button" class="btn-gold" onclick="document.getElementById('guideAccountNumber').focus()">
+                    Edit / Set Account
+                </button>
+            </div>
+
+            <form onsubmit="saveGuidePayoutAccount(event)">
+                <div class="payout-form-grid">
+                    <div class="p-field">
+                        <label for="guideAccountNumber">Account Number</label>
+                        <input type="text" id="guideAccountNumber" maxlength="40" placeholder="e.g., 0123456789" required>
+                    </div>
+                    <div class="p-field">
+                        <label for="guideBankName">Bank Name</label>
+                        <input type="text" id="guideBankName" maxlength="80" placeholder="e.g., GTBank / Access" required>
+                    </div>
+                    <div class="p-field">
+                        <label for="guideHolderName">Account Holder Name</label>
+                        <input type="text" id="guideHolderName" maxlength="100" placeholder="Full name on account" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-emerald" style="width:100%; margin-bottom:16px;">
+                    💾 Save Payout Account Number
+                </button>
+            </form>
+
+            <form onsubmit="scheduleGuideMonthlyPayout(event)" style="display:flex; gap:10px; flex-wrap:wrap; align-items:end; border-top:1px solid rgba(255,255,255,0.1); padding-top:14px;">
+                <div class="p-field" style="flex:1 1 220px;">
+                    <label for="guidePayoutAmount">
+                        Amount for Month-End Payout (<span id="guideCurrCode">NGN</span> • Min <span id="guideMinInputLabel">₦50,000</span>)
+                    </label>
+                    <input type="number" id="guidePayoutAmount" min="1" step="any" value="50000" required>
+                </div>
+                <button type="submit" class="btn-gold">
+                    🗓️ Lock In Month-End Payout
+                </button>
+            </form>
+
+            <div id="guidePayoutHistory" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div>
+        </section>
+    </div>
+
+    <script>
+        const CURRENCIES = {
+            NGN: { symbol: "₦", code: "NGN", per100Pts: 1000, minLocalWithdraw: 50000 },
+            USD: { symbol: "$", code: "USD", per100Pts: 0.7, minLocalWithdraw: 35 },
+            GBP: { symbol: "£", code: "GBP", per100Pts: 0.55, minLocalWithdraw: 27.5 },
+            SAR: { symbol: "﷼", code: "SAR", per100Pts: 2.6, minLocalWithdraw: 130 },
+            AED: { symbol: "د.إ", code: "AED", per100Pts: 2.5, minLocalWithdraw: 125 },
+            EGP: { symbol: "E£", code: "EGP", per100Pts: 35, minLocalWithdraw: 1750 },
+            TRY: { symbol: "₺", code: "TRY", per100Pts: 24, minLocalWithdraw: 1200 },
+            MYR: { symbol: "RM", code: "MYR", per100Pts: 3.1, minLocalWithdraw: 155 },
+            CAD: { symbol: "C$", code: "CAD", per100Pts: 0.95, minLocalWithdraw: 47.5 }
+        };
+
+        function getCurr() {
+            const code = (localStorage.getItem("jaliq_currency") || "NGN").toUpperCase();
+            return CURRENCIES[code] || CURRENCIES.NGN;
+        }
+
+        function getMonthEndStr() {
+            const now = new Date();
+            const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            return end.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        }
+
+        function fmtMoney(num) {
+            const c = getCurr();
+            const n = Number(num || 0);
+            const s = Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+            return `${c.symbol}${s}`;
+        }
+
+        function ptsToLocal(pts) {
+            const c = getCurr();
+            return (Number(pts || 0) / 100) * c.per100Pts;
+        }
+
+        function localToPts(amt) {
+            const c = getCurr();
+            return Math.round(Number(amt || 0) / (c.per100Pts / 100));
+        }
+
+        function escapeText(v) {
+            const d = document.createElement("div");
+            d.textContent = v || "";
+            return d.innerHTML;
+        }
+
+        function renderGuideUI() {
+            const c = getCurr();
+            const pts = Math.max(0, Math.floor(Number(localStorage.getItem("jaliq_live_points") || "250000")));
+            const monthEnd = getMonthEndStr();
+            const minStr = fmtMoney(c.minLocalWithdraw);
+
+            let acc = null;
+            let list = [];
+            try { acc = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null"); } catch (_) {}
+            try { list = JSON.parse(localStorage.getItem("jaliq_monthly_payouts") || "[]"); } catch (_) {}
+
+            document.getElementById("guidePtsBalance").textContent = pts.toLocaleString();
+            document.getElementById("guideFiatBalance").textContent = fmtMoney(ptsToLocal(pts));
+            document.getElementById("guideMonthEndLabel").textContent = monthEnd;
+            document.getElementById("guideMinLabel").textContent = minStr;
+            document.getElementById("guideMinRuleText").textContent = minStr;
+            document.getElementById("guideCurrCode").textContent = c.code;
+            document.getElementById("guideMinInputLabel").textContent = minStr;
+
+            const amtInput = document.getElementById("guidePayoutAmount");
+            if (amtInput && (!amtInput.value || Number(amtInput.value) < c.minLocalWithdraw)) {
+                amtInput.value = String(c.minLocalWithdraw);
+            }
+
+            if (acc && acc.accountNumber) {
+                document.getElementById("guideSavedAccTitle").textContent = `${escapeText(acc.bankName)} • ${escapeText(acc.accountNumber)}`;
+                document.getElementById("guideSavedAccSub").textContent = `Account Holder: ${escapeText(acc.holderName)} • Paid after month ends (${monthEnd})`;
+                if (!document.getElementById("guideAccountNumber").value) {
+                    document.getElementById("guideAccountNumber").value = acc.accountNumber;
+                    document.getElementById("guideBankName").value = acc.bankName;
+                    document.getElementById("guideHolderName").value = acc.holderName;
+                }
+            } else {
+                document.getElementById("guideSavedAccTitle").textContent = "No Payout Account Saved Yet";
+                document.getElementById("guideSavedAccSub").textContent = `Save your account number below to receive month-end payouts (${monthEnd}).`;
+            }
+
+            document.getElementById("guidePayoutHistory").innerHTML = (Array.isArray(list) ? list : [])
+                .map((item) => `
+                    <div class="history-item">
+                        <strong>${escapeText(item.amountText || "")}</strong> (${Number(item.pts || 0).toLocaleString()} Pts) — <span style="color:#fde68a;">${escapeText(item.status || "")}</span><br>
+                        <span style="color:#94a3b8;">${escapeText(item.accountSummary || item.account || "")}</span>
+                    </div>
+                `)
+                .join("");
+        }
+
+        function saveGuidePayoutAccount(e) {
+            e.preventDefault();
+            const accountNumber = document.getElementById("guideAccountNumber").value.trim();
+            const bankName = document.getElementById("guideBankName").value.trim();
+            const holderName = document.getElementById("guideHolderName").value.trim();
+            if (!accountNumber || !bankName || !holderName) return;
+
+            localStorage.setItem("jaliq_payout_account", JSON.stringify({
+                accountNumber,
+                bankName,
+                holderName,
+                updatedAt: new Date().toLocaleString()
+            }));
+            renderGuideUI();
+            alert("Saved payout account for month-end payouts.");
+        }
+
+        function scheduleGuideMonthlyPayout(e) {
+            e.preventDefault();
+            let acc = null;
+            try { acc = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null"); } catch (_) {}
+            if (!acc || !acc.accountNumber) {
+                alert("Please save your payout account number first.");
+                document.getElementById("guideAccountNumber").focus();
+                return;
+            }
+
+            const c = getCurr();
+            const amt = Number(document.getElementById("guidePayoutAmount").value || 0);
+            if (amt < c.minLocalWithdraw) {
+                alert(`Minimum monthly payout is ${fmtMoney(c.minLocalWithdraw)}.`);
+                return;
+            }
+
+            const ptsNeeded = localToPts(amt);
+            const currentPts = Math.max(0, Math.floor(Number(localStorage.getItem("jaliq_live_points") || "250000")));
+            if (currentPts < ptsNeeded) {
+                alert(`Not enough points. Required: ${ptsNeeded.toLocaleString()} Pts.`);
+                return;
+            }
+
+            const monthEnd = getMonthEndStr();
+            localStorage.setItem("jaliq_live_points", String(currentPts - ptsNeeded));
+
+            let list = [];
+            try { list = JSON.parse(localStorage.getItem("jaliq_monthly_payouts") || "[]"); } catch (_) {}
+            list.unshift({
+                id: "po-" + Date.now(),
+                amountText: fmtMoney(amt),
+                pts: ptsNeeded,
+                accountSummary: `${acc.bankName} • ${acc.accountNumber} (${acc.holderName})`,
+                status: `Scheduled — Sent after month ends (${monthEnd})`,
+                createdAt: new Date().toLocaleString()
+            });
+            localStorage.setItem("jaliq_monthly_payouts", JSON.stringify(list));
+            renderGuideUI();
+            alert(`Scheduled ${fmtMoney(amt)} for payout after month ends (${monthEnd}).`);
+        }
+
+        document.addEventListener("DOMContentLoaded", renderGuideUI);
+    </script>
+</body>
+</html>

@@ -147,7 +147,7 @@
             cursor: not-allowed;
         }
 
-        /* Top Header Bar (Clean Minimal Icons/Pills) */
+        /* Top Header Bar */
         .live-top-bar {
             display: flex;
             justify-content: space-between;
@@ -725,7 +725,33 @@
             padding: 10px 12px;
             font-size: 12px;
             color: #fde68a;
-            line-height: 1.5;
+            line-height: 1.55;
+        }
+
+        .saved-payout-card {
+            background: rgba(14, 107, 80, 0.2);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            border-radius: 12px;
+            padding: 11px 13px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .saved-payout-card strong {
+            display: block;
+            font-size: 13px;
+            color: #6ee7b7;
+        }
+
+        .saved-payout-card small {
+            display: block;
+            font-size: 11px;
+            color: #e2e8f0;
+            margin-top: 2px;
         }
 
         .packs-grid {
@@ -798,7 +824,7 @@
     <div id="animationLayer"></div>
 
     <div class="live-wrapper">
-        <!-- TOP STACK: STANDALONE GAME BAR + HEADER + STANDALONE SETUP/FILTER PILLS AT TOP -->
+        <!-- TOP STACK -->
         <div class="top-stack-zone">
             <div class="standalone-game-bar hidden-hud" id="standaloneGameBar">
                 <span class="standalone-game-tag" id="gameStageRequirementLabel">⚔️ 2+ ON STAGE FOR GAME (1/2)</span>
@@ -833,7 +859,7 @@
                     </button>
 
                     <button type="button" class="action-gold-btn" id="withdrawHeaderBtn" onclick="openWithdrawModal()">
-                        💸 Withdraw (Min <span id="minWithdrawLabelTop">₦50,000</span>)
+                        🗓️ Monthly Payout (Min <span id="minWithdrawLabelTop">₦50,000</span>)
                     </button>
 
                     <button type="button" class="action-emerald-pill" onclick="openBuyPointsModal()">
@@ -842,7 +868,7 @@
                 </div>
             </div>
 
-            <!-- COLLAPSIBLE TOP CONTROLS: STANDALONE PILLS AT TOP -->
+            <!-- COLLAPSIBLE TOP CONTROLS -->
             <div class="live-hud-collapsible hidden-during-live" id="liveHudCollapsible">
                 <div class="standalone-pills-row">
                     <input type="text" id="liveStreamTitleInput" class="live-title-pill-input" placeholder="Enter your live stream title...">
@@ -900,7 +926,7 @@
         <div class="live-bottom-area">
             <div class="live-feed-box">
                 <div class="live-feed-log" id="liveFeedLog">
-                    <div class="live-log-item"><strong>System:</strong> Live ready. Game requires 2+ people on stage; everyone sees live earnings from gifts &amp; cash.</div>
+                    <div class="live-log-item"><strong>System:</strong> Live ready. Save your account number once; payouts are sent at month-end after the month closes, just like Facebook.</div>
                 </div>
                 <form class="live-msg-form" onsubmit="sendLiveComment(event)">
                     <input type="text" id="liveCommentInput" placeholder="Write a message in live..." required>
@@ -983,27 +1009,54 @@
         </div>
     </div>
 
-    <!-- WITHDRAW MODAL -->
+    <!-- FACEBOOK-STYLE MONTHLY PAYOUT / WITHDRAW MODAL -->
     <div class="sheet-modal" id="withdrawModal" onclick="closeSheetBackdrop(event, 'withdrawModal')">
-        <div class="sheet-card" style="max-width:500px;">
+        <div class="sheet-card" style="max-width:540px;">
             <div class="sheet-header">
-                <h3>💸 Withdraw Earnings</h3>
+                <h3>🗓️ Monthly Payout Account &amp; Schedule</h3>
                 <button type="button" class="sheet-close-btn" onclick="closeSheet('withdrawModal')">&times;</button>
             </div>
+
             <div class="withdraw-notice-box" style="margin-bottom:12px;">
-                • Minimum withdrawal: <strong id="withdrawModalMinText">₦50,000 (5,000 Pts)</strong><br>
-                • Payout timing: Funds arrive <strong>after 24 hours</strong> once submitted.
+                • <strong>Facebook-style cycle:</strong> Enter your account number once; payouts are sent <strong>after the month ends</strong> (<strong id="nextPayoutDateLabel">End of Month</strong>).<br>
+                • Minimum monthly payout: <strong id="withdrawModalMinText">₦50,000 (5,000 Pts)</strong>.
             </div>
-            <form class="modal-form-stack" onsubmit="submitWithdrawal(event)">
-                <label for="withdrawAmountInput">Amount to Withdraw in <span id="withdrawCurrCodeLabel">NGN</span> (Minimum <span id="withdrawMinInputHint">₦50,000</span>)</label>
+
+            <!-- SAVED ACCOUNT SUMMARY -->
+            <div class="saved-payout-card" id="savedPayoutCard">
+                <div>
+                    <strong id="savedPayoutSummaryTitle">No Payout Account Saved Yet</strong>
+                    <small id="savedPayoutSummarySub">Add your account number below to receive monthly payouts.</small>
+                </div>
+                <button type="button" class="sm-pill-btn btn-invite" id="editPayoutAccountBtn" onclick="focusPayoutAccountForm()">
+                    Set / Change Account
+                </button>
+            </div>
+
+            <!-- STEP 1: SAVE / UPDATE PAYOUT ACCOUNT NUMBER -->
+            <form class="modal-form-stack" id="payoutAccountForm" onsubmit="savePayoutAccount(event)" style="margin-bottom:16px;">
+                <label for="payoutAccountNumberInput">1. Payout Account Number (Lambar Asusu)</label>
+                <input type="text" id="payoutAccountNumberInput" placeholder="e.g. 0123456789" required>
+
+                <label for="payoutBankNameInput">Bank Name / Payment Method (Sunan Banki)</label>
+                <input type="text" id="payoutBankNameInput" placeholder="e.g. GTBank / Access / Payoneer" required>
+
+                <label for="payoutHolderNameInput">Account Holder Name (Sunan Mai Asusu)</label>
+                <input type="text" id="payoutHolderNameInput" placeholder="Full name matching bank account" required>
+
+                <button type="submit" class="action-emerald-pill" style="padding:11px; font-size:12px;">
+                    💾 Save Payout Account Number
+                </button>
+            </form>
+
+            <!-- STEP 2: SCHEDULE FOR MONTH-END PAYOUT -->
+            <form class="modal-form-stack" id="monthlyPayoutForm" onsubmit="submitWithdrawal(event)">
+                <label for="withdrawAmountInput">2. Amount to Pay Out at Month-End in <span id="withdrawCurrCodeLabel">NGN</span> (Min <span id="withdrawMinInputHint">₦50,000</span>)</label>
                 <input type="number" id="withdrawAmountInput" min="1" step="any" oninput="updateWithdrawPointsPreview()" required>
                 <small id="withdrawPointsEquivText" style="color:#6ee7b7; font-weight:700;"></small>
 
-                <label for="withdrawAccountInput">Bank / Account Details</label>
-                <input type="text" id="withdrawAccountInput" placeholder="Account number & bank / payment details" required>
-
                 <button type="submit" class="action-gold-btn" style="padding:12px; font-size:13px;">
-                    Request Withdrawal (24h Settlement)
+                    🗓️ Lock In for Month-End Payout (<span id="btnPayoutCycleDate">End of Month</span>)
                 </button>
             </form>
             <div id="pendingWithdrawalsList" style="margin-top:12px;"></div>
@@ -1061,7 +1114,8 @@
         let mediaStream = null;
         let isLiveBroadcastActive = false;
         let isHudHiddenDuringLive = true;
-        let pendingWithdrawals = JSON.parse(localStorage.getItem("jaliq_24h_withdrawals") || "[]");
+        let savedPayoutAccount = JSON.parse(localStorage.getItem("jaliq_payout_account") || "null");
+        let pendingWithdrawals = JSON.parse(localStorage.getItem("jaliq_monthly_payouts") || "[]");
 
         let stageParticipants = [
             { id: "host", role: "Host", name: "Host Stage", handle: "@host", country: "Nigeria", earnedPoints: 0 }
@@ -1078,6 +1132,16 @@
             { id: "inv-2", name: "Mohamed Marzouk", handle: "@m_marzouk", country: "Egypt" },
             { id: "inv-3", name: "Nurul Huda", handle: "@nurul_huda", country: "Malaysia" }
         ];
+
+        function getMonthEndPayoutLabel() {
+            const now = new Date();
+            const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            return monthEnd.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric"
+            });
+        }
 
         function formatLocalAmount(amount) {
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
@@ -1194,11 +1258,57 @@
             document.getElementById("cashTargetNameLabel").textContent = rec ? rec.name : "Host Stage";
         }
 
+        function renderSavedPayoutAccountUI() {
+            const titleEl = document.getElementById("savedPayoutSummaryTitle");
+            const subEl = document.getElementById("savedPayoutSummarySub");
+            const accInput = document.getElementById("payoutAccountNumberInput");
+            const bankInput = document.getElementById("payoutBankNameInput");
+            const holderInput = document.getElementById("payoutHolderNameInput");
+
+            if (savedPayoutAccount && savedPayoutAccount.accountNumber) {
+                titleEl.textContent = `${savedPayoutAccount.bankName} • ${savedPayoutAccount.accountNumber}`;
+                subEl.textContent = `Account Name: ${savedPayoutAccount.holderName} • Paid after month ends (${getMonthEndPayoutLabel()})`;
+                if (accInput && !accInput.value) accInput.value = savedPayoutAccount.accountNumber;
+                if (bankInput && !bankInput.value) bankInput.value = savedPayoutAccount.bankName;
+                if (holderInput && !holderInput.value) holderInput.value = savedPayoutAccount.holderName;
+            } else {
+                titleEl.textContent = "No Payout Account Saved Yet";
+                subEl.textContent = `Save your account number once to receive monthly payouts (${getMonthEndPayoutLabel()}).`;
+            }
+        }
+
+        function focusPayoutAccountForm() {
+            document.getElementById("payoutAccountNumberInput")?.focus();
+        }
+
+        function savePayoutAccount(e) {
+            e.preventDefault();
+            const accountNumber = (document.getElementById("payoutAccountNumberInput").value || "").trim();
+            const bankName = (document.getElementById("payoutBankNameInput").value || "").trim();
+            const holderName = (document.getElementById("payoutHolderNameInput").value || "").trim();
+
+            if (!accountNumber || !bankName || !holderName) return;
+
+            savedPayoutAccount = {
+                accountNumber,
+                bankName,
+                holderName,
+                updatedAt: new Date().toLocaleString()
+            };
+            localStorage.setItem("jaliq_payout_account", JSON.stringify(savedPayoutAccount));
+            renderSavedPayoutAccountUI();
+            appendLiveLog(
+                "Payout Account",
+                `Saved account ${accountNumber} (${bankName} - ${holderName}) for month-end payout on ${getMonthEndPayoutLabel()}.`
+            );
+        }
+
         function syncAllUI() {
             localStorage.setItem("jaliq_live_points", String(userPoints));
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
             const rateStr = formatLocalAmount(curr.per100Pts);
             const minWithdrawStr = formatLocalAmount(curr.minLocalWithdraw);
+            const monthEndStr = getMonthEndPayoutLabel();
 
             document.getElementById("currencySelect").value = selectedCurrency;
             document.getElementById("rateLabelText").textContent = rateStr;
@@ -1209,6 +1319,8 @@
             document.getElementById("withdrawModalMinText").textContent = `${minWithdrawStr} (5,000 Pts)`;
             document.getElementById("withdrawCurrCodeLabel").textContent = curr.code;
             document.getElementById("withdrawMinInputHint").textContent = minWithdrawStr;
+            document.getElementById("nextPayoutDateLabel").textContent = monthEndStr;
+            document.getElementById("btnPayoutCycleDate").textContent = monthEndStr;
 
             const wInput = document.getElementById("withdrawAmountInput");
             if (wInput && (!wInput.value || Number(wInput.value) <= 0)) {
@@ -1237,6 +1349,7 @@
                 cohostEl.textContent = guests.map((g) => `${g.name} (${g.handle})`).join(" • ");
             }
 
+            renderSavedPayoutAccountUI();
             renderParticipantsEarnings();
             syncGameStateAndButton();
             updateCashPreview();
@@ -1633,17 +1746,22 @@
             const localAmt = Number(document.getElementById("withdrawAmountInput")?.value || 0);
             const ptsNeeded = localAmountToPoints(localAmt);
             const el = document.getElementById("withdrawPointsEquivText");
-            if (el) el.textContent = `Equivalent: ${ptsNeeded.toLocaleString()} Pts`;
+            if (el) el.textContent = `Equivalent: ${ptsNeeded.toLocaleString()} Pts • Paid after month ends (${getMonthEndPayoutLabel()})`;
         }
 
         function submitWithdrawal(e) {
             e.preventDefault();
+            if (!savedPayoutAccount || !savedPayoutAccount.accountNumber) {
+                alert("Please enter and save your payout account number first.");
+                focusPayoutAccountForm();
+                return;
+            }
+
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
             const localAmt = Number(document.getElementById("withdrawAmountInput").value || 0);
-            const account = (document.getElementById("withdrawAccountInput").value || "").trim();
 
             if (localAmt < curr.minLocalWithdraw) {
-                alert(`Minimum withdrawal is ${formatLocalAmount(curr.minLocalWithdraw)} (equivalent to ₦50,000).`);
+                alert(`Minimum monthly payout is ${formatLocalAmount(curr.minLocalWithdraw)} (equivalent to ₦50,000).`);
                 return;
             }
 
@@ -1653,22 +1771,22 @@
                 return;
             }
 
+            const monthEndStr = getMonthEndPayoutLabel();
             userPoints -= ptsToDeduct;
             const entry = {
-                id: "wd-" + Date.now(),
+                id: "po-" + Date.now(),
                 amountText: formatLocalAmount(localAmt),
                 pts: ptsToDeduct,
-                account,
-                status: "Pending — Arrives after 24 hours",
+                accountSummary: `${savedPayoutAccount.bankName} • ${savedPayoutAccount.accountNumber} (${savedPayoutAccount.holderName})`,
+                status: `Scheduled — Sent after month ends (${monthEndStr})`,
                 createdAt: new Date().toLocaleString()
             };
             pendingWithdrawals.unshift(entry);
-            localStorage.setItem("jaliq_24h_withdrawals", JSON.stringify(pendingWithdrawals));
-            document.getElementById("withdrawAccountInput").value = "";
+            localStorage.setItem("jaliq_monthly_payouts", JSON.stringify(pendingWithdrawals));
             syncAllUI();
             appendLiveLog(
-                "Withdrawal",
-                `Withdrawal of ${entry.amountText} (${ptsToDeduct.toLocaleString()} Pts) submitted — will arrive after 24 hours.`
+                "Monthly Payout",
+                `Scheduled ${entry.amountText} (${ptsToDeduct.toLocaleString()} Pts) to ${entry.accountSummary} — sent after month ends (${monthEndStr}).`
             );
         }
 
@@ -1685,7 +1803,7 @@
                     <div class="cohost-list-row">
                         <div>
                             <strong>${escapeText(w.amountText || "")}</strong> (${Number(w.pts || 0).toLocaleString()} Pts) • <small style="color:#fde68a;">${escapeText(w.status)}</small><br>
-                            <small style="color:#94a3b8;">${escapeText(w.account)}</small>
+                            <small style="color:#94a3b8;">${escapeText(w.accountSummary || w.account || "")}</small>
                         </div>
                     </div>
                 `
@@ -1716,6 +1834,7 @@
         function openWithdrawModal() {
             const curr = CURRENCIES[selectedCurrency] || CURRENCIES.NGN;
             document.getElementById("withdrawAmountInput").value = String(curr.minLocalWithdraw);
+            renderSavedPayoutAccountUI();
             updateWithdrawPointsPreview();
             renderPendingWithdrawals();
             document.getElementById("withdrawModal").classList.add("open");

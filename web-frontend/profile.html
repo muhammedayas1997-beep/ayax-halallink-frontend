@@ -591,6 +591,19 @@
         const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
         let galleryPhotos = [];
+        let jaliqSyncChannel = null;
+        try {
+            if ("BroadcastChannel" in window) {
+                jaliqSyncChannel = new BroadcastChannel("jaliq_sync_channel");
+            }
+        } catch (_) {}
+
+        function normalizeGenderStrict(val) {
+            const g = String(val ?? "").trim().toLowerCase();
+            if (g === "male" || g === "m" || g === "brother" || g === "namiji") return "male";
+            if (g === "female" || g === "f" || g === "sister" || g === "mace") return "female";
+            return "";
+        }
 
         function sanitizePlainText(val, maxLen = 500) {
             return String(val ?? "")
@@ -639,6 +652,46 @@
             window.location.href = "index.html";
         }
 
+        function persistUserAndNotifyFeed(userObj, options = {}) {
+            const cleanGender = normalizeGenderStrict(userObj?.gender);
+            const normalizedUser = {
+                ...userObj,
+                gender: cleanGender
+            };
+
+            try {
+                localStorage.setItem("jaliq_user", JSON.stringify(normalizedUser));
+                if (cleanGender) {
+                    localStorage.setItem("jaliq_gender", cleanGender);
+                } else {
+                    localStorage.removeItem("jaliq_gender");
+                }
+                localStorage.setItem("jaliq_live_points", String(normalizePoints(normalizedUser.points)));
+            } catch (_) {}
+
+            try {
+                window.dispatchEvent(
+                    new CustomEvent("jaliq:user-updated", {
+                        detail: { user: normalizedUser, gender: cleanGender }
+                    })
+                );
+            } catch (_) {}
+
+            try {
+                if (jaliqSyncChannel) {
+                    jaliqSyncChannel.postMessage({
+                        type: "jaliq:user-updated",
+                        gender: cleanGender,
+                        user: normalizedUser
+                    });
+                }
+            } catch (_) {}
+
+            if (options.redirectToFeed) {
+                window.location.href = "feed.html?section=feed";
+            }
+        }
+
         function loadStoredUser() {
             try {
                 const raw = localStorage.getItem("jaliq_user");
@@ -655,6 +708,7 @@
                 const minAge = Math.min(90, Math.max(18, Number(u.minAge || 18) || 18));
                 const maxAge = Math.min(95, Math.max(minAge, Number(u.maxAge || 45) || 45));
                 const rawAvatar = sanitizePlainText(u.avatar || "", 2000000);
+                const gender = normalizeGenderStrict(u.gender || localStorage.getItem("jaliq_gender") || "");
 
                 return {
                     ...u,
@@ -662,7 +716,7 @@
                     fullName,
                     username,
                     email,
-                    gender: String(u.gender || "").toLowerCase(),
+                    gender,
                     age: u.age !== undefined && u.age !== null ? sanitizePlainText(u.age, 3) : "",
                     country: sanitizePlainText(u.country || "", 80),
                     city: sanitizePlainText(u.city || u.state || "", 80),
@@ -743,6 +797,7 @@
             const handle = normalizeHandle(user.username, displayName);
             const emailText = user.email || "";
             const locText = [user.country, user.city].filter(Boolean).join(" • ") || "Location not set";
+            const cleanGender = normalizeGenderStrict(user.gender);
 
             const setVal = (id, val) => {
                 const el = document.getElementById(id);
@@ -774,7 +829,7 @@
             setVal("profFullName", user.name || user.fullName || "");
             setVal("profUsername", handle);
             setVal("profEmail", emailText);
-            setVal("profGender", user.gender === "male" || user.gender === "female" ? user.gender : "");
+            setVal("profGender", cleanGender);
             setVal("profAge", user.age || "");
             setVal("profCountry", user.country || "");
             setVal("profCity", user.city || "");
@@ -823,6 +878,10 @@
                     if (dbUser && (dbUser.email || dbUser.name || dbUser.fullName || dbUser.username)) {
                         const dbName = sanitizePlainText(dbUser.fullName || dbUser.name || localUser.name || "", 100);
                         const dbAvatar = sanitizePlainText(dbUser.avatar || "", 2000000);
+                        const resolvedGender =
+                            normalizeGenderStrict(localUser.gender) ||
+                            normalizeGenderStrict(dbUser.gender);
+
                         const merged = {
                             ...localUser,
                             ...dbUser,
@@ -830,7 +889,7 @@
                             fullName: dbName,
                             username: normalizeHandle(dbUser.username || localUser.username, dbName),
                             email: sanitizePlainText(dbUser.email || dbUser.emailAddress || localUser.email || "", 140),
-                            gender: String(dbUser.gender || localUser.gender || "").toLowerCase(),
+                            gender: resolvedGender,
                             age: dbUser.age !== undefined && dbUser.age !== null && dbUser.age !== "" ? sanitizePlainText(dbUser.age, 3) : localUser.age,
                             country: sanitizePlainText(dbUser.country || localUser.country || "", 80),
                             city: sanitizePlainText(dbUser.city || dbUser.state || localUser.city || "", 80),
@@ -852,8 +911,7 @@
                             points: normalizePoints(dbUser.points ?? localUser.points)
                         };
 
-                        localStorage.setItem("jaliq_user", JSON.stringify(merged));
-                        localStorage.setItem("jaliq_live_points", String(merged.points));
+                        persistUserAndNotifyFeed(merged);
                         populateProfileFormAndCard(merged);
                         if (badge) badge.textContent = "Synced with profile & database";
                         return;
@@ -888,7 +946,6 @@
                 if (!isSafeImageSrc(dataUrl)) return;
                 const current = loadStoredUser();
                 const updated = { ...current, avatar: dataUrl };
-                localStorage.setItem("jaliq_user", JSON.stringify(updated));
                 try {
                     const saved = JSON.parse(localStorage.getItem("jaliq_saved_avatars") || "{}");
                     if (updated.email) saved[updated.email.toLowerCase()] = dataUrl;
@@ -896,6 +953,7 @@
                     saved["last_active_user"] = dataUrl;
                     localStorage.setItem("jaliq_saved_avatars", JSON.stringify(saved));
                 } catch (_) {}
+                persistUserAndNotifyFeed(updated);
                 populateProfileFormAndCard(updated);
                 if (statusEl) {
                     statusEl.style.color = "#6ee7b7";
@@ -908,7 +966,7 @@
         function resetProfileAvatar() {
             const current = loadStoredUser();
             const updated = { ...current, avatar: DEFAULT_AVATAR };
-            localStorage.setItem("jaliq_user", JSON.stringify(updated));
+            persistUserAndNotifyFeed(updated);
             populateProfileFormAndCard(updated);
         }
 
@@ -989,7 +1047,7 @@
             const fullName = sanitizePlainText(document.getElementById("profFullName")?.value || "", 100);
             const username = normalizeHandle(document.getElementById("profUsername")?.value || "", fullName);
             const email = sanitizePlainText(document.getElementById("profEmail")?.value || "", 140);
-            const gender = String(document.getElementById("profGender")?.value || "").toLowerCase();
+            const gender = normalizeGenderStrict(document.getElementById("profGender")?.value || "");
             const age = sanitizePlainText(document.getElementById("profAge")?.value || "", 3);
             const country = sanitizePlainText(document.getElementById("profCountry")?.value || "", 80);
             const city = sanitizePlainText(document.getElementById("profCity")?.value || "", 80);
@@ -1012,7 +1070,7 @@
                 fullName,
                 username,
                 email,
-                gender: gender === "male" || gender === "female" ? gender : "",
+                gender,
                 age,
                 country,
                 city,
@@ -1030,13 +1088,12 @@
                 points: normalizePoints(current.points)
             };
 
-            localStorage.setItem("jaliq_user", JSON.stringify(updatedUser));
-            localStorage.setItem("jaliq_live_points", String(updatedUser.points));
+            persistUserAndNotifyFeed(updatedUser);
             populateProfileFormAndCard(updatedUser);
 
             if (statusEl) {
                 statusEl.style.color = "#6ee7b7";
-                statusEl.textContent = "Saved locally. Syncing with database...";
+                statusEl.textContent = "Saved locally & synced to Feed. Updating database...";
             }
 
             const token = localStorage.getItem("jaliq_token") || "";
@@ -1053,15 +1110,23 @@
                     statusEl.style.color = "#6ee7b7";
                     statusEl.textContent = res.ok
                         ? "Profile & spouse preferences saved securely."
-                        : "Saved locally (backend endpoint pending).";
+                        : "Saved locally & synced to Feed (backend endpoint pending).";
                 }
             } catch (_) {
                 if (statusEl) {
                     statusEl.style.color = "#6ee7b7";
-                    statusEl.textContent = "Saved locally.";
+                    statusEl.textContent = "Saved locally & synced to Feed.";
                 }
             }
         }
+
+        document.getElementById("profGender")?.addEventListener("change", (ev) => {
+            const selectedGender = normalizeGenderStrict(ev.target.value);
+            const current = loadStoredUser();
+            const previewUser = { ...current, gender: selectedGender };
+            persistUserAndNotifyFeed(previewUser);
+            populateProfileFormAndCard(previewUser);
+        });
 
         document.addEventListener("DOMContentLoaded", () => {
             try {

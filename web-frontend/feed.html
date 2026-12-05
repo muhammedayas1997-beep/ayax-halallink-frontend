@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="style.css">
     <style>
         .fb-composer-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 16px;
             padding: 12px 14px;
             margin-bottom: 14px;
@@ -39,16 +39,16 @@
             justify-content: space-between;
             gap: 8px;
             padding-top: 8px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
             flex-wrap: wrap;
         }
 
         .fb-photo-btn {
-            background: rgba(14, 107, 80, 0.25);
-            color: #fde68a;
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: #134e4a;
+            color: #fef08a;
+            border: 1px solid rgba(212, 175, 55, 0.65);
             border-radius: 999px;
-            padding: 6px 13px;
+            padding: 7px 14px;
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
@@ -63,7 +63,7 @@
             margin-bottom: 12px;
             border-radius: 14px;
             overflow: hidden;
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            border: 1px solid rgba(212, 175, 55, 0.55);
         }
 
         .post-photo-preview-box.active {
@@ -81,7 +81,7 @@
             position: absolute;
             top: 8px;
             right: 8px;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.9);
             color: #ffffff;
             border: none;
             border-radius: 999px;
@@ -98,7 +98,7 @@
             border-radius: 14px;
             margin: 10px 0 6px;
             display: block;
-            border: 1px solid rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .sidebar-avatar-interactive {
@@ -131,11 +131,11 @@
         }
 
         .lang-pill-btn {
-            background: rgba(255, 255, 255, 0.12);
-            color: #fde68a;
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: #0f172a;
+            color: #fde047;
+            border: 1px solid rgba(250, 204, 21, 0.65);
             border-radius: 999px;
-            padding: 6px 11px;
+            padding: 6px 12px;
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
@@ -155,48 +155,34 @@
             text-align: left;
             padding: 9px 11px;
             border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: #1e293b;
             color: #f8fafc;
             cursor: pointer;
             font-size: 12px;
+            font-weight: 600;
         }
 
         .lang-choice-btn.selected {
-            border-color: #D4AF37;
-            background: rgba(14, 107, 80, 0.55);
-            color: #fde68a;
+            border-color: #facc15;
+            background: #065f46;
+            color: #fef08a;
             font-weight: 700;
         }
 
         .lang-confirm-banner {
-            background: rgba(212, 175, 55, 0.14);
-            border: 1px solid rgba(212, 175, 55, 0.55);
+            background: #1e293b;
+            border: 1px solid #facc15;
             border-radius: 12px;
             padding: 10px 12px;
             margin-top: 10px;
             font-size: 12px;
-            color: #fde68a;
+            color: #fef08a;
             display: none;
         }
 
         .lang-confirm-banner.active {
             display: block;
-        }
-
-        .gender-rule-banner {
-            background: rgba(14, 107, 80, 0.22);
-            border: 1px solid rgba(212, 175, 55, 0.45);
-            border-radius: 14px;
-            padding: 10px 14px;
-            margin-bottom: 12px;
-            font-size: 12px;
-            color: #fde68a;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
         }
 
         .clickable-member {
@@ -206,7 +192,7 @@
         .clickable-member:hover strong,
         .clickable-member:hover .match-identity strong {
             text-decoration: underline;
-            color: #fde68a;
+            color: #fde047;
         }
 
         .post-header-right {
@@ -222,9 +208,9 @@
         }
 
         .post-more-btn {
-            background: rgba(255, 255, 255, 0.08);
+            background: #1e293b;
             color: #f8fafc;
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             border-radius: 8px;
             padding: 4px 9px;
             font-size: 13px;
@@ -234,8 +220,8 @@
         }
 
         .post-more-btn:hover {
-            border-color: #D4AF37;
-            color: #fde68a;
+            border-color: #facc15;
+            color: #fef08a;
         }
 
         .post-options-menu {
@@ -245,7 +231,7 @@
             top: 110%;
             min-width: 175px;
             background: #0f172a;
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            border: 1px solid rgba(250, 204, 21, 0.55);
             border-radius: 12px;
             padding: 6px;
             z-index: 60;
@@ -273,31 +259,31 @@
         }
 
         .post-option-item:hover {
-            background: rgba(255, 255, 255, 0.08);
-            color: #fde68a;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fef08a;
         }
 
         .post-option-item.danger:hover {
-            background: rgba(239, 68, 68, 0.22);
+            background: rgba(239, 68, 68, 0.25);
             color: #fecaca;
         }
 
         .edited-tag {
             font-size: 11px;
-            color: #94a3b8;
+            color: #cbd5e1;
             font-style: italic;
             margin-left: 6px;
         }
 
         .hidden-posts-bar {
             display: none;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px dashed rgba(212, 175, 55, 0.4);
+            background: #0f172a;
+            border: 1px dashed rgba(250, 204, 21, 0.55);
             border-radius: 12px;
             padding: 8px 12px;
             margin-bottom: 12px;
             font-size: 12px;
-            color: #cbd5e1;
+            color: #e2e8f0;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
@@ -309,8 +295,8 @@
         }
 
         .member-profile-post-item {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 12px;
             padding: 10px 12px;
             margin-top: 10px;
@@ -323,6 +309,284 @@
             border-radius: 10px;
             margin-top: 8px;
         }
+
+        .modal-backdrop .modal-box {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(250, 204, 21, 0.45) !important;
+        }
+        .modal-backdrop .modal-box h3,
+        .modal-backdrop .modal-box label {
+            color: #f8fafc !important;
+        }
+        .modal-backdrop .modal-box p,
+        .modal-backdrop .modal-box small {
+            color: #cbd5e1 !important;
+        }
+        .modal-backdrop .modal-box input,
+        .modal-backdrop .modal-box select,
+        .modal-backdrop .modal-box textarea {
+            background: #1e293b !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(255, 255, 255, 0.24) !important;
+        }
+
+        .side-menu-drawer {
+            display: flex;
+            flex-direction: column;
+            max-height: 100dvh;
+            overflow-y: auto;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        .drawer-menu-list {
+            flex: 1 1 auto;
+            overflow-y: auto;
+        }
+        .drawer-footer {
+            position: sticky;
+            bottom: 0;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+            z-index: 10;
+        }
+        .mobile-drawer-signout-btn {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid #dc2626;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .mobile-drawer-signout-btn:hover {
+            background: #b91c1c;
+        }
+
+        /* Bottom Navigation Bar (App Style) */
+        .jaliq-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 62px;
+            padding-bottom: env(safe-area-inset-bottom);
+            background: #0f172a;
+            border-top: 1px solid rgba(250, 204, 21, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 9990;
+            box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+        }
+        .bottom-nav-item {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .bottom-nav-item .bnav-icon {
+            font-size: 17px;
+            line-height: 1.1;
+        }
+        .bottom-nav-item.active {
+            color: #fde047;
+            font-weight: 700;
+        }
+        .bottom-nav-post-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #b8911e 100%);
+            color: #073D2D !important;
+            border-radius: 12px;
+            height: 44px;
+            margin: 0 4px;
+            font-weight: 800;
+        }
+        .bottom-nav-badge {
+            position: absolute;
+            top: 4px;
+            right: 16%;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Bottom Notifications Sheet */
+        #jaliqNotifDropdown {
+            display: none;
+            position: fixed;
+            bottom: 72px;
+            right: 12px;
+            width: min(380px, calc(100vw - 24px));
+            max-height: 70vh;
+            overflow-y: auto;
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+            padding: 12px;
+            z-index: 100000;
+        }
+        #jaliqNotifDropdown.open {
+            display: block;
+        }
+        .jaliq-notif-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #1e293b;
+        }
+        .jaliq-notif-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        #jaliqMarkAllReadBtn {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .jaliq-notif-item {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #1e293b;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+        .jaliq-notif-item.unread {
+            background: #172554;
+            border-left: 3px solid #38bdf8;
+        }
+        .jaliq-notif-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .jaliq-notif-item-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .jaliq-notif-item-type {
+            font-size: 10px;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.18);
+            color: #e2e8f0;
+        }
+        .jaliq-notif-item-msg {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-top: 4px;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .jaliq-notif-detail {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .jaliq-notif-item.expanded .jaliq-notif-detail {
+            display: block;
+        }
+        .jaliq-notif-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+        .jaliq-notif-btn {
+            background: #334155;
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .jaliq-notif-btn.primary {
+            background: #0284c7;
+        }
+        .jaliq-notif-reply-box {
+            display: none;
+            margin-top: 8px;
+            gap: 6px;
+        }
+        .jaliq-notif-reply-box.active {
+            display: flex;
+        }
+        .jaliq-notif-reply-input {
+            flex: 1;
+            min-width: 0;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 12px;
+        }
+        .jaliq-notif-reply-send {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .jaliq-notif-reply-status {
+            font-size: 11px;
+            margin-top: 4px;
+            color: #86efac;
+        }
+        .jaliq-notif-empty {
+            color: #94a3b8;
+            font-size: 12px;
+            padding: 12px 6px;
+            text-align: center;
+        }
     </style>
 
     <!-- Universal Responsive Layout Lock (Mobile, Tablet & PC) -->
@@ -333,6 +597,7 @@
         html, body {
             max-width: 100vw;
             overflow-x: hidden;
+            padding-bottom: 76px;
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             -webkit-text-size-adjust: 100%;
         }
@@ -369,7 +634,7 @@
         .modal-backdrop .modal-box {
             width: min(560px, calc(100vw - 24px));
             max-width: calc(100vw - 24px);
-            max-height: calc(100vh - 32px);
+            max-height: calc(100dvh - 32px);
             overflow-y: auto;
         }
         @media (max-width: 960px) {
@@ -387,8 +652,16 @@
         }
         @media (max-width: 600px) {
             .jaliq-topbar {
-                padding: 10px 12px;
-                gap: 8px;
+                padding: 10px 10px;
+                gap: 6px;
+                flex-wrap: wrap;
+            }
+            .topbar-brand-text {
+                font-size: 15px;
+            }
+            .lang-pill-btn {
+                padding: 5px 9px;
+                font-size: 11px;
             }
             .profile-chip-meta {
                 display: none;
@@ -415,7 +688,7 @@
 </head>
 <body class="jaliq-app-body">
 
-    <!-- TOP HEADER WITH MENU, LIVE, COUNTRIES & PROFILE -->
+    <!-- TOP HEADER (CLEAN: BRAND, LANGUAGE & PROFILE ONLY) -->
     <header class="jaliq-topbar">
         <div class="topbar-left">
             <button type="button" class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSideMenu()" aria-label="Open Menu">
@@ -439,17 +712,12 @@
             <button type="button" class="nav-pill" id="navMatchTab" onclick="switchMainSection('matching')">
                 💍 <span data-i18n="nav.matching">Matching</span> <span class="nav-badge" id="matchCountBadge">0</span>
             </button>
-            <a href="live.html?mode=host" class="nav-pill live-nav-pill" id="navLiveTab" data-i18n="nav.live">
-                🔴 Go Live
-            </a>
         </nav>
 
         <div class="topbar-right">
             <button type="button" class="lang-pill-btn" id="headerLangBtn" onclick="openLanguageModal()">
-                🌐 <span id="headerLangLabel">Hausa</span>
+                🌐 <span id="headerLangLabel">English</span>
             </button>
-            <a href="live.html?mode=host" class="btn-live-sm">🔴 Live</a>
-            <button type="button" class="btn-gold-sm" onclick="openPostModal()" data-i18n="btn.post">+ Post</button>
 
             <div class="profile-chip" onclick="toggleProfileDropdown()" title="View Profile &amp; Followers">
                 <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80" alt="Profile">
@@ -466,12 +734,12 @@
                     <small id="dropdownUserHandle">@member • member@jaliq.com</small>
                 </div>
                 <a href="profile.html" class="dropdown-item">👤 My Profile</a>
-                <button type="button" class="dropdown-item" onclick="openLanguageModal(); toggleProfileDropdown();">🌐 Language (<span id="dropdownLangLabel">Hausa</span>)</button>
+                <button type="button" class="dropdown-item" onclick="openLanguageModal(); toggleProfileDropdown();">🌐 Language (<span id="dropdownLangLabel">English</span>)</button>
                 <button type="button" class="dropdown-item" onclick="switchMainSection('people'); toggleProfileDropdown();">👥 Followers &amp; Following</button>
                 <a href="live.html?mode=host" class="dropdown-item">🔴 Live Studio &amp; Gifts</a>
                 <a href="chat.html" class="dropdown-item">💬 Messages</a>
                 <a href="settings.html" class="dropdown-item">⚙️ Settings &amp; Wali</a>
-                <button type="button" class="dropdown-item danger" onclick="logoutUser()" data-i18n="btn.sign_out">🚪 Sign Out</button>
+                <button type="button" class="dropdown-item danger" onclick="logoutUser(event)" data-i18n="btn.sign_out">🚪 Sign Out</button>
             </div>
         </div>
     </header>
@@ -481,7 +749,7 @@
     <aside class="side-menu-drawer" id="sideMenuDrawer" aria-label="App Menu">
         <div class="drawer-top">
             <div class="drawer-brand">
-                <strong>Jaliq <span>Jaliq</span></strong>
+                <strong>Jaliq <span>Nikah</span></strong>
                 <small>Global Halal Community</small>
             </div>
             <button type="button" class="drawer-close-btn" onclick="closeSideMenu()">&times;</button>
@@ -500,15 +768,16 @@
             <li><button type="button" class="drawer-link active" id="drawerFeedLink" onclick="switchMainSection('feed'); closeSideMenu();">📰 Global HalalFeed</button></li>
             <li><button type="button" class="drawer-link" id="drawerPeopleLink" onclick="switchMainSection('people'); closeSideMenu();">🌍 Browse Users &amp; Countries</button></li>
             <li><button type="button" class="drawer-link" id="drawerMatchLink" onclick="switchMainSection('matching'); closeSideMenu();">💍 Smart Matching</button></li>
-            <li><button type="button" class="drawer-link" onclick="closeSideMenu(); openLanguageModal();">🌐 Change Language (<span id="drawerLangLabel">Hausa</span>)</button></li>
+            <li><button type="button" class="drawer-link" onclick="closeSideMenu(); openLanguageModal();">🌐 Change Language (<span id="drawerLangLabel">English</span>)</button></li>
             <li><a href="live.html?mode=host" class="drawer-link live-drawer-link">🔴 Start / Join Live Room</a></li>
             <li><a href="chat.html" class="drawer-link">💬 Direct Messages</a></li>
             <li><a href="profile.html" class="drawer-link">👤 My Profile</a></li>
             <li><a href="settings.html" class="drawer-link">⚙️ Settings &amp; Privacy</a></li>
+            <li><button type="button" class="drawer-link" style="color:#dc2626; font-weight:700;" onclick="logoutUser(event)" data-i18n="btn.sign_out">🚪 Sign Out</button></li>
         </ul>
 
         <div class="drawer-footer">
-            <button type="button" class="btn-outline-danger full-w" onclick="logoutUser()" data-i18n="btn.sign_out">Sign Out</button>
+            <button type="button" class="mobile-drawer-signout-btn" onclick="logoutUser(event)" data-i18n="btn.sign_out">🚪 Sign Out</button>
         </div>
     </aside>
 
@@ -519,7 +788,7 @@
             <div class="sidebar-profile-card">
                 <div class="sidebar-cover"></div>
                 <input type="file" id="sidebarAvatarFileInput" accept="image/*" style="display:none;" onchange="handleSidebarAvatarChange(event)">
-                <div class="sidebar-avatar-wrap sidebar-avatar-interactive" onclick="triggerSidebarAvatarPick()" title="Taɓa domin canza hoton profile">
+                <div class="sidebar-avatar-wrap sidebar-avatar-interactive" onclick="triggerSidebarAvatarPick()" title="Change Profile Photo">
                     <img id="sidebarUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" alt="Your Profile">
                     <span class="sidebar-avatar-cam-badge">📷</span>
                 </div>
@@ -527,7 +796,7 @@
                     <h2 id="sidebarUserName">Jaliq Nikah Member</h2>
                     <p class="sidebar-handle" id="sidebarUserHandle">@member</p>
                     <p class="sidebar-sub" id="sidebarUserLocation">🌍 Nigeria • Halal Member</p>
-                    <p class="sidebar-sub" id="sidebarUserLangBadge">🌐 Language: Hausa</p>
+                    <p class="sidebar-sub" id="sidebarUserLangBadge">🌐 Language: English</p>
 
                     <div class="profile-stats-grid three-cols">
                         <div class="stat-box">
@@ -566,26 +835,7 @@
 
         <!-- CENTER WORKSPACE -->
         <main class="center-workspace">
-            <!-- Mobile Quick Tabs -->
-            <div class="mobile-mode-bar">
-                <button type="button" class="mode-tab active" id="mobileFeedTab" onclick="switchMainSection('feed')">📰 Feed</button>
-                <button type="button" class="mode-tab" id="mobilePeopleTab" onclick="switchMainSection('people')">🌍 Countries</button>
-                <button type="button" class="mode-tab" id="mobileMatchTab" onclick="switchMainSection('matching')">💍 Match</button>
-                <a href="live.html?mode=host" class="mode-tab live-mobile-tab">🔴 Live</a>
-            </div>
-
-            <!-- STRICT OPPOSITE-GENDER VISIBILITY RULE BANNER -->
-            <div class="gender-rule-banner" id="genderVisibilityBanner">
-                <span id="genderRuleText">
-                    🛡️ Tsarin Jinsi (Gender Privacy): Idan namiji ne, ba za ka ga maza ba sai mata kacal; idan mace ce, ba za ki ga mata ba sai maza kacal.
-                </span>
-                <span id="genderQuickSwitchWrap" style="display:flex; gap:6px; align-items:center;">
-                    <button type="button" class="post-mini-btn" onclick="setSessionGender('male')">♂️ Male View</button>
-                    <button type="button" class="post-mini-btn" onclick="setSessionGender('female')">♀️ Female View</button>
-                </span>
-            </div>
-
-            <!-- GLOBAL COUNTRY FILTER BAR (VISIBLE ACROSS FEED & PEOPLE) -->
+            <!-- GLOBAL COUNTRY FILTER BAR -->
             <div class="country-filter-bar" id="countryFilterBar">
                 <div class="country-select-group">
                     <label for="countrySelect">🌍 <span id="countrySelectLabel">Select Country</span>:</label>
@@ -666,13 +916,53 @@
                     </div>
                 </div>
 
-                <h3 style="margin: 14px 0 8px; color: #fde68a; font-size: 15px;" id="mutualMatchesHeading">✓ Mutual &amp; Strong Matches (Chat Ready)</h3>
+                <h3 style="margin: 14px 0 8px; color: #fde047; font-size: 15px;" id="mutualMatchesHeading">✓ Mutual &amp; Strong Matches (Chat Ready)</h3>
                 <div id="mutualMatchesGrid" class="matches-grid"></div>
 
-                <h3 style="margin: 20px 0 8px; color: #cbd5e1; font-size: 15px;" id="partialMatchesHeading">◑ Partial Matches</h3>
+                <h3 style="margin: 20px 0 8px; color: #e2e8f0; font-size: 15px;" id="partialMatchesHeading">◑ Partial Matches</h3>
                 <div id="partialMatchesGrid" class="matches-grid"></div>
             </section>
         </main>
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR (FEED, COUNTRIES, MATCH, LIVE, POST, ALERTS) -->
+    <nav class="jaliq-bottom-nav" id="jaliqBottomNav" aria-label="Bottom Navigation">
+        <button type="button" class="bottom-nav-item active" id="bottomNavFeed" onclick="switchMainSection('feed')">
+            <span class="bnav-icon">📰</span>
+            <span>Feed</span>
+        </button>
+        <button type="button" class="bottom-nav-item" id="bottomNavPeople" onclick="switchMainSection('people')">
+            <span class="bnav-icon">🌍</span>
+            <span>Countries</span>
+        </button>
+        <button type="button" class="bottom-nav-item" id="bottomNavMatch" onclick="switchMainSection('matching')">
+            <span class="bnav-icon">💍</span>
+            <span>Match</span>
+        </button>
+        <a href="live.html?mode=host" class="bottom-nav-item" id="bottomNavLive">
+            <span class="bnav-icon">🔴</span>
+            <span>Live</span>
+        </a>
+        <button type="button" class="bottom-nav-item bottom-nav-post-btn" id="bottomNavPost" onclick="openPostModal(false)">
+            <span class="bnav-icon">➕</span>
+            <span>Post</span>
+        </button>
+        <button type="button" class="bottom-nav-item" id="jaliqNotifBellBtn" aria-label="Notifications">
+            <span class="bnav-icon">🔔</span>
+            <span>Alerts</span>
+            <span id="notifBadge" data-notif-badge class="bottom-nav-badge">0</span>
+        </button>
+    </nav>
+
+    <!-- BOTTOM NOTIFICATIONS PANEL -->
+    <div id="jaliqNotifDropdown" role="dialog" aria-label="Notifications panel">
+        <div class="jaliq-notif-header">
+            <span class="jaliq-notif-title">Notifications</span>
+            <button id="jaliqMarkAllReadBtn" type="button">Mark all read</button>
+        </div>
+        <div id="jaliqNotifList">
+            <div class="jaliq-notif-empty">Loading...</div>
+        </div>
     </div>
 
     <!-- LANGUAGE SELECTOR WITH CUSTOM LANGUAGE & DOUBLE-CONFIRM / RE-CHANGE RULE -->
@@ -683,15 +973,15 @@
                 <button type="button" class="modal-x-btn" onclick="closeModal('languageModal')">&times;</button>
             </div>
             <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">
-                Active language: <strong id="currentSavedLangDisplay">Hausa</strong>. Choose from world languages or enter your own language. After selecting once, re-confirm or change again before applying.
+                Active language: <strong id="currentSavedLangDisplay" style="color:#fef08a;">English</strong>. Choose from world languages or enter your own language. After selecting once, re-confirm or change again before applying.
             </p>
 
             <input
                 type="text"
                 id="langFilterInput"
-                placeholder="Search or type your own language (e.g. Hausa, Fulfulde, Arabic, French)..."
+                placeholder="Search or type a language..."
                 oninput="handleLangSearchOrCustom(this.value)"
-                style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); color:#fff; font-size:13px;"
+                style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.22); background:#1e293b; color:#f8fafc; font-size:13px;"
             >
 
             <div class="form-group" style="margin-top:10px;">
@@ -699,9 +989,9 @@
                 <input
                     type="text"
                     id="customLanguageInput"
-                    placeholder="e.g., Kanuri, Nupe, Tiv, Berber, or your preferred dialect..."
+                    placeholder="Enter your preferred language..."
                     oninput="handleCustomLanguageTyped(this.value)"
-                    style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(212,175,55,0.45); background:rgba(255,255,255,0.06); color:#fde68a; font-size:13px;"
+                    style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(250,204,21,0.55); background:#1e293b; color:#fef08a; font-size:13px;"
                 >
             </div>
 
@@ -841,7 +1131,6 @@
 
         const INITIAL_SIGNUP_POINTS = 100;
 
-        /* Known legacy seed handles/posts to filter out when not genuinely created live */
         const BLOCKED_LEGACY_HANDLES = new Set([
             "@ibrahim_amin",
             "@amina_yusuf",
@@ -852,8 +1141,8 @@
         ]);
 
         const WORLD_LANGUAGES = [
-            { code: "ha", name: "Hausa", rtl: false },
             { code: "en", name: "English", rtl: false },
+            { code: "ha", name: "Hausa", rtl: false },
             { code: "ar", name: "العربية (Arabic)", rtl: true },
             { code: "fr", name: "Français (French)", rtl: false },
             { code: "ur", name: "اردو (Urdu)", rtl: true },
@@ -962,24 +1251,6 @@
             localStorage.setItem("jaliq_extra_followers", String(extraFollowersCount));
         }
 
-        function recordIncomingFollower(userId) {
-            const id = String(userId || "").trim();
-            if (!id || id === "self") return;
-            followerIds.add(id);
-            syncFollowersStorage();
-            hydrateUserUI();
-        }
-
-        function getFollowButtonLabel(userId) {
-            const id = String(userId || "").trim();
-            const iFollow = followingIds.has(id);
-            const followsMe = followerIds.has(id);
-            if (iFollow && followsMe) return "✓ Friends";
-            if (iFollow) return "✓ Following";
-            if (followsMe) return "↩ Follow Back";
-            return "+ Follow";
-        }
-
         function followBackUser(userId) {
             const id = String(userId || "").trim();
             if (!id || id === "self") return;
@@ -993,14 +1264,24 @@
             renderMatches();
         }
 
+        function getFollowButtonLabel(userId) {
+            const id = String(userId || "").trim();
+            const iFollow = followingIds.has(id);
+            const followsMe = followerIds.has(id);
+            if (iFollow && followsMe) return "✓ Friends";
+            if (iFollow) return "✓ Following";
+            if (followsMe) return "↩ Follow Back";
+            return "+ Follow";
+        }
+
         let activeLanguageName =
             localStorage.getItem("jaliq_language") ||
             (() => {
                 try {
                     const u = JSON.parse(localStorage.getItem("jaliq_user") || "{}");
-                    return u && u.language ? String(u.language) : "Hausa";
+                    return u && u.language ? String(u.language) : "English";
                 } catch (_) {
-                    return "Hausa";
+                    return "English";
                 }
             })();
 
@@ -1200,7 +1481,7 @@
         }
 
         function applyLanguageToPage(langLabel) {
-            const clean = String(langLabel || "Hausa").trim() || "Hausa";
+            const clean = String(langLabel || "English").trim() || "English";
             document.documentElement.dir = isRtlLanguage(clean) ? "rtl" : "ltr";
 
             ["headerLangLabel", "dropdownLangLabel", "drawerLangLabel", "currentSavedLangDisplay"].forEach((id) => {
@@ -1210,10 +1491,7 @@
 
             const badge = document.getElementById("sidebarUserLangBadge");
             if (badge) {
-                badge.textContent =
-                    clean.toLowerCase() === "hausa"
-                        ? "🌐 Harshe: Hausa"
-                        : `🌐 Language: ${clean}`;
+                badge.textContent = `🌐 Language: ${clean}`;
             }
 
             if (window.JaliqI18n && typeof window.JaliqI18n.apply === "function") {
@@ -1415,27 +1693,13 @@
             };
         }
 
-        function setSessionGender(genderValue) {
-            const g = genderValue === "female" ? "female" : "male";
-            const currentUser = getCurrentUser();
-            const updatedUser = { ...currentUser, gender: g };
-            try {
-                localStorage.setItem("jaliq_user", JSON.stringify(updatedUser));
-            } catch (_) {}
-            hydrateUserUI();
-            renderLiveRooms();
-            renderFeed();
-            renderUsersDirectory();
-            renderMatches();
-        }
-
+        /* Strict opposite-gender visibility based ONLY on profile/registration gender */
         function isAllowedByGenderRule(targetGender, currentUser) {
             const myGender = String(currentUser.gender || "").toLowerCase();
             const theirGender = String(targetGender || "").toLowerCase();
-            if (!theirGender) return true;
             if (myGender === "male") return theirGender === "female";
             if (myGender === "female") return theirGender === "male";
-            return true;
+            return Boolean(theirGender === "male" || theirGender === "female");
         }
 
         function applyAllUserAvatars(avatarUrl) {
@@ -1533,29 +1797,15 @@
             setText("myFollowingCount", String(followingTotal));
             setText("sidebarUserPoints", cleanPts.toLocaleString());
 
-            const ruleEl = document.getElementById("genderRuleText");
-            if (ruleEl) {
-                if (user.gender === "male") {
-                    ruleEl.textContent =
-                        "♂️ Tsarin Namiji (Male): Ana nuna mata kacal (`female`)—ba za ka ga hotuna ko bayanan maza ba.";
-                } else if (user.gender === "female") {
-                    ruleEl.textContent =
-                        "♀️ Tsarin Mace (Female): Ana nuna maza kacal (`male`)—ba za ki ga hotuna ko bayanan mata ba.";
-                } else {
-                    ruleEl.textContent =
-                        "🛡️ Tsarin Jinsi (Gender Rule): Idan namiji ne ba zai ga maza ba sai mata; idan mace ce ba za ta ga mata ba sai maza.";
-                }
-            }
-
             setText("matchSummaryName", user.name);
             setText("matchSummaryHandle", user.username);
             setText(
                 "matchSummaryGender",
                 user.gender === "male"
-                    ? "Brother (Male) → Showing Sisters Only"
+                    ? "Male → Female Profiles"
                     : user.gender === "female"
-                    ? "Sister (Female) → Showing Brothers Only"
-                    : "All Compatible"
+                    ? "Female → Male Profiles"
+                    : "Opposite Gender Profiles"
             );
             setText("matchSummaryAgeRange", `${user.minAge || 18} - ${user.maxAge || 45}`);
             setText("matchSummaryCountry", selectedCountry);
@@ -1802,29 +2052,29 @@
                           .map(
                               (post) => `
                                   <div class="member-profile-post-item">
-                                      <div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8;">
+                                      <div style="display:flex; justify-content:space-between; font-size:11px; color:#cbd5e1;">
                                           <span>${escapeHtml(post.category || "Post")}</span>
                                           <span>${escapeHtml(post.time || "")}</span>
                                       </div>
-                                      ${post.text ? `<p style="margin-top:6px; font-size:13px;">${escapeHtml(post.text)}</p>` : ""}
+                                      ${post.text ? `<p style="margin-top:6px; font-size:13px; color:#f8fafc;">${escapeHtml(post.text)}</p>` : ""}
                                       ${post.imageUrl ? `<img src="${post.imageUrl}" alt="Post photo">` : ""}
                                   </div>
                               `
                           )
                           .join("")
-                    : `<p style="font-size:12px; color:#94a3b8; margin-top:10px;">No visible posts from this member yet.</p>`;
+                    : `<p style="font-size:12px; color:#cbd5e1; margin-top:10px;">No visible posts from this member yet.</p>`;
 
                 bodyEl.innerHTML = `
                     <div class="modal-match-header">
                         <img src="${person.avatar}" alt="${person.name}">
                         <div>
-                            <h4>${escapeHtml(person.name)}${person.age ? `, ${person.age}` : ""}</h4>
-                            <p>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)}${person.city ? ` (${escapeHtml(person.city)})` : ""}</p>
-                            <small style="color:#fde68a;">${escapeHtml(person.roleTitle)} • ${Number(person.followers || 0).toLocaleString()} Followers</small>
+                            <h4 style="color:#f8fafc;">${escapeHtml(person.name)}${person.age ? `, ${person.age}` : ""}</h4>
+                            <p style="color:#cbd5e1;">${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)}${person.city ? ` (${escapeHtml(person.city)})` : ""}</p>
+                            <small style="color:#fef08a;">${escapeHtml(person.roleTitle)} • ${Number(person.followers || 0).toLocaleString()} Followers</small>
                         </div>
                     </div>
-                    <p class="modal-match-bio">${escapeHtml(person.bio)}</p>
-                    <h4 style="margin-top:14px; font-size:14px; color:#fde68a;">Posts by ${escapeHtml(person.name)} (${userPosts.length})</h4>
+                    <p class="modal-match-bio" style="color:#e2e8f0;">${escapeHtml(person.bio)}</p>
+                    <h4 style="margin-top:14px; font-size:14px; color:#fef08a;">Posts by ${escapeHtml(person.name)} (${userPosts.length})</h4>
                     ${postsHtml}
                 `;
             }
@@ -2287,13 +2537,13 @@
                     <div class="modal-match-header">
                         <img src="${person.avatar}" alt="${person.name}">
                         <div>
-                            <h4>${escapeHtml(person.name)}, ${person.age}</h4>
-                            <p>${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)}${person.city ? ` (${escapeHtml(person.city)})` : ""}</p>
+                            <h4 style="color:#f8fafc;">${escapeHtml(person.name)}, ${person.age}</h4>
+                            <p style="color:#cbd5e1;">${escapeHtml(person.username)} • 🌍 ${escapeHtml(person.country)}${person.city ? ` (${escapeHtml(person.city)})` : ""}</p>
                             <span class="match-score-pill">${canChat ? "✓ Mutual Match Unlocked" : "◑ Partial Match"} • ${score}%</span>
                         </div>
                     </div>
-                    <p class="modal-match-bio">${escapeHtml(person.bio)}</p>
-                    <div style="margin-top:10px; font-size:13px;">
+                    <p class="modal-match-bio" style="color:#e2e8f0;">${escapeHtml(person.bio)}</p>
+                    <div style="margin-top:10px; font-size:13px; color:#f8fafc;">
                         <strong>Matching Breakdown:</strong>
                         <ul style="margin:6px 0 0 18px;">
                             ${evalResult.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
@@ -2319,7 +2569,6 @@
             document.getElementById("matchDetailModal")?.classList.add("open");
         }
 
-        /* NAVIGATION, POSTS & COMMENTS */
         function switchMainSection(section, options = {}) {
             const normalized =
                 section === "people" || section === "matching" ? section : "feed";
@@ -2334,12 +2583,12 @@
             });
 
             const activeMap = {
-                feed: ["navFeedTab", "mobileFeedTab", "quickFeedBtn", "drawerFeedLink"],
-                people: ["navPeopleTab", "mobilePeopleTab", "quickPeopleBtn", "drawerPeopleLink"],
-                matching: ["navMatchTab", "mobileMatchTab", "quickMatchBtn", "drawerMatchLink"]
+                feed: ["navFeedTab", "bottomNavFeed", "quickFeedBtn", "drawerFeedLink"],
+                people: ["navPeopleTab", "bottomNavPeople", "quickPeopleBtn", "drawerPeopleLink"],
+                matching: ["navMatchTab", "bottomNavMatch", "quickMatchBtn", "drawerMatchLink"]
             };
 
-            ["navFeedTab", "navPeopleTab", "navMatchTab", "mobileFeedTab", "mobilePeopleTab", "mobileMatchTab", "quickFeedBtn", "quickPeopleBtn", "quickMatchBtn", "drawerFeedLink", "drawerPeopleLink", "drawerMatchLink"].forEach((id) => {
+            ["navFeedTab", "navPeopleTab", "navMatchTab", "bottomNavFeed", "bottomNavPeople", "bottomNavMatch", "quickFeedBtn", "quickPeopleBtn", "quickMatchBtn", "drawerFeedLink", "drawerPeopleLink", "drawerMatchLink"].forEach((id) => {
                 document.getElementById(id)?.classList.remove("active");
             });
 
@@ -2539,61 +2788,79 @@
             renderFeed();
         }
 
-        function toggleCommentBox(btn, postId) {
-            const card = btn.closest(".post-card");
-            if (!card) return;
-            let box = card.querySelector(".comment-box-wrap");
-            if (!box) {
-                box = document.createElement("div");
-                box.className = "comment-box-wrap open";
-                box.innerHTML = `
-                    <div class="comment-list"></div>
-                    <div class="comment-input-row">
-                        <input type="text" placeholder="Write a respectful comment..." />
-                        <button type="button" class="btn-emerald-sm">Send</button>
-                    </div>
-                `;
-                const input = box.querySelector("input");
-                const sendBtn = box.querySelector("button");
-                const list = box.querySelector(".comment-list");
+        function performCompleteLogout(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
 
-                sendBtn.addEventListener("click", () => {
-                    const val = (input.value || "").trim();
-                    if (!val) return;
-                    const user = getCurrentUser();
-                    const row = document.createElement("div");
-                    row.className = "comment-item";
-                    row.innerHTML = `<strong>${escapeHtml(user.name)} (${escapeHtml(user.username)}):</strong> ${escapeHtml(val)}`;
-                    list.appendChild(row);
-                    input.value = "";
+            try {
+                document.getElementById("profileDropdown")?.classList.remove("open");
+                document.getElementById("sideMenuDrawer")?.classList.remove("open");
+                document.getElementById("drawerBackdrop")?.classList.remove("open");
+            } catch (_) {}
 
-                    const idx = feedPosts.findIndex((p) => p.id === postId);
-                    if (idx !== -1) {
-                        const nextPosts = [...feedPosts];
-                        nextPosts[idx] = {
-                            ...nextPosts[idx],
-                            comments: Number(nextPosts[idx].comments || 0) + 1
-                        };
-                        persistPostsToStorage(nextPosts);
+            try {
+                const rawUser = localStorage.getItem("jaliq_user") || sessionStorage.getItem("jaliq_user");
+                const currentUser = rawUser ? JSON.parse(rawUser) : null;
+                if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
+                    window.saveAvatarForIdentity(currentUser, currentUser.avatar);
+                }
+            } catch (_) {}
+
+            const authKeys = [
+                "jaliq_logged_in",
+                "jaliq_token",
+                "token",
+                "authToken",
+                "auth_token",
+                "jaliq_auth_token",
+                "jaliq_session",
+                "currentUser",
+                "user"
+            ];
+
+            authKeys.forEach((key) => {
+                try { localStorage.removeItem(key); } catch (_) {}
+                try { sessionStorage.removeItem(key); } catch (_) {}
+            });
+
+            try {
+                localStorage.setItem("jaliq_logged_in", "false");
+                localStorage.setItem("jaliq_logged_out_explicitly", "true");
+                sessionStorage.setItem("jaliq_logged_out_explicitly", "true");
+            } catch (_) {}
+
+            try {
+                const rawUser = localStorage.getItem("jaliq_user");
+                if (rawUser) {
+                    const parsed = JSON.parse(rawUser);
+                    if (parsed && typeof parsed === "object") {
+                        parsed.isAuthenticated = false;
+                        parsed.loggedIn = false;
+                        delete parsed.token;
+                        localStorage.setItem("jaliq_user", JSON.stringify(parsed));
                     }
-                    const countSpan = btn.querySelector("span");
-                    if (countSpan) countSpan.textContent = String(parseInt(countSpan.textContent || "0", 10) + 1);
+                }
+            } catch (_) {}
+
+            try {
+                document.cookie.split(";").forEach((c) => {
+                    const name = c.split("=")[0].trim();
+                    if (name && (name.toLowerCase().includes("token") || name.toLowerCase().includes("auth") || name.toLowerCase().includes("jaliq"))) {
+                        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+                    }
                 });
+            } catch (_) {}
 
-                card.appendChild(box);
-            } else {
-                box.classList.toggle("open");
+            try {
+                window.location.replace("index.html?loggedOut=1");
+            } catch (_) {
+                window.location.href = "index.html?loggedOut=1";
             }
         }
 
-        function logoutUser() {
-            const currentUser = getCurrentUser();
-            if (currentUser && currentUser.avatar && currentUser.avatar !== DEFAULT_MEMBER_AVATAR) {
-                saveAvatarForIdentity(currentUser, currentUser.avatar);
-            }
-            localStorage.removeItem("jaliq_token");
-            window.location.href = "index.html";
-        }
+        window.logoutUser = performCompleteLogout;
 
         window.addEventListener("storage", (e) => {
             if (
@@ -2656,6 +2923,8 @@
 
     window.savePersistentLoginSession = function ({ token = "", user = null } = {}) {
         try {
+            localStorage.removeItem("jaliq_logged_out_explicitly");
+            sessionStorage.removeItem("jaliq_logged_out_explicitly");
             localStorage.setItem(SESSION_KEYS.loggedIn, "true");
             if (token) {
                 localStorage.setItem(SESSION_KEYS.token, String(token));
@@ -2672,7 +2941,8 @@
                         ...existing,
                         ...user,
                         points: normalizedPoints,
-                        isAuthenticated: true
+                        isAuthenticated: true,
+                        loggedIn: true
                     })
                 );
             }
@@ -2681,50 +2951,26 @@
 
     window.hasActivePersistentSession = function () {
         try {
+            if (
+                localStorage.getItem("jaliq_logged_out_explicitly") === "true" ||
+                sessionStorage.getItem("jaliq_logged_out_explicitly") === "true"
+            ) {
+                return false;
+            }
             const flag = localStorage.getItem(SESSION_KEYS.loggedIn) === "true";
             const token = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
             const rawUser = localStorage.getItem(SESSION_KEYS.user);
             const parsedUser = rawUser ? JSON.parse(rawUser) : null;
             return Boolean(
-                flag ||
-                token ||
-                (parsedUser && (parsedUser.email || parsedUser.username || parsedUser.name))
+                flag &&
+                (token || (parsedUser && parsedUser.isAuthenticated !== false && (parsedUser.email || parsedUser.username || parsedUser.name)))
             );
         } catch (_) {
             return false;
         }
     };
 
-    window.logoutUser = function () {
-        try {
-            const rawUser = localStorage.getItem(SESSION_KEYS.user);
-            const currentUser = rawUser ? JSON.parse(rawUser) : null;
-            if (currentUser && currentUser.avatar && typeof window.saveAvatarForIdentity === "function") {
-                window.saveAvatarForIdentity(currentUser, currentUser.avatar);
-            }
-            localStorage.removeItem(SESSION_KEYS.loggedIn);
-            localStorage.removeItem(SESSION_KEYS.token);
-            if (currentUser && typeof currentUser === "object") {
-                localStorage.setItem(
-                    SESSION_KEYS.user,
-                    JSON.stringify({ ...currentUser, isAuthenticated: false })
-                );
-            }
-        } catch (_) {}
-        window.location.href = "index.html";
-    };
-
-    try {
-        const hasSession = window.hasActivePersistentSession();
-        const tokenVal = String(localStorage.getItem(SESSION_KEYS.token) || "").trim();
-        if (hasSession && !tokenVal) {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-            localStorage.setItem(SESSION_KEYS.token, "persisted_session_token");
-        }
-        if (hasSession) {
-            localStorage.setItem(SESSION_KEYS.loggedIn, "true");
-        }
-    } catch (_) {}
+    window.logoutUser = performCompleteLogout;
 })();
 </script>
 <script>
@@ -2785,7 +3031,7 @@
                     <input type="text" placeholder="Write a respectful comment (-${COMMENT_POINT_COST} pts)..." />
                     <button type="button" class="btn-emerald-sm">Send (-${COMMENT_POINT_COST} pts)</button>
                 </div>
-                <div class="comment-points-feedback" style="font-size:11px; margin-top:6px; color:#fde68a;"></div>
+                <div class="comment-points-feedback" style="font-size:11px; margin-top:6px; color:#fef08a;"></div>
             `;
             const input = box.querySelector("input");
             const sendBtn = box.querySelector("button");
@@ -2817,7 +3063,7 @@
 
                 const row = document.createElement("div");
                 row.className = "comment-item";
-                row.innerHTML = `<strong>${esc(user.name)} (${esc(user.username)}):</strong> ${esc(val)} <small style="color:#fde68a;">(-${COMMENT_POINT_COST} pts)</small>`;
+                row.innerHTML = `<strong>${esc(user.name)} (${esc(user.username)}):</strong> ${esc(val)} <small style="color:#fef08a;">(-${COMMENT_POINT_COST} pts)</small>`;
                 list.appendChild(row);
                 input.value = "";
 
@@ -2853,246 +3099,10 @@
 </script>
 <script src="langHelper.js"></script>
 <script src="notifications.js"></script>
-<!-- Jaliq Notification Bell & Panel -->
-<style>
-  #jaliq-notif-widget {
-    position: fixed;
-    top: 14px;
-    right: 16px;
-    z-index: 99999;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
-  #jaliqNotifBellBtn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 999px;
-    border: 1px solid rgba(15, 23, 42, 0.16);
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
-    cursor: pointer;
-    font-size: 18px;
-    transition: transform 0.15s ease, background-color 0.15s ease;
-  }
-  #jaliqNotifBellBtn:hover {
-    background: #f1f5f9;
-    transform: translateY(-1px);
-  }
-  #jaliqNotifBellBtn #notifBadge {
-    display: none;
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: #dc2626;
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 700;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-  }
-  #jaliqNotifDropdown {
-    display: none;
-    position: fixed;
-    top: 62px;
-    right: 16px;
-    width: min(380px, calc(100vw - 32px));
-    max-height: 78vh;
-    overflow-y: auto;
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #334155;
-    border-radius: 14px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-    padding: 12px;
-    z-index: 100000;
-  }
-  #jaliqNotifDropdown.open {
-    display: block;
-  }
-  .jaliq-notif-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 8px;
-    margin-bottom: 10px;
-    border-bottom: 1px solid #1e293b;
-  }
-  .jaliq-notif-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: #f8fafc;
-  }
-  #jaliqMarkAllReadBtn {
-    background: #16a34a;
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  #jaliqMarkAllReadBtn:hover {
-    background: #15803d;
-  }
-  .jaliq-notif-item {
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #1e293b;
-    margin-bottom: 8px;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-  }
-  .jaliq-notif-item:hover {
-    background: #273549;
-  }
-  .jaliq-notif-item.unread {
-    background: #172554;
-    border-left: 3px solid #38bdf8;
-  }
-  .jaliq-notif-item-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .jaliq-notif-item-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: #ffffff;
-  }
-  .jaliq-notif-item-type {
-    font-size: 10px;
-    text-transform: uppercase;
-    padding: 2px 6px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.18);
-    color: #e2e8f0;
-  }
-  .jaliq-notif-item-msg {
-    font-size: 12px;
-    color: #cbd5e1;
-    margin-top: 4px;
-    line-height: 1.4;
-    word-break: break-word;
-  }
-  .jaliq-notif-detail {
-    display: none;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(148, 163, 184, 0.2);
-  }
-  .jaliq-notif-item.expanded .jaliq-notif-detail {
-    display: block;
-  }
-  .jaliq-notif-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 6px;
-    flex-wrap: wrap;
-  }
-  .jaliq-notif-btn {
-    background: #334155;
-    color: #ffffff;
-    border: none;
-    border-radius: 7px;
-    padding: 4px 8px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
-  }
-  .jaliq-notif-btn.primary {
-    background: #0284c7;
-  }
-  .jaliq-notif-reply-box {
-    display: none;
-    margin-top: 8px;
-    gap: 6px;
-  }
-  .jaliq-notif-reply-box.active {
-    display: flex;
-  }
-  .jaliq-notif-reply-input {
-    flex: 1;
-    min-width: 0;
-    padding: 6px 8px;
-    border-radius: 8px;
-    border: 1px solid #475569;
-    background: #0f172a;
-    color: #ffffff;
-    font-size: 12px;
-  }
-  .jaliq-notif-reply-send {
-    background: #16a34a;
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .jaliq-notif-reply-status {
-    font-size: 11px;
-    margin-top: 4px;
-    color: #86efac;
-  }
-  .jaliq-notif-empty {
-    color: #94a3b8;
-    font-size: 12px;
-    padding: 12px 6px;
-    text-align: center;
-  }
-  @media (max-width: 640px) {
-    #jaliq-notif-widget {
-      top: 10px;
-      right: 10px;
-    }
-    #jaliqNotifBellBtn {
-      width: 36px;
-      height: 36px;
-      font-size: 16px;
-    }
-    #jaliqNotifDropdown {
-      top: 52px;
-      right: 10px;
-      width: calc(100vw - 20px);
-    }
-  }
-</style>
-
-<div id="jaliq-notif-widget">
-  <button id="jaliqNotifBellBtn" type="button" aria-label="Notifications">
-    <span>&#128276;</span>
-    <span id="notifBadge" data-notif-badge class="notif-badge">0</span>
-  </button>
-
-  <div id="jaliqNotifDropdown" role="dialog" aria-label="Notifications panel">
-    <div class="jaliq-notif-header">
-      <span class="jaliq-notif-title">Notifications</span>
-      <button id="jaliqMarkAllReadBtn" type="button">Mark all read</button>
-    </div>
-    <div id="jaliqNotifList">
-      <div class="jaliq-notif-empty">Loading...</div>
-    </div>
-  </div>
-</div>
 
 <script>
 (function () {
-  const widget = document.getElementById("jaliq-notif-widget");
+  const bottomNav = document.getElementById("jaliqBottomNav");
   const bellBtn = document.getElementById("jaliqNotifBellBtn");
   const dropdown = document.getElementById("jaliqNotifDropdown");
   const listEl = document.getElementById("jaliqNotifList");
@@ -3120,7 +3130,7 @@
 
   function getUser() {
     try {
-      const keys = ["jaliq_user", "currentUser", "user", "jaliq_user"];
+      const keys = ["jaliq_user", "currentUser", "user"];
       for (const k of keys) {
         const raw = localStorage.getItem(k) || sessionStorage.getItem(k);
         if (raw) {
@@ -3393,7 +3403,7 @@
     }
   }
 
-  bellBtn.addEventListener("click", async (e) => {
+  bellBtn?.addEventListener("click", async (e) => {
     e.preventDefault();
     e.stopPropagation();
     const willOpen = !dropdown.classList.contains("open");
@@ -3404,7 +3414,7 @@
     }
   });
 
-  markAllBtn.addEventListener("click", async (e) => {
+  markAllBtn?.addEventListener("click", async (e) => {
     e.preventDefault();
     e.stopPropagation();
     const apiBase = resolveApiBase();
@@ -3421,7 +3431,7 @@
   });
 
   document.addEventListener("click", (e) => {
-    if (widget && !widget.contains(e.target)) {
+    if (dropdown && !dropdown.contains(e.target) && (!bottomNav || !bottomNav.contains(e.target))) {
       dropdown.classList.remove("open");
     }
   });
@@ -3429,7 +3439,6 @@
   fetchNotifications().catch(() => {});
 })();
 </script>
-<!-- /Jaliq Notification Bell & Panel -->
 
 <!-- Jaliq Feed Security Hardening -->
 <script>
@@ -3510,6 +3519,5 @@
   });
 })();
 </script>
-<!-- /Jaliq Feed Security Hardening -->
 </body>
 </html>

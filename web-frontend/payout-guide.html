@@ -226,14 +226,13 @@
             <span class="guide-pill gold">📖 Menu Guide • How Payouts &amp; Points Work</span>
             <h1>Payouts, Earning Points &amp; Platform Rules</h1>
             <p class="guide-muted">
-                Read how the monthly payout cycle works before setting up your account. Just like Facebook, you enter your account number once, accumulate earnings during the month, and payouts are sent <strong>after the month ends</strong> (<strong id="guideMonthEndLabel" style="color:#fde68a;">End of Month</strong>).
-            </p>
+                Read how payouts and points work before setting up your account. Save your payout account details once and receive payouts across any country.</p>
 
             <div class="info-grid">
                 <div class="info-box">
                     <strong>1. How the Monthly System Works</strong>
                     <p>
-                        Save your bank account details once. All eligible payouts are scheduled for processing after the active calendar month closes, once you reach the minimum threshold (<strong id="guideMinLabel">₦50,000</strong>).
+                        Save your bank account details once. Save your bank or payment account details once. Eligible payouts are processed once you reach the minimum threshold (<strong id="guideMinLabel">₦50,000</strong>).
                     </p>
                 </div>
 
@@ -263,7 +262,7 @@
             <h2>Rules You Must Follow</h2>
             <ol class="rules-list">
                 <li><strong>Accurate Account Details:</strong> The account holder name must match your verified profile identity. Incorrect account numbers may delay or fail month-end transfer.</li>
-                <li><strong>Month-End Payout Schedule:</strong> Payouts are not instant withdrawals; they are grouped and processed after the month ends.</li>
+                <li><strong>Global Payout Accounts:</strong> Bank accounts, IBANs, and payment methods from any country are supported when details are accurate.</li>
                 <li><strong>Minimum Payout Threshold:</strong> You must meet the minimum monthly payout amount (<span id="guideMinRuleText">₦50,000</span>) before locking in a payout.</li>
                 <li><strong>Halal Conduct &amp; Fair Play:</strong> Fake point manipulation, abuse, harassment, or policy violations can result in payout hold or account suspension.</li>
             </ol>
@@ -309,14 +308,10 @@
 
             <form onsubmit="scheduleGuideMonthlyPayout(event)" style="display:flex; gap:10px; flex-wrap:wrap; align-items:end; border-top:1px solid rgba(255,255,255,0.1); padding-top:14px;">
                 <div class="p-field" style="flex:1 1 220px;">
-                    <label for="guidePayoutAmount">
-                        Amount for Month-End Payout (<span id="guideCurrCode">NGN</span> • Min <span id="guideMinInputLabel">₦50,000</span>)
-                    </label>
+                    <label for="guidePayoutAmount">Payout Amount (<span id="guideCurrCode">NGN</span> &bull; Min <span id="guideMinInputLabel">₦50,000</span>)</label>
                     <input type="number" id="guidePayoutAmount" min="1" step="any" value="50000" required>
                 </div>
-                <button type="submit" class="btn-gold">
-                    🗓️ Lock In Month-End Payout
-                </button>
+                <button type="submit" class="btn-gold">Request Payout</button>
             </form>
 
             <div id="guidePayoutHistory" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div>
@@ -396,7 +391,7 @@
 
             if (acc && acc.accountNumber) {
                 document.getElementById("guideSavedAccTitle").textContent = `${escapeText(acc.bankName)} • ${escapeText(acc.accountNumber)}`;
-                document.getElementById("guideSavedAccSub").textContent = `Account Holder: ${escapeText(acc.holderName)} • Paid after month ends (${monthEnd})`;
+                document.getElementById("guideSavedAccSub").textContent = `Account Holder: ${escapeText(acc.holderName)} • Global Payout Account`;
                 if (!document.getElementById("guideAccountNumber").value) {
                     document.getElementById("guideAccountNumber").value = acc.accountNumber;
                     document.getElementById("guideBankName").value = acc.bankName;
@@ -404,7 +399,7 @@
                 }
             } else {
                 document.getElementById("guideSavedAccTitle").textContent = "No Payout Account Saved Yet";
-                document.getElementById("guideSavedAccSub").textContent = `Save your account number below to receive month-end payouts (${monthEnd}).`;
+                document.getElementById("guideSavedAccSub").textContent = `Save your account details below to receive payouts.`;
             }
 
             document.getElementById("guidePayoutHistory").innerHTML = (Array.isArray(list) ? list : [])
@@ -468,7 +463,7 @@
                 amountText: fmtMoney(amt),
                 pts: ptsNeeded,
                 accountSummary: `${acc.bankName} • ${acc.accountNumber} (${acc.holderName})`,
-                status: `Scheduled — Sent after month ends (${monthEnd})`,
+                status: "Scheduled",
                 createdAt: new Date().toLocaleString()
             });
             localStorage.setItem("jaliq_monthly_payouts", JSON.stringify(list));

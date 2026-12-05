@@ -11,8 +11,8 @@ class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
     this.apiBaseUrl = const String.fromEnvironment(
-      'JALIQ_API_URL',
-      defaultValue: 'https://jaliq-backend.onrender.com',
+      'HALALMATE_API_URL',
+      defaultValue: 'https://halalmate-backend.onrender.com',
     ),
     this.onAccountDeleted,
   });
@@ -76,7 +76,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<String> _readToken(SharedPreferences prefs) async {
     return (prefs.getString('auth_token') ??
-            prefs.getString('jaliq_token') ??
+            prefs.getString('halalmate_token') ??
             '')
         .trim();
   }
@@ -84,7 +84,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _hydrateFromStorage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final rawProfile = prefs.getString('jaliq_onboarding_profile');
+      final rawProfile = prefs.getString('halalmate_onboarding_profile');
       if (rawProfile != null && rawProfile.isNotEmpty) {
         final decoded = jsonDecode(rawProfile);
         if (decoded is Map<String, dynamic> && mounted) {
@@ -128,7 +128,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final token = await _readToken(prefs);
 
       Map<String, dynamic> existing = {};
-      final rawExisting = prefs.getString('jaliq_onboarding_profile');
+      final rawExisting = prefs.getString('halalmate_onboarding_profile');
       if (rawExisting != null && rawExisting.isNotEmpty) {
         try {
           final decoded = jsonDecode(rawExisting);
@@ -138,7 +138,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         } catch (_) {}
       }
       await prefs.setString(
-        'jaliq_onboarding_profile',
+        'halalmate_onboarding_profile',
         jsonEncode({...existing, ...payload}),
       );
 

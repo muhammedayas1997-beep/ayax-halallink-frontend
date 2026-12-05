@@ -17,24 +17,24 @@ Future<void> main() async {
   final savedLangCode = (prefs.getString('selected_language') ?? 'en').trim();
   final safeLangCode = savedLangCode.isEmpty ? 'en' : savedLangCode;
 
-  runApp(JaliqApp(initialLocale: Locale(safeLangCode)));
+  runApp(HalalMateApp(initialLocale: Locale(safeLangCode)));
 }
 
-class JaliqApp extends StatefulWidget {
+class HalalMateApp extends StatefulWidget {
   final Locale initialLocale;
-  const JaliqApp({super.key, required this.initialLocale});
+  const HalalMateApp({super.key, required this.initialLocale});
 
   static void setLocale(BuildContext context, Locale newLocale) {
-    final _JaliqAppState? state =
-        context.findAncestorStateOfType<_JaliqAppState>();
+    final _HalalMateAppState? state =
+        context.findAncestorStateOfType<_HalalMateAppState>();
     state?.setLocale(newLocale);
   }
 
   @override
-  State<JaliqApp> createState() => _JaliqAppState();
+  State<HalalMateApp> createState() => _HalalMateAppState();
 }
 
-class _JaliqAppState extends State<JaliqApp> {
+class _HalalMateAppState extends State<HalalMateApp> {
   late Locale _locale;
 
   @override
@@ -57,7 +57,7 @@ class _JaliqAppState extends State<JaliqApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Jaliq',
+      title: 'HalalMate',
       debugShowCheckedModeBanner: false,
       locale: _locale,
       // Automatically handles Left-to-Right (LTR) and Right-to-Left (RTL)

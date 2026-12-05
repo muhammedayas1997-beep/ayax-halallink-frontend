@@ -10,8 +10,8 @@ class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({
     super.key,
     this.apiBaseUrl = const String.fromEnvironment(
-      'JALIQ_API_URL',
-      defaultValue: 'https://jaliq-backend.onrender.com',
+      'HALALMATE_API_URL',
+      defaultValue: 'https://halalmate-backend.onrender.com',
     ),
     this.onCompleted,
   });
@@ -108,10 +108,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = (prefs.getString('auth_token') ??
-              prefs.getString('jaliq_token') ??
+              prefs.getString('halalmate_token') ??
               '')
           .trim();
-      await prefs.setString('jaliq_onboarding_profile', jsonEncode(payload));
+      await prefs.setString('halalmate_onboarding_profile', jsonEncode(payload));
 
       try {
         await http

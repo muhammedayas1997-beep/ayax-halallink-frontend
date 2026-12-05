@@ -32,7 +32,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       'email': 'fatima@gmail.com',
       'phone': '+966 50 412 8891',
       'country': 'Saudi Arabia',
-      'bio': 'Modest fashion curator & Jaliq community mentor.',
+      'bio': 'Modest fashion curator & HalalMate community mentor.',
       'points': 1450,
       'status': 'Active',
       'joined': '2026-08-14',
@@ -235,7 +235,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         }
       }
 
-      if (!silent) _showToast('Synced with Jaliq backend API');
+      if (!silent) _showToast('Synced with HalalMate backend API');
     } catch (e) {
       if (!silent) _showToast('Backend sync fallback active: $e');
     } finally {
@@ -496,7 +496,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   'points': 1000,
                   'status': 'Active',
                   'joined': '2026-12-05',
-                  'bankName': 'Jaliq Settlement Bank',
+                  'bankName': 'HalalMate Settlement Bank',
                   'accountNumber': acctCtrl.text.trim().isEmpty ? '0192837465' : acctCtrl.text.trim(),
                 });
               });
@@ -662,7 +662,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Jaliq • Master Admin Control Center', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('HalalMate • Master Admin Control Center', style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: const Color(0xFF0E6B50),
         foregroundColor: Colors.white,
         actions: [

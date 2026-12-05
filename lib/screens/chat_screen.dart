@@ -30,7 +30,7 @@ class ChatScreen extends StatefulWidget {
     this.partnerAvatar =
         'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80',
     this.partnerBio =
-        'Jaliq community member connecting respectfully across borders.',
+        'HalalMate community member connecting respectfully across borders.',
     required this.receiverLanguage,
     this.serverUrl = 'https://ayax-halallink-backend.onrender.com',
     this.authToken,

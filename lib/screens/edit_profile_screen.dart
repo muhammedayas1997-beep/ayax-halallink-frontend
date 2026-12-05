@@ -19,7 +19,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80';
 
   static const String _apiBaseUrl = String.fromEnvironment(
-    'JALIQ_API_BASE_URL',
+    'HALALMATE_API_BASE_URL',
     defaultValue: 'https://ayax-halallink-backend.onrender.com',
   );
 
@@ -48,7 +48,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   ];
 
   final TextEditingController _fullNameController =
-      TextEditingController(text: 'Jaliq Nikah Member');
+      TextEditingController(text: 'HalalMate Member');
   final TextEditingController _usernameController =
       TextEditingController(text: '@member');
   final TextEditingController _ageController = TextEditingController();
@@ -119,7 +119,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
 
-    final rawUser = prefs.getString('jaliq_user');
+    final rawUser = prefs.getString('halalmate_user');
     Map<String, dynamic> userMap = {};
     if (rawUser != null && rawUser.isNotEmpty) {
       try {
@@ -128,7 +128,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       } catch (_) {}
     }
 
-    final rawCriteria = prefs.getString('jaliq_spouse_criteria');
+    final rawCriteria = prefs.getString('halalmate_spouse_criteria');
     Map<String, dynamic> criteriaMap = {};
     if (rawCriteria != null && rawCriteria.isNotEmpty) {
       try {
@@ -137,7 +137,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       } catch (_) {}
     }
 
-    final rawGallery = prefs.getString('jaliq_profile_gallery');
+    final rawGallery = prefs.getString('halalmate_profile_gallery');
     List> loadedGallery = [];
     if (rawGallery != null && rawGallery.isNotEmpty) {
       try {
@@ -153,7 +153,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     setState(() {
       _fullNameController.text =
-          (userMap['name'] ?? userMap['fullName'] ?? 'Jaliq Nikah Member')
+          (userMap['name'] ?? userMap['fullName'] ?? 'HalalMate Member')
               .toString();
       final rawHandle =
           (userMap['username'] ?? prefs.getString('user_handle') ?? '@member')
@@ -199,7 +199,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       _followers = (userMap['followers'] as int?) ?? 128;
       _following = (userMap['following'] as int?) ?? 42;
-      _points = prefs.getInt('jaliq_live_points') ??
+      _points = prefs.getInt('halalmate_live_points') ??
           (userMap['points'] as int?) ??
           150000;
 
@@ -315,7 +315,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final updatedGallery = [...added, ..._galleryPhotos];
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-          'jaliq_profile_gallery', jsonEncode(updatedGallery));
+          'halalmate_profile_gallery', jsonEncode(updatedGallery));
 
       if (!mounted) return;
       setState(() {
@@ -338,7 +338,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Future<void> _deleteGalleryPhoto(String id) async {
     final updated = _galleryPhotos.where((p) => p['id'] != id).toList();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('jaliq_profile_gallery', jsonEncode(updated));
+    await prefs.setString('halalmate_profile_gallery', jsonEncode(updated));
     if (!mounted) return;
     setState(() => _galleryPhotos = updated);
   }
@@ -422,7 +422,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('auth_token') ??
-          prefs.getString('jaliq_token') ??
+          prefs.getString('halalmate_token') ??
           '';
 
       String? avatarPayload;
@@ -461,10 +461,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         'updatedAt': DateTime.now().toIso8601String(),
       };
 
-      await prefs.setString('jaliq_user', jsonEncode(updatedUser));
-      await prefs.setString('jaliq_spouse_criteria', jsonEncode(spouseCriteria));
+      await prefs.setString('halalmate_user', jsonEncode(updatedUser));
+      await prefs.setString('halalmate_spouse_criteria', jsonEncode(spouseCriteria));
       await prefs.setString(
-          'jaliq_profile_gallery', jsonEncode(_galleryPhotos));
+          'halalmate_profile_gallery', jsonEncode(_galleryPhotos));
       await prefs.setString('user_bio', _bioController.text.trim());
       await prefs.setString('user_city', _cityController.text.trim());
       await prefs.setString('user_country', _country);
@@ -532,7 +532,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               Navigator.pop(dialogCtx);
               final prefs = await SharedPreferences.getInstance();
               final token = prefs.getString('auth_token') ??
-                  prefs.getString('jaliq_token') ??
+                  prefs.getString('halalmate_token') ??
                   '';
 
               try {
@@ -632,7 +632,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           children: [
                             Text(
                               _fullNameController.text.trim().isEmpty
-                                  ? 'Jaliq Nikah Member'
+                                  ? 'HalalMate Member'
                                   : _fullNameController.text.trim(),
                               style: const TextStyle(
                                 fontSize: 18,

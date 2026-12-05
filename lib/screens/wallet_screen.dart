@@ -9,8 +9,8 @@ class WalletScreen extends StatefulWidget {
   const WalletScreen({
     super.key,
     this.apiBaseUrl = const String.fromEnvironment(
-      'JALIQ_API_URL',
-      defaultValue: 'https://jaliq-backend.onrender.com',
+      'HALALMATE_API_URL',
+      defaultValue: 'https://halalmate-backend.onrender.com',
     ),
   });
 
@@ -77,7 +77,7 @@ class _WalletScreenState extends State<WalletScreen> {
 
   Future<String> _readToken(SharedPreferences prefs) async {
     return (prefs.getString('auth_token') ??
-            prefs.getString('jaliq_token') ??
+            prefs.getString('halalmate_token') ??
             '')
         .trim();
   }
@@ -86,11 +86,11 @@ class _WalletScreenState extends State<WalletScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final savedPts =
-          prefs.getInt('jaliq_points_balance') ?? prefs.getInt('jaliq_live_points');
-      final savedCurr = (prefs.getString('jaliq_currency') ?? '').toUpperCase();
+          prefs.getInt('halalmate_points_balance') ?? prefs.getInt('halalmate_live_points');
+      final savedCurr = (prefs.getString('halalmate_currency') ?? '').toUpperCase();
 
       Map<String, dynamic>? savedAcc;
-      final rawAcc = prefs.getString('jaliq_payout_account');
+      final rawAcc = prefs.getString('halalmate_payout_account');
       if (rawAcc != null && rawAcc.isNotEmpty) {
         try {
           final decoded = jsonDecode(rawAcc);
@@ -130,8 +130,8 @@ class _WalletScreenState extends State<WalletScreen> {
   Future<void> _saveBalance(int newBalance) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('jaliq_points_balance', newBalance);
-      await prefs.setInt('jaliq_live_points', newBalance);
+      await prefs.setInt('halalmate_points_balance', newBalance);
+      await prefs.setInt('halalmate_live_points', newBalance);
     } catch (_) {}
   }
 
@@ -139,7 +139,7 @@ class _WalletScreenState extends State<WalletScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-        'jaliq_payout_account',
+        'halalmate_payout_account',
         jsonEncode({
           'bankName': _bankNameController.text.trim(),
           'accountNumber': _accountNumberController.text.trim(),
@@ -319,7 +319,7 @@ class _WalletScreenState extends State<WalletScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Jaliq • Wallet & Cash Out',
+          'HalalMate • Wallet & Cash Out',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: const Color(0xFF0E6B50),
@@ -436,7 +436,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 setState(() => _selectedCurrency = val);
                 try {
                   final prefs = await SharedPreferences.getInstance();
-                  await prefs.setString('jaliq_currency', val);
+                  await prefs.setString('halalmate_currency', val);
                 } catch (_) {}
               },
             ),

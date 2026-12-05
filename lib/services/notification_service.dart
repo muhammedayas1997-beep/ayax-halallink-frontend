@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class JaliqNotificationService {
+class HalalMateNotificationService {
   static final ValueNotifier<int> unreadNotifications = ValueNotifier<int>(0);
   static final ValueNotifier<int> unreadMessages = ValueNotifier<int>(0);
 

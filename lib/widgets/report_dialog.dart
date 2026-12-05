@@ -11,8 +11,8 @@ class ReportScreen extends StatefulWidget {
     super.key,
     this.reportedUser = 'Community Member',
     this.apiBaseUrl = const String.fromEnvironment(
-      'JALIQ_API_URL',
-      defaultValue: 'https://jaliq-backend.onrender.com',
+      'HALALMATE_API_URL',
+      defaultValue: 'https://halalmate-backend.onrender.com',
     ),
   });
 
@@ -66,13 +66,13 @@ class _ReportScreenState extends State<ReportScreen> {
       final token = prefs.getString('auth_token') ?? '';
 
       List<dynamic> existingReports = [];
-      final rawReports = prefs.getString('jaliq_reports');
+      final rawReports = prefs.getString('halalmate_reports');
       if (rawReports != null && rawReports.isNotEmpty) {
         final decoded = jsonDecode(rawReports);
         if (decoded is List) existingReports = decoded;
       }
       existingReports.insert(0, reportPayload);
-      await prefs.setString('jaliq_reports', jsonEncode(existingReports));
+      await prefs.setString('halalmate_reports', jsonEncode(existingReports));
 
       try {
         await http
@@ -91,7 +91,7 @@ class _ReportScreenState extends State<ReportScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content:
-              Text('Report submitted. Thank you for keeping Jaliq safe.'),
+              Text('Report submitted. Thank you for keeping HalalMate safe.'),
         ),
       );
       if (Navigator.of(context).canPop()) {

@@ -21,7 +21,7 @@ class FeedScreen extends StatefulWidget {
   const FeedScreen({
     super.key,
     this.currentUserId = 'member',
-    this.currentUserName = 'Jaliq Nikah Member',
+    this.currentUserName = 'HalalMate Member',
     this.currentUserGender = '',
     this.currentUserCountry = 'Nigeria',
     this.currentUserAvatar,
@@ -319,7 +319,7 @@ class _FeedScreenState extends State<FeedScreen> {
       'category': 'Halal Business & Career',
       'time': '4 hours ago',
       'text':
-          'Honesty in contracts and craftsmanship brings barakah to every business partnership. Greetings from Cairo to all Jaliq members!',
+          'Honesty in contracts and craftsmanship brings barakah to every business partnership. Greetings from Cairo to all HalalMate members!',
       'imageUrl': null,
       'localFilePath': null,
       'likes': 41,
@@ -546,8 +546,8 @@ class _FeedScreenState extends State<FeedScreen> {
 
   void _goToLive({bool isHost = true, Map<String, dynamic>? room}) {
     final roomId = room != null
-        ? 'jaliq_${room['id']}'
-        : 'jaliq_live_${widget.currentUserId}';
+        ? 'halalmate_${room['id']}'
+        : 'halalmate_live_${widget.currentUserId}';
     final displayName =
         room != null ? (room['hostName'] as String) : widget.currentUserName;
     Navigator.of(context).push(
@@ -699,10 +699,10 @@ class _FeedScreenState extends State<FeedScreen> {
             'age': '',
             'country': widget.currentUserCountry,
             'city': '',
-            'roleTitle': 'Jaliq Nikah Member',
+            'roleTitle': 'HalalMate Member',
             'followers': _totalFollowers,
             'avatar': _userAvatarUrl,
-            'bio': 'Active Jaliq member.',
+            'bio': 'Active HalalMate member.',
           }
         : _communityUsers.firstWhere(
             (u) => u['id'] == authorId,
@@ -1205,7 +1205,7 @@ class _FeedScreenState extends State<FeedScreen> {
         backgroundColor: const Color(0xFF0B192C),
         foregroundColor: Colors.white,
         title: const Text(
-          'Jaliq Nikah',
+          'HalalMate',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [

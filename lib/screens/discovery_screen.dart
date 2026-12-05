@@ -214,7 +214,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Jaliq',
+          'HalalMate',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Color(0xFF0E6B50),

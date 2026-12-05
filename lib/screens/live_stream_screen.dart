@@ -307,7 +307,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
   Future<void> _broadcastLiveEvent(Map<String, dynamic> payload) async {
     try {
       await ZegoUIKitPrebuiltLiveStreamingController().message.send(
-            jsonEncode({'jaliq_live_sync': payload}),
+            jsonEncode({'halalmate_live_sync': payload}),
           );
     } catch (_) {}
   }
@@ -317,8 +317,8 @@ class _LiveStreamScreenState extends State<LiveStreamScreen>
       try {
         final decoded = jsonDecode(msg.message);
         if (decoded is Map<String, dynamic> &&
-            decoded['jaliq_live_sync'] != null) {
-          final ev = Map<String, dynamic>.from(decoded['jaliq_live_sync']);
+            decoded['halalmate_live_sync'] != null) {
+          final ev = Map<String, dynamic>.from(decoded['halalmate_live_sync']);
           final type = ev['type'];
           if (type == 'chat') {
             _appendFeed(

@@ -23,8 +23,8 @@ class PayoutGuideScreen extends StatefulWidget {
   const PayoutGuideScreen({
     super.key,
     this.apiBaseUrl = const String.fromEnvironment(
-      'JALIQ_API_URL',
-      defaultValue: 'https://jaliq-backend.onrender.com',
+      'HALALMATE_API_URL',
+      defaultValue: 'https://halalmate-backend.onrender.com',
     ),
   });
 
@@ -204,20 +204,20 @@ class _PayoutGuideScreenState extends State<PayoutGuideScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final savedCurr =
-          (prefs.getString('jaliq_currency') ?? 'NGN').toUpperCase();
-      final pts = prefs.getInt('jaliq_live_points') ??
-          prefs.getInt('jaliq_points_balance') ??
+          (prefs.getString('halalmate_currency') ?? 'NGN').toUpperCase();
+      final pts = prefs.getInt('halalmate_live_points') ??
+          prefs.getInt('halalmate_points_balance') ??
           250000;
 
       Map<String, dynamic>? acc;
-      final rawAcc = prefs.getString('jaliq_payout_account');
+      final rawAcc = prefs.getString('halalmate_payout_account');
       if (rawAcc != null && rawAcc.isNotEmpty) {
         final decoded = jsonDecode(rawAcc);
         if (decoded is Map<String, dynamic>) acc = decoded;
       }
 
       List> history = [];
-      final rawHistory = prefs.getString('jaliq_monthly_payouts');
+      final rawHistory = prefs.getString('halalmate_monthly_payouts');
       if (rawHistory != null && rawHistory.isNotEmpty) {
         final decoded = jsonDecode(rawHistory);
         if (decoded is List) {
@@ -279,9 +279,9 @@ class _PayoutGuideScreenState extends State<PayoutGuideScreen> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('jaliq_payout_account', jsonEncode(accMap));
+      await prefs.setString('halalmate_payout_account', jsonEncode(accMap));
       final token = (prefs.getString('auth_token') ??
-              prefs.getString('jaliq_token') ??
+              prefs.getString('halalmate_token') ??
               '')
           .trim();
 
@@ -350,14 +350,14 @@ class _PayoutGuideScreenState extends State<PayoutGuideScreen> {
       };
 
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('jaliq_live_points', updatedPts);
-      await prefs.setInt('jaliq_points_balance', updatedPts);
+      await prefs.setInt('halalmate_live_points', updatedPts);
+      await prefs.setInt('halalmate_points_balance', updatedPts);
 
       final updatedHistory = [newEntry, ..._payoutHistory];
-      await prefs.setString('jaliq_monthly_payouts', jsonEncode(updatedHistory));
+      await prefs.setString('halalmate_monthly_payouts', jsonEncode(updatedHistory));
 
       final token = (prefs.getString('auth_token') ??
-              prefs.getString('jaliq_token') ??
+              prefs.getString('halalmate_token') ??
               '')
           .trim();
 
@@ -433,7 +433,7 @@ class _PayoutGuideScreenState extends State<PayoutGuideScreen> {
             onChanged: (val) async {
               if (val == null || !_currencies.containsKey(val)) return;
               final prefs = await SharedPreferences.getInstance();
-              await prefs.setString('jaliq_currency', val);
+              await prefs.setString('halalmate_currency', val);
               if (!mounted) return;
               setState(() {
                 _selectedCurrency = val;

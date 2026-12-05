@@ -849,8 +849,6 @@
             if (!Number.isFinite(num) || num < 0) return INITIAL_SIGNUP_POINTS;
             return Math.floor(num);
         }
-            return intVal;
-        }
 
         function enforceInitialPointsRule() {
             try {
@@ -2577,11 +2575,8 @@
             if (user && typeof user === "object") {
                 const existing = JSON.parse(localStorage.getItem(SESSION_KEYS.user) || "{}");
                 const rawPts = Number(user.points ?? existing.points ?? 100);
-                const spent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
                 const normalizedPoints =
-                    Number.isFinite(rawPts) && rawPts >= 0
-                        ? (Math.floor(rawPts) >= 100000 ? Math.max(0, 100 - spent) : Math.floor(rawPts))
-                        : 100;
+                    Number.isFinite(rawPts) && rawPts >= 0 ? Math.floor(rawPts) : 100;
                 localStorage.setItem("jaliq_live_points", String(normalizedPoints));
                 localStorage.setItem(
                     SESSION_KEYS.user,
@@ -2650,19 +2645,18 @@
 
     function readPointsSafe() {
         try {
-            const spent = Math.max(0, Number(localStorage.getItem("jaliq_points_spent") || "0"));
             const rawPts = localStorage.getItem("jaliq_live_points");
             if (rawPts !== null && rawPts !== "") {
                 const n = Number(rawPts);
                 if (Number.isFinite(n) && n >= 0) {
-                    return Math.floor(n) >= 100000 ? Math.max(0, 100 - spent) : Math.floor(n);
+                    return Math.floor(n);
                 }
             }
             const rawUser = localStorage.getItem("jaliq_user");
             const u = rawUser ? JSON.parse(rawUser) : {};
             const uPts = Number(u.points ?? 100);
             if (Number.isFinite(uPts) && uPts >= 0) {
-                return Math.floor(uPts) >= 100000 ? Math.max(0, 100 - spent) : Math.floor(uPts);
+                return Math.floor(uPts);
             }
         } catch (_) {}
         return 100;
@@ -3431,4 +3425,3 @@
 <!-- /Jaliq Feed Security Hardening -->
 </body>
 </html>
-

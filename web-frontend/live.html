@@ -803,23 +803,6 @@
             margin-top: 2px;
         }
 
-        .packs-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-            gap: 12px;
-        }
-
-        .pack-card {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1.5px solid #D4AF37;
-            border-radius: 16px;
-            padding: 14px;
-            text-align: center;
-        }
-
-        .pack-card strong { display: block; font-size: 16px; color: #fde68a; margin-bottom: 4px; }
-        .pack-card span { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 10px; }
-
         @media (max-width: 760px) {
             .live-wrapper {
                 padding: 8px 10px 14px;
@@ -914,7 +897,6 @@
                 </div>
             </div>
 
-            <!-- Maɓallan Camera da Live a waje a fili koyaushe -->
             <div class="always-visible-stage-bar" id="alwaysVisibleStageBar">
                 <button type="button" class="standalone-pill-btn pill-cam-btn" id="toggleCameraBtn" onclick="toggleDeviceCamera()">
                     📷 Open Camera
@@ -1135,7 +1117,6 @@
             </div>
         </div>
     </div>
-    </div>
 
     <div class="sheet-modal" id="withdrawModal" onclick="closeSheetBackdrop(event, 'withdrawModal')">
         <div class="sheet-card" style="max-width:540px;">
@@ -1200,13 +1181,6 @@
             { id: "fig", name: "Fig", emoji: "🫐", pts: 25000 }
         ];
 
-        const PACKS = [
-            { pts: 5000, label: "5,000 Pts" },
-            { pts: 25000, label: "25,000 Pts" },
-            { pts: 100000, label: "100,000 Pts" },
-            { pts: 250000, label: "250,000 Pts" }
-        ];
-
         let giftQty = 1;
         let likesCount = 0;
         let selectedRecipientIndex = 0;
@@ -1218,7 +1192,6 @@
         let battleSecondsLeft = 180;
         let battleRunning = false;
 
-        // Host is index 0; any additional item is a Guest on Stage
         let stageParticipants = [
             { name: "Host Stage", role: "host", pts: 0 }
         ];
@@ -1584,7 +1557,6 @@
 
         function openGiftModal() {
             populateSenderSelects();
-            // Host is always primary gift receiver when going live
             const hostTarget = stageParticipants[0] || { name: "Host Stage" };
             document.getElementById("giftTargetNameLabel").textContent = hostTarget.name;
             renderGiftsCatalog();
@@ -1617,7 +1589,6 @@
             const senderVal = document.getElementById("giftSenderSelect")?.value || "viewer";
             const senderName = senderVal.startsWith("guest:") ? `${senderVal.replace("guest:", "")} (Guest)` : "Viewer";
 
-            // Live host receives gifts (adds to host balance & stage score)
             setUserPts(getUserPts() + totalPts);
             const host = stageParticipants[0];
             if (host) host.pts += totalPts;
@@ -1650,80 +1621,6 @@
             appendLog("Cash Gift", `${senderName} sent ${fmtMoney(amt)} (+${ptsEarned.toLocaleString()} Pts) to Host.`);
             closeSheet("cashGiftModal");
             renderAll();
-        }
-
-        function openBuyPointsModal() {
-            const grid = document.getElementById("pointsPacksGrid");
-            grid.innerHTML = PACKS.map((p) => `
-                <div class="pack-card">
-                    <strong>${escapeText(p.label)}</strong>
-                    <span>${fmtMoney(ptsToLocal(p.pts))}</span>
-                    <button type="button" class="action-emerald-pill" onclick="buyPointsPack(${p.pts})">Top Up</button>
-                </div>
-            `).join("");
-            document.getElementById("buyPointsModal").classList.add("open");
-        }
-
-        function getHalalMateApiBase() {
-            if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
-                return "http://localhost:5000";
-            }
-            return window.HALALMATE_API_BASE || "https://ayax-halallink-backend.onrender.com";
-        }
-
-        function getStoredUserEmail() {
-            try {
-                const rawUser = localStorage.getItem("halalmate_user") || localStorage.getItem("user");
-                if (rawUser) {
-                    const parsed = JSON.parse(rawUser);
-                    if (parsed && parsed.email) return String(parsed.email).trim();
-                }
-            } catch (_) {}
-            return String(localStorage.getItem("halalmate_email") || "").trim();
-        }
-
-        async function buyPointsPack(pts) {
-            const c = getCurr();
-            const amountLocal = Number(ptsToLocal(pts).toFixed(2));
-            let email = getStoredUserEmail();
-
-            if (!email) {
-                email = window.prompt("HalalMate Paystack Checkout — Enter your email address to continue:", "");
-                if (!email) return;
-                email = String(email).trim();
-                localStorage.setItem("halalmate_email", email);
-            }
-
-            if (!email || !email.includes("@")) {
-                alert("Please enter a valid email address for HalalMate payment.");
-                return;
-            }
-
-            try {
-                appendLog("HalalMate Paystack", `Initializing ${pts.toLocaleString()} Pts (${fmtMoney(amountLocal)})...`);
-                const res = await fetch(`${getHalalMateApiBase()}/api/paystack/initialize`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        email,
-                        points: pts,
-                        amountNgn: c.code === "NGN" ? amountLocal : undefined,
-                        currency: c.code,
-                        brand: "HalalMate"
-                    })
-                });
-
-                const data = await res.json();
-                if (!res.ok || !data.authorization_url) {
-                    throw new Error(data.error || "Unable to initialize Paystack checkout.");
-                }
-
-                closeSheet("buyPointsModal");
-                window.location.href = data.authorization_url;
-            } catch (err) {
-                appendLog("Paystack Error", err.message || "Checkout initialization failed.");
-                alert(`HalalMate Paystack Error: ${err.message || "Could not start payment."}`);
-            }
         }
 
         (function handlePaystackReturnNotice() {
@@ -1956,7 +1853,7 @@
             });
 
             const modalEl = document.getElementById("liveBuyPointsBalanceDisplay");
-            if (modalEl) modalEl.textContent = ${clean.toLocaleString()} Pts;
+            if (modalEl) modalEl.textContent = `${clean.toLocaleString()} Pts`;
 
             const liveEl = document.getElementById("userPointsDisplay");
             if (liveEl) liveEl.textContent = clean.toLocaleString();
@@ -1998,10 +1895,14 @@
                 ? Math.max(0, Math.floor(Number(ptsInput?.value || 0)))
                 : computedPts;
 
+            const finalAmt = document.activeElement === ptsInput
+                ? Number(((finalPts / 100) * meta.ratePer100).toFixed(2))
+                : amt;
+
             const amtEl = document.getElementById("liveSummaryAmountText");
             const ptsEl = document.getElementById("liveSummaryPointsText");
-            if (amtEl) amtEl.textContent = ${meta.symbol};
-            if (ptsEl) ptsEl.textContent = ${finalPts.toLocaleString()} Pts;
+            if (amtEl) amtEl.textContent = `${meta.symbol}${finalAmt.toLocaleString()}`;
+            if (ptsEl) ptsEl.textContent = `${finalPts.toLocaleString()} Pts`;
         }
 
         function syncAmountFromLivePoints() {
@@ -2017,8 +1918,8 @@
 
             const amtEl = document.getElementById("liveSummaryAmountText");
             const ptsEl = document.getElementById("liveSummaryPointsText");
-            if (amtEl) amtEl.textContent = ${meta.symbol};
-            if (ptsEl) ptsEl.textContent = ${pts.toLocaleString()} Pts;
+            if (amtEl) amtEl.textContent = `${meta.symbol}${amt.toLocaleString()}`;
+            if (ptsEl) ptsEl.textContent = `${pts.toLocaleString()} Pts`;
         }
 
         window.openBuyPointsModal = function () {
@@ -2085,7 +1986,7 @@
                     : "https://ayax-halallink-backend.onrender.com");
 
             try {
-                const res = await fetch(${String(baseUrl).replace(/\/+$/, "")}/api/paystack/initialize, {
+                const res = await fetch(`${String(baseUrl).replace(/\/+$/, "")}/api/paystack/initialize`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -2104,7 +2005,7 @@
                 if (typeof closeSheet === "function") closeSheet("buyPointsModal");
                 window.location.href = data.authorization_url;
             } catch (err) {
-                alert(HalalMate Error: );
+                alert(`HalalMate Error: ${err && err.message ? err.message : "Unable to start payment."}`);
             }
         }
 
@@ -2152,7 +2053,7 @@
                                 ? "http://localhost:5000"
                                 : "https://ayax-halallink-backend.onrender.com");
                         try {
-                            await fetch(${String(baseUrl).replace(/\/+$/, "")}/api/paystack/verify/);
+                            await fetch(`${String(baseUrl).replace(/\/+$/, "")}/api/paystack/verify/${encodeURIComponent(txRef)}`);
                         } catch (_) {}
                         if (typeof closeSheet === "function") closeSheet("buyPointsModal");
                         refreshLivePointsModalBalance();
@@ -2175,4 +2076,3 @@
 
 </body>
 </html>
-

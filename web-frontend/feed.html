@@ -740,6 +740,7 @@
             }
         }
     </style>
+    <script src="https://js.paystack.co/v2/inline.js"></script>
 </head>
 <body class="halalmate-app-body">
 
@@ -1115,7 +1116,8 @@
                     </button>
                 </div>
 
-                <div class="modal-box-footer">
+
+            <div class="modal-box-footer">
                     <button type="button" class="btn-ghost" onclick="closeModal('postModal')">Cancel</button>
                     <button type="submit" class="btn-emerald-sm" id="postSubmitBtn">Post</button>
                 </div>
@@ -1145,7 +1147,8 @@
                     <label for="reportNotesInput">Additional Details (Optional)</label>
                     <textarea id="reportNotesInput" rows="3" placeholder="Describe what happened..."></textarea>
                 </div>
-                <div class="modal-box-footer">
+
+            <div class="modal-box-footer">
                     <button type="button" class="btn-ghost" onclick="closeModal('reportModal')">Cancel</button>
                     <button type="submit" class="btn-emerald-sm">Submit Report</button>
                 </div>
@@ -1161,6 +1164,7 @@
                 <button type="button" class="modal-x-btn" onclick="closeModal('memberProfileModal')">&times;</button>
             </div>
             <div id="memberProfileModalBody" class="match-modal-content"></div>
+
             <div class="modal-box-footer">
                 <button type="button" class="btn-ghost" onclick="closeModal('memberProfileModal')">Close</button>
                 <a href="chat.html" class="btn-emerald-sm" id="memberProfileChatBtn">💬 Message</a>
@@ -1176,6 +1180,7 @@
                 <button type="button" class="modal-x-btn" onclick="closeModal('matchDetailModal')">&times;</button>
             </div>
             <div id="matchModalBody" class="match-modal-content"></div>
+
             <div class="modal-box-footer">
                 <button type="button" class="btn-ghost" onclick="closeModal('matchDetailModal')">Close</button>
                 <a href="chat.html" class="btn-emerald-sm" id="matchChatBtn">💬 Message</a>
@@ -3783,6 +3788,84 @@
             }
         }
     </script>
+
+    <script>
+        function getHalalMatePaystackPublicKey() {
+            return window.HALALMATE_PAYSTACK_PUBLIC_KEY || localStorage.getItem("halalmate_paystack_public_key") || "pk_test_9f7c63d1aaeedfbbc2b2e0a49ede6d49897a54d9";
+        }
+
+        async function mountHalalMateApplePay() {
+            const container = document.getElementById("paystack-apple-pay");
+            if (!container || typeof window.PaystackPop !== "function") return;
+            container.innerHTML = "";
+
+            const meta = typeof getSelectedFeedCurrencyMeta === "function"
+                ? getSelectedFeedCurrencyMeta()
+                : { code: "NGN", ratePer100: 1000 };
+
+            const amtVal = Number(document.getElementById("feedCustomAmountInput")?.value || 0);
+            const ptsVal = Number(document.getElementById("feedCustomPointsInput")?.value || 0);
+            const amount = amtVal > 0 ? amtVal : (ptsVal > 0 ? Number(((ptsVal / 100) * meta.ratePer100).toFixed(2)) : 5000);
+
+            const currentUser = typeof window.getCurrentUser === "function" ? window.getCurrentUser() : {};
+            const email = String(currentUser.email || localStorage.getItem("halalmate_email") || "member@halalmate.app").trim();
+            const ref = "HM_AP_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+
+            try {
+                const paystackPop = new window.PaystackPop();
+                await paystackPop.paymentRequest({
+                    key: getHalalMatePaystackPublicKey(),
+                    email,
+                    amount: Math.max(100, Math.round(amount * 100)),
+                    currency: meta.code || "NGN",
+                    ref,
+                    container: "paystack-apple-pay",
+                    loadPaystackCheckoutButton: "paystack-other-channels",
+                    style: {
+                        theme: "dark",
+                        applePay: {
+                            margin: "6px 0",
+                            padding: "10px",
+                            width: "100%",
+                            borderRadius: "10px",
+                            type: "pay",
+                            locale: "en"
+                        }
+                    },
+                    async onSuccess(response) {
+                        const txRef = (response && response.reference) || ref;
+                        const baseUrl =
+                            window.HALALMATE_API_URL ||
+                            window.HALALMATE_API_BASE ||
+                            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                                ? "http://localhost:5000"
+                                : "https://ayax-halallink-backend.onrender.com");
+                        try {
+                            await fetch(${String(baseUrl).replace(/\/+$/, "")}/api/paystack/verify/);
+                        } catch (_) {}
+                        if (typeof closeModal === "function") closeModal("feedBuyPointsModal");
+                        if (typeof refreshFeedPaystackBalanceDisplay === "function") refreshFeedPaystackBalanceDisplay();
+                    },
+                    onError() {},
+                    onCancel() {},
+                    onElementsMount() {}
+                });
+            } catch (_) {}
+        }
+
+        const __origOpenFeedBuyPointsModal = window.openFeedBuyPointsModal;
+        window.openFeedBuyPointsModal = function () {
+            if (typeof __origOpenFeedBuyPointsModal === "function") {
+                __origOpenFeedBuyPointsModal();
+            }
+            setTimeout(mountHalalMateApplePay, 120);
+        };
+    </script>
+
 </body>
 </html>
+
+
+
+
 

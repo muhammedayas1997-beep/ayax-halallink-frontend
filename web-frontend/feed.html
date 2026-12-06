@@ -3708,31 +3708,70 @@
     <div class="modal-backdrop" id="feedBuyPointsModal" onclick="closeBackdrop(event, 'feedBuyPointsModal')">
         <div class="modal-box">
             <div class="modal-box-header">
-                <h3>💎 Buy HalalMate Points (Paystack)</h3>
+                <h3>💎 Buy HalalMate Points</h3>
                 <button type="button" class="modal-x-btn" onclick="closeModal('feedBuyPointsModal')">&times;</button>
             </div>
-            <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px;">
-                Select a points package to continue securely with <strong>HalalMate Paystack</strong>. Points are credited via webhook and creator shares are calculated at 60%.
-            </p>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px;">
-                <button type="button" class="btn-emerald-sm" style="padding:12px; display:flex; flex-direction:column; gap:4px; align-items:center;" onclick="startFeedPaystackPurchase(500, 5000)">
-                    <strong>500 Pts</strong>
-                    <span style="font-size:12px;">₦5,000</span>
-                </button>
-                <button type="button" class="btn-emerald-sm" style="padding:12px; display:flex; flex-direction:column; gap:4px; align-items:center;" onclick="startFeedPaystackPurchase(1000, 10000)">
-                    <strong>1,000 Pts</strong>
-                    <span style="font-size:12px;">₦10,000</span>
-                </button>
-                <button type="button" class="btn-emerald-sm" style="padding:12px; display:flex; flex-direction:column; gap:4px; align-items:center;" onclick="startFeedPaystackPurchase(5000, 50000)">
-                    <strong>5,000 Pts</strong>
-                    <span style="font-size:12px;">₦50,000</span>
-                </button>
-                <button type="button" class="btn-emerald-sm" style="padding:12px; display:flex; flex-direction:column; gap:4px; align-items:center;" onclick="startFeedPaystackPurchase(25000, 250000)">
-                    <strong>25,000 Pts</strong>
-                    <span style="font-size:12px;">₦250,000</span>
-                </button>
+
+            <div style="background:#1e293b; border:1px solid rgba(250,204,21,0.45); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span style="font-size:12px; color:#cbd5e1;">Current Balance:</span>
+                <strong id="feedPaystackBalanceDisplay" style="font-size:15px; color:#fef08a;">0 Pts</strong>
+            </div>
+
+            <div class="form-group" style="margin-bottom:10px;">
+                <label for="feedPaystackCurrency">Select Currency</label>
+                <select id="feedPaystackCurrency" onchange="updateFeedCustomPreview(); setTimeout(mountHalalMateApplePay, 120);">
+                    <option value="NGN" data-symbol="₦" data-rate-per-100="1000">NGN (₦) - Nigerian Naira</option>
+                    <option value="USD" data-symbol="$" data-rate-per-100="1">USD ($) - US Dollar</option>
+                    <option value="EUR" data-symbol="€" data-rate-per-100="0.92">EUR (€) - Euro</option>
+                    <option value="GBP" data-symbol="£" data-rate-per-100="0.79">GBP (£) - British Pound</option>
+                    <option value="GHS" data-symbol="₵" data-rate-per-100="15">GHS (₵) - Ghanaian Cedi</option>
+                    <option value="KES" data-symbol="KSh " data-rate-per-100="130">KES (KSh) - Kenyan Shilling</option>
+                    <option value="ZAR" data-symbol="R" data-rate-per-100="18">ZAR (R) - South African Rand</option>
+                    <option value="SAR" data-symbol="SAR " data-rate-per-100="3.75">SAR - Saudi Riyal</option>
+                    <option value="AED" data-symbol="AED " data-rate-per-100="3.67">AED - UAE Dirham</option>
+                    <option value="CAD" data-symbol="C$" data-rate-per-100="1.36">CAD (C$) - Canadian Dollar</option>
+                    <option value="MYR" data-symbol="RM " data-rate-per-100="4.7">MYR (RM) - Malaysian Ringgit</option>
+                    <option value="TRY" data-symbol="₺" data-rate-per-100="34">TRY (₺) - Turkish Lira</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:10px;">
+                <label for="feedCustomAmountInput">Enter Amount Manually</label>
+                <input
+                    type="number"
+                    id="feedCustomAmountInput"
+                    min="1"
+                    step="any"
+                    placeholder="Enter amount (e.g. 5000)"
+                    oninput="updateFeedCustomPreview()"
+                >
+            </div>
+
+            <div class="form-group" style="margin-bottom:12px;">
+                <label for="feedCustomPointsInput">Or Enter Points Manually</label>
+                <input
+                    type="number"
+                    id="feedCustomPointsInput"
+                    min="1"
+                    step="1"
+                    placeholder="Enter points (e.g. 500)"
+                    oninput="syncAmountFromFeedPoints()"
+                >
+            </div>
+
+            <div id="feedPaystackSummaryBox" style="background:#1e293b; border-radius:10px; padding:9px 12px; margin-bottom:12px; font-size:12px; color:#e2e8f0;">
+                Amount: <strong id="feedSummaryAmountText">₦0</strong> • Points: <strong id="feedSummaryPointsText" style="color:#fef08a;">0 Pts</strong>
+            </div>
+
+            <div id="paystack-apple-pay" style="margin-bottom:8px;"></div>
+            <button type="button" id="paystack-other-channels" class="btn-ghost" style="width:100%; margin-bottom:10px;" onclick="submitFeedCustomPaystackPurchase()">More payment options (Paystack)</button>
+
+            <div class="modal-box-footer">
+                <button type="button" class="btn-ghost" onclick="closeModal('feedBuyPointsModal')">Cancel</button>
+                <button type="button" class="btn-emerald-sm" onclick="submitFeedCustomPaystackPurchase()">Continue to Paystack</button>
             </div>
         </div>
+    </div>
     </div>
 
     <script>
@@ -3864,6 +3903,7 @@
 
 </body>
 </html>
+
 
 
 

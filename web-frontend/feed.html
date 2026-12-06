@@ -1116,8 +1116,7 @@
                     </button>
                 </div>
 
-
-            <div class="modal-box-footer">
+                <div class="modal-box-footer">
                     <button type="button" class="btn-ghost" onclick="closeModal('postModal')">Cancel</button>
                     <button type="submit" class="btn-emerald-sm" id="postSubmitBtn">Post</button>
                 </div>
@@ -1148,7 +1147,7 @@
                     <textarea id="reportNotesInput" rows="3" placeholder="Describe what happened..."></textarea>
                 </div>
 
-            <div class="modal-box-footer">
+                <div class="modal-box-footer">
                     <button type="button" class="btn-ghost" onclick="closeModal('reportModal')">Cancel</button>
                     <button type="submit" class="btn-emerald-sm">Submit Report</button>
                 </div>
@@ -3704,7 +3703,7 @@
 })();
 </script>
 
-    <!-- HALALMATE PAYSTACK BUY POINTS MODAL -->
+    <!-- HALALMATE BUY POINTS MODAL -->
     <div class="modal-backdrop" id="feedBuyPointsModal" onclick="closeBackdrop(event, 'feedBuyPointsModal')">
         <div class="modal-box" style="padding:18px; border-radius:16px;">
             <div class="modal-box-header" style="margin-bottom:14px;">
@@ -3833,7 +3832,7 @@
             });
 
             const modalBal = document.getElementById("feedPaystackBalanceDisplay");
-            if (modalBal) modalBal.textContent = ${clean.toLocaleString()} Pts;
+            if (modalBal) modalBal.textContent = `${clean.toLocaleString()} Pts`;
 
             const sidebarPts = document.getElementById("sidebarUserPoints");
             if (sidebarPts) sidebarPts.textContent = clean.toLocaleString();
@@ -3855,7 +3854,7 @@
         function refreshFeedPaystackBalanceDisplay() {
             const bal = getCurrentFeedPointsBalance();
             const el = document.getElementById("feedPaystackBalanceDisplay");
-            if (el) el.textContent = ${bal.toLocaleString()} Pts;
+            if (el) el.textContent = `${bal.toLocaleString()} Pts`;
         }
 
         function getSelectedFeedCurrencyMeta() {
@@ -3885,8 +3884,8 @@
 
             const amtEl = document.getElementById("feedSummaryAmountText");
             const ptsEl = document.getElementById("feedSummaryPointsText");
-            if (amtEl) amtEl.textContent = ${meta.symbol};
-            if (ptsEl) ptsEl.textContent = ${finalPts.toLocaleString()} Pts;
+            if (amtEl) amtEl.textContent = `${meta.symbol}${amt.toLocaleString()}`;
+            if (ptsEl) ptsEl.textContent = `${finalPts.toLocaleString()} Pts`;
         }
 
         function syncAmountFromFeedPoints() {
@@ -3902,8 +3901,8 @@
 
             const amtEl = document.getElementById("feedSummaryAmountText");
             const ptsEl = document.getElementById("feedSummaryPointsText");
-            if (amtEl) amtEl.textContent = ${meta.symbol};
-            if (ptsEl) ptsEl.textContent = ${pts.toLocaleString()} Pts;
+            if (amtEl) amtEl.textContent = `${meta.symbol}${amt.toLocaleString()}`;
+            if (ptsEl) ptsEl.textContent = `${pts.toLocaleString()} Pts`;
         }
 
         function openFeedBuyPointsModal() {
@@ -3965,7 +3964,7 @@
                     : "https://ayax-halallink-backend.onrender.com");
 
             try {
-                const res = await fetch(${String(baseUrl).replace(/\/+$/, "")}/api/paystack/initialize, {
+                const res = await fetch(`${String(baseUrl).replace(/\/+$/, "")}/api/paystack/initialize`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -3986,7 +3985,7 @@
                 closeModal("feedBuyPointsModal");
                 window.location.href = data.authorization_url;
             } catch (err) {
-                alert(HalalMate Error: );
+                alert(`HalalMate Error: ${err.message || "Could not start payment."}`);
             }
         }
 
@@ -4038,7 +4037,7 @@
                                 ? "http://localhost:5000"
                                 : "https://ayax-halallink-backend.onrender.com");
                         try {
-                            await fetch(${String(baseUrl).replace(/\/+$/, "")}/api/paystack/verify/);
+                            await fetch(`${String(baseUrl).replace(/\/+$/, "")}/api/paystack/verify/${encodeURIComponent(txRef)}`);
                         } catch (_) {}
                         if (typeof closeModal === "function") closeModal("feedBuyPointsModal");
                         refreshFeedPaystackBalanceDisplay();
@@ -4061,10 +4060,3 @@
 
 </body>
 </html>
-
-
-
-
-
-
-

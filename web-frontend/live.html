@@ -1068,14 +1068,73 @@
         </div>
     </div>
 
-    <div class="sheet-modal" id="buyPointsModal" onclick="closeSheetBackdrop(event, 'buyPointsModal')">
-        <div class="sheet-card">
-            <div class="sheet-header">
-                <h3>💎 Top Up Live Points</h3>
+    <div class="sheet-modal" id="buyPointsModal" onclick="if(event.target===this) closeSheet('buyPointsModal')">
+        <div class="sheet-card" style="background:#0f172a; color:#f8fafc; border:1px solid rgba(250,204,21,0.45); border-radius:16px; padding:18px; width:min(460px, calc(100vw - 24px));">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+                <h3 style="margin:0; font-size:17px; font-weight:800; color:#f8fafc;">💎 Buy HalalMate Points</h3>
                 <button type="button" class="sheet-close-btn" onclick="closeSheet('buyPointsModal')">&times;</button>
             </div>
-            <div class="packs-grid" id="pointsPacksGrid"></div>
+
+            <div style="background:#1e293b; border:1px solid rgba(250,204,21,0.5); border-radius:12px; padding:11px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span style="font-size:12px; color:#cbd5e1; font-weight:600;">Points Balance:</span>
+                <strong id="liveBuyPointsBalanceDisplay" style="font-size:16px; color:#fef08a; font-weight:800;">0 Pts</strong>
+            </div>
+
+            <div class="modal-form-stack" style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                    <label for="livePaystackCurrency" style="display:block; margin-bottom:6px; font-size:12px; font-weight:700; color:#f8fafc;">Select Currency</label>
+                    <select id="livePaystackCurrency" style="width:100%; padding:10px 12px; border-radius:10px; font-size:13px; background:#1e293b; color:#f8fafc; border:1px solid rgba(255,255,255,0.22);" onchange="updateLiveCustomPreview(); setTimeout(mountLiveHalalMateApplePay, 120);">
+                        <option value="NGN" data-symbol="₦" data-rate-per-100="1000">NGN (₦) - Nigerian Naira</option>
+                        <option value="USD" data-symbol="$" data-rate-per-100="1">USD ($) - US Dollar</option>
+                        <option value="EUR" data-symbol="€" data-rate-per-100="0.92">EUR (€) - Euro</option>
+                        <option value="GBP" data-symbol="£" data-rate-per-100="0.79">GBP (£) - British Pound</option>
+                        <option value="GHS" data-symbol="₵" data-rate-per-100="15">GHS (₵) - Ghanaian Cedi</option>
+                        <option value="KES" data-symbol="KSh " data-rate-per-100="130">KES (KSh) - Kenyan Shilling</option>
+                        <option value="ZAR" data-symbol="R" data-rate-per-100="18">ZAR (R) - South African Rand</option>
+                        <option value="SAR" data-symbol="SAR " data-rate-per-100="3.75">SAR - Saudi Riyal</option>
+                        <option value="AED" data-symbol="AED " data-rate-per-100="3.67">AED - UAE Dirham</option>
+                        <option value="CAD" data-symbol="C$" data-rate-per-100="1.36">CAD (C$) - Canadian Dollar</option>
+                        <option value="MYR" data-symbol="RM " data-rate-per-100="4.7">MYR (RM) - Malaysian Ringgit</option>
+                        <option value="TRY" data-symbol="₺" data-rate-per-100="34">TRY (₺) - Turkish Lira</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="liveCustomAmountInput" style="display:block; margin-bottom:6px; font-size:12px; font-weight:700; color:#f8fafc;">Enter Amount Manually</label>
+                    <input
+                        type="number"
+                        id="liveCustomAmountInput"
+                        min="1"
+                        step="any"
+                        style="width:100%; padding:10px 12px; border-radius:10px; font-size:13px; background:#1e293b; color:#f8fafc; border:1px solid rgba(255,255,255,0.22);"
+                        placeholder="Enter amount (e.g. 5000)"
+                        oninput="updateLiveCustomPreview()"
+                    >
+                </div>
+
+                <div>
+                    <label for="liveCustomPointsInput" style="display:block; margin-bottom:6px; font-size:12px; font-weight:700; color:#f8fafc;">Or Enter Points Manually</label>
+                    <input
+                        type="number"
+                        id="liveCustomPointsInput"
+                        min="1"
+                        step="1"
+                        style="width:100%; padding:10px 12px; border-radius:10px; font-size:13px; background:#1e293b; color:#f8fafc; border:1px solid rgba(255,255,255,0.22);"
+                        placeholder="Enter points (e.g. 500)"
+                        oninput="syncAmountFromLivePoints()"
+                    >
+                </div>
+
+                <div style="background:#1e293b; border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px; font-size:13px; color:#e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <span>Amount: <strong id="liveSummaryAmountText">₦0</strong></span>
+                    <span>Points: <strong id="liveSummaryPointsText" style="color:#fef08a;">0 Pts</strong></span>
+                </div>
+
+                <div id="live-paystack-apple-pay" style="margin-bottom:4px;"></div>
+                <button type="button" id="live-paystack-other-channels" class="action-emerald-pill" style="width:100%; padding:10px 14px; border-radius:10px; font-weight:800;" onclick="submitLiveCustomPurchase()">Continue</button>
+            </div>
         </div>
+    </div>
     </div>
 
     <div class="sheet-modal" id="withdrawModal" onclick="closeSheetBackdrop(event, 'withdrawModal')">
@@ -1845,5 +1904,275 @@
             }
         });
     </script>
+
+    <script>
+        const LIVE_UNIFIED_POINTS_KEYS = [
+            "halalmate_live_points",
+            "halalmate_points",
+            "halalmate_wallet_points",
+            "halalmate_profile_points"
+        ];
+
+        function readLiveUnifiedBalance() {
+            const vals = [];
+            LIVE_UNIFIED_POINTS_KEYS.forEach((k) => {
+                const rawVal = localStorage.getItem(k);
+                if (rawVal !== null && rawVal !== "") {
+                    const n = Number(rawVal);
+                    if (Number.isFinite(n) && n >= 0) vals.push(Math.floor(n));
+                }
+            });
+            ["halalmate_user", "currentUser", "user"].forEach((uk) => {
+                try {
+                    const obj = JSON.parse(localStorage.getItem(uk) || "null");
+                    if (obj && typeof obj === "object") {
+                        [obj.points, obj.points_balance, obj.pointsBalance, obj.balance].forEach((c) => {
+                            const n = Number(c);
+                            if (Number.isFinite(n) && n >= 0) vals.push(Math.floor(n));
+                        });
+                    }
+                } catch (_) {}
+            });
+            return vals.length ? Math.max(...vals) : 100;
+        }
+
+        function syncLiveUnifiedBalanceEverywhere(pts) {
+            const clean = Math.max(0, Math.floor(Number(pts) || 0));
+            LIVE_UNIFIED_POINTS_KEYS.forEach((k) => {
+                try { localStorage.setItem(k, String(clean)); } catch (_) {}
+            });
+            ["halalmate_user", "currentUser", "user"].forEach((uk) => {
+                try {
+                    const rawObj = localStorage.getItem(uk);
+                    if (rawObj) {
+                        const obj = JSON.parse(rawObj);
+                        if (obj && typeof obj === "object") {
+                            obj.points = clean;
+                            obj.points_balance = clean;
+                            localStorage.setItem(uk, JSON.stringify(obj));
+                        }
+                    }
+                } catch (_) {}
+            });
+
+            const modalEl = document.getElementById("liveBuyPointsBalanceDisplay");
+            if (modalEl) modalEl.textContent = ${clean.toLocaleString()} Pts;
+
+            const liveEl = document.getElementById("userPointsDisplay");
+            if (liveEl) liveEl.textContent = clean.toLocaleString();
+
+            const sideEl = document.getElementById("sidebarUserPoints");
+            if (sideEl) sideEl.textContent = clean.toLocaleString();
+
+            document.querySelectorAll("[data-points-balance], #livePointsBalance, #pointsBalance, #profilePointsBalance").forEach((el) => {
+                el.textContent = clean.toLocaleString();
+            });
+        }
+
+        function refreshLivePointsModalBalance() {
+            const bal = readLiveUnifiedBalance();
+            syncLiveUnifiedBalanceEverywhere(bal);
+        }
+
+        function getSelectedLiveCurrencyMeta() {
+            const sel = document.getElementById("livePaystackCurrency");
+            const opt = sel?.options?.[sel.selectedIndex];
+            const code = sel?.value || "NGN";
+            const symbol = opt?.getAttribute("data-symbol") || "₦";
+            const ratePer100 = Math.max(0.01, Number(opt?.getAttribute("data-rate-per-100") || "1000"));
+            return { code, symbol, ratePer100 };
+        }
+
+        function updateLiveCustomPreview() {
+            const meta = getSelectedLiveCurrencyMeta();
+            const amtInput = document.getElementById("liveCustomAmountInput");
+            const ptsInput = document.getElementById("liveCustomPointsInput");
+            const amt = Math.max(0, Number(amtInput?.value || 0));
+            const computedPts = amt > 0 ? Math.max(1, Math.round((amt / meta.ratePer100) * 100)) : 0;
+
+            if (ptsInput && document.activeElement !== ptsInput) {
+                ptsInput.value = amt > 0 ? String(computedPts) : "";
+            }
+
+            const finalPts = document.activeElement === ptsInput
+                ? Math.max(0, Math.floor(Number(ptsInput?.value || 0)))
+                : computedPts;
+
+            const amtEl = document.getElementById("liveSummaryAmountText");
+            const ptsEl = document.getElementById("liveSummaryPointsText");
+            if (amtEl) amtEl.textContent = ${meta.symbol};
+            if (ptsEl) ptsEl.textContent = ${finalPts.toLocaleString()} Pts;
+        }
+
+        function syncAmountFromLivePoints() {
+            const meta = getSelectedLiveCurrencyMeta();
+            const amtInput = document.getElementById("liveCustomAmountInput");
+            const ptsInput = document.getElementById("liveCustomPointsInput");
+            const pts = Math.max(0, Math.floor(Number(ptsInput?.value || 0)));
+            const amt = pts > 0 ? Number(((pts / 100) * meta.ratePer100).toFixed(2)) : 0;
+
+            if (amtInput) {
+                amtInput.value = pts > 0 ? String(amt) : "";
+            }
+
+            const amtEl = document.getElementById("liveSummaryAmountText");
+            const ptsEl = document.getElementById("liveSummaryPointsText");
+            if (amtEl) amtEl.textContent = ${meta.symbol};
+            if (ptsEl) ptsEl.textContent = ${pts.toLocaleString()} Pts;
+        }
+
+        window.openBuyPointsModal = function () {
+            refreshLivePointsModalBalance();
+            const savedCurr = String(localStorage.getItem("halalmate_currency") || "NGN").toUpperCase();
+            const sel = document.getElementById("livePaystackCurrency");
+            if (sel && [...sel.options].some((o) => o.value === savedCurr)) {
+                sel.value = savedCurr;
+            }
+            const amtInput = document.getElementById("liveCustomAmountInput");
+            const ptsInput = document.getElementById("liveCustomPointsInput");
+            if (amtInput) amtInput.value = "";
+            if (ptsInput) ptsInput.value = "";
+            updateLiveCustomPreview();
+            const modal = document.getElementById("buyPointsModal");
+            if (modal) modal.classList.add("open");
+            setTimeout(mountLiveHalalMateApplePay, 120);
+        };
+
+        async function submitLiveCustomPurchase() {
+            const meta = getSelectedLiveCurrencyMeta();
+            const amtInput = document.getElementById("liveCustomAmountInput");
+            const ptsInput = document.getElementById("liveCustomPointsInput");
+
+            let amount = Number(amtInput?.value || 0);
+            let points = Math.floor(Number(ptsInput?.value || 0));
+
+            if ((!amount || amount <= 0) && points > 0) {
+                amount = Number(((points / 100) * meta.ratePer100).toFixed(2));
+            }
+            if ((!points || points <= 0) && amount > 0) {
+                points = Math.max(1, Math.round((amount / meta.ratePer100) * 100));
+            }
+
+            if (!amount || amount <= 0 || !points || points <= 0) {
+                alert("Please enter an amount or points value.");
+                return;
+            }
+
+            const rawUser = localStorage.getItem("halalmate_user") || localStorage.getItem("user");
+            let email = String(localStorage.getItem("halalmate_email") || "").trim();
+            if (!email && rawUser) {
+                try {
+                    const parsed = JSON.parse(rawUser);
+                    if (parsed && parsed.email) email = String(parsed.email).trim();
+                } catch (_) {}
+            }
+            if (!email) {
+                email = window.prompt("HalalMate — Enter your email address to continue:", "");
+                if (!email) return;
+                email = String(email).trim();
+                localStorage.setItem("halalmate_email", email);
+            }
+            if (!email || !email.includes("@")) {
+                alert("Please enter a valid email address.");
+                return;
+            }
+
+            const baseUrl =
+                window.HALALMATE_API_URL ||
+                window.HALALMATE_API_BASE ||
+                (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                    ? "http://localhost:5000"
+                    : "https://ayax-halallink-backend.onrender.com");
+
+            try {
+                const res = await fetch(${String(baseUrl).replace(/\/+$/, "")}/api/paystack/initialize, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email,
+                        points,
+                        amountNgn: meta.code === "NGN" ? amount : undefined,
+                        amount,
+                        currency: meta.code,
+                        brand: "HalalMate"
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.authorization_url) {
+                    throw new Error(data.error || "Unable to initialize payment session.");
+                }
+                if (typeof closeSheet === "function") closeSheet("buyPointsModal");
+                window.location.href = data.authorization_url;
+            } catch (err) {
+                alert(HalalMate Error: );
+            }
+        }
+
+        async function mountLiveHalalMateApplePay() {
+            const container = document.getElementById("live-paystack-apple-pay");
+            if (!container || typeof window.PaystackPop !== "function") return;
+            container.innerHTML = "";
+
+            const meta = getSelectedLiveCurrencyMeta();
+            const amtVal = Number(document.getElementById("liveCustomAmountInput")?.value || 0);
+            const ptsVal = Number(document.getElementById("liveCustomPointsInput")?.value || 0);
+            const amount = amtVal > 0 ? amtVal : (ptsVal > 0 ? Number(((ptsVal / 100) * meta.ratePer100).toFixed(2)) : 5000);
+
+            const email = String(localStorage.getItem("halalmate_email") || "member@halalmate.app").trim();
+            const ref = "HM_LAP_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+            const pubKey = window.HALALMATE_PAYSTACK_PUBLIC_KEY || localStorage.getItem("halalmate_paystack_public_key") || "pk_test_9f7c63d1aaeedfbbc2b2e0a49ede6d49897a54d9";
+
+            try {
+                const paystackPop = new window.PaystackPop();
+                await paystackPop.paymentRequest({
+                    key: pubKey,
+                    email,
+                    amount: Math.max(100, Math.round(amount * 100)),
+                    currency: meta.code || "NGN",
+                    ref,
+                    container: "live-paystack-apple-pay",
+                    loadPaystackCheckoutButton: "live-paystack-other-channels",
+                    style: {
+                        theme: "dark",
+                        applePay: {
+                            margin: "6px 0",
+                            padding: "10px",
+                            width: "100%",
+                            borderRadius: "10px",
+                            type: "pay",
+                            locale: "en"
+                        }
+                    },
+                    async onSuccess(response) {
+                        const txRef = (response && response.reference) || ref;
+                        const baseUrl =
+                            window.HALALMATE_API_URL ||
+                            window.HALALMATE_API_BASE ||
+                            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                                ? "http://localhost:5000"
+                                : "https://ayax-halallink-backend.onrender.com");
+                        try {
+                            await fetch(${String(baseUrl).replace(/\/+$/, "")}/api/paystack/verify/);
+                        } catch (_) {}
+                        if (typeof closeSheet === "function") closeSheet("buyPointsModal");
+                        refreshLivePointsModalBalance();
+                    },
+                    onError() {},
+                    onCancel() {},
+                    onElementsMount() {}
+                });
+            } catch (_) {}
+        }
+
+        document.addEventListener("DOMContentLoaded", refreshLivePointsModalBalance);
+        window.addEventListener("halalmate:points-updated", refreshLivePointsModalBalance);
+        window.addEventListener("storage", (e) => {
+            if (e.key && (e.key.includes("point") || e.key.includes("user") || e.key.includes("User"))) {
+                refreshLivePointsModalBalance();
+            }
+        });
+    </script>
+
 </body>
 </html>
+

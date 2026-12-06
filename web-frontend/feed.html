@@ -3706,20 +3706,20 @@
 
     <!-- HALALMATE PAYSTACK BUY POINTS MODAL -->
     <div class="modal-backdrop" id="feedBuyPointsModal" onclick="closeBackdrop(event, 'feedBuyPointsModal')">
-        <div class="modal-box">
-            <div class="modal-box-header">
-                <h3>💎 Buy HalalMate Points</h3>
+        <div class="modal-box" style="padding:18px; border-radius:16px;">
+            <div class="modal-box-header" style="margin-bottom:14px;">
+                <h3 style="margin:0; font-size:17px; font-weight:800;">💎 Buy HalalMate Points</h3>
                 <button type="button" class="modal-x-btn" onclick="closeModal('feedBuyPointsModal')">&times;</button>
             </div>
 
-            <div style="background:#1e293b; border:1px solid rgba(250,204,21,0.45); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                <span style="font-size:12px; color:#cbd5e1;">Current Balance:</span>
-                <strong id="feedPaystackBalanceDisplay" style="font-size:15px; color:#fef08a;">0 Pts</strong>
+            <div style="background:#1e293b; border:1px solid rgba(250,204,21,0.5); border-radius:12px; padding:11px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span style="font-size:12px; color:#cbd5e1; font-weight:600;">Points Balance:</span>
+                <strong id="feedPaystackBalanceDisplay" style="font-size:16px; color:#fef08a; font-weight:800;">0 Pts</strong>
             </div>
 
-            <div class="form-group" style="margin-bottom:10px;">
-                <label for="feedPaystackCurrency">Select Currency</label>
-                <select id="feedPaystackCurrency" onchange="updateFeedCustomPreview(); setTimeout(mountHalalMateApplePay, 120);">
+            <div class="form-group" style="margin-bottom:12px;">
+                <label for="feedPaystackCurrency" style="display:block; margin-bottom:6px; font-size:12px; font-weight:700;">Select Currency</label>
+                <select id="feedPaystackCurrency" style="width:100%; padding:10px 12px; border-radius:10px; font-size:13px;" onchange="updateFeedCustomPreview(); setTimeout(mountHalalMateApplePay, 120);">
                     <option value="NGN" data-symbol="₦" data-rate-per-100="1000">NGN (₦) - Nigerian Naira</option>
                     <option value="USD" data-symbol="$" data-rate-per-100="1">USD ($) - US Dollar</option>
                     <option value="EUR" data-symbol="€" data-rate-per-100="0.92">EUR (€) - Euro</option>
@@ -3735,56 +3735,218 @@
                 </select>
             </div>
 
-            <div class="form-group" style="margin-bottom:10px;">
-                <label for="feedCustomAmountInput">Enter Amount Manually</label>
+            <div class="form-group" style="margin-bottom:12px;">
+                <label for="feedCustomAmountInput" style="display:block; margin-bottom:6px; font-size:12px; font-weight:700;">Enter Amount Manually</label>
                 <input
                     type="number"
                     id="feedCustomAmountInput"
                     min="1"
                     step="any"
+                    style="width:100%; padding:10px 12px; border-radius:10px; font-size:13px;"
                     placeholder="Enter amount (e.g. 5000)"
                     oninput="updateFeedCustomPreview()"
                 >
             </div>
 
-            <div class="form-group" style="margin-bottom:12px;">
-                <label for="feedCustomPointsInput">Or Enter Points Manually</label>
+            <div class="form-group" style="margin-bottom:14px;">
+                <label for="feedCustomPointsInput" style="display:block; margin-bottom:6px; font-size:12px; font-weight:700;">Or Enter Points Manually</label>
                 <input
                     type="number"
                     id="feedCustomPointsInput"
                     min="1"
                     step="1"
+                    style="width:100%; padding:10px 12px; border-radius:10px; font-size:13px;"
                     placeholder="Enter points (e.g. 500)"
                     oninput="syncAmountFromFeedPoints()"
                 >
             </div>
 
-            <div id="feedPaystackSummaryBox" style="background:#1e293b; border-radius:10px; padding:9px 12px; margin-bottom:12px; font-size:12px; color:#e2e8f0;">
-                Amount: <strong id="feedSummaryAmountText">₦0</strong> • Points: <strong id="feedSummaryPointsText" style="color:#fef08a;">0 Pts</strong>
+            <div id="feedPaystackSummaryBox" style="background:#1e293b; border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:13px; color:#e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span>Amount: <strong id="feedSummaryAmountText">₦0</strong></span>
+                <span>Points: <strong id="feedSummaryPointsText" style="color:#fef08a;">0 Pts</strong></span>
             </div>
 
-            <div id="paystack-apple-pay" style="margin-bottom:8px;"></div>
-            <button type="button" id="paystack-other-channels" class="btn-ghost" style="width:100%; margin-bottom:10px;" onclick="submitFeedCustomPaystackPurchase()">More payment options (Paystack)</button>
+            <div id="paystack-apple-pay" style="margin-bottom:10px;"></div>
+            <button type="button" id="paystack-other-channels" class="btn-ghost" style="width:100%; padding:10px 14px; border-radius:10px; margin-bottom:14px; font-weight:700;" onclick="submitFeedCustomPaystackPurchase()">Other Payment Methods</button>
 
-            <div class="modal-box-footer">
-                <button type="button" class="btn-ghost" onclick="closeModal('feedBuyPointsModal')">Cancel</button>
-                <button type="button" class="btn-emerald-sm" onclick="submitFeedCustomPaystackPurchase()">Continue to Paystack</button>
+            <div class="modal-box-footer" style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:4px;">
+                <button type="button" class="btn-ghost" style="padding:10px 16px; border-radius:10px;" onclick="closeModal('feedBuyPointsModal')">Cancel</button>
+                <button type="button" class="btn-emerald-sm" style="padding:10px 18px; border-radius:10px; font-weight:800;" onclick="submitFeedCustomPaystackPurchase()">Continue</button>
             </div>
         </div>
     </div>
-    </div>
 
     <script>
-        function openFeedBuyPointsModal() {
-            document.getElementById("feedBuyPointsModal")?.classList.add("open");
+        const UNIFIED_POINTS_KEYS = [
+            "halalmate_live_points",
+            "halalmate_points",
+            "halalmate_wallet_points",
+            "halalmate_profile_points"
+        ];
+
+        function readUnifiedPointsBalance() {
+            const values = [];
+            UNIFIED_POINTS_KEYS.forEach((k) => {
+                const raw = localStorage.getItem(k);
+                if (raw !== null && raw !== "") {
+                    const n = Number(raw);
+                    if (Number.isFinite(n) && n >= 0) values.push(Math.floor(n));
+                }
+            });
+
+            ["halalmate_user", "currentUser", "user"].forEach((uk) => {
+                try {
+                    const obj = JSON.parse(localStorage.getItem(uk) || "null");
+                    if (obj && typeof obj === "object") {
+                        [obj.points, obj.points_balance, obj.pointsBalance, obj.balance].forEach((cand) => {
+                            const n = Number(cand);
+                            if (Number.isFinite(n) && n >= 0) values.push(Math.floor(n));
+                        });
+                    }
+                } catch (_) {}
+            });
+
+            if (values.length > 0) {
+                return Math.max(...values);
+            }
+            return 100;
         }
 
-        async function startFeedPaystackPurchase(points, amountNgn) {
+        function syncUnifiedPointsEverywhere(ptsValue) {
+            const clean = Math.max(0, Math.floor(Number(ptsValue) || 0));
+            UNIFIED_POINTS_KEYS.forEach((k) => {
+                try { localStorage.setItem(k, String(clean)); } catch (_) {}
+            });
+
+            ["halalmate_user", "currentUser", "user"].forEach((uk) => {
+                try {
+                    const raw = localStorage.getItem(uk);
+                    if (raw) {
+                        const obj = JSON.parse(raw);
+                        if (obj && typeof obj === "object") {
+                            obj.points = clean;
+                            obj.points_balance = clean;
+                            localStorage.setItem(uk, JSON.stringify(obj));
+                        }
+                    }
+                } catch (_) {}
+            });
+
+            const modalBal = document.getElementById("feedPaystackBalanceDisplay");
+            if (modalBal) modalBal.textContent = ${clean.toLocaleString()} Pts;
+
+            const sidebarPts = document.getElementById("sidebarUserPoints");
+            if (sidebarPts) sidebarPts.textContent = clean.toLocaleString();
+
+            const livePts = document.getElementById("userPointsDisplay");
+            if (livePts) livePts.textContent = clean.toLocaleString();
+
+            document.querySelectorAll("[data-points-balance], #livePointsBalance, #pointsBalance, #profilePointsBalance").forEach((el) => {
+                el.textContent = clean.toLocaleString();
+            });
+        }
+
+        function getCurrentFeedPointsBalance() {
+            const unified = readUnifiedPointsBalance();
+            syncUnifiedPointsEverywhere(unified);
+            return unified;
+        }
+
+        function refreshFeedPaystackBalanceDisplay() {
+            const bal = getCurrentFeedPointsBalance();
+            const el = document.getElementById("feedPaystackBalanceDisplay");
+            if (el) el.textContent = ${bal.toLocaleString()} Pts;
+        }
+
+        function getSelectedFeedCurrencyMeta() {
+            const sel = document.getElementById("feedPaystackCurrency");
+            const opt = sel?.options?.[sel.selectedIndex];
+            const code = sel?.value || "NGN";
+            const symbol = opt?.getAttribute("data-symbol") || "₦";
+            const ratePer100 = Math.max(0.01, Number(opt?.getAttribute("data-rate-per-100") || "1000"));
+            return { code, symbol, ratePer100 };
+        }
+
+        function updateFeedCustomPreview() {
+            const meta = getSelectedFeedCurrencyMeta();
+            const amtInput = document.getElementById("feedCustomAmountInput");
+            const ptsInput = document.getElementById("feedCustomPointsInput");
+
+            const amt = Math.max(0, Number(amtInput?.value || 0));
+            const computedPts = amt > 0 ? Math.max(1, Math.round((amt / meta.ratePer100) * 100)) : 0;
+
+            if (ptsInput && document.activeElement !== ptsInput) {
+                ptsInput.value = amt > 0 ? String(computedPts) : "";
+            }
+
+            const finalPts = document.activeElement === ptsInput
+                ? Math.max(0, Math.floor(Number(ptsInput?.value || 0)))
+                : computedPts;
+
+            const amtEl = document.getElementById("feedSummaryAmountText");
+            const ptsEl = document.getElementById("feedSummaryPointsText");
+            if (amtEl) amtEl.textContent = ${meta.symbol};
+            if (ptsEl) ptsEl.textContent = ${finalPts.toLocaleString()} Pts;
+        }
+
+        function syncAmountFromFeedPoints() {
+            const meta = getSelectedFeedCurrencyMeta();
+            const amtInput = document.getElementById("feedCustomAmountInput");
+            const ptsInput = document.getElementById("feedCustomPointsInput");
+            const pts = Math.max(0, Math.floor(Number(ptsInput?.value || 0)));
+
+            const amt = pts > 0 ? Number(((pts / 100) * meta.ratePer100).toFixed(2)) : 0;
+            if (amtInput) {
+                amtInput.value = pts > 0 ? String(amt) : "";
+            }
+
+            const amtEl = document.getElementById("feedSummaryAmountText");
+            const ptsEl = document.getElementById("feedSummaryPointsText");
+            if (amtEl) amtEl.textContent = ${meta.symbol};
+            if (ptsEl) ptsEl.textContent = ${pts.toLocaleString()} Pts;
+        }
+
+        function openFeedBuyPointsModal() {
+            refreshFeedPaystackBalanceDisplay();
+            const savedCurr = String(localStorage.getItem("halalmate_currency") || "NGN").toUpperCase();
+            const sel = document.getElementById("feedPaystackCurrency");
+            if (sel && [...sel.options].some((o) => o.value === savedCurr)) {
+                sel.value = savedCurr;
+            }
+            const amtInput = document.getElementById("feedCustomAmountInput");
+            const ptsInput = document.getElementById("feedCustomPointsInput");
+            if (amtInput) amtInput.value = "";
+            if (ptsInput) ptsInput.value = "";
+            updateFeedCustomPreview();
+            document.getElementById("feedBuyPointsModal")?.classList.add("open");
+            setTimeout(mountHalalMateApplePay, 120);
+        }
+
+        async function submitFeedCustomPaystackPurchase() {
+            const meta = getSelectedFeedCurrencyMeta();
+            const amtInput = document.getElementById("feedCustomAmountInput");
+            const ptsInput = document.getElementById("feedCustomPointsInput");
+
+            let amount = Number(amtInput?.value || 0);
+            let points = Math.floor(Number(ptsInput?.value || 0));
+
+            if ((!amount || amount <= 0) && points > 0) {
+                amount = Number(((points / 100) * meta.ratePer100).toFixed(2));
+            }
+            if ((!points || points <= 0) && amount > 0) {
+                points = Math.max(1, Math.round((amount / meta.ratePer100) * 100));
+            }
+
+            if (!amount || amount <= 0 || !points || points <= 0) {
+                alert("Please enter an amount or points value.");
+                return;
+            }
+
             const currentUser = typeof window.getCurrentUser === "function" ? window.getCurrentUser() : {};
             let email = String(currentUser.email || localStorage.getItem("halalmate_email") || "").trim();
 
             if (!email) {
-                email = window.prompt("HalalMate Paystack — Enter your email address:", "");
+                email = window.prompt("HalalMate — Enter your email address to continue:", "");
                 if (!email) return;
                 email = String(email).trim();
                 localStorage.setItem("halalmate_email", email);
@@ -3803,32 +3965,31 @@
                     : "https://ayax-halallink-backend.onrender.com");
 
             try {
-                const res = await fetch(`${String(baseUrl).replace(/\/+$/, "")}/api/paystack/initialize`, {
+                const res = await fetch(${String(baseUrl).replace(/\/+$/, "")}/api/paystack/initialize, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         email,
                         points,
-                        amountNgn,
-                        currency: "NGN",
+                        amountNgn: meta.code === "NGN" ? amount : undefined,
+                        amount,
+                        currency: meta.code,
                         brand: "HalalMate"
                     })
                 });
 
                 const data = await res.json();
                 if (!res.ok || !data.authorization_url) {
-                    throw new Error(data.error || "Unable to initialize Paystack checkout.");
+                    throw new Error(data.error || "Unable to initialize payment session.");
                 }
 
                 closeModal("feedBuyPointsModal");
                 window.location.href = data.authorization_url;
             } catch (err) {
-                alert(`HalalMate Paystack Error: ${err.message || "Could not start payment."}`);
+                alert(HalalMate Error: );
             }
         }
-    </script>
 
-    <script>
         function getHalalMatePaystackPublicKey() {
             return window.HALALMATE_PAYSTACK_PUBLIC_KEY || localStorage.getItem("halalmate_paystack_public_key") || "pk_test_9f7c63d1aaeedfbbc2b2e0a49ede6d49897a54d9";
         }
@@ -3838,10 +3999,7 @@
             if (!container || typeof window.PaystackPop !== "function") return;
             container.innerHTML = "";
 
-            const meta = typeof getSelectedFeedCurrencyMeta === "function"
-                ? getSelectedFeedCurrencyMeta()
-                : { code: "NGN", ratePer100: 1000 };
-
+            const meta = getSelectedFeedCurrencyMeta();
             const amtVal = Number(document.getElementById("feedCustomAmountInput")?.value || 0);
             const ptsVal = Number(document.getElementById("feedCustomPointsInput")?.value || 0);
             const amount = amtVal > 0 ? amtVal : (ptsVal > 0 ? Number(((ptsVal / 100) * meta.ratePer100).toFixed(2)) : 5000);
@@ -3883,7 +4041,7 @@
                             await fetch(${String(baseUrl).replace(/\/+$/, "")}/api/paystack/verify/);
                         } catch (_) {}
                         if (typeof closeModal === "function") closeModal("feedBuyPointsModal");
-                        if (typeof refreshFeedPaystackBalanceDisplay === "function") refreshFeedPaystackBalanceDisplay();
+                        refreshFeedPaystackBalanceDisplay();
                     },
                     onError() {},
                     onCancel() {},
@@ -3892,17 +4050,18 @@
             } catch (_) {}
         }
 
-        const __origOpenFeedBuyPointsModal = window.openFeedBuyPointsModal;
-        window.openFeedBuyPointsModal = function () {
-            if (typeof __origOpenFeedBuyPointsModal === "function") {
-                __origOpenFeedBuyPointsModal();
+        document.addEventListener("DOMContentLoaded", refreshFeedPaystackBalanceDisplay);
+        window.addEventListener("halalmate:points-updated", refreshFeedPaystackBalanceDisplay);
+        window.addEventListener("storage", (e) => {
+            if (e.key && (e.key.includes("point") || e.key.includes("user") || e.key.includes("User"))) {
+                refreshFeedPaystackBalanceDisplay();
             }
-            setTimeout(mountHalalMateApplePay, 120);
-        };
+        });
     </script>
 
 </body>
 </html>
+
 
 
 

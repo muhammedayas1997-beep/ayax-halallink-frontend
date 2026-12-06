@@ -873,6 +873,7 @@
                         <button type="button" class="btn-live-sm full-w" onclick="goToLiveStudio('host')" data-i18n="btn.go_live">🔴 Go Live Now</button>
                         <a href="profile.html" class="btn-primary-soft" data-i18n="btn.view_profile">👤 View My Profile</a>
                         <a href="payout-guide.html" class="btn-gold-outline" style="text-align:center; text-decoration:none;">💳 Payout (60%)</a>
+                        <button type="button" class="btn-emerald-sm full-w" onclick="openFeedBuyPointsModal()">💎 Buy Points</button>
                         <button type="button" class="btn-gold-outline" onclick="switchMainSection('matching')" data-i18n="btn.find_match">💍 Find Compatible Match</button>
                     </div>
                 </div>
@@ -924,6 +925,7 @@
                         <button type="button" class="fb-photo-btn" onclick="openPostModal(true)" data-i18n="btn.photo_video">
                             🖼️ Photo / Video
                         </button>
+                        <button type="button" class="fb-photo-btn" onclick="openFeedBuyPointsModal()">💎 Buy Points</button>
                         <button type="button" class="btn-emerald-sm" onclick="openPostModal(false)" data-i18n="btn.create_post">Create Post</button>
                     </div>
                 </div>
@@ -1001,6 +1003,10 @@
             <span class="bnav-icon">🔴</span>
             <span>Live</span>
         </a>
+        <button type="button" class="bottom-nav-item" id="bottomNavBuyPoints" onclick="openFeedBuyPointsModal()">
+            <span class="bnav-icon">💎</span>
+            <span>Points</span>
+        </button>
         <button type="button" class="bottom-nav-item bottom-nav-post-btn" id="bottomNavPost" onclick="openPostModal(false)">
             <span class="bnav-icon">➕</span>
             <span>Post</span>
@@ -3692,5 +3698,91 @@
   });
 })();
 </script>
+
+    <!-- HALALMATE PAYSTACK BUY POINTS MODAL -->
+    <div class="modal-backdrop" id="feedBuyPointsModal" onclick="closeBackdrop(event, 'feedBuyPointsModal')">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <h3>💎 Buy HalalMate Points (Paystack)</h3>
+                <button type="button" class="modal-x-btn" onclick="closeModal('feedBuyPointsModal')">&times;</button>
+            </div>
+            <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px;">
+                Select a points package to continue securely with <strong>HalalMate Paystack</strong>. Points are credited via webhook and creator shares are calculated at 60%.
+            </p>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px;">
+                <button type="button" class="btn-emerald-sm" style="padding:12px; display:flex; flex-direction:column; gap:4px; align-items:center;" onclick="startFeedPaystackPurchase(500, 5000)">
+                    <strong>500 Pts</strong>
+                    <span style="font-size:12px;">₦5,000</span>
+                </button>
+                <button type="button" class="btn-emerald-sm" style="padding:12px; display:flex; flex-direction:column; gap:4px; align-items:center;" onclick="startFeedPaystackPurchase(1000, 10000)">
+                    <strong>1,000 Pts</strong>
+                    <span style="font-size:12px;">₦10,000</span>
+                </button>
+                <button type="button" class="btn-emerald-sm" style="padding:12px; display:flex; flex-direction:column; gap:4px; align-items:center;" onclick="startFeedPaystackPurchase(5000, 50000)">
+                    <strong>5,000 Pts</strong>
+                    <span style="font-size:12px;">₦50,000</span>
+                </button>
+                <button type="button" class="btn-emerald-sm" style="padding:12px; display:flex; flex-direction:column; gap:4px; align-items:center;" onclick="startFeedPaystackPurchase(25000, 250000)">
+                    <strong>25,000 Pts</strong>
+                    <span style="font-size:12px;">₦250,000</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openFeedBuyPointsModal() {
+            document.getElementById("feedBuyPointsModal")?.classList.add("open");
+        }
+
+        async function startFeedPaystackPurchase(points, amountNgn) {
+            const currentUser = typeof window.getCurrentUser === "function" ? window.getCurrentUser() : {};
+            let email = String(currentUser.email || localStorage.getItem("halalmate_email") || "").trim();
+
+            if (!email) {
+                email = window.prompt("HalalMate Paystack — Enter your email address:", "");
+                if (!email) return;
+                email = String(email).trim();
+                localStorage.setItem("halalmate_email", email);
+            }
+
+            if (!email || !email.includes("@")) {
+                alert("Please enter a valid email address.");
+                return;
+            }
+
+            const baseUrl =
+                window.HALALMATE_API_URL ||
+                window.HALALMATE_API_BASE ||
+                (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                    ? "http://localhost:5000"
+                    : "https://ayax-halallink-backend.onrender.com");
+
+            try {
+                const res = await fetch(`${String(baseUrl).replace(/\/+$/, "")}/api/paystack/initialize`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email,
+                        points,
+                        amountNgn,
+                        currency: "NGN",
+                        brand: "HalalMate"
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.authorization_url) {
+                    throw new Error(data.error || "Unable to initialize Paystack checkout.");
+                }
+
+                closeModal("feedBuyPointsModal");
+                window.location.href = data.authorization_url;
+            } catch (err) {
+                alert(`HalalMate Paystack Error: ${err.message || "Could not start payment."}`);
+            }
+        }
+    </script>
 </body>
 </html>
+

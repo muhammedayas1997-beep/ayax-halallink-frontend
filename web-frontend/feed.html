@@ -3969,6 +3969,7 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         email,
+                        userId: currentUser.id || currentUser._id || currentUser.userId || null,
                         points,
                         amountNgn: meta.code === "NGN" ? amount : undefined,
                         amount,
@@ -4049,7 +4050,67 @@
             } catch (_) {}
         }
 
-        document.addEventListener("DOMContentLoaded", refreshFeedPaystackBalanceDisplay);
+        window.verifyAndApplyHalalMatePaystackRef = async function (txRef, fallbackPoints = 0) {
+            const cleanRef = String(txRef || "").trim();
+            if (!cleanRef) return null;
+            const baseUrl =
+                window.HALALMATE_API_URL ||
+                window.HALALMATE_API_BASE ||
+                (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                    ? "http://localhost:5000"
+                    : "https://ayax-halallink-backend.onrender.com");
+            try {
+                const res = await fetch(${String(baseUrl).replace(/\/+$/, "")}/api/paystack/verify/);
+                if (res && res.ok) {
+                    const data = await res.json().catch(() => null);
+                    if (data && data.verified) {
+                        const serverBalance =
+                            typeof data.newBalance === "number" && Number.isFinite(data.newBalance)
+                                ? data.newBalance
+                                : (typeof data.points_balance === "number" && Number.isFinite(data.points_balance)
+                                    ? data.points_balance
+                                    : null);
+                        if (serverBalance !== null) {
+                            syncUnifiedPointsEverywhere(serverBalance);
+                            if (window.HalalMatePoints && typeof window.HalalMatePoints.set === "function") {
+                                window.HalalMatePoints.set(serverBalance);
+                            }
+                        } else {
+                            const credited = Number(data.pointsCredited ?? data.points ?? fallbackPoints ?? 0) || 0;
+                            if (credited > 0) {
+                                const nextPts = getCurrentFeedPointsBalance() + credited;
+                                syncUnifiedPointsEverywhere(nextPts);
+                                if (window.HalalMatePoints && typeof window.HalalMatePoints.set === "function") {
+                                    window.HalalMatePoints.set(nextPts);
+                                }
+                            }
+                        }
+                        window.dispatchEvent(new CustomEvent("halalmate:points-updated", {
+                            detail: { points: getCurrentFeedPointsBalance(), reference: cleanRef }
+                        }));
+                        return data;
+                    }
+                }
+            } catch (_) {}
+            if (Number(fallbackPoints) > 0) {
+                const nextPts = getCurrentFeedPointsBalance() + Number(fallbackPoints);
+                syncUnifiedPointsEverywhere(nextPts);
+                if (window.HalalMatePoints && typeof window.HalalMatePoints.set === "function") {
+                    window.HalalMatePoints.set(nextPts);
+                }
+            }
+            return null;
+        };
+        document.addEventListener("DOMContentLoaded", async () => {
+            refreshFeedPaystackBalanceDisplay();
+            try {
+                const params = new URLSearchParams(window.location.search || "");
+                const refFromUrl = params.get("reference") || params.get("trxref");
+                if (refFromUrl) {
+                    await window.verifyAndApplyHalalMatePaystackRef(refFromUrl);
+                }
+            } catch (_) {}
+        });
         window.addEventListener("halalmate:points-updated", refreshFeedPaystackBalanceDisplay);
         window.addEventListener("storage", (e) => {
             if (e.key && (e.key.includes("point") || e.key.includes("user") || e.key.includes("User"))) {

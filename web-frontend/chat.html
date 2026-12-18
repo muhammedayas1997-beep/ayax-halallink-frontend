@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="halalmate-points.js"></script>
     <style>
         body.halalmate-chat-body {
             margin: 0;
@@ -321,8 +322,8 @@
             <strong>HalalMate Real-Time Chat</strong>
         </div>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span class="points-wallet-pill">Points: <span id="livePointsBalance">100</span></span>
-            <button type="button" class="tool-media-btn" onclick="topUpDemoPoints(5000)">+ Add 5,000 Points</button>
+            <span class="points-wallet-pill">Points: <span id="livePointsBalance" data-points-balance>100</span></span>
+            <button type="button" class="tool-media-btn" onclick="openChatBuyPoints()">💎 Buy Points</button>
         </div>
     </header>
 
@@ -473,6 +474,9 @@
         }
 
         function getPointsBalance() {
+            if (window.HalalMatePoints && typeof window.HalalMatePoints.get === "function") {
+                return window.HalalMatePoints.get();
+            }
             try {
                 const rawPts = localStorage.getItem("halalmate_live_points");
                 if (rawPts !== null && rawPts !== "") {
@@ -480,10 +484,16 @@
                 }
                 const rawUser = localStorage.getItem("halalmate_user");
                 const u = rawUser ? JSON.parse(rawUser) : {};
-                return sanitizePointsValue(u.points ?? INITIAL_SIGNUP_POINTS);
+                return sanitizePointsValue(u.points ?? u.points_balance ?? INITIAL_SIGNUP_POINTS);
             } catch (_) {
                 return INITIAL_SIGNUP_POINTS;
             }
+        }
+
+        function syncChatPointsDisplay(ptsValue) {
+            const safePts = Math.max(0, Math.floor(Number(ptsValue ?? getPointsBalance()) || 0));
+            const balEl = document.getElementById("livePointsBalance");
+            if (balEl) balEl.textContent = safePts.toLocaleString();
         }
 
         function setPointsBalance(newPoints, topupDelta = 0, spentDelta = 0) {
@@ -496,24 +506,34 @@
                 const prevSpent = Math.max(0, Number(localStorage.getItem("halalmate_points_spent") || "0"));
                 localStorage.setItem("halalmate_points_spent", String(prevSpent + spentDelta));
             }
-            localStorage.setItem("halalmate_live_points", String(safePts));
-            try {
-                const rawUser = localStorage.getItem("halalmate_user");
-                const u = rawUser ? JSON.parse(rawUser) : {};
-                localStorage.setItem("halalmate_user", JSON.stringify({ ...u, points: safePts }));
-            } catch (_) {}
-
-            const balEl = document.getElementById("livePointsBalance");
-            if (balEl) balEl.textContent = safePts.toLocaleString();
-
-            window.dispatchEvent(new CustomEvent("halalmate:points-updated", { detail: { points: safePts } }));
+            if (window.HalalMatePoints && typeof window.HalalMatePoints.set === "function") {
+                window.HalalMatePoints.set(safePts);
+            } else {
+                localStorage.setItem("halalmate_live_points", String(safePts));
+                try {
+                    const rawUser = localStorage.getItem("halalmate_user");
+                    const u = rawUser ? JSON.parse(rawUser) : {};
+                    localStorage.setItem("halalmate_user", JSON.stringify({ ...u, points: safePts, points_balance: safePts }));
+                } catch (_) {}
+                window.dispatchEvent(new CustomEvent("halalmate:points-updated", { detail: { points: safePts } }));
+            }
+            syncChatPointsDisplay(safePts);
         }
 
-        function topUpDemoPoints(amount) {
-            const delta = Math.min(50000, Math.max(0, Number(amount || 0)));
-            const next = getPointsBalance() + delta;
-            setPointsBalance(next, delta, 0);
-            showStatusBanner(`+${delta.toLocaleString()} points added. Current balance: ${next.toLocaleString()} pts.`, "info");
+        async function openChatBuyPoints() {
+            const user = getCurrentUserProfile();
+            const email = String(user.email || localStorage.getItem("halalmate_email") || "").trim();
+            if (!email || !email.includes("@")) {
+                window.location.href = "feed.html?section=feed";
+                return;
+            }
+            if (window.HalalMatePoints && typeof window.HalalMatePoints.buy === "function") {
+                try {
+                    await window.HalalMatePoints.buy({ email, points: 500, amountNgn: 5000, currency: "NGN" });
+                    return;
+                } catch (_) {}
+            }
+            window.location.href = "feed.html?section=feed";
         }
 
         function showStatusBanner(msg, type = "info") {
@@ -892,10 +912,14 @@
             } catch (_) {}
         }
 
+        window.addEventListener("halalmate:points-updated", (e) => {
+            const pts = e && e.detail && typeof e.detail.points === "number" ? e.detail.points : getPointsBalance();
+            syncChatPointsDisplay(pts);
+        });
+
         window.addEventListener("storage", (e) => {
-            if (e.key === "halalmate_live_points") {
-                const balEl = document.getElementById("livePointsBalance");
-                if (balEl) balEl.textContent = getPointsBalance().toLocaleString();
+            if (e.key === "halalmate_live_points" || e.key === "halalmate_points" || e.key === "halalmate_wallet_points" || e.key === "halalmate_user") {
+                syncChatPointsDisplay(getPointsBalance());
             }
             if (e.key === "halalmate_user" || e.key === "halalmate_saved_avatars" || e.key === "halalmate_chat_contacts") {
                 loadAvailableContacts();
@@ -910,8 +934,11 @@
             }
         });
 
-        document.addEventListener("DOMContentLoaded", () => {
-            setPointsBalance(getPointsBalance());
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (window.HalalMatePoints && typeof window.HalalMatePoints.sync === "function") {
+                try { await window.HalalMatePoints.sync(); } catch (_) {}
+            }
+            syncChatPointsDisplay(getPointsBalance());
             loadAvailableContacts();
 
             const params = new URLSearchParams(window.location.search || "");
@@ -924,8 +951,7 @@
             updateSendButtonCostLabel();
         });
     </script>
-    <script src="langHelper.js"></script>
-    <script src="notifications.js"></script>
-<script src="halalmate-points.js"></script>
+    <script src="langHelper.js" defer></script>
+    <script src="notifications.js" defer></script>
 </body>
 </html>

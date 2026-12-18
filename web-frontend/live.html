@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -8,6 +8,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="https://js.paystack.co/v2/inline.js"></script>
+    <script src="halalmate-points.js"></script>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -884,7 +886,7 @@
                     </select>
 
                     <button type="button" class="wallet-chip" onclick="openBuyPointsModal()">
-                        💎 <span id="userPointsDisplay">250,000</span> Pts (<span id="userFiatDisplay">₦2,500,000</span>)
+                        💎 <span id="userPointsDisplay" data-points-balance>100</span> Pts (<span id="userFiatDisplay">₦1,000</span>)
                     </button>
 
                     <button type="button" class="action-gold-btn" id="withdrawHeaderBtn" onclick="openWithdrawModal()">
@@ -1059,7 +1061,7 @@
 
             <div style="background:#1e293b; border:1px solid rgba(250,204,21,0.5); border-radius:12px; padding:11px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
                 <span style="font-size:12px; color:#cbd5e1; font-weight:600;">Points Balance:</span>
-                <strong id="liveBuyPointsBalanceDisplay" style="font-size:16px; color:#fef08a; font-weight:800;">0 Pts</strong>
+                <strong id="liveBuyPointsBalanceDisplay" data-points-balance style="font-size:16px; color:#fef08a; font-weight:800;">0 Pts</strong>
             </div>
 
             <div class="modal-form-stack" style="display:flex; flex-direction:column; gap:12px;">
@@ -1241,11 +1243,20 @@
         }
 
         function getUserPts() {
-            return Math.max(0, Math.floor(Number(localStorage.getItem("halalmate_live_points") || "250000")));
+            if (window.HalalMatePoints && typeof window.HalalMatePoints.get === "function") {
+                return window.HalalMatePoints.get();
+            }
+            return Math.max(0, Math.floor(Number(localStorage.getItem("halalmate_live_points") || "100")));
         }
 
         function setUserPts(val) {
-            localStorage.setItem("halalmate_live_points", String(Math.max(0, Math.floor(val))));
+            const clean = Math.max(0, Math.floor(Number(val) || 0));
+            if (window.HalalMatePoints && typeof window.HalalMatePoints.set === "function") {
+                window.HalalMatePoints.set(clean);
+            } else {
+                localStorage.setItem("halalmate_live_points", String(clean));
+                window.dispatchEvent(new CustomEvent("halalmate:points-updated", { detail: { points: clean } }));
+            }
         }
 
         function appendLog(sender, msg) {
@@ -1790,7 +1801,10 @@
             renderTimer();
         }
 
-        document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (window.HalalMatePoints && typeof window.HalalMatePoints.sync === "function") {
+                try { await window.HalalMatePoints.sync(); } catch (_) {}
+            }
             renderAll();
             openDeviceCamera(true, currentFacingMode);
         });
@@ -1803,72 +1817,14 @@
     </script>
 
     <script>
-        const LIVE_UNIFIED_POINTS_KEYS = [
-            "halalmate_live_points",
-            "halalmate_points",
-            "halalmate_wallet_points",
-            "halalmate_profile_points"
-        ];
-
-        function readLiveUnifiedBalance() {
-            const vals = [];
-            LIVE_UNIFIED_POINTS_KEYS.forEach((k) => {
-                const rawVal = localStorage.getItem(k);
-                if (rawVal !== null && rawVal !== "") {
-                    const n = Number(rawVal);
-                    if (Number.isFinite(n) && n >= 0) vals.push(Math.floor(n));
-                }
-            });
-            ["halalmate_user", "currentUser", "user"].forEach((uk) => {
-                try {
-                    const obj = JSON.parse(localStorage.getItem(uk) || "null");
-                    if (obj && typeof obj === "object") {
-                        [obj.points, obj.points_balance, obj.pointsBalance, obj.balance].forEach((c) => {
-                            const n = Number(c);
-                            if (Number.isFinite(n) && n >= 0) vals.push(Math.floor(n));
-                        });
-                    }
-                } catch (_) {}
-            });
-            return vals.length ? Math.max(...vals) : 100;
-        }
-
-        function syncLiveUnifiedBalanceEverywhere(pts) {
-            const clean = Math.max(0, Math.floor(Number(pts) || 0));
-            LIVE_UNIFIED_POINTS_KEYS.forEach((k) => {
-                try { localStorage.setItem(k, String(clean)); } catch (_) {}
-            });
-            ["halalmate_user", "currentUser", "user"].forEach((uk) => {
-                try {
-                    const rawObj = localStorage.getItem(uk);
-                    if (rawObj) {
-                        const obj = JSON.parse(rawObj);
-                        if (obj && typeof obj === "object") {
-                            obj.points = clean;
-                            obj.points_balance = clean;
-                            localStorage.setItem(uk, JSON.stringify(obj));
-                        }
-                    }
-                } catch (_) {}
-            });
-
-            const modalEl = document.getElementById("liveBuyPointsBalanceDisplay");
-            if (modalEl) modalEl.textContent = `${clean.toLocaleString()} Pts`;
-
-            const liveEl = document.getElementById("userPointsDisplay");
-            if (liveEl) liveEl.textContent = clean.toLocaleString();
-
-            const sideEl = document.getElementById("sidebarUserPoints");
-            if (sideEl) sideEl.textContent = clean.toLocaleString();
-
-            document.querySelectorAll("[data-points-balance], #livePointsBalance, #pointsBalance, #profilePointsBalance").forEach((el) => {
-                el.textContent = clean.toLocaleString();
-            });
-        }
-
         function refreshLivePointsModalBalance() {
-            const bal = readLiveUnifiedBalance();
-            syncLiveUnifiedBalanceEverywhere(bal);
+            const bal = getUserPts();
+            const modalEl = document.getElementById("liveBuyPointsBalanceDisplay");
+            if (modalEl) modalEl.textContent = `${bal.toLocaleString()} Pts`;
+            const liveEl = document.getElementById("userPointsDisplay");
+            if (liveEl) liveEl.textContent = bal.toLocaleString();
+            const fiatEl = document.getElementById("userFiatDisplay");
+            if (fiatEl) fiatEl.textContent = fmtMoney(ptsToLocal(bal));
         }
 
         function getSelectedLiveCurrencyMeta() {
@@ -1961,10 +1917,12 @@
 
             const rawUser = localStorage.getItem("halalmate_user") || localStorage.getItem("user");
             let email = String(localStorage.getItem("halalmate_email") || "").trim();
-            if (!email && rawUser) {
+            let userId = null;
+            if (rawUser) {
                 try {
                     const parsed = JSON.parse(rawUser);
-                    if (parsed && parsed.email) email = String(parsed.email).trim();
+                    if (parsed && parsed.email && !email) email = String(parsed.email).trim();
+                    if (parsed) userId = parsed.id || parsed._id || parsed.userId || null;
                 } catch (_) {}
             }
             if (!email) {
@@ -1976,6 +1934,24 @@
             if (!email || !email.includes("@")) {
                 alert("Please enter a valid email address.");
                 return;
+            }
+
+            if (window.HalalMatePoints && typeof window.HalalMatePoints.buy === "function") {
+                try {
+                    closeSheet("buyPointsModal");
+                    await window.HalalMatePoints.buy({
+                        email,
+                        userId,
+                        points,
+                        amountNgn: meta.code === "NGN" ? amount : undefined,
+                        amount,
+                        currency: meta.code
+                    });
+                    return;
+                } catch (err) {
+                    alert(`HalalMate Error: ${err && err.message ? err.message : "Unable to start payment."}`);
+                    return;
+                }
             }
 
             const baseUrl =
@@ -1991,6 +1967,7 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         email,
+                        userId,
                         points,
                         amountNgn: meta.code === "NGN" ? amount : undefined,
                         amount,
@@ -2002,7 +1979,7 @@
                 if (!res.ok || !data.authorization_url) {
                     throw new Error(data.error || "Unable to initialize payment session.");
                 }
-                if (typeof closeSheet === "function") closeSheet("buyPointsModal");
+                closeSheet("buyPointsModal");
                 window.location.href = data.authorization_url;
             } catch (err) {
                 alert(`HalalMate Error: ${err && err.message ? err.message : "Unable to start payment."}`);
@@ -2018,6 +1995,7 @@
             const amtVal = Number(document.getElementById("liveCustomAmountInput")?.value || 0);
             const ptsVal = Number(document.getElementById("liveCustomPointsInput")?.value || 0);
             const amount = amtVal > 0 ? amtVal : (ptsVal > 0 ? Number(((ptsVal / 100) * meta.ratePer100).toFixed(2)) : 5000);
+            const fallbackPts = Math.max(1, Number(ptsVal || Math.round((amount / meta.ratePer100) * 100) || 0));
 
             const email = String(localStorage.getItem("halalmate_email") || "member@halalmate.app").trim();
             const ref = "HM_LAP_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
@@ -2046,16 +2024,20 @@
                     },
                     async onSuccess(response) {
                         const txRef = (response && response.reference) || ref;
-                        const baseUrl =
-                            window.HALALMATE_API_URL ||
-                            window.HALALMATE_API_BASE ||
-                            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-                                ? "http://localhost:5000"
-                                : "https://ayax-halallink-backend.onrender.com");
-                        try {
-                            await fetch(`${String(baseUrl).replace(/\/+$/, "")}/api/paystack/verify/${encodeURIComponent(txRef)}`);
-                        } catch (_) {}
-                        if (typeof closeSheet === "function") closeSheet("buyPointsModal");
+                        if (window.HalalMatePoints && typeof window.HalalMatePoints.verifyReference === "function") {
+                            await window.HalalMatePoints.verifyReference(txRef, fallbackPts);
+                        } else {
+                            const baseUrl =
+                                window.HALALMATE_API_URL ||
+                                window.HALALMATE_API_BASE ||
+                                (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+                                    ? "http://localhost:5000"
+                                    : "https://ayax-halallink-backend.onrender.com");
+                            try {
+                                await fetch(`${String(baseUrl).replace(/\/+$/, "")}/api/paystack/verify/${encodeURIComponent(txRef)}`);
+                            } catch (_) {}
+                        }
+                        closeSheet("buyPointsModal");
                         refreshLivePointsModalBalance();
                     },
                     onError() {},
@@ -2073,7 +2055,5 @@
             }
         });
     </script>
-
-<script src="halalmate-points.js"></script>
 </body>
 </html>
